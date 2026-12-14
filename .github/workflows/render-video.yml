@@ -40,12 +40,12 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-      - name: Install Blender 4.2
+      - name: Install Blender 5.0.1
         run: |
           set -e
           mkdir -p "$HOME/blender"
           if [ ! -x "$HOME/blender/blender" ]; then
-            curl -L --fail -o /tmp/blender.tar.xz "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz"
+            curl -L --fail -o /tmp/blender.tar.xz "https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz"
             tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
           fi
           "$HOME/blender/blender" --version
