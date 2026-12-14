@@ -1,0 +1,657 @@
+{
+  "cast": {
+    "hero": "red",
+    "friend": "jax"
+  },
+  "beats": [
+    {
+      "text": "In this town, nobody is ever five minutes away.",
+      "set": "bedroom",
+      "place": {
+        "hero": [
+          -5,
+          0,
+          -90
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "run",
+          "to": [
+            0,
+            0
+          ],
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "phone",
+          "at": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "worried",
+          "at": "w7"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "I texted my friend, I'm five minutes away.",
+      "set": "bedroom",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "look",
+          "turn": 0,
+          "nod": 12,
+          "at": "w1"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "smug",
+          "at": "w5"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "I was still in bed.",
+      "set": "bedroom",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "lie",
+          "x": 0,
+          "y": 0,
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "happy",
+          "at": "w3"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "I jumped in the shower, then I took a very long shower.",
+      "set": "bedroom",
+      "place": {
+        "hero": [
+          3,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "pose",
+          "pose": "both_arms_up",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "loop",
+          "kind": "scrub",
+          "at": "w5",
+          "until": "w11"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "joy",
+          "at": "w5"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Five minutes later, I was brushing my teeth.",
+      "set": "bedroom",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "toothbrush",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "loop",
+          "kind": "scrub",
+          "at": "w4",
+          "until": "w8"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "neutral",
+          "at": 0
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Five minutes later, I was choosing a shirt.",
+      "set": "bedroom",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "pose",
+          "pose": "shrug",
+          "at": "w4"
+        },
+        {
+          "who": "hero",
+          "do": "look",
+          "turn": 0,
+          "nod": 15,
+          "at": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "confused",
+          "at": "w5"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Five minutes later, I couldn't find my shoes.",
+      "set": "bedroom",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "pose",
+          "pose": {
+            "torso.pitch": 35,
+            "head.nod": 25
+          },
+          "at": 0,
+          "keep": true
+        },
+        {
+          "who": "hero",
+          "do": "look",
+          "turn": 0,
+          "nod": 20,
+          "at": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "worried",
+          "at": "w6"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "I poured cereal, ate it slowly, and thought about life.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "cereal_bowl",
+          "name": "cereal_bowl",
+          "on": "dining_table",
+          "x": 0
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "eat",
+          "item": "cereal_bowl",
+          "at": "w2",
+          "until": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "look",
+          "turn": 0,
+          "nod": 10,
+          "at": "w7"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "neutral",
+          "at": 0
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "My friend sent a photo.",
+      "set": "park",
+      "place": {
+        "friend": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "friend",
+          "do": "face",
+          "face": "happy",
+          "at": 0
+        },
+        {
+          "who": "friend",
+          "do": "photo",
+          "at": "w4"
+        }
+      ],
+      "shots": [
+        {
+          "on": "friend",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        1,
+        1
+      ]
+    },
+    {
+      "text": "He was at the park without me.",
+      "set": "park",
+      "place": {
+        "friend": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "friend",
+          "do": "face",
+          "face": "happy",
+          "at": "w3"
+        },
+        {
+          "who": "friend",
+          "do": "wave",
+          "at": "w5"
+        }
+      ],
+      "shots": [
+        {
+          "on": "friend",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        1,
+        1
+      ]
+    },
+    {
+      "text": "He finished his lunch, watched a whole movie, and took a nap.",
+      "set": "park",
+      "place": {
+        "friend": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "friend",
+          "do": "hold",
+          "item": "tray",
+          "at": 0,
+          "until": "w5"
+        },
+        {
+          "who": "friend",
+          "do": "eat",
+          "at": "w2",
+          "until": "w5"
+        },
+        {
+          "who": "friend",
+          "do": "hold",
+          "item": "phone",
+          "at": "w6",
+          "until": "w9"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "face": "happy",
+          "at": "w7"
+        },
+        {
+          "who": "friend",
+          "do": "lie",
+          "x": 2,
+          "y": -1,
+          "at": "w9"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "face": "sleep",
+          "at": "w10"
+        }
+      ],
+      "shots": [
+        {
+          "on": "friend",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        1,
+        1
+      ]
+    },
+    {
+      "text": "By the time I arrived, he was leaving.",
+      "set": "park",
+      "place": {
+        "hero": [
+          -6,
+          0,
+          -90
+        ],
+        "friend": [
+          2,
+          -1,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "walk",
+          "to": [
+            -1,
+            0
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "shock",
+          "at": "w4"
+        },
+        {
+          "who": "friend",
+          "do": "stand",
+          "at": "w6"
+        },
+        {
+          "who": "friend",
+          "do": "backwards",
+          "dist": 5,
+          "at": "w6"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "face": "neutral",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        1,
+        1
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 10,
+          "at": 0,
+          "follow": true
+        },
+        {
+          "on": "friend",
+          "size": "medium",
+          "height": "chest",
+          "az": 15,
+          "at": "w6",
+          "follow": true
+        }
+      ]
+    },
+    {
+      "text": "So now, when I say I'm close, everybody just laughs.",
+      "set": "park",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ],
+        "friend": [
+          -3,
+          -1,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "joy",
+          "at": "w8"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "face": "joy",
+          "at": "w8"
+        },
+        {
+          "who": "friend",
+          "do": "point",
+          "xy": [
+            0,
+            0
+          ],
+          "at": "w8"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "hero",
+            "friend"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        1,
+        1
+      ]
+    }
+  ]
+}

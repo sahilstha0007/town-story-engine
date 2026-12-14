@@ -1,0 +1,834 @@
+{
+  "cast": {
+    "hero": "red",
+    "mom": "mom"
+  },
+  "beats": [
+    {
+      "text": "In this town, we have food at home is a lie.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          -5,
+          0,
+          -90
+        ]
+      },
+      "props": [
+        {
+          "prop": "pizza_box",
+          "name": "pizza_box",
+          "on": "dining_table",
+          "x": 1.5
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "run",
+          "to": [
+            0,
+            0
+          ],
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "angry",
+          "at": "w9"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": 15,
+          "at": 0,
+          "follow": true
+        },
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w8"
+        }
+      ]
+    },
+    {
+      "text": "I asked for pizza.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "pizza_box",
+          "name": "pizza_box",
+          "on": "dining_table",
+          "x": 1.5
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "point",
+          "xy": [
+            1.5,
+            1
+          ],
+          "at": "w2"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "happy",
+          "at": "w2"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Mom said, we have food at home.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ],
+        "mom": [
+          5,
+          -1,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "pizza_box",
+          "name": "pizza_box",
+          "on": "dining_table",
+          "x": 1.5
+        }
+      ],
+      "do": [
+        {
+          "who": "mom",
+          "do": "face",
+          "face": "neutral",
+          "at": 0
+        },
+        {
+          "who": "mom",
+          "do": "point",
+          "xy": [
+            0,
+            0
+          ],
+          "at": "w3"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "hero",
+            "mom"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "The pizza at home was toast with ketchup and cheese.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "pizza_box",
+          "name": "pizza_box",
+          "on": "dining_table",
+          "x": 1.5
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "point",
+          "xy": [
+            1.5,
+            1
+          ],
+          "at": "w1"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "angry",
+          "at": "w5"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "My stomach growled like thunder.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "pose",
+          "pose": {
+            "torso.pitch": 20
+          },
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "worried",
+          "at": "w2"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "sfx": [
+        [
+          "boing",
+          "w2",
+          0.4
+        ]
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "I asked for a burger.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "pizza_slice",
+          "name": "burger",
+          "on": "dining_table",
+          "x": 1.5
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "point",
+          "xy": [
+            1.5,
+            1
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "happy",
+          "at": "w3"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "hero",
+            "prop:burger"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "prop:burger",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w3"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Mom said, we have food at home.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ],
+        "mom": [
+          5,
+          -1,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "cookie",
+          "name": "burger",
+          "on": "dining_table",
+          "x": 1.5
+        }
+      ],
+      "do": [
+        {
+          "who": "mom",
+          "do": "face",
+          "face": "neutral",
+          "at": 0
+        },
+        {
+          "who": "mom",
+          "do": "point",
+          "xy": [
+            0,
+            0
+          ],
+          "at": "w3"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "hero",
+            "mom"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "The burger was a pancake wearing a costume.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "pizza_slice",
+          "name": "burger",
+          "on": "dining_table",
+          "x": 1.5
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "point",
+          "xy": [
+            1.5,
+            1
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "shock",
+          "at": "w4"
+        },
+        {
+          "who": "hero",
+          "do": "pose",
+          "pose": "facepalm",
+          "at": "w6"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "hero",
+            "prop:burger"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "prop:burger",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w3"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Then Mom opened the fridge and built a sandwich with three ingredients and one mystery sauce.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ],
+        "mom": [
+          5,
+          -1,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "mom",
+          "do": "pose",
+          "pose": "both_arms_up",
+          "at": "w5"
+        },
+        {
+          "who": "mom",
+          "do": "hold",
+          "item": "pizza_slice",
+          "at": "w5",
+          "until": "w16"
+        },
+        {
+          "who": "hero",
+          "do": "point",
+          "xy": [
+            3,
+            1
+          ],
+          "at": "w8"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "shock",
+          "at": "w13"
+        }
+      ],
+      "sfx": [
+        [
+          "sparkle",
+          "w8",
+          0.4
+        ]
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "mom",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w5"
+        },
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w10"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "She called it dinner.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ],
+        "mom": [
+          5,
+          -1,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "mom",
+          "do": "hold",
+          "item": "pizza_slice",
+          "at": 0
+        },
+        {
+          "who": "mom",
+          "do": "point",
+          "xy": [
+            0,
+            0
+          ],
+          "at": "w2"
+        },
+        {
+          "who": "mom",
+          "do": "face",
+          "face": "happy",
+          "at": "w2"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "hero",
+            "mom"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "I called it a science experiment.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ],
+        "mom": [
+          5,
+          -1,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "point",
+          "xy": [
+            3,
+            1
+          ],
+          "at": "w4"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "smug",
+          "at": "w5"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "hero",
+            "mom"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "I took one bite and I was shocked.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ],
+        "mom": [
+          5,
+          -1,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "mom",
+          "do": "give",
+          "to": "hero",
+          "item": "pizza_slice",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "eat",
+          "item": "pizza_slice",
+          "at": "w3",
+          "until": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "shock",
+          "at": "w6"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "It was actually amazing.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "pizza_slice",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "hero",
+          "do": "hop",
+          "at": "w3"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "I ate three more bites in secret.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "pizza_slice",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "eat",
+          "item": "pizza_slice",
+          "at": 0,
+          "until": "w7"
+        },
+        {
+          "who": "hero",
+          "do": "look",
+          "turn": -30,
+          "at": "w4"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "So now I ask for pizza at home.",
+      "set": "dining_room",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ],
+        "mom": [
+          5,
+          -1,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "pizza_box",
+          "name": "pizza_box",
+          "on": "dining_table",
+          "x": 1.5
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "point",
+          "xy": [
+            1.5,
+            1
+          ],
+          "at": "w4"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "happy",
+          "at": "w4"
+        },
+        {
+          "who": "mom",
+          "do": "pose",
+          "pose": "shrug",
+          "at": "w5"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "hero",
+            "mom"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    }
+  ]
+}
