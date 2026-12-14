@@ -50,7 +50,7 @@ jobs:
         run: |
           CLIP="${{ inputs.clip }}"
           mkdir -p "bounce/clips/$CLIP/audio"
-          if [ -n "${{ inputs.segs }}" ]; then python make_video.py voice "$CLIP" --target "${{ inputs.target }}"; else python make_video.py voice "$CLIP" --target "${{ inputs.target }}" --redo; fi
+          python make_video.py voice "$CLIP" --target "${{ inputs.target }}"  # reuses committed vo_raw.mp3 when present (edge-tts is unreliable from GH runners)
           python make_video.py check "$CLIP"
           test -f "bounce/clips/$CLIP/audio/vo.wav"
           test -f "bounce/clips/$CLIP/timings.json"
