@@ -67,16 +67,17 @@ jobs:
           PY
       - name: Make the voice and check staging
         env:
-          BLENDER: ${{ env.HOME }}/blender/blender
+          BLENDER: /home/runner/blender/blender
         run: |
           CLIP="${{ inputs.clip || 'laugh_falls_down' }}"
           mkdir -p "bounce/clips/$CLIP/audio"
+          "$BLENDER" --version
           python make_video.py voice "$CLIP" --target 12 --redo
           python make_video.py check "$CLIP"
           test -f "bounce/clips/$CLIP/audio/vo.wav"
       - name: Render the video
         env:
-          BLENDER: ${{ env.HOME }}/blender/blender
+          BLENDER: /home/runner/blender/blender
         run: |
           CLIP="${{ inputs.clip || 'laugh_falls_down' }}"
           MODE="${{ inputs.mode || 'final' }}"
