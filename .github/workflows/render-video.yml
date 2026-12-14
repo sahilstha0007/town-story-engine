@@ -1,0 +1,96 @@
+name: Render video
+on:
+  workflow_dispatch:
+    inputs:
+      clip:
+        description: "Clip name (folder in bounce/clips)"
+        required: true
+        default: "laugh_falls_down"
+      mode:
+        description: "preview (540x960) or final (1080x1920)"
+        required: true
+        default: "final"
+        type: choice
+        options:
+          - final
+          - preview
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/render-video.yml"
+      - "bounce/clips/laugh_falls_down/**"
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - name: Check out the repo
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install system tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libegl1 libgl1
+      - name: Install Python packages
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+      - name: Install Blender 4.2
+        run: |
+          set -e
+          mkdir -p "$HOME/blender"
+          if [ ! -x "$HOME/blender/blender" ]; then
+            curl -L --fail -o /tmp/blender.tar.xz "https://download.blender.org/release/Blender4.2/blender-4.2.3-linux-x64.tar.xz"
+            tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
+          fi
+          "$HOME/blender/blender" --version
+      - name: Make settings.json
+        run: |
+          if [ ! -f settings.json ]; then cp settings.example.json settings.json; fi
+          python - <<'PY'
+          import json
+          p="settings.json"
+          cfg=json.load(open(p,encoding="utf8"))
+          cfg["blender"]=""
+          cfg["render_jobs"]=2
+          cfg.setdefault("voice",{})
+          cfg["voice"]["provider"]="edge"
+          cfg["voice"]["edge_voice"]="en-US-AndrewNeural"
+          cfg["voice"]["speed"]=1.1
+          json.dump(cfg,open(p,"w",encoding="utf8"),indent=2)
+          print("settings.json:",cfg)
+          PY
+      - name: Make the voice and check staging
+        env:
+          BLENDER: ${{ env.HOME }}/blender/blender
+        run: |
+          CLIP="${{ inputs.clip || 'laugh_falls_down' }}"
+          mkdir -p "bounce/clips/$CLIP/audio"
+          python make_video.py voice "$CLIP" --target 12 --redo
+          python make_video.py check "$CLIP"
+          test -f "bounce/clips/$CLIP/audio/vo.wav"
+      - name: Render the video
+        env:
+          BLENDER: ${{ env.HOME }}/blender/blender
+        run: |
+          CLIP="${{ inputs.clip || 'laugh_falls_down' }}"
+          MODE="${{ inputs.mode || 'final' }}"
+          if [ "$MODE" = "preview" ]; then
+            python make_video.py preview "$CLIP"
+          else
+            python make_video.py final "$CLIP" --jobs 2
+          fi
+          test -s "bounce/clips/$CLIP/out.mp4"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height -of default=noprint_wrappers=1 "bounce/clips/$CLIP/out.mp4"
+      - name: Upload the video
+        uses: actions/upload-artifact@v4
+        with:
+          name: laugh_falls_down-video
+          path: bounce/clips/laugh_falls_down/out.mp4
+          if-no-files-found: error
+          retention-days: 30

@@ -1,0 +1,248 @@
+{
+  "cast": {
+    "jax": "jax",
+    "mia": "mia"
+  },
+  "beats": [
+    {
+      "text": "In this town, every laugh makes you fall down.",
+      "set": "park",
+      "place": {
+        "jax": [
+          -4,
+          0.5,
+          0
+        ],
+        "mia": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "jax",
+          "do": "face",
+          "face": "joy",
+          "at": 0
+        },
+        {
+          "who": "jax",
+          "do": "walk",
+          "to": [
+            0,
+            0.5
+          ],
+          "at": "w0"
+        },
+        {
+          "who": "jax",
+          "do": "fall",
+          "at": "w7"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "shock",
+          "at": "w7"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "Jax could not stop laughing at recess.",
+      "set": "park",
+      "place": {
+        "jax": [
+          0,
+          0.5,
+          90
+        ]
+      },
+      "do": [
+        {
+          "who": "jax",
+          "do": "get_up",
+          "at": 0
+        },
+        {
+          "who": "jax",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "Mia giggled and Jax fell down again.",
+      "set": "park",
+      "place": {
+        "jax": [
+          -2,
+          0.5,
+          0
+        ],
+        "mia": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "joy",
+          "at": "w0"
+        },
+        {
+          "who": "jax",
+          "do": "fall",
+          "at": "w5"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "shock",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "But nobody laughed when the bell rang.",
+      "set": "school_front",
+      "place": {
+        "jax": [
+          -2,
+          0.5,
+          0
+        ],
+        "mia": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "jax",
+          "do": "face",
+          "face": "neutral",
+          "at": "w0"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "neutral",
+          "at": "w0"
+        },
+        {
+          "who": "jax",
+          "do": "get_up",
+          "at": 0
+        }
+      ],
+      "life": [
+        2,
+        1
+      ],
+      "not_shown": {
+        "laughed": "the line says nobody laughed, so a neutral face is the correct picture"
+      }
+    },
+    {
+      "text": "Jax held his laugh until Mia fell instead.",
+      "set": "park",
+      "place": {
+        "jax": [
+          -2,
+          0.5,
+          0
+        ],
+        "mia": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "jax",
+          "do": "face",
+          "face": "neutral",
+          "at": "w0"
+        },
+        {
+          "who": "mia",
+          "do": "fall",
+          "at": "w7"
+        },
+        {
+          "who": "jax",
+          "do": "face",
+          "face": "joy",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "Then Jax laughed, and Mia fell down too.",
+      "set": "park",
+      "place": {
+        "jax": [
+          -2,
+          0.5,
+          0
+        ],
+        "mia": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "mia",
+          "do": "get_up",
+          "at": 0
+        },
+        {
+          "who": "jax",
+          "do": "face",
+          "face": "joy",
+          "at": "w0"
+        },
+        {
+          "who": "mia",
+          "do": "fall",
+          "at": "w7"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "dizzy",
+          "at": "w8"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    }
+  ]
+}
