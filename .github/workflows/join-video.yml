@@ -1,0 +1,75 @@
+name: Join video from old parts
+on:
+  workflow_dispatch:
+    inputs:
+      clip:
+        required: true
+        default: "elf_saved_christmas"
+      oldrun:
+        required: true
+        default: "49257267473"
+      newrun:
+        required: true
+        default: "49278381823"
+permissions:
+  contents: read
+jobs:
+  join:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: "pip" }
+      - name: Install tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          python3 -c "import urllib.request; print('py ok')"
+      - name: Make settings
+        run: |
+          cp -n settings.example.json settings.json || true
+          python -c "import json; c=json.load(open('settings.json')); c['render_jobs']=1; json.dump(c,open('settings.json','w'),indent=2)"
+      - name: Get old parts and voice
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          run_id: ${{ inputs.oldrun }}
+          name: part-${{ inputs.clip }}-
+          path: bounce/clips/${{ inputs.clip }}/segs
+      - name: Get voice files
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          run_id: ${{ inputs.oldrun }}
+          name: voice-${{ inputs.clip }}
+          path: bounce/clips/${{ inputs.clip }}
+      - name: Get new parts 7 and 12
+        uses: dawidd6/action-download-artifact@v6
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          run_id: ${{ inputs.newrun }}
+          name: part-${{ inputs.clip }}-7
+          path: bounce/clips/${{ inputs.clip }}/segs/7
+      - uses: dawidd6/action-download-artifact@v6
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          run_id: ${{ inputs.newrun }}
+          name: part-${{ inputs.clip }}-12
+          path: bounce/clips/${{ inputs.clip }}/segs/12
+      - name: List parts
+        run: |
+          find "bounce/clips/${{ inputs.clip }}/segs" -name frames -type d | sort
+          find "bounce/clips/${{ inputs.clip }}/segs" -name bake.json | sort
+      - name: Join
+        run: |
+          CLIP="bounce/clips/${{ inputs.clip }}"
+          python make_video.py post "${{ inputs.clip }}"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,avg_frame_rate,nb_frames -of default=noprint_wrappers=1 "$CLIP/out.mp4"
+          ffmpeg -loglevel info -i "$CLIP/out.mp4" -vf "blackdetect=d=0.1:pix_th=0.10" -f null - 2>&1 | grep "black_" || echo "no black spans"
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.clip }}-video-fixed
+          path: bounce/clips/${{ inputs.clip }}/out.mp4
+          if-no-files-found: error
+          retention-days: 30
