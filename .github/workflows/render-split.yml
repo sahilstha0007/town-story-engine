@@ -1,0 +1,172 @@
+name: Render split video
+on:
+  workflow_dispatch:
+    inputs:
+      clip:
+        required: true
+        default: "sneeze_teleports"
+permissions:
+  contents: read
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      nseg: ${{ steps.n.outputs.nseg }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1
+          pip install -r requirements.txt
+      - name: Install Blender
+        run: |
+          set -e
+          mkdir -p "$HOME/blender"
+          for i in 1 2 3 4 5; do curl -L --fail --retry 3 --retry-delay 5 -A "Mozilla/5.0" -o /tmp/b.tar.xz "https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz" && break || sleep 10; done
+          tar -xJf /tmp/b.tar.xz -C "$HOME/blender" --strip-components=1
+      - name: Make settings
+        run: |
+          cp -n settings.example.json settings.json || true
+          python -c "import json; c=json.load(open('settings.json')); c['render_jobs']=1; json.dump(c,open('settings.json','w'),indent=2)"
+      - name: Voice and check
+        env: { BLENDER: /home/runner/blender/blender }
+        run: |
+          CLIP="${{ inputs.clip }}"
+          mkdir -p "bounce/clips/$CLIP/audio"
+          python make_video.py voice "$CLIP" --target 12 --redo
+          python make_video.py check "$CLIP"
+          test -f "bounce/clips/$CLIP/audio/vo.wav"
+          test -f "bounce/clips/$CLIP/timings.json"
+      - name: Count parts
+        id: n
+        run: |
+          python - <<'PY'
+          import json
+          n=len(json.load(open("bounce/clips/${{ inputs.clip }}/plan.json"))["beats"])
+          open("/tmp/nseg","w").write(str(n))
+          print("nseg",n)
+          PY
+          echo "nseg=$(cat /tmp/nseg)" >> "$GITHUB_OUTPUT"
+      - name: Save voice files
+        uses: actions/upload-artifact@v4
+        with:
+          name: voice-${{ inputs.clip }}
+          path: |
+            bounce/clips/${{ inputs.clip }}/audio/vo.wav
+            bounce/clips/${{ inputs.clip }}/timings.json
+          if-no-files-found: error
+          retention-days: 7
+  render:
+    needs: voice
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        seg: [0, 1, 2, 3, 4, 5]
+    env:
+      CLIP: ${{ inputs.clip }}
+      SEG: ${{ matrix.seg }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1
+          pip install -r requirements.txt
+      - name: Install Blender
+        run: |
+          set -e
+          mkdir -p "$HOME/blender"
+          for i in 1 2 3 4 5; do curl -L --fail --retry 3 --retry-delay 5 -A "Mozilla/5.0" -o /tmp/b.tar.xz "https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz" && break || sleep 10; done
+          tar -xJf /tmp/b.tar.xz -C "$HOME/blender" --strip-components=1
+      - name: Make settings
+        run: |
+          cp -n settings.example.json settings.json || true
+          python -c "import json; c=json.load(open('settings.json')); c['render_jobs']=1; json.dump(c,open('settings.json','w'),indent=2)"
+      - name: Get voice files
+        uses: actions/download-artifact@v4
+        with:
+          name: voice-${{ inputs.clip }}
+          path: bounce/clips/${{ inputs.clip }}
+      - name: Render one part
+        env: { BLENDER: /home/runner/blender/blender }
+        run: |
+          ls -lh "bounce/clips/$CLIP/audio/vo.wav" "bounce/clips/$CLIP/timings.json"
+          SEG="$SEG" BLENDER=/home/runner/blender/blender python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res 1080x1920 --samples 24 --quality final --sheet-only --out "bounce/clips/$CLIP/segs/$SEG"
+          test -d "bounce/clips/$CLIP/segs/$SEG/frames" || { echo "no frames for seg $SEG"; find "bounce/clips/$CLIP" -maxdepth 4 -type d | head -40; exit 1; }
+          ls "bounce/clips/$CLIP/segs/$SEG/frames" | wc -l
+          test -f "bounce/clips/$CLIP/segs/$SEG/bake.json"
+      - name: Upload part frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: part-${{ inputs.clip }}-${{ matrix.seg }}
+          path: bounce/clips/${{ inputs.clip }}/segs/${{ matrix.seg }}/
+          if-no-files-found: error
+          retention-days: 7
+  join:
+    needs: render
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
+          pip install -r requirements.txt
+      - name: Make settings
+        run: |
+          cp -n settings.example.json settings.json || true
+          python -c "import json; c=json.load(open('settings.json')); c['render_jobs']=1; json.dump(c,open('settings.json','w'),indent=2)"
+      - name: Get voice files
+        uses: actions/download-artifact@v4
+        with:
+          name: voice-${{ inputs.clip }}
+          path: bounce/clips/${{ inputs.clip }}
+      - name: Get all parts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: part-${{ inputs.clip }}-*
+          path: bounce/clips/${{ inputs.clip }}/segs
+          merge-multiple: false
+      - name: Fix part folders and join
+        run: |
+          CLIP="${{ inputs.clip }}"
+          ls -R "bounce/clips/$CLIP/segs" | head -100
+          python - <<'PY'
+          import os, shutil, glob
+          clip="bounce/clips/${{ inputs.clip }}"
+          base=os.path.join(clip,"segs")
+          for d in sorted(glob.glob(base+"/*")):
+              print(d, os.listdir(d)[:5] if os.path.isdir(d) else "")
+              # download-artifact with merge-multiple false puts each artifact in its own folder named part-<clip>-<seg>
+              # we need segs/<seg>/frames and segs/<seg>/bake.json
+              name=os.path.basename(d)
+              if name.startswith("part-"):
+                  seg=name.rsplit("-",1)[-1]
+                  dst=os.path.join(base,seg)
+                  os.makedirs(dst,exist_ok=True)
+                  for item in os.listdir(d):
+                      src=os.path.join(d,item)
+                      dd=os.path.join(dst,item)
+                      if os.path.isdir(dd): shutil.rmtree(dd)
+                      elif os.path.exists(dd): os.remove(dd)
+                      shutil.move(src,dd)
+                  print("moved",name,"->",dst, os.listdir(dst))
+          PY
+          ls -R "bounce/clips/$CLIP/segs" | head -100
+          python make_video.py post "$CLIP"
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=codec_name,width,height,avg_frame_rate -of default=noprint_wrappers=1 "bounce/clips/$CLIP/out.mp4"
+      - name: Upload final video
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.clip }}-video
+          path: bounce/clips/${{ inputs.clip }}/out.mp4
+          if-no-files-found: error
+          retention-days: 30
