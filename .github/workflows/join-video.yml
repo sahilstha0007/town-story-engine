@@ -57,6 +57,22 @@ jobs:
           run_id: ${{ inputs.newrun }}
           name: part-${{ inputs.clip }}-12
           path: bounce/clips/${{ inputs.clip }}/segs/12
+      - name: Fix part folders
+        run: |
+          CLIP="bounce/clips/${{ inputs.clip }}"
+          find "$CLIP/segs" -maxdepth 1 -type d -name "part-${{ inputs.clip }}-*" | sort | while read d; do
+            seg=$(basename "$d" | rev | cut -d- -f1 | rev)
+            echo "move $d -> $CLIP/segs/$seg"
+            mkdir -p "$CLIP/segs/$seg"
+            cp -r "$d"/. "$CLIP/segs/$seg"/
+            rm -rf "$d"
+          done
+          # parts 7 and 12 from the new run may land flat in segs/7 and segs/12 - normalise if needed
+          for seg in 7 12; do
+            if [ -d "$CLIP/segs/$seg/frames" ]; then echo "seg $seg ok"; fi
+          done
+          find "$CLIP/segs" -name frames -type d | sort
+          find "$CLIP/segs" -name bake.json | sort
       - name: List parts
         run: |
           find "bounce/clips/${{ inputs.clip }}/segs" -name frames -type d | sort
