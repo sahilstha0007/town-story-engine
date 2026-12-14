@@ -459,6 +459,30 @@
       "life": [
         0,
         0
+      ],
+      "shots": [
+        {
+          "on": [
+            "pip",
+            "mia",
+            "holly"
+          ],
+          "at": 0,
+          "az": 0,
+          "size": "wide",
+          "height": "chest"
+        },
+        {
+          "on": [
+            "pip",
+            "mia",
+            "holly"
+          ],
+          "at": "w6",
+          "az": 0,
+          "size": "wide",
+          "height": "chest"
+        }
       ]
     },
     {
@@ -733,22 +757,22 @@
       "set": "snow_cabin",
       "place": {
         "mia": [
-          2.6,
-          -2.8,
+          1.5,
+          -3.5,
           0
         ],
         "gary": [
-          5,
+          4.5,
           -4,
           0
         ],
         "holly": [
-          -2,
+          -4,
           0.5,
           0
         ],
         "pip": [
-          -6,
+          -8,
           0.5,
           0
         ]
@@ -776,6 +800,40 @@
       "life": [
         0,
         0
+      ],
+      "shots": [
+        {
+          "on": [
+            "mia",
+            "gary",
+            "holly",
+            "pip"
+          ],
+          "at": 0,
+          "az": 0,
+          "size": "wide",
+          "height": "chest"
+        },
+        {
+          "on": [
+            "mia",
+            "gary"
+          ],
+          "at": "w4",
+          "az": 0,
+          "size": "medium",
+          "height": "chest"
+        },
+        {
+          "on": [
+            "holly",
+            "pip"
+          ],
+          "at": "w6",
+          "az": 0,
+          "size": "medium",
+          "height": "chest"
+        }
       ]
     },
     {
