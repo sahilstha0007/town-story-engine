@@ -1,0 +1,1348 @@
+{
+  "cast": {
+    "hero": "red",
+    "kevin": "ben",
+    "linda": "mia",
+    "grandma": "grandma"
+  },
+  "beats": [
+    {
+      "text": "In this town, everybody quits the game the first time they fall... except me. Huss, huss, huss.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "hero": [
+          -8,
+          0.5,
+          -90
+        ],
+        "kevin": [
+          6,
+          -3,
+          0
+        ],
+        "linda": [
+          12,
+          -3,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "run",
+          "to": [
+            0,
+            0.5
+          ],
+          "at": 0
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "angry",
+          "at": "w4"
+        },
+        {
+          "who": "kevin",
+          "do": "fall",
+          "at": "w11"
+        },
+        {
+          "who": "linda",
+          "do": "fall",
+          "at": "w11"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "joy",
+          "at": "w13"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w14"
+        }
+      ],
+      "sfx": [
+        [
+          "boing",
+          "w11",
+          0.5
+        ]
+      ],
+      "life": [
+        3,
+        2
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": 20,
+          "at": 0,
+          "follow": true
+        },
+        {
+          "on": [
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w9"
+        },
+        {
+          "on": [
+            "kevin",
+            "linda"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": -10,
+          "at": "w13"
+        }
+      ]
+    },
+    {
+      "text": "You see, one fall and they quit. Two falls and they blame the lag. Three falls and they throw their phone on the floor.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "kevin": [
+          -6,
+          0.5,
+          0
+        ],
+        "linda": [
+          0,
+          2.5,
+          0
+        ],
+        "hero": [
+          6,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "fall",
+          "at": "w3"
+        },
+        {
+          "who": "linda",
+          "do": "fall",
+          "at": "w8"
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "angry",
+          "at": "w11"
+        },
+        {
+          "who": "kevin",
+          "do": "get_up",
+          "at": "w12"
+        },
+        {
+          "who": "kevin",
+          "do": "hold",
+          "item": "phone",
+          "at": "w18"
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "angry",
+          "at": "w18"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w20"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "smug",
+          "at": "w21"
+        }
+      ],
+      "sfx": [
+        [
+          "boing",
+          "w3",
+          0.5
+        ],
+        [
+          "boing",
+          "w8",
+          0.5
+        ]
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "My best friend Kevin quits before the first checkpoint.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "hero": [
+          -4,
+          0.5,
+          0
+        ],
+        "kevin": [
+          2,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "angry",
+          "at": 0
+        },
+        {
+          "who": "kevin",
+          "do": "fall",
+          "at": "w4"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "worried",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "My neighbor Linda says the obby is impossible.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "hero": [
+          -5,
+          0.5,
+          0
+        ],
+        "linda": [
+          1,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "linda",
+          "do": "pose",
+          "pose": "shrug",
+          "at": "w5"
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "angry",
+          "at": "w7"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "worried",
+          "at": "w7"
+        }
+      ],
+      "life": [
+        1,
+        1
+      ]
+    },
+    {
+      "text": "My grandma only came to watch.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "hero": [
+          -5,
+          0.5,
+          0
+        ],
+        "grandma": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "grandma",
+          "do": "face",
+          "face": "happy",
+          "at": 0
+        },
+        {
+          "who": "grandma",
+          "do": "sit",
+          "on": "floor",
+          "at": "w3"
+        },
+        {
+          "who": "hero",
+          "do": "wave",
+          "at": "w4"
+        }
+      ],
+      "life": [
+        1,
+        1
+      ],
+      "shots": [
+        {
+          "on": [
+            "grandma",
+            "hero"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "grandma",
+          "size": "medium",
+          "height": "chest",
+          "az": -15,
+          "at": "w3"
+        }
+      ]
+    },
+    {
+      "text": "But not me. Huss, huss, huss. Day by day, night by night.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "hero": [
+          -7,
+          0.5,
+          -90
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "run",
+          "to": [
+            5,
+            0.5
+          ],
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "joy",
+          "at": "w3"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w3"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w4"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "I run the same playground again and again: one hundred times, two hundred times, five hundred times. Huss, huss, huss.",
+      "set": "playground",
+      "place": {
+        "hero": [
+          -8,
+          0,
+          -90
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "run",
+          "to": [
+            8,
+            0
+          ],
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w8"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w11"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w14"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w17"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "joy",
+          "at": "w17"
+        }
+      ],
+      "sfx": [
+        [
+          "sparkle",
+          "w17",
+          0.4
+        ]
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 15,
+          "at": 0,
+          "follow": true
+        },
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": -20,
+          "at": "w8",
+          "follow": true
+        },
+        {
+          "on": "hero",
+          "size": "close",
+          "height": "chest",
+          "az": 10,
+          "at": "w14",
+          "follow": true
+        }
+      ]
+    },
+    {
+      "text": "Then came the biggest race of the year: the Summer Playground Championship.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "hero": [
+          -6,
+          2,
+          0
+        ],
+        "kevin": [
+          -2,
+          2,
+          0
+        ],
+        "linda": [
+          2,
+          2,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "finish_ribbon",
+          "name": "finish_ribbon",
+          "pos": [
+            8,
+            1,
+            0
+          ],
+          "yaw": 90
+        }
+      ],
+      "do": [
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "happy",
+          "at": 0
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "happy",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "pose",
+          "pose": "both_arms_up",
+          "at": "w9"
+        }
+      ],
+      "life": [
+        0,
+        2
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "hero",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w6"
+        }
+      ]
+    },
+    {
+      "text": "Everybody showed up to watch, and everybody laughed when I walked to the start line.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "hero": [
+          -7,
+          0.5,
+          -90
+        ],
+        "kevin": [
+          3,
+          -2,
+          0
+        ],
+        "linda": [
+          9,
+          -2,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "joy",
+          "at": "w7"
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "joy",
+          "at": "w7"
+        },
+        {
+          "who": "hero",
+          "do": "walk",
+          "to": [
+            -2,
+            0.5
+          ],
+          "at": "w9"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "worried",
+          "at": "w10"
+        }
+      ],
+      "life": [
+        0,
+        3
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 10,
+          "at": 0,
+          "follow": true
+        },
+        {
+          "on": [
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w7"
+        }
+      ]
+    },
+    {
+      "text": "Then the race started. I jumped every obstacle and I did not fall. First place, all by myself!",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "hero": [
+          -7,
+          5,
+          -90
+        ],
+        "kevin": [
+          -7,
+          1,
+          -90
+        ],
+        "linda": [
+          -7,
+          -3,
+          -90
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "run",
+          "to": [
+            7,
+            5
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "kevin",
+          "do": "run",
+          "to": [
+            4,
+            1
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "linda",
+          "do": "run",
+          "to": [
+            5,
+            -3
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w5"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "joy",
+          "at": "w13"
+        },
+        {
+          "who": "hero",
+          "do": "pose",
+          "pose": "both_arms_up",
+          "at": "w14"
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "shock",
+          "at": "w13"
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "shock",
+          "at": "w13"
+        }
+      ],
+      "not_shown": {
+        "fall": "he does not fall - falling is what the quitters do"
+      },
+      "sfx": [
+        [
+          "sparkle",
+          "w13",
+          0.5
+        ]
+      ],
+      "life": [
+        3,
+        2
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": 20,
+          "at": 0,
+          "follow": true
+        },
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": -15,
+          "at": "w6",
+          "follow": true
+        },
+        {
+          "on": [
+            "hero",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -30,
+          "at": "w12",
+          "follow": true
+        }
+      ]
+    },
+    {
+      "text": "The music stopped, and the whole crowd went silent.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "hero": [
+          2,
+          0.5,
+          0
+        ],
+        "kevin": [
+          -4,
+          2,
+          0
+        ],
+        "linda": [
+          6,
+          2,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "neutral",
+          "at": 0
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "neutral",
+          "at": 0
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "neutral",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "shock",
+          "at": "w2"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "followers": [
+        {
+          "leader": "hero",
+          "n": 6,
+          "cols": 3,
+          "gap": 4.0,
+          "back": 4.0,
+          "row": 4.0,
+          "gait": "walk"
+        }
+      ]
+    },
+    {
+      "text": "Kevin asked, when did you get so good?",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "kevin": [
+          -3,
+          0.5,
+          45
+        ],
+        "hero": [
+          3,
+          0.5,
+          -45
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "point",
+          "xy": [
+            3,
+            0.5
+          ],
+          "at": "w4"
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "shock",
+          "at": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "neutral",
+          "at": 0
+        }
+      ],
+      "life": [
+        1,
+        1
+      ],
+      "shots": [
+        {
+          "on": "kevin",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w4"
+        }
+      ]
+    },
+    {
+      "text": "I told him the truth: while you were quitting.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "kevin": [
+          -3,
+          0.5,
+          45
+        ],
+        "hero": [
+          3,
+          0.5,
+          -45
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "point",
+          "xy": [
+            -3,
+            0.5
+          ],
+          "at": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "smug",
+          "at": "w8"
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "shock",
+          "at": "w8"
+        }
+      ],
+      "life": [
+        1,
+        1
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "kevin",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w6"
+        }
+      ]
+    },
+    {
+      "text": "The next night, I walked through the playground, and something was wrong.",
+      "set": "playground",
+      "place": {
+        "hero": [
+          -7,
+          0.5,
+          -90
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "walk",
+          "to": [
+            4,
+            0.5
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "worried",
+          "at": "w10"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 15,
+          "at": 0,
+          "follow": true
+        },
+        {
+          "on": "hero",
+          "size": "wide",
+          "height": "chest",
+          "az": -15,
+          "at": "w7",
+          "follow": true
+        }
+      ]
+    },
+    {
+      "text": "Then I heard it from every window. Huss, huss, huss.",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "hero": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "look",
+          "turn": 35,
+          "at": "w5"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "shock",
+          "at": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w7"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w8"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w9"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Kevin was running the playground. Linda was running the playground.",
+      "set": "playground",
+      "place": {
+        "kevin": [
+          -7,
+          -1.5,
+          -90
+        ],
+        "linda": [
+          -7,
+          2,
+          -90
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "run",
+          "to": [
+            7,
+            -1.5
+          ],
+          "at": "w2"
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "happy",
+          "at": "w2"
+        },
+        {
+          "who": "linda",
+          "do": "run",
+          "to": [
+            7,
+            2
+          ],
+          "at": "w6"
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "happy",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": "kevin",
+          "size": "medium",
+          "height": "chest",
+          "az": 10,
+          "at": 0,
+          "follow": true
+        },
+        {
+          "on": "linda",
+          "size": "medium",
+          "height": "chest",
+          "az": 10,
+          "at": "w6",
+          "follow": true
+        }
+      ]
+    },
+    {
+      "text": "My grandma was doing push-ups between checkpoints.",
+      "set": "playground",
+      "place": {
+        "grandma": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "grandma",
+          "do": "lie",
+          "x": 0,
+          "y": 0.5,
+          "at": "w3"
+        },
+        {
+          "who": "grandma",
+          "do": "loop",
+          "kind": "scrub",
+          "at": "w4",
+          "until": "w6"
+        },
+        {
+          "who": "grandma",
+          "do": "face",
+          "face": "angry",
+          "at": "w4"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Nobody quits anymore, so now I am the only one free on a Friday night.",
+      "set": "playground",
+      "place": {
+        "hero": [
+          -6,
+          5,
+          -90
+        ],
+        "kevin": [
+          -6,
+          1,
+          -90
+        ],
+        "linda": [
+          -6,
+          -3,
+          -90
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "run",
+          "to": [
+            6,
+            1
+          ],
+          "at": 0
+        },
+        {
+          "who": "linda",
+          "do": "run",
+          "to": [
+            6,
+            -3
+          ],
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "walk",
+          "to": [
+            0,
+            0.5
+          ],
+          "at": "w8"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "happy",
+          "at": "w10"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "So I went to bed early.",
+      "set": "bedroom",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "sleep",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "sleep",
+          "x": 0,
+          "y": 0,
+          "z": 0.3,
+          "at": "w4"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "My dog beat my old record.",
+      "set": "park",
+      "place": {
+        "hero": [
+          5,
+          2.5,
+          0
+        ]
+      },
+      "turkeys": [
+        {
+          "id": "dog1",
+          "style": "dog",
+          "at": [
+            -8,
+            0.5,
+            90
+          ],
+          "walk": [
+            [
+              "w1",
+              7,
+              0.5
+            ]
+          ],
+          "speed": 7,
+          "scale": 1.0
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "point",
+          "xy": [
+            -2,
+            0.5
+          ],
+          "at": "w1"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "shock",
+          "at": "w3"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "joy",
+          "at": "w5"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "Huss, huss, huss.",
+      "set": "park",
+      "place": {
+        "hero": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "joy",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w0"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w1"
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w2"
+        },
+        {
+          "who": "hero",
+          "do": "pose",
+          "pose": "both_arms_up",
+          "at": "w1"
+        }
+      ],
+      "sfx": [
+        [
+          "sparkle",
+          "w0",
+          0.5
+        ]
+      ],
+      "life": [
+        2,
+        2
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 10,
+          "at": 0
+        }
+      ]
+    }
+  ]
+}
