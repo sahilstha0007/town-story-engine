@@ -1,0 +1,890 @@
+{
+  "cast": {
+    "hero": "red",
+    "mom": "mom"
+  },
+  "beats": [
+    {
+      "text": "In this town, nobody plays just one more game.",
+      "set": "bedroom",
+      "place": {
+        "hero": [
+          -5,
+          0,
+          -90
+        ]
+      },
+      "props": [
+        {
+          "prop": "console",
+          "name": "console",
+          "pos": [
+            3.5,
+            2.5,
+            0
+          ],
+          "yaw": -20
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "run",
+          "to": [
+            0,
+            0
+          ],
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "controller",
+          "at": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "happy",
+          "at": "w7"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "At eight, I finished my homework and said, one more game.",
+      "set": "bedroom",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "console",
+          "name": "console",
+          "pos": [
+            3.5,
+            2.5,
+            0
+          ],
+          "yaw": -20
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "homework",
+          "at": 0,
+          "until": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "stand",
+          "at": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "controller",
+          "at": "w6"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "happy",
+          "at": "w7"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "hero",
+          "size": "close",
+          "height": "chest",
+          "az": -15,
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "At nine, I said it again.",
+      "set": "bedroom",
+      "look": "night",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "console",
+          "name": "console",
+          "pos": [
+            3.5,
+            2.5,
+            0
+          ],
+          "yaw": -20
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "controller",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "point",
+          "xy": [
+            3.5,
+            2.5
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "joy",
+          "at": "w5"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "At ten, I said it again.",
+      "set": "bedroom",
+      "look": "night",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "console",
+          "name": "console",
+          "pos": [
+            3.5,
+            2.5,
+            0
+          ],
+          "yaw": -20
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "controller",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "smug",
+          "at": "w5"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "At eleven, my eyes were burning, but still one more game.",
+      "set": "bedroom",
+      "look": "night",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "console",
+          "name": "console",
+          "pos": [
+            3.5,
+            2.5,
+            0
+          ],
+          "yaw": -20
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "controller",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "look",
+          "turn": 0,
+          "nod": 18,
+          "at": "w3"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "sleep",
+          "at": "w4"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "hero",
+          "size": "close",
+          "height": "chest",
+          "az": 15,
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "At midnight, Mom knocked on the door and said, bed now.",
+      "set": "bedroom",
+      "look": "night",
+      "place": {
+        "hero": [
+          -1,
+          0,
+          0
+        ],
+        "mom": [
+          5,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "console",
+          "name": "console",
+          "pos": [
+            3.5,
+            2.5,
+            0
+          ],
+          "yaw": -20
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "controller",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "shock",
+          "at": "w2"
+        },
+        {
+          "who": "mom",
+          "do": "face",
+          "face": "angry",
+          "at": "w8"
+        },
+        {
+          "who": "mom",
+          "do": "point",
+          "xy": [
+            -1,
+            0
+          ],
+          "at": "w8"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "hero",
+            "mom"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "I looked at my controller and said, one more game.",
+      "set": "bedroom",
+      "look": "night",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "controller",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "look",
+          "turn": 0,
+          "nod": 15,
+          "at": "w2"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "smug",
+          "at": "w8"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "At one in the morning, I was losing badly.",
+      "set": "bedroom",
+      "look": "night",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "console",
+          "name": "console",
+          "pos": [
+            3.5,
+            2.5,
+            0
+          ],
+          "yaw": -20
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "controller",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "pose",
+          "pose": "facepalm",
+          "at": "w7"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "angry",
+          "at": "w7"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "At two, I was winning badly.",
+      "set": "bedroom",
+      "look": "night",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "console",
+          "name": "console",
+          "pos": [
+            3.5,
+            2.5,
+            0
+          ],
+          "yaw": -20
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "controller",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "joy",
+          "at": "w4"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "At three, I said it again.",
+      "set": "bedroom",
+      "look": "night",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "console",
+          "name": "console",
+          "pos": [
+            3.5,
+            2.5,
+            0
+          ],
+          "yaw": -20
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "controller",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "smug",
+          "at": "w5"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "At sunrise, I was still on the final level.",
+      "set": "bedroom",
+      "look": "day",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "console",
+          "name": "console",
+          "pos": [
+            3.5,
+            2.5,
+            0
+          ],
+          "yaw": -20
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "controller",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "pose",
+          "pose": {
+            "torso.pitch": 25,
+            "head.nod": 20
+          },
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "sleep",
+          "at": 0
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Then I finally won.",
+      "set": "bedroom",
+      "look": "day",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "hero",
+          "do": "stand",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "jump",
+          "at": "w2"
+        },
+        {
+          "who": "hero",
+          "do": "pose",
+          "pose": "both_arms_up",
+          "at": "w2"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        }
+      ],
+      "sfx": [
+        [
+          "sparkle",
+          "w2",
+          0.5
+        ]
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "The screen flashed, play again?",
+      "set": "bedroom",
+      "look": "day",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "console",
+          "name": "console",
+          "pos": [
+            3.5,
+            2.5,
+            0
+          ],
+          "yaw": -20
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "point",
+          "xy": [
+            3.5,
+            2.5
+          ],
+          "at": "w2"
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "shock",
+          "at": "w2"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "hero",
+            "prop:console"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "sfx": [
+        [
+          "sparkle",
+          "w2",
+          0.5
+        ]
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "So obviously, I played one more game.",
+      "set": "bedroom",
+      "look": "day",
+      "place": {
+        "hero": [
+          0,
+          0,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "console",
+          "name": "console",
+          "pos": [
+            3.5,
+            2.5,
+            0
+          ],
+          "yaw": -20
+        }
+      ],
+      "do": [
+        {
+          "who": "hero",
+          "do": "sit",
+          "on": "floor",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "hold",
+          "item": "controller",
+          "at": 0
+        },
+        {
+          "who": "hero",
+          "do": "face",
+          "face": "smug",
+          "at": "w2"
+        },
+        {
+          "who": "hero",
+          "do": "hop",
+          "at": "w5"
+        }
+      ],
+      "shots": [
+        {
+          "on": "hero",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    }
+  ]
+}
