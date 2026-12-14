@@ -865,8 +865,11 @@ def build_beat(plan, i):
                 def _res(n):                          # "prop:<name>" frames a prop (pos + size) like an actor
                     if isinstance(n, str) and n.startswith("prop:"):
                         pn = n[5:].lower()
+                        for pr in S.props:      # exact staged name first (e.g. "present" vs the "presents" pile)
+                            if pn == (pr.get("name") or "").lower():
+                                return dict(pos=pr["pos"], size=pr["size"], yaw=pr.get("yaw", 0))
                         for pr in S.props:
-                            if pn in ((pr.get("name") or "").lower(), (pr.get("prop") or "").lower()):
+                            if pn == (pr.get("prop") or "").lower():
                                 return dict(pos=pr["pos"], size=pr["size"], yaw=pr.get("yaw", 0))
                         raise ValueError("beat %d: shot on unknown prop %r" % (i, n))
                     return actors[n]

@@ -596,6 +596,14 @@ def pizza_box_open(k):
         k.box((0.12, 0.12, 0.06), (x, y, 0.35), "#b45309", rough=0.9, bevel=0.0)
 
 
+def present(k):
+    k.box((1.3, 1.3, 1.3), (0, 0, 0.65), "#e0242c", bevel=0.06)
+    k.box((0.32, 1.36, 0.1), (0, 0, 1.32), "#ffffff", bevel=0.01)
+    k.box((1.36, 0.32, 0.1), (0, 0, 1.32), "#ffffff", bevel=0.01)
+    k.box((0.3, 0.16, 0.22), (-0.22, 0, 1.42), "#ffd23f", rot=(0, 0, 25), bevel=0.03)
+    k.box((0.3, 0.16, 0.22), (0.22, 0, 1.42), "#ffd23f", rot=(0, 0, -25), bevel=0.03)
+
+
 def finish_ribbon(k):
     """Two posts with a finish banner on top and a ribbon across (race finish line)."""
     for x in (-4.0, 4.0):
@@ -610,7 +618,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
-    "rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
+    "present rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
 
 

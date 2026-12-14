@@ -203,7 +203,9 @@
     "set:bedroom",
     "set:maze_deadend",
     "set:maze_exit",
-    "prop:door_leaf"
+    "prop:door_leaf",
+    "set:snow_cabin",
+    "set:snow_house"
    ]
   },
   {
@@ -423,7 +425,8 @@
    "need": [
     "set:driveway",
     "set:bedroom",
-    "set:dining_room"
+    "set:dining_room",
+    "set:snow_house"
    ]
   },
   {
@@ -994,6 +997,31 @@
     "verb:rock_race",
     "verb:run",
     "prop:finish_ribbon"
+   ]
+  },
+  {
+   "words": [
+    "presents",
+    "present",
+    "gift",
+    "gifts"
+   ],
+   "need": [
+    "prop:presents",
+    "prop:present",
+    "prop:gift",
+    "held:present"
+   ]
+  },
+  {
+   "words": [
+    "snow",
+    "snowy"
+   ],
+   "need": [
+    "set:north_pole",
+    "set:snow_cabin",
+    "set:snow_house"
    ]
   }
  ]

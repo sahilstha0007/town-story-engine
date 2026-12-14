@@ -1,0 +1,1090 @@
+{
+  "cast": {
+    "santa": "santa",
+    "holly": "holly",
+    "pip": "pip",
+    "mia": "mia",
+    "gary": "gary"
+  },
+  "beats": [
+    {
+      "text": "It was Christmas Eve, and snow covered Santa's workshop.",
+      "set": "north_pole",
+      "place": {
+        "santa": [
+          -4,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "santa",
+          "do": "walk",
+          "to": [
+            0,
+            0.5
+          ],
+          "at": 0
+        },
+        {
+          "who": "santa",
+          "do": "wave",
+          "at": "w4"
+        },
+        {
+          "who": "santa",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Santa looked at the empty shelves and gasped in shock.",
+      "set": "north_pole",
+      "place": {
+        "santa": [
+          -2,
+          0.5,
+          0
+        ],
+        "holly": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "santa",
+          "do": "shock",
+          "at": "w3"
+        },
+        {
+          "who": "santa",
+          "do": "face",
+          "face": "shock",
+          "at": "w6"
+        },
+        {
+          "who": "holly",
+          "do": "face",
+          "face": "shock",
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Holly ran to Santa waving her arms, the presents were gone.",
+      "set": "north_pole",
+      "place": {
+        "holly": [
+          -6,
+          0.5,
+          0
+        ],
+        "santa": [
+          1,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "holly",
+          "do": "run",
+          "to": [
+            -2.2,
+            0.5
+          ],
+          "at": "w0"
+        },
+        {
+          "who": "holly",
+          "do": "wave",
+          "at": "w4"
+        },
+        {
+          "who": "santa",
+          "do": "face",
+          "face": "shock",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "present",
+          "name": "presents",
+          "pos": [
+            4.0,
+            0.5,
+            0
+          ],
+          "yaw": 10,
+          "scale": 1.2
+        },
+        {
+          "prop": "present",
+          "name": "present",
+          "pos": [
+            6.2,
+            0.5,
+            0
+          ],
+          "yaw": -15,
+          "scale": 1.1
+        },
+        {
+          "prop": "present",
+          "name": "gift",
+          "pos": [
+            5.1,
+            0.5,
+            1.7
+          ],
+          "yaw": 20,
+          "scale": 0.8
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "holly",
+            "santa"
+          ],
+          "at": 0,
+          "az": 0,
+          "size": "wide",
+          "height": "chest"
+        },
+        {
+          "on": "prop:presents",
+          "at": "w7",
+          "az": 0,
+          "size": "medium",
+          "height": "chest"
+        },
+        {
+          "on": [
+            "holly",
+            "santa"
+          ],
+          "at": "w9",
+          "az": 0,
+          "size": "medium",
+          "height": "chest"
+        },
+        {
+          "on": "prop:present",
+          "at": "w8",
+          "az": 0,
+          "size": "medium",
+          "height": "chest"
+        }
+      ]
+    },
+    {
+      "text": "Pip and Mia decorated a big tree outside their house.",
+      "set": "snow_house",
+      "place": {
+        "pip": [
+          -3,
+          0.5,
+          0
+        ],
+        "mia": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "pip",
+          "do": "point",
+          "xy": [
+            -12,
+            -8
+          ],
+          "at": "w4"
+        },
+        {
+          "who": "mia",
+          "do": "wave",
+          "at": "w3"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "joy",
+          "at": "w5"
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "joy",
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "A loud crash rang out, and Pip and Mia ran to the door.",
+      "set": "snow_house",
+      "place": {
+        "pip": [
+          -4,
+          0.5,
+          0
+        ],
+        "mia": [
+          4,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "pip",
+          "do": "shock",
+          "at": "w2"
+        },
+        {
+          "who": "mia",
+          "do": "shock",
+          "at": "w2"
+        },
+        {
+          "who": "pip",
+          "do": "run",
+          "to": [
+            -1,
+            -5
+          ],
+          "at": "w7"
+        },
+        {
+          "who": "mia",
+          "do": "run",
+          "to": [
+            3,
+            -5
+          ],
+          "at": "w7"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "sfx": [
+        [
+          "thud",
+          "w2",
+          0.9
+        ]
+      ]
+    },
+    {
+      "text": "Holly stood in the snow, covered from head to toe.",
+      "set": "snow_house",
+      "place": {
+        "holly": [
+          0,
+          0.5,
+          0
+        ],
+        "pip": [
+          -4,
+          0.5,
+          0
+        ],
+        "mia": [
+          4,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "shock",
+          "at": "w1"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "shock",
+          "at": "w1"
+        },
+        {
+          "who": "holly",
+          "do": "wave",
+          "at": "w4"
+        },
+        {
+          "who": "holly",
+          "do": "face",
+          "face": "joy",
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "She pointed to strange footprints in the snow behind her.",
+      "set": "snow_house",
+      "place": {
+        "holly": [
+          0,
+          0.5,
+          0
+        ],
+        "pip": [
+          -4,
+          0.5,
+          0
+        ],
+        "mia": [
+          4,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "holly",
+          "do": "point",
+          "xy": [
+            2.5,
+            -6
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "holly",
+          "do": "face",
+          "face": "shock",
+          "at": "w2"
+        },
+        {
+          "who": "pip",
+          "do": "point",
+          "xy": [
+            2.5,
+            -6
+          ],
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "The three kids ran hopping over the snow following the footprints.",
+      "set": "snow_cabin",
+      "place": {
+        "pip": [
+          -10,
+          3,
+          0
+        ],
+        "mia": [
+          -7,
+          -1,
+          0
+        ],
+        "holly": [
+          -4,
+          2,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "pip",
+          "do": "run",
+          "to": [
+            -6,
+            2
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "mia",
+          "do": "run",
+          "to": [
+            -3,
+            -2
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "holly",
+          "do": "run",
+          "to": [
+            0,
+            1
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "holly",
+          "do": "hop",
+          "at": "w8"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Mia opened the old cabin door very slowly.",
+      "set": "snow_cabin",
+      "place": {
+        "mia": [
+          -4,
+          -5,
+          0
+        ],
+        "pip": [
+          -7.5,
+          0.5,
+          0
+        ],
+        "holly": [
+          4,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "mia",
+          "do": "point",
+          "xy": [
+            -4,
+            -10
+          ],
+          "at": "w2"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "shock",
+          "at": "w5"
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "shock",
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "not_shown": {
+        "door": "the cabin door is built into the snow_cabin set front wall; Mia points at it as she opens it"
+      }
+    },
+    {
+      "text": "Inside, a huge pile of presents stood beside Gary!",
+      "set": "snow_cabin",
+      "place": {
+        "gary": [
+          5,
+          -4,
+          0
+        ],
+        "mia": [
+          -3.5,
+          0.5,
+          0
+        ],
+        "pip": [
+          -7,
+          0.5,
+          0
+        ],
+        "holly": [
+          1.5,
+          1,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "gary",
+          "do": "sit",
+          "on": "floor",
+          "at": "w4",
+          "face": "sad"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "shock",
+          "at": "w3"
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "shock",
+          "at": "w3"
+        },
+        {
+          "who": "holly",
+          "do": "wave",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "present",
+          "name": "presents",
+          "pos": [
+            6.8,
+            -4.2,
+            0
+          ],
+          "yaw": 10,
+          "scale": 1.2
+        },
+        {
+          "prop": "present",
+          "name": "present",
+          "pos": [
+            4.6,
+            -6.8,
+            0
+          ],
+          "yaw": -15,
+          "scale": 1.1
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "mia",
+            "pip",
+            "holly"
+          ],
+          "at": 0,
+          "az": 0,
+          "size": "wide",
+          "height": "chest"
+        },
+        {
+          "on": "prop:presents",
+          "at": "w3",
+          "az": 0,
+          "size": "medium",
+          "height": "chest"
+        },
+        {
+          "on": "prop:present",
+          "at": "w5",
+          "az": 0,
+          "size": "medium",
+          "height": "chest"
+        },
+        {
+          "on": [
+            "gary",
+            "mia"
+          ],
+          "at": "w7",
+          "az": 0,
+          "size": "medium",
+          "height": "chest"
+        }
+      ]
+    },
+    {
+      "text": "Pip pointed at Gary and shouted in shock.",
+      "set": "snow_cabin",
+      "place": {
+        "pip": [
+          -3.5,
+          0.5,
+          0
+        ],
+        "gary": [
+          5,
+          -4,
+          0
+        ],
+        "mia": [
+          -7,
+          0.5,
+          0
+        ],
+        "holly": [
+          8,
+          1,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "pip",
+          "do": "point",
+          "xy": [
+            5,
+            -4
+          ],
+          "at": "w2"
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "shock",
+          "at": "w4"
+        },
+        {
+          "who": "gary",
+          "do": "face",
+          "face": "sad",
+          "at": "w3"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Gary looked down sad, I only wanted a friend.",
+      "set": "snow_cabin",
+      "place": {
+        "gary": [
+          5,
+          -4,
+          0
+        ],
+        "holly": [
+          -1,
+          0.5,
+          0
+        ],
+        "mia": [
+          -5,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "gary",
+          "do": "pose",
+          "pose": "hands_on_face",
+          "at": "w3",
+          "face": "sad"
+        },
+        {
+          "who": "gary",
+          "do": "face",
+          "face": "cry",
+          "at": "w5"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "sad",
+          "at": "w4"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Mia hugged Gary and Holly waved happily.",
+      "set": "snow_cabin",
+      "place": {
+        "mia": [
+          2.6,
+          -2.8,
+          0
+        ],
+        "gary": [
+          5,
+          -4,
+          0
+        ],
+        "holly": [
+          -2,
+          0.5,
+          0
+        ],
+        "pip": [
+          -6,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "mia",
+          "do": "hug",
+          "to": "gary",
+          "at": "w5",
+          "face": "joy"
+        },
+        {
+          "who": "holly",
+          "do": "wave",
+          "at": "w5"
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "joy",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "The kids carried the presents back to Santa laughing.",
+      "set": "north_pole",
+      "place": {
+        "pip": [
+          -7,
+          0.5,
+          0
+        ],
+        "mia": [
+          -3.5,
+          0.5,
+          0
+        ],
+        "holly": [
+          0,
+          0.5,
+          0
+        ],
+        "santa": [
+          4,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "joy",
+          "at": "w3"
+        },
+        {
+          "who": "holly",
+          "do": "wave",
+          "at": "w4"
+        },
+        {
+          "who": "santa",
+          "do": "wave",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "present",
+          "name": "presents",
+          "pos": [
+            -4,
+            1.6,
+            0
+          ],
+          "yaw": 10,
+          "scale": 1.2
+        },
+        {
+          "prop": "present",
+          "name": "present",
+          "pos": [
+            -2,
+            2.6,
+            0
+          ],
+          "yaw": -10,
+          "scale": 1.1
+        },
+        {
+          "prop": "present",
+          "name": "gift",
+          "pos": [
+            2,
+            1.6,
+            0
+          ],
+          "yaw": 15,
+          "scale": 1.0
+        }
+      ],
+      "not_shown": {
+        "carried": "no carry walk exists; the kids stand with the present boxes beside them and laugh, then the next beat is at Santa's workshop"
+      },
+      "shots": [
+        {
+          "on": [
+            "pip",
+            "mia",
+            "holly",
+            "santa"
+          ],
+          "at": 0,
+          "az": 0,
+          "size": "wide",
+          "height": "chest"
+        },
+        {
+          "on": "prop:present",
+          "at": "w5",
+          "az": 0,
+          "size": "medium",
+          "height": "chest"
+        },
+        {
+          "on": "prop:presents",
+          "at": "w7",
+          "az": 0,
+          "size": "medium",
+          "height": "chest"
+        }
+      ]
+    },
+    {
+      "text": "Santa gave Gary a special present with a wave.",
+      "set": "north_pole",
+      "place": {
+        "santa": [
+          -1,
+          0.5,
+          0
+        ],
+        "gary": [
+          2.5,
+          1.5,
+          0
+        ],
+        "holly": [
+          6.5,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "santa",
+          "do": "give",
+          "to": "gary",
+          "item": "present",
+          "at": "w4"
+        },
+        {
+          "who": "santa",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "gary",
+          "do": "face",
+          "face": "joy",
+          "at": "w4"
+        },
+        {
+          "who": "holly",
+          "do": "face",
+          "face": "joy",
+          "at": "w3"
+        },
+        {
+          "who": "santa",
+          "do": "wave",
+          "at": "w7"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": []
+    },
+    {
+      "text": "Everyone gathered by the tree laughing and hugging together.",
+      "set": "snow_house",
+      "place": {
+        "santa": [
+          7,
+          0.5,
+          0
+        ],
+        "pip": [
+          0,
+          0.5,
+          0
+        ],
+        "mia": [
+          -5,
+          0.5,
+          0
+        ],
+        "holly": [
+          4,
+          1.5,
+          0
+        ],
+        "gary": [
+          -2.2,
+          1.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "santa",
+          "do": "face",
+          "face": "joy",
+          "at": "w3"
+        },
+        {
+          "who": "gary",
+          "do": "hug",
+          "to": "pip",
+          "at": "w7",
+          "face": "joy"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "not_shown": {
+        "gathered": "all five characters stand together by the tree in one group"
+      }
+    },
+    {
+      "text": "Santa laughed loud, Ho ho ho! Merry Christmas, everybody!",
+      "set": "north_pole",
+      "place": {
+        "santa": [
+          -1,
+          0.5,
+          0
+        ],
+        "pip": [
+          -9,
+          0.5,
+          0
+        ],
+        "mia": [
+          7,
+          0.5,
+          0
+        ],
+        "gary": [
+          3,
+          2,
+          0
+        ],
+        "holly": [
+          -5,
+          2,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "santa",
+          "do": "face",
+          "face": "joy",
+          "at": "w1"
+        },
+        {
+          "who": "santa",
+          "do": "pose",
+          "pose": "ta-da",
+          "at": "w2",
+          "face": "joy"
+        },
+        {
+          "who": "pip",
+          "do": "wave",
+          "at": "w4"
+        },
+        {
+          "who": "mia",
+          "do": "wave",
+          "at": "w4"
+        },
+        {
+          "who": "gary",
+          "do": "wave",
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    }
+  ]
+}
