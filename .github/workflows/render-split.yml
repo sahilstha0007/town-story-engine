@@ -8,6 +8,10 @@ on:
       target:
         required: false
         default: "30"
+      segs:
+        description: "Comma list of part numbers to render, empty = all"
+        required: false
+        default: ""
 permissions:
   contents: read
 jobs:
@@ -46,19 +50,25 @@ jobs:
         run: |
           CLIP="${{ inputs.clip }}"
           mkdir -p "bounce/clips/$CLIP/audio"
-          python make_video.py voice "$CLIP" --target "${{ inputs.target }}" --redo
+          if [ -n "${{ inputs.segs }}" ]; then python make_video.py voice "$CLIP" --target "${{ inputs.target }}"; else python make_video.py voice "$CLIP" --target "${{ inputs.target }}" --redo; fi
           python make_video.py check "$CLIP"
           test -f "bounce/clips/$CLIP/audio/vo.wav"
           test -f "bounce/clips/$CLIP/timings.json"
       - name: Count parts
         id: n
+        env: { SEGS_IN: "${{ inputs.segs }}" }
         run: |
           python - <<'PY'
-          import json
+          import json, os
           n=len(json.load(open("bounce/clips/${{ inputs.clip }}/plan.json"))["beats"])
+          raw=os.environ.get("SEGS_IN","").strip()
+          if raw:
+              segs=[int(x) for x in raw.split(",") if x.strip()!=""]
+          else:
+              segs=list(range(n))
           open("/tmp/nseg","w").write(str(n))
-          open("/tmp/segs","w").write(json.dumps(list(range(n))))
-          print("nseg",n,"segs",list(range(n)))
+          open("/tmp/segs","w").write(json.dumps(segs))
+          print("nseg",n,"segs",segs)
           PY
           echo "nseg=$(cat /tmp/nseg)" >> "$GITHUB_OUTPUT"
           echo "segs=$(cat /tmp/segs)" >> "$GITHUB_OUTPUT"
