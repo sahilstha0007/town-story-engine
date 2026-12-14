@@ -47,7 +47,7 @@ if job["engine"] == "cycles":
     except Exception as e:
         print("cpu render", e)
 else:
-    R.engine = "BLENDER_EEVEE"
+    R.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
     scene.eevee.taa_render_samples = job["samples"]
     for attr, val in (("use_raytracing", True), ("use_shadows", True), ("shadow_ray_count", 3),
                       ("shadow_step_count", 12), ("use_fast_gi", True)):
