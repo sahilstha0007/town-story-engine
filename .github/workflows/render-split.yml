@@ -4,7 +4,10 @@ on:
     inputs:
       clip:
         required: true
-        default: "sneeze_teleports"
+        default: "romeo_juliet"
+      target:
+        required: false
+        default: "30"
 permissions:
   contents: read
 jobs:
@@ -13,6 +16,7 @@ jobs:
     timeout-minutes: 20
     outputs:
       nseg: ${{ steps.n.outputs.nseg }}
+      segs: ${{ steps.n.outputs.segs }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -42,7 +46,7 @@ jobs:
         run: |
           CLIP="${{ inputs.clip }}"
           mkdir -p "bounce/clips/$CLIP/audio"
-          python make_video.py voice "$CLIP" --target 12 --redo
+          python make_video.py voice "$CLIP" --target "${{ inputs.target }}" --redo
           python make_video.py check "$CLIP"
           test -f "bounce/clips/$CLIP/audio/vo.wav"
           test -f "bounce/clips/$CLIP/timings.json"
@@ -53,9 +57,11 @@ jobs:
           import json
           n=len(json.load(open("bounce/clips/${{ inputs.clip }}/plan.json"))["beats"])
           open("/tmp/nseg","w").write(str(n))
-          print("nseg",n)
+          open("/tmp/segs","w").write(json.dumps(list(range(n))))
+          print("nseg",n,"segs",list(range(n)))
           PY
           echo "nseg=$(cat /tmp/nseg)" >> "$GITHUB_OUTPUT"
+          echo "segs=$(cat /tmp/segs)" >> "$GITHUB_OUTPUT"
       - name: Save voice files
         uses: actions/upload-artifact@v4
         with:
@@ -72,7 +78,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        seg: [0, 1, 2, 3, 4, 5]
+        seg: ${{ fromJSON(needs.voice.outputs.segs) }}
     env:
       CLIP: ${{ inputs.clip }}
       SEG: ${{ matrix.seg }}

@@ -1,0 +1,576 @@
+{
+  "cast": {
+    "romeo": "pip",
+    "juliet": "mia"
+  },
+  "beats": [
+    {
+      "text": "In Verona, two families were always fighting.",
+      "set": "park",
+      "place": {
+        "romeo": [
+          -6,
+          0.5,
+          0
+        ],
+        "juliet": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "romeo",
+          "do": "turn",
+          "yaw": 0,
+          "at": 0
+        },
+        {
+          "who": "romeo",
+          "do": "run",
+          "to": [
+            -1,
+            0.5
+          ],
+          "at": "w0"
+        },
+        {
+          "who": "romeo",
+          "do": "pose",
+          "pose": "arms_crossed",
+          "at": "w5"
+        },
+        {
+          "who": "juliet",
+          "do": "face",
+          "face": "shock",
+          "at": "w4"
+        },
+        {
+          "who": "juliet",
+          "do": "pose",
+          "pose": "arms_crossed",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "Romeo and Juliet met at a party.",
+      "set": "park",
+      "place": {
+        "romeo": [
+          -3,
+          0.5,
+          0
+        ],
+        "juliet": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "romeo",
+          "do": "walk",
+          "to": [
+            -1.2,
+            0.5
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "juliet",
+          "do": "wave",
+          "at": "w3"
+        },
+        {
+          "who": "juliet",
+          "do": "face",
+          "face": "joy",
+          "at": "w4"
+        },
+        {
+          "who": "romeo",
+          "do": "face",
+          "face": "joy",
+          "at": "w4"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "Their eyes met, and Romeo fell in love.",
+      "set": "park",
+      "place": {
+        "romeo": [
+          -1.5,
+          0.5,
+          0
+        ],
+        "juliet": [
+          2.5,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "romeo",
+          "do": "face",
+          "face": "love",
+          "at": "w1"
+        },
+        {
+          "who": "romeo",
+          "do": "fall",
+          "at": "w5"
+        },
+        {
+          "who": "juliet",
+          "do": "face",
+          "face": "love",
+          "at": "w5"
+        },
+        {
+          "who": "juliet",
+          "do": "face",
+          "face": "shock",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "Juliet smiled and Romeo smiled back.",
+      "set": "park",
+      "place": {
+        "romeo": [
+          -1.5,
+          0.5,
+          0
+        ],
+        "juliet": [
+          2.5,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "romeo",
+          "do": "get_up",
+          "at": 0
+        },
+        {
+          "who": "juliet",
+          "do": "face",
+          "face": "joy",
+          "at": "w1"
+        },
+        {
+          "who": "romeo",
+          "do": "face",
+          "face": "joy",
+          "at": "w4"
+        },
+        {
+          "who": "juliet",
+          "do": "wave",
+          "at": "w4"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "That night, Romeo sat under her balcony.",
+      "set": "driveway",
+      "place": {
+        "romeo": [
+          -2,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "romeo",
+          "do": "turn",
+          "yaw": 0,
+          "at": 0
+        },
+        {
+          "who": "romeo",
+          "do": "face",
+          "face": "love",
+          "at": "w2"
+        },
+        {
+          "who": "romeo",
+          "do": "sit",
+          "on": "floor",
+          "at": "w3",
+          "face": "love"
+        },
+        {
+          "who": "romeo",
+          "do": "point",
+          "xy": [
+            2,
+            3
+          ],
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "look": "night"
+    },
+    {
+      "text": "Juliet opened her window and saw Romeo.",
+      "set": "driveway",
+      "place": {
+        "romeo": [
+          -3,
+          0.5,
+          0
+        ],
+        "juliet": [
+          2,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "juliet",
+          "do": "face",
+          "face": "joy",
+          "at": "w0"
+        },
+        {
+          "who": "juliet",
+          "do": "wave",
+          "at": "w4"
+        },
+        {
+          "who": "juliet",
+          "do": "face",
+          "face": "love",
+          "at": "w5"
+        },
+        {
+          "who": "romeo",
+          "do": "point",
+          "xy": [
+            2,
+            0.5
+          ],
+          "at": "w6"
+        },
+        {
+          "who": "romeo",
+          "do": "face",
+          "face": "love",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "look": "night"
+    },
+    {
+      "text": "Romeo climbed up to Juliet and hugged her.",
+      "set": "driveway",
+      "place": {
+        "romeo": [
+          -2.2,
+          0.5,
+          0
+        ],
+        "juliet": [
+          2.2,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "romeo",
+          "do": "turn",
+          "yaw": 0,
+          "at": 0
+        },
+        {
+          "who": "juliet",
+          "do": "turn",
+          "yaw": 0,
+          "at": 0
+        },
+        {
+          "who": "romeo",
+          "do": "hop",
+          "at": "w1"
+        },
+        {
+          "who": "romeo",
+          "do": "hug",
+          "to": "juliet",
+          "at": "w6",
+          "face": "love"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "look": "night"
+    },
+    {
+      "text": "They married in secret the next day.",
+      "set": "park",
+      "place": {
+        "romeo": [
+          -1.2,
+          0.5,
+          0
+        ],
+        "juliet": [
+          1.2,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "romeo",
+          "do": "face",
+          "face": "love",
+          "at": "w0"
+        },
+        {
+          "who": "juliet",
+          "do": "face",
+          "face": "love",
+          "at": "w0"
+        },
+        {
+          "who": "romeo",
+          "do": "hug",
+          "to": "juliet",
+          "at": "w1",
+          "face": "love"
+        },
+        {
+          "who": "juliet",
+          "do": "get_up",
+          "at": 0
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "But Romeo had to leave town.",
+      "set": "park",
+      "place": {
+        "romeo": [
+          -1,
+          0.5,
+          0
+        ],
+        "juliet": [
+          2.5,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "romeo",
+          "do": "run",
+          "to": [
+            -7,
+            0.5
+          ],
+          "at": "w2"
+        },
+        {
+          "who": "juliet",
+          "do": "face",
+          "face": "cry",
+          "at": "w3"
+        },
+        {
+          "who": "romeo",
+          "do": "wave",
+          "at": "w4"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "Juliet took a sleepy potion and slept.",
+      "set": "bedroom",
+      "place": {
+        "juliet": [
+          0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "juliet",
+          "do": "face",
+          "face": "sleep",
+          "at": "w0"
+        },
+        {
+          "who": "juliet",
+          "do": "sleep",
+          "x": 0,
+          "y": 0,
+          "z": 0.3,
+          "at": "w4"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Romeo ran home and cried by Juliet.",
+      "set": "bedroom",
+      "place": {
+        "romeo": [
+          -4,
+          0,
+          0
+        ],
+        "juliet": [
+          1.0,
+          0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "juliet",
+          "do": "sleep",
+          "x": 1.0,
+          "y": 0,
+          "z": 0.3,
+          "at": 0
+        },
+        {
+          "who": "romeo",
+          "do": "run",
+          "to": [
+            -2.4,
+            0
+          ],
+          "at": "w1"
+        },
+        {
+          "who": "romeo",
+          "do": "face",
+          "face": "cry",
+          "at": "w5"
+        },
+        {
+          "who": "romeo",
+          "do": "pose",
+          "pose": "hands_on_face",
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Juliet woke up, and their love lasted forever.",
+      "set": "bedroom",
+      "place": {
+        "romeo": [
+          -2.2,
+          0.5,
+          0
+        ],
+        "juliet": [
+          2.2,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "romeo",
+          "do": "turn",
+          "yaw": 0,
+          "at": 0
+        },
+        {
+          "who": "juliet",
+          "do": "turn",
+          "yaw": 0,
+          "at": 0
+        },
+        {
+          "who": "juliet",
+          "do": "face",
+          "face": "joy",
+          "at": "w0"
+        },
+        {
+          "who": "juliet",
+          "do": "hop",
+          "at": "w1"
+        },
+        {
+          "who": "romeo",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "romeo",
+          "do": "hug",
+          "to": "juliet",
+          "at": "w4",
+          "face": "love"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    }
+  ]
+}
