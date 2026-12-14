@@ -5,7 +5,7 @@ on:
       clip:
         description: "Clip name (folder in bounce/clips)"
         required: true
-        default: "laugh_falls_down"
+        default: "sneeze_teleports"
       mode:
         description: "preview (540x960) or final (1080x1920)"
         required: true
@@ -18,7 +18,7 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/render-video.yml"
-      - "bounce/clips/laugh_falls_down/**"
+      - "bounce/clips/sneeze_teleports/**"
 permissions:
   contents: read
 concurrency:
@@ -74,7 +74,7 @@ jobs:
         env:
           BLENDER: /home/runner/blender/blender
         run: |
-          CLIP="${{ inputs.clip || 'laugh_falls_down' }}"
+          CLIP="${{ inputs.clip || 'sneeze_teleports' }}"
           mkdir -p "bounce/clips/$CLIP/audio"
           "$BLENDER" --version
           python make_video.py voice "$CLIP" --target 12 --redo
@@ -84,7 +84,7 @@ jobs:
         env:
           BLENDER: /home/runner/blender/blender
         run: |
-          CLIP="${{ inputs.clip || 'laugh_falls_down' }}"
+          CLIP="${{ inputs.clip || 'sneeze_teleports' }}"
           MODE="${{ inputs.mode || 'final' }}"
           if [ "$MODE" = "preview" ]; then
             python make_video.py preview "$CLIP"
@@ -96,7 +96,7 @@ jobs:
       - name: Upload the video
         uses: actions/upload-artifact@v4
         with:
-          name: laugh_falls_down-video
-          path: bounce/clips/laugh_falls_down/out.mp4
+          name: ${{ inputs.clip || 'sneeze_teleports' }}-video
+          path: bounce/clips/${{ inputs.clip || 'sneeze_teleports' }}/out.mp4
           if-no-files-found: error
           retention-days: 30

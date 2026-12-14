@@ -1,0 +1,323 @@
+{
+  "cast": {
+    "pip": "pip",
+    "mia": "mia"
+  },
+  "beats": [
+    {
+      "text": "In this town, every sneeze teleports you.",
+      "set": "park",
+      "place": {
+        "pip": [
+          -4,
+          0.5,
+          0
+        ],
+        "mia": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "pip",
+          "do": "run",
+          "to": [
+            0,
+            0.5
+          ],
+          "at": 0
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "shock",
+          "at": "w5"
+        },
+        {
+          "who": "pip",
+          "do": "fall",
+          "at": "w6"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "shock",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ],
+      "not_shown": {
+        "sneeze": "no sneeze face exists; the shock face at the sneeze word shows the sneeze moment, then he vanishes by falling",
+        "teleports": "no teleport verb exists; the vanish is staged with hide after the fall"
+      }
+    },
+    {
+      "text": "Pip sneezes and vanishes from the park.",
+      "set": "park",
+      "place": {
+        "pip": [
+          0,
+          0.5,
+          90
+        ],
+        "mia": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "pip",
+          "do": "get_up",
+          "at": 0
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "shock",
+          "at": "w2"
+        },
+        {
+          "who": "pip",
+          "do": "vanish",
+          "at": "w5"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "shock",
+          "at": "w5"
+        },
+        {
+          "who": "mia",
+          "do": "wave",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ],
+      "not_shown": {
+        "sneezes": "no sneeze face exists; shock face at the vanish moment",
+        "vanishes": "hide is the vanish; no vanish word in the picture list"
+      }
+    },
+    {
+      "text": "He pops up at school feeling dizzy.",
+      "set": "school_front",
+      "place": {
+        "pip": [
+          0,
+          0.5,
+          0
+        ],
+        "mia": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "pip",
+          "do": "show",
+          "at": 0
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "dizzy",
+          "at": "w0"
+        },
+        {
+          "who": "pip",
+          "do": "pop",
+          "at": "w2"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "shock",
+          "at": "w2"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "Pip holds a controller, but sneezes again.",
+      "set": "park",
+      "place": {
+        "pip": [
+          -3,
+          0.5,
+          0
+        ],
+        "mia": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "pip",
+          "do": "hold",
+          "item": "controller",
+          "at": "w3"
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "joy",
+          "at": "w3"
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "shock",
+          "at": "w7"
+        },
+        {
+          "who": "pip",
+          "do": "fall",
+          "at": "w8"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "shock",
+          "at": "w8"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ],
+      "not_shown": {
+        "sneezes": "shock face shows the sneeze moment"
+      }
+    },
+    {
+      "text": "Snap! Pip teleports onto the school bus.",
+      "set": "school_front",
+      "place": {
+        "pip": [
+          -3,
+          0.5,
+          0
+        ],
+        "mia": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "pip",
+          "do": "get_up",
+          "at": 0
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "shock",
+          "at": "w0"
+        },
+        {
+          "who": "pip",
+          "do": "vanish",
+          "at": "w3"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "joy",
+          "at": "w3"
+        },
+        {
+          "who": "mia",
+          "do": "point",
+          "xy": [
+            -3,
+            0.5
+          ],
+          "at": "w4"
+        }
+      ],
+      "bus": "w0",
+      "life": [
+        2,
+        1
+      ],
+      "not_shown": {
+        "teleports": "hide at the teleport word plus the bus passing shows the jump"
+      }
+    },
+    {
+      "text": "Pip laughs and Mia falls down laughing too.",
+      "set": "park",
+      "place": {
+        "pip": [
+          -3,
+          0.5,
+          0
+        ],
+        "mia": [
+          3,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "mia",
+          "do": "get_up",
+          "at": 0
+        },
+        {
+          "who": "pip",
+          "do": "show",
+          "at": 0
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "joy",
+          "at": "w0"
+        },
+        {
+          "who": "mia",
+          "do": "face",
+          "face": "joy",
+          "at": "w4"
+        },
+        {
+          "who": "mia",
+          "do": "fall",
+          "at": "w6"
+        },
+        {
+          "who": "pip",
+          "do": "face",
+          "face": "joy",
+          "at": "w7"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    }
+  ]
+}
