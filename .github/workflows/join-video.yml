@@ -29,12 +29,13 @@ jobs:
         run: |
           cp -n settings.example.json settings.json || true
           python -c "import json; c=json.load(open('settings.json')); c['render_jobs']=1; json.dump(c,open('settings.json','w'),indent=2)"
-      - name: Get old parts and voice
+      - name: Get old parts
         uses: dawidd6/action-download-artifact@v6
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           run_id: ${{ inputs.oldrun }}
-          name: part-${{ inputs.clip }}-
+          name: part-${{ inputs.clip }}-(0|1|2|3|4|5|6|8|9|10|11|13|14|15|16)$
+          name_is_regexp: true
           path: bounce/clips/${{ inputs.clip }}/segs
       - name: Get voice files
         uses: dawidd6/action-download-artifact@v6
