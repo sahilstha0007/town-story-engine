@@ -197,8 +197,77 @@ def gita_torso(pos):
     return pote | til, cols
 
 
+def pangden_leg(pos):
+    """Sherpa pangden apron: front (+back) horizontal rainbow wool stripes over the skirt front."""
+    y, z = pos[:, 1], pos[:, 2]
+    cols = np.zeros((len(pos), 3))
+    # documented pangden palette (no canonical order): black, indigo, turquoise, white, green, yellow, red, purple
+    band_cols = ["#17181C", "#2B3A8E", "#2AB0A6", "#F2EDE4", "#1E7A46", "#F2C230", "#A61C24", "#7A3A8E"]
+    zone = (np.abs(z) > 0.42) & (y < 0.55) & (y > -0.45)
+    idx = np.floor((0.55 - y) / 0.16).astype(int) % len(band_cols)
+    for i, c in enumerate(band_cols):
+        cols[zone & (idx == i)] = _c(c)
+    return zone, cols
+
+
+def sujata_torso(pos):
+    """Coral + turquoise bead necklace V (alternating by height)."""
+    x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
+    front = z < -0.42
+    d1 = _seg_dist(x, y, 0.0, 0.74, -0.42, -0.10)
+    d2 = _seg_dist(x, y, 0.0, 0.74, 0.42, -0.10)
+    near = front & ((d1 < 0.04) | (d2 < 0.04)) & (y > -0.14)
+    cols = np.zeros((len(pos), 3))
+    cols[near & (np.sin(y * 42.0) > 0)] = _c("#E4572E")       # coral
+    cols[near & (np.sin(y * 42.0) <= 0)] = _c("#2AB0A6")      # turquoise
+    return near, cols
+
+
+def kamala_torso(pos):
+    """Gold dots along the black ghalek sash band (same edge line as outfit.py kurtha sash)."""
+    x, y, z = pos[:, 0], pos[:, 1], pos[:, 2]
+    front = z < -0.42
+    edge = 0.55 - 0.75 * (y + 1.0) / 2.0
+    band = front & (np.abs(x - edge) < 0.15)
+    dots = band & (np.sin(y * 36.0) > 0.25)
+    cols = np.zeros((len(pos), 3))
+    cols[dots] = _c("#D4AF37")
+    return dots, cols
+
+
+def kamala_leg(pos):
+    """Long fariya skirt to the ankles with a gold hem line."""
+    y = pos[:, 1]
+    cols = np.zeros((len(pos), 3))
+    m1 = y > -0.55
+    cols[m1] = _c("#4A1F2A")
+    m2 = (y <= -0.55) & (y > -0.63)
+    cols[m2] = _c("#D4AF37")
+    return m1 | m2, cols
+
+
+def sita_leg(pos):
+    """School skirt extended below the knee (navy, light hem stitch)."""
+    y = pos[:, 1]
+    cols = np.zeros((len(pos), 3))
+    m1 = y > -0.35
+    cols[m1] = _c("#232C4E")
+    m2 = (y <= -0.35) & (y > -0.41)
+    cols[m2] = _c("#7FB8D8")
+    return m1 | m2, cols
+
+
 POST = {
     "aakash": [lambda: fringe_lift("aakash")],
+    "sujata": [lambda: hair_tuck("sujata", [0.42, 0.36, 0.32]),
+               lambda: texture_paint("sujata", [("leftleg", pangden_leg), ("rightleg", pangden_leg),
+                                                 ("torso", sujata_torso)])],
+    "kamala": [lambda: hair_tuck("kamala", [0.40, 0.34, 0.30]),
+               lambda: texture_paint("kamala", [("torso", kamala_torso),
+                                                 ("leftleg", kamala_leg), ("rightleg", kamala_leg)])],
+    "suraj": [lambda: fringe_lift("suraj")],
+    "sita": [lambda: hair_tuck("sita", [0.45, 0.38, 0.34]),
+             lambda: texture_paint("sita", [("leftleg", sita_leg), ("rightleg", sita_leg)])],
     "rita": [lambda: hair_tuck("rita", [0.50, 0.42, 0.36]),
              lambda: texture_paint("rita", [("leftleg", rita_leg), ("rightleg", rita_leg)])],
     "gita": [lambda: hair_tuck("gita", [1.30, 1.30, 1.42]),

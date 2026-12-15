@@ -197,6 +197,50 @@ stuck at the chowk while the friend finishes tea + a momo plate); office
 (historical); Dashain kite + new topi; monsoon umbrella vs doko in the rain;
 "last piece of sel roti" kitchen loop; tempo/bike "five minutes away" in traffic.
 
+## 5b. Batch 2 (2026-12-15 pt.2): more places, elements, cast
+
+Second research pass (places + props/dress) added:
+
+**Sets:** `np_school` (assembly ground, exact double-pennant Nepal flag mesh —
+crimson `#DC143C`, blue `#003893`, crescent + 12-ray sun aligned per the
+constitution construction; Saraswati shrine, bicycle lean-to, tap row, ping),
+`np_pokhara` (Phewa Lake, Tal Barahi island, twin-prong Machhapuchhre — built
+as two cones with a notch, not a generic cone — doongas, paragliders, Lakeside
+cafes), `np_bhaktapur` (Nyatapola 5 plinths + guardian pairs wrestlers →
+elephants → lions → griffins → goddesses, Bhairavnath, Peacock Window lattice
+fan, Pottery Square kick-wheels/drying rows/kiln, Dattatreya), `np_buspark`
+(terminal counters, nose-in buses, microbus, safa tempo rank, traffic booth —
+navy/white, not white-glove Indian style; porter dokos, luggage, seated
+passengers), `np_lumbini` (Maya Devi temple over brick foundation grid,
+Ashoka pillar, sacred pond, Bodhi tree with cloth strips + meditators,
+prayer-wheel row, shoe rack, distant monastery silhouettes), `np_chitwan`
+(Terai: sal forest + Siwalik ridge, Narayani river + sandbars, mustard field,
+sugarcane rows, Tharu houses with painted wall panels + hand pump, safari
+jeep, grazing rhino, distant elephant silhouette background-only).
+
+**Props added:** `prayer_wheel`, `madal` (black khari circle), `sarangi`,
+`khukuri`, `backpack`, `boat` (doonga, painted rim), `rickshaw`, `bus`, `jeep`,
+`stethoscope`, `ping` (linge ping at true ~6 m scale, poles lashed at top),
+`kite` (changa), `paraglider`, `rhino`, `sel_roti`, `thukpa_bowl`, `lattai` spool.
+Madal, boat rim, and ping were refined from research after first build.
+
+**Cast added:** `sujata` (Sherpa lodge owner — maroon bakhu, pangden apron
+texture-painted in a documented-palette variant sequence black→indigo→
+turquoise→white→green→yellow→red→purple, coral/turquoise bead necklace),
+`kamala` (Gurung weaver — maroon makhmali cholo, black ghalek with gold-dot
+texture paint, blue patuka, long fariya), `suraj`/`sita` (school students —
+sky-blue shirt + navy tie/slacks or below-knee skirt, per the common
+sky-blue/navy school pattern; no national uniform colour exists).
+All with custom faces + 6 expressions (`tools/make_np_faces.py` now 8 characters).
+
+**Festival reuse kit (props ready):** ping swing, changa kite + lattai, diyo
+rows (mandir niches), marigold garlands (basantapur/mandir builders), Teej red
+look via `rita`-style kurtha recolour specs if needed.
+
+Sensitive-place handling (research): no cremation ghats; Tal Barahi/Maya Devi
+kept exterior-only; Nyatapola action on plaza/stairs, not sanctum; wildlife
+mid/background only, elephant distant silhouette with no rider/howdah.
+
 ## 6. Limits / next steps
 - Portrait framing is narrow: shops/desks only enter frame when actors are
   staged near them (plan `place`/`x` offsets) or in wide/orbit shots.

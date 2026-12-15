@@ -1,0 +1,14 @@
+{
+  "name": "suraj",
+  "role": "Suraj, school student",
+  "height": 0.94,
+  "body_colors": { "head": "#D9A066", "torso": "#D9A066", "left_arm": "#D9A066",
+                   "right_arm": "#D9A066", "left_leg": "#D9A066", "right_leg": "#D9A066" },
+  "face": "assets/generated/faces_classic/suraj.png",
+  "accessories": [139952763739095],
+  "outfit": {
+    "top":    { "style": "shirt_tie", "color": "#7FB8D8", "trim": "#1D2468", "inner": "#F8FAFC", "tie": "#1D2468" },
+    "bottom": { "style": "slacks", "color": "#232C4E", "shoes": "#17181C", "sole": "#0E0E10" }
+  },
+  "_note": "School uniform (NEPALI_TOWN.md): sky-blue shirt + navy tie/trousers. Built-only: Remy fringe lift. Backpack is a scene prop (backpack). Expressions: face='suraj_<expr>'."
+}

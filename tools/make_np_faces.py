@@ -156,6 +156,20 @@ CHARS = {
                  brow=(95, 85, 72), brow_x=((82, 120), (136, 174)), brow_y=70, brow_w=4, arch=True,
                  lip=(150, 80, 75), lip2=(190, 115, 105), mouth_box=(102, 180, 154, 208),
                  phuli=True, smile_lines=True),
+    "sujata": dict(eye_x=(100, 156), eye_w=20, iris=(62, 40, 26), eyeliner=True,
+                   brow=(38, 28, 20), brow_x=((79, 121), (135, 177)), brow_y=67, brow_w=5, arch=False,
+                   lip=(168, 92, 80), lip2=(205, 130, 115), mouth_box=(100, 178, 156, 208),
+                   blush=True),
+    "kamala": dict(eye_x=(101, 155), eye_w=20, iris=(76, 48, 28), eyeliner=True,
+                   brow=(42, 30, 22), brow_x=((80, 122), (134, 176)), brow_y=68, brow_w=4, arch=True,
+                   lip=(178, 98, 92), lip2=(218, 148, 138), mouth_box=(102, 178, 154, 206),
+                   blush=True, phuli=True),
+    "suraj": dict(eye_x=(99, 157), eye_w=21, iris=(72, 48, 30), eyeliner=False,
+                  brow=(26, 20, 16), brow_x=((77, 121), (135, 179)), brow_y=66, brow_w=7, arch=False,
+                  lip=(135, 78, 60), lip2=(185, 112, 95), mouth_box=(90, 178, 166, 212)),
+    "sita": dict(eye_x=(101, 155), eye_w=20, iris=(80, 48, 28), eyeliner=False,
+                 brow=(45, 32, 24), brow_x=((81, 121), (135, 175)), brow_y=68, brow_w=4, arch=True,
+                 lip=(188, 110, 102), lip2=(224, 158, 148), mouth_box=(104, 180, 152, 206)),
 }
 
 
@@ -172,7 +186,7 @@ def main():
             img.save(os.path.join(cdir, tag + ".png"))
             print("face", tag)
     # contact sheet for eyeballing
-    sheet = Image.new("RGBA", (7 * 256, 4 * 256), (245, 240, 230, 255))
+    sheet = Image.new("RGBA", (7 * 256, len(CHARS) * 256), (245, 240, 230, 255))
     for r, name in enumerate(CHARS):
         sheet.paste(draw(CHARS[name], "neutral"), (0, r * 256), draw(CHARS[name], "neutral"))
         for i, expr in enumerate(EXPRS):

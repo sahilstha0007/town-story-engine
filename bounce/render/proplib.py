@@ -786,13 +786,229 @@ def yak(k):
     k.sphere(0.22, (0, -2.25, 1.95), dark, scale=(1, 1, 1.4))
 
 
+def prayer_wheel(k):
+    """Hand-held copper mani prayer wheel with handle."""
+    k.cyl(0.09, 1.0, (0, -0.05, 0.5), "#7A4A21", sides=12)
+    k.sphere(0.14, (0, -0.05, 1.02), "#7A4A21")
+    k.cyl(0.44, 1.05, (0, 0, 1.62), "#B08D4F", sides=18)
+    for z in (1.18, 2.06):
+        k.torus(0.44, 0.05, (0, 0, z), "#6E5329")
+    k.cyl(0.44, 0.14, (0, 0, 2.18), "#8A6D3B", r2=0.20, sides=18)
+    k.sphere(0.11, (0, 0, 2.32), "#A61C24")
+
+
+def madal(k):
+    """Madal hand drum (tapered both ends, skin heads), held upright."""
+    k.cyl(0.34, 0.16, (0, 0, 0.10), "#EFE3C8", sides=18)                       # bottom head
+    k.cyl(0.30, 0.75, (0, 0, 0.52), "#8B5A2B", r2=0.46, sides=18)               # lower taper
+    k.torus(0.46, 0.06, (0, 0, 0.92), "#4A2E1B")
+    k.cyl(0.46, 0.60, (0, 0, 1.22), "#7A4A21", r2=0.30, sides=18)               # upper taper
+    k.cyl(0.34, 0.16, (0, 0, 1.58), "#EFE3C8", sides=18)                       # top head
+    k.cyl(0.15, 0.04, (0, 0, 1.67), "#17181C", sides=14)                       # khari black paste circle
+    k.torus(0.40, 0.035, (0, 0, 0.95), "#C1272D", rot=(90, 0, 0))               # strap hint
+
+
+def sarangi(k):
+    """Sarangi bowed lute: rounded body, long neck, pegbox, bow leaning alongside."""
+    k.sphere(0.48, (0, 0, 0.55), "#9A6A38", scale=(1, 0.78, 1.25))             # body bowl
+    k.box((0.62, 0.42, 0.85), (0, 0, 1.25), "#8B5A2B", bevel=0.10)              # waist
+    k.box((0.20, 0.20, 1.35), (0, -0.05, 2.05), "#6E4520", bevel=0.04)          # neck
+    k.box((0.34, 0.28, 0.55), (0, -0.10, 2.85), "#4A2E1B", rot=(18, 0, 0), bevel=0.05)  # pegbox
+    for i, dz in enumerate((2.55, 2.75, 2.95)):
+        k.cyl(0.045, 0.42, (0, -0.10, dz), "#E8DFC8", rot=(0, 90, 0), sides=8)  # pegs
+    k.cyl(0.035, 2.5, (0.48, 0.25, 1.25), "#C9A44A", rot=(12, 0, -10), sides=8)  # bow
+
+
+def khukuri(k):
+    """Khukuri in its black sheath, held upright by the handle."""
+    k.box((0.34, 0.20, 1.35), (0.10, 0, 0.85), "#17181C", rot=(0, 0, -7), bevel=0.06)   # sheath
+    k.box((0.30, 0.16, 0.55), (0.02, 0, 1.72), "#C7CED6", rot=(0, 0, 14), bevel=0.03)   # blade flare (barrel)
+    k.cyl(0.10, 0.62, (-0.06, 0, 2.18), "#4A2E1B", rot=(0, 0, 10), sides=12)             # handle
+    k.sphere(0.13, (-0.11, 0, 2.50), "#6E5329")                                          # pommel
+
+
+def backpack(k):
+    """School backpack: main body, flap, front pocket, straps, side bottle."""
+    k.box((1.35, 0.85, 1.75), (0, 0, 0.92), "#1D4E9E", bevel=0.16)
+    k.box((1.42, 0.92, 0.55), (0, 0, 1.72), "#17407F", bevel=0.12)              # top flap
+    k.box((0.95, 0.22, 0.85), (0, 0.50, 0.85), "#2563EB", bevel=0.08)           # front pocket
+    k.box((1.0, 0.08, 0.14), (0, 0.55, 1.32), "#F2C230", bevel=0.02)            # zipper stripe
+    for sx in (-1, 1):
+        k.box((0.20, 0.10, 1.25), (sx * 0.38, -0.48, 0.95), "#334155", bevel=0.03)  # shoulder straps (back)
+    k.torus(0.22, 0.05, (0, -0.1, 2.05), "#334155", rot=(0, 0, 0))              # top loop
+    k.cyl(0.16, 0.62, (0.78, 0, 0.75), "#B91C1C", sides=12)                    # water bottle in side pocket
+
+
+def boat(k):
+    """Phewa Lake doongaa boat: raised bow/stern, plank seats, paddle across, painted blue rim."""
+    k.box((1.75, 5.4, 0.80), (0, 0, 0.55), "#7A5230", bevel=0.18)
+    for sx in (-1, 1):
+        k.box((0.14, 5.3, 0.22), (sx * 0.86, 0, 0.95), "#2563EB", bevel=0.03)   # painted rim stripe
+    k.box((1.45, 4.7, 0.18), (0, 0, 0.98), "#3A2A16", bevel=0.04)               # dark interior
+    for sy in (-1, 1):
+        k.box((1.55, 1.15, 0.65), (0, sy * 2.95, 0.95), "#8B6A38", rot=(sy * -32, 0, 0), bevel=0.12)  # bow/stern rise
+    for y in (-1.5, 0.2, 1.9):
+        k.box((1.5, 0.55, 0.16), (0, y, 1.05), "#C9A44A", bevel=0.03)          # seat planks
+    k.cyl(0.06, 3.4, (0.45, 0.9, 1.35), "#8B6A38", rot=(55, 0, -24), sides=10)  # paddle shaft
+    k.box((0.42, 0.9, 0.08), (0.95, 2.05, 0.75), "#A67C44", rot=(55, 0, -24), bevel=0.03)  # paddle blade
+
+
+def rickshaw(k):
+    """Cycle rickshaw: passenger bench + canopy behind, bicycle front, front +y."""
+    black, chrome, canvas = "#17181C", "#C7CED6", "#A61C24"
+    for (x, y) in ((-1.15, -0.6), (1.15, -0.6), (0, 2.05)):
+        k.torus(0.58, 0.11, (x, y, 0.58), black, rot=(0, 90, 0))
+    k.box((2.3, 1.15, 0.35), (0, -0.65, 1.55), "#334155", bevel=0.08)           # bench seat
+    k.box((2.3, 0.30, 1.15), (0, -1.25, 2.15), "#334155", rot=(-10, 0, 0), bevel=0.08)  # bench back
+    for sx in (-1, 1):
+        k.cyl(0.06, 2.3, (sx * 1.12, -1.15, 2.6), chrome, rot=(12, 0, 0), sides=10)     # canopy rear posts
+        k.cyl(0.06, 2.0, (sx * 1.12, 0.35, 2.45), chrome, rot=(-16, 0, 0), sides=10)   # canopy front posts
+    k.box((2.55, 2.3, 0.14), (0, -0.45, 3.75), canvas, rot=(6, 0, 0), bevel=0.04)       # canopy top
+    k.box((2.55, 0.5, 0.12), (0, 0.62, 3.55), canvas, rot=(38, 0, 0), bevel=0.03)       # canopy front flap
+    k.box((0.16, 1.9, 0.16), (0, 0.95, 1.25), "#7A4A21", rot=(24, 0, 0), bevel=0.04)    # frame down tube
+    k.box((0.14, 0.14, 1.5), (0, 1.62, 1.55), chrome, rot=(28, 0, 0), bevel=0.03)       # fork
+    k.box((1.25, 0.12, 0.12), (0, 1.38, 2.25), black, bevel=0.04)               # handlebar
+    k.box((0.55, 0.85, 0.18), (0, 0.55, 2.05), black, bevel=0.06)               # driver saddle
+
+
+def bus(k):
+    """Minibus (micro/coaster): white body, blue stripe, window row, roof luggage."""
+    white, blue, black = "#F2F0EC", "#1D4E9E", "#17181C"
+    for (x, y) in ((-1.35, -2.9), (1.35, -2.9), (-1.35, 2.9), (1.35, 2.9)):
+        k.torus(0.62, 0.20, (x, y, 0.62), black, rot=(0, 90, 0))
+    k.box((3.1, 9.2, 2.7), (0, 0, 2.25), white, bevel=0.14)
+    for sx in (-1, 1):
+        k.box((0.10, 9.25, 0.65), (sx * 1.56, 0, 1.55), blue, bevel=0.02)       # side stripe
+        for i in range(5):
+            k.box((0.08, 1.25, 1.05), (sx * 1.57, -3.2 + i * 1.6, 2.95), "#9CC8E8", bevel=0.02)
+    k.box((2.7, 0.14, 1.25), (0, 4.62, 2.85), "#9CC8E8", rot=(-10, 0, 0), bevel=0.03)  # windshield
+    k.box((2.2, 0.18, 0.55), (0, 4.68, 3.95), "#F2C230", bevel=0.03)            # destination board
+    k.box((2.4, 0.5, 0.55), (0, 4.62, 1.15), "#374151", bevel=0.05)             # grille/bumper
+    for sx in (-1, 1):
+        k.sphere(0.17, (sx * 1.15, 4.66, 1.85), "#FFF3B0", emit=0.5)
+    k.box((2.6, 5.5, 0.55), (0, -0.4, 3.85), "#8B6A38", bevel=0.10)             # roof luggage bundle
+
+
+def jeep(k):
+    """Open safari jeep: hood, windshield frame, bench seats, spare wheel."""
+    body_c, black = "#E3DED2", "#17181C"
+    for (x, y) in ((-1.12, -1.85), (1.12, -1.85), (-1.12, 1.85), (1.12, 1.85)):
+        k.torus(0.66, 0.24, (x, y, 0.66), black, rot=(0, 90, 0))
+    k.box((2.35, 5.4, 1.15), (0, 0, 1.45), body_c, bevel=0.12)
+    k.box((2.2, 1.7, 0.55), (0, 2.15, 2.15), body_c, rot=(-7, 0, 0), bevel=0.12)   # hood
+    k.box((2.0, 0.12, 0.9), (0, 1.28, 2.85), "#BFE3F5", rot=(-12, 0, 0), bevel=0.03)  # windshield glass
+    for sx in (-1, 1):
+        k.box((0.14, 0.14, 1.25), (sx * 1.05, 1.22, 2.80), "#374151", bevel=0.03)    # windshield posts
+        k.box((0.95, 0.95, 0.35), (sx * 0.55, 0.35, 2.15), "#7A5230", bevel=0.06)    # front seats
+    k.box((2.1, 0.85, 0.95), (0, -1.55, 2.35), "#7A5230", bevel=0.08)               # rear bench
+    k.box((2.2, 0.14, 0.9), (0, -2.05, 3.05), "#7A5230", bevel=0.04)
+    k.torus(0.58, 0.20, (0, -2.85, 1.55), black, rot=(0, 0, 0))                     # spare wheel (rear, vertical facing -y)
+    k.box((2.0, 0.25, 0.5), (0, 2.85, 1.15), "#374151", bevel=0.05)                  # bull bar
+
+
+def stethoscope(k):
+    """Stethoscope held/draped: ear loop tube + chestpiece."""
+    k.torus(0.42, 0.07, (0, 0, 1.25), "#17181C", rot=(90, 0, 0))
+    for sx in (-1, 1):
+        k.cyl(0.05, 0.85, (sx * 0.30, 0, 0.72), "#2B3442", rot=(0, 0, sx * 18), sides=10)
+        k.sphere(0.075, (sx * 0.42, 0, 1.55), "#C7CED6")
+    k.cyl(0.07, 0.5, (0, 0.05, 0.42), "#2B3442", sides=10)
+    k.cyl(0.17, 0.12, (0, 0.15, 0.22), "#C7CED6", rot=(70, 0, 0), sides=16)     # chestpiece
+
+
+def ping(k):
+    """Dashain linge ping: four tall bamboo poles lashed at the top (~6m), jute ropes, plank seat (kaapro)."""
+    bamboo, rope = "#C9A44A", "#8B6A38"
+    for sx in (-1, 1):
+        for dy in (-1, 1):
+            k.box((0.36, 0.36, 13.5), (sx * 3.9, dy * 2.6, 6.1), bamboo,
+                  rot=(dy * -16, 0, 0), bevel=0.05)
+        k.box((0.42, 5.6, 0.3), (sx * 3.9, 0, 1.6), "#7A4A21", bevel=0.05)      # cross brace low
+    k.box((8.6, 0.42, 0.42), (0, 0, 12.3), bamboo, bevel=0.06)                 # top beam
+    for sx in (-1, 1):
+        k.box((0.46, 0.46, 0.55), (sx * 3.9, 0, 12.3), "#A61C24", bevel=0.05)   # lashing wraps
+        k.cyl(0.06, 9.2, (sx * 2.3, 0, 7.6), rope, sides=8)                    # ropes
+    k.box((5.4, 1.6, 0.24), (0, 0, 3.0), "#9A6A43", bevel=0.05)                # seat plank hung high
+
+
+def kite(k):
+    """Changa kite: red/white diamond with tail bows (Dashain)."""
+    k.box((1.55, 0.06, 1.55), (0, 0, 1.45), "#D6493B", rot=(0, 45, 0), bevel=0.0)
+    k.box((0.75, 0.08, 0.75), (0, 0.03, 1.45), "#F8F3E8", rot=(0, 45, 0), bevel=0.0)
+    for i in range(4):
+        k.box((0.16 - i * 0.02, 0.10, 0.05), (0.35 + i * 0.22, 0, 0.55 - i * 0.30),
+              ("#F2C230", "#2563EB", "#2E9E4F", "#F39C12")[i], rot=(0, 0, 26), bevel=0.0)
+
+
+def paraglider(k):
+    """Paraglider in the sky: striped canopy arc, lines, pilot seat. Base = pilot feet; place at z~18-26 in sets."""
+    cols = ("#D6493B", "#F8F3E8", "#2563EB", "#F8F3E8", "#D6493B")
+    for i in range(5):
+        x = -3.2 + i * 1.6
+        droop = abs(i - 2) * 13
+        k.box((1.62, 2.5, 0.16), (x, 0, 4.6 - abs(i - 2) * 0.35), cols[i], rot=(0, (i - 2) * 6, (i - 2) * -13), bevel=0.04)
+    dark = "#23262B"
+    for (x, y) in ((-3.9, -0.9), (-3.9, 0.9), (3.9, -0.9), (3.9, 0.9), (0, -1.1), (0, 1.1)):
+        k.cyl(0.03, 4.3, (x * 0.45, y * 0.5, 2.4), dark, rot=(y * 4, x * -6, 0), sides=6)
+    k.box((0.85, 0.6, 1.15), (0, 0, 0.95), "#17181C", bevel=0.08)               # pilot torso/seat
+    k.box((0.62, 0.5, 0.62), (0, 0.15, 1.85), "#F0BE97", bevel=0.10)            # pilot head
+    for sx in (-1, 1):
+        k.box((0.28, 0.30, 1.15), (sx * 0.22, 0.25, 0.25), "#26324D", rot=(8, 0, 0), bevel=0.06)  # legs dangling
+
+
+def rhino(k):
+    """One-horned rhinoceros grazing (Chitwan), front +y, head down."""
+    grey, dark = "#7A7F85", "#5B6066"
+    for (x, y) in ((-0.62, -1.25), (0.62, -1.25), (-0.62, 1.25), (0.62, 1.25)):
+        k.box((0.48, 0.48, 1.7), (x, y, 0.85), dark, bevel=0.12)                # legs
+    k.box((1.95, 3.8, 1.95), (0, 0, 2.55), grey, bevel=0.30)                    # barrel body
+    k.box((1.55, 0.9, 0.85), (0, 1.45, 3.35), grey, bevel=0.22)                 # shoulder hump
+    for yy in (0.85, -0.55):                                                   # armour plate fold grooves
+        k.box((2.02, 0.16, 1.55), (0, yy, 2.55), dark, bevel=0.02)
+    k.box((1.45, 1.35, 1.25), (0, 2.35, 2.05), grey, rot=(22, 0, 0), bevel=0.20)  # head lowered, grazing
+    k.box((1.05, 0.6, 0.65), (0, 2.95, 1.55), dark, bevel=0.12)                 # muzzle
+    k.cyl(0.16, 0.85, (0, 2.85, 2.35), "#D8D2C4", rot=(38, 0, 0), r2=0.02, sides=10)  # single forehead horn
+    for sx in (-1, 1):
+        k.cyl(0.14, 0.42, (sx * 0.55, 2.05, 2.95), grey, rot=(0, 0, sx * -18), r2=0.03, sides=8)  # ears
+        k.sphere(0.11, (sx * 0.52, 2.62, 2.28), "#17181C")                     # eyes
+    k.cyl(0.07, 1.1, (0, -2.05, 2.5), dark, rot=(18, 0, 0), sides=8)            # tail
+
+
+def sel_roti(k):
+    """Plate of sel roti rings (golden torus stack) + small steel glass."""
+    k.cyl(1.05, 0.10, (0, 0, 0.06), "#C7CED6", sides=22)
+    for i in range(3):
+        k.torus(0.58, 0.17, (0, 0, 0.24 + i * 0.30), "#C98A3E")
+    k.cyl(0.30, 0.65, (1.25, 0.35, 0.33), "#C7CED6", sides=16)
+
+
+def thukpa_bowl(k):
+    """Steaming thukpa bowl: deep bowl, broth, noodle swirls, egg + greens."""
+    k.cyl(0.85, 0.55, (0, 0, 0.42), "#2563EB", r2=0.62, sides=20)
+    k.cyl(0.78, 0.08, (0, 0, 0.68), "#D9A44A", sides=20)                       # broth
+    for (x, y) in ((-0.3, 0.15), (0.25, -0.2), (0.05, 0.3)):
+        k.torus(0.20, 0.055, (x, y, 0.74), "#F5E9D0")
+    k.sphere(0.20, (0.35, 0.25, 0.74), "#F8F3E8", scale=(1, 1, 0.55))          # egg
+    k.sphere(0.09, (0.35, 0.25, 0.82), "#F39C12", scale=(1, 1, 0.5))
+    k.box((0.3, 0.3, 0.08), (-0.3, -0.25, 0.74), "#2E9E4F", rot=(0, 0, 24), bevel=0.02)  # greens
+
+
+def lattai(k):
+    """Kite spool (lattai): wooden spool with wound manjha string, hand prop."""
+    k.cyl(0.16, 0.85, (0, 0, 0.55), "#7A4A21", rot=(0, 90, 0), sides=12)
+    for sx in (-1, 1):
+        k.cyl(0.38, 0.10, (sx * 0.42, 0, 0.55), "#9A6A38", rot=(0, 90, 0), sides=16)
+    k.torus(0.26, 0.07, (0, 0, 0.55), "#E8E4DA", rot=(0, 90, 0))               # wound string
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "present rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
-    "computer motorcycle kettle momo_steamer plastic_chair plastic_chair_red doko gagri silauta topi helmet safa_tempo yak").split()}
+    "computer motorcycle kettle momo_steamer plastic_chair plastic_chair_red doko gagri silauta topi helmet safa_tempo yak "
+    "prayer_wheel madal sarangi khukuri backpack boat rickshaw bus jeep stethoscope ping kite paraglider rhino sel_roti thukpa_bowl lattai").split()}
 
 
 def build(name, parent=None):

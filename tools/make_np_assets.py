@@ -76,6 +76,12 @@ def main():
     sign("lodge", "चिया घर", "#14532D")
     sign("pahad", "पहाड दृश्य", "#1D4E9E", fg="#F2C230")
     sign("basantapur", "बसन्तपुर", "#A61C24")
+    sign("buspark", "बस पार्क", "#1D4E9E", fg="#F2C230")
+    sign("pokhara", "पोखरा", "#0E7C7B")
+    sign("bhaktapur", "भक्तपुर", "#7A2E22")
+    sign("lumbini", "लुम्बिनी", "#7A2E22", fg="#F2C230")
+    sign("chitwan", "चितवन", "#14532D")
+    sign("saraswati", "सरस्वती मन्दिर", "#F2EDE4", fg="#A61C24")
     dhaka_pattern()
 
 
