@@ -43,10 +43,92 @@ BUGS = ns.get("BUGS") or {}
 face_nodes = ns.get("face_nodes") or {}
 
 prev_hide = {}
-prev_face = {}
 face_ok = True
-face_fail_logged = False
 nkeys = 0
+
+
+def _pick(socks, name, type_):
+    for s in socks:
+        if s.name == name and s.type == type_:
+            return s
+    return None
+
+
+def bake_faces():
+    """Face TEX_IMAGE switching cannot be keyframed directly (property "image"
+    is not animatable), so rewire each face material into a chain of MixRGB
+    nodes, one per face image after the first, each driven by a Value node
+    whose default_value IS keyframed (0 before that face starts, 1 from its
+    first frame on). Integer-frame renders then show the baked expression."""
+    for name, (node, orig) in list(face_nodes.items()):
+        seq = []  # (start_frame, image)
+        for i, fr in enumerate(frames):
+            st = (fr.get("actors") or {}).get(name) or {}
+            fn = st.get("face")
+            img = (ns["face_image"](fn) if fn else None) or orig
+            if not seq or seq[-1][1] is not img:
+                seq.append((i + 1, img))
+        if len(seq) <= 1:
+            print("FACE_SOLO", name, seq[0][1].name if seq and seq[0][1] else None, flush=True)
+            continue
+        mat = node.id_data
+        nt = mat.node_tree
+        color_out = node.outputs.get("Color")
+        targets = [l.to_socket for l in nt.links if l.from_node == node and l.from_socket == color_out]
+        print("FACE_MIX", name, "mat=", mat.name,
+              "seq=", [(f, im.name if im else None) for f, im in seq], "targets=", len(targets), flush=True)
+        if not targets:
+            continue
+        base_loc = node.location.copy()
+        for l in list(nt.links):
+            if l.from_node == node:
+                nt.links.remove(l)
+        nt.nodes.remove(node)
+        texouts = []
+        for idx, (_f0, img) in enumerate(seq):
+            t = nt.nodes.new("ShaderNodeTexImage")
+            t.image = img
+            t.location = (base_loc.x - 320, base_loc.y - idx * 220)
+            texouts.append(t.outputs["Color"])
+        cur = texouts[0]
+        masks = []
+        for idx in range(1, len(seq)):
+            mix = nt.nodes.new("ShaderNodeMix")
+            mix.data_type = "RGBA"
+            mix.blend_type = "MIX"
+            mix.location = (base_loc.x - 160 + idx * 90, base_loc.y - idx * 110)
+            a_sock = _pick(mix.inputs, "A", "RGBA")
+            b_sock = _pick(mix.inputs, "B", "RGBA")
+            f_sock = _pick(mix.inputs, "Factor", "FLOAT")
+            print("MIX_SOCKETS", [(s.name, s.type) for s in mix.inputs],
+                  [(s.name, s.type) for s in mix.outputs], flush=True)
+            val = nt.nodes.new("ShaderNodeValue")
+            val.location = (mix.location.x - 220, mix.location.y + 130)
+            val.outputs[0].default_value = 0.0
+            nt.links.new(cur, a_sock)
+            nt.links.new(texouts[idx], b_sock)
+            nt.links.new(val.outputs[0], f_sock)
+            cur = _pick(mix.outputs, "Result", "RGBA") or mix.outputs[-1]
+            masks.append((val, seq[idx][0]))
+        for tgt in targets:
+            nt.links.new(cur, tgt)
+        for val, start in masks:
+            for fr_, vx in ((1, 0.0), (start, 1.0)):
+                if start == 1 and fr_ == 1:
+                    vx = 1.0
+                val.outputs[0].default_value = vx
+                val.outputs[0].keyframe_insert(data_path="default_value", frame=fr_)
+                nkeys += 1
+        print("FACE_MIX_DONE", name, flush=True)
+
+
+try:
+    bake_faces()
+except Exception:
+    import traceback
+    traceback.print_exc()
+    face_ok = False
+    print("FACE_MIX_FAILED", flush=True)
 for f in range(1, len(frames) + 1):
     scene.frame_set(f)  # fires _apply_frame handler
     for ob in bpy.data.objects:
@@ -66,18 +148,8 @@ for f in range(1, len(frames) + 1):
             piv.keyframe_insert(data_path="rotation_euler", frame=f)
             piv.keyframe_insert(data_path="scale", frame=f)
             nkeys += 2
-    for name, (node, _orig) in face_nodes.items():
-        cur = node.image.name if node.image else None
-        if face_ok and (f == 1 or prev_face.get(name) != cur):
-            try:
-                node.keyframe_insert(data_path="image", frame=f)
-                nkeys += 1
-            except Exception as e:
-                face_ok = False
-                if not face_fail_logged:
-                    print("FACE_KEYFRAME_UNSUPPORTED", type(e).__name__, e, flush=True)
-                    face_fail_logged = True
-        prev_face[name] = cur
+    # faces are baked into materials by bake_faces() above; the handler still
+    # assigns images onto the (now orphaned) original tex node - harmless.
     if f % 10 == 0 or f == len(frames):
         print(f"EXPORT BAKE {f}/{len(frames)} keys={nkeys} face_ok={face_ok}", flush=True)
 

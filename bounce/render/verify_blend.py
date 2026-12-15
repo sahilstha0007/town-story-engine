@@ -25,10 +25,10 @@ for mat in bpy.data.materials:
         continue
     for n in mat.node_tree.nodes:
         if n.type == "TEX_IMAGE":
-            face_nodes.setdefault(mat.name, n)
+            face_nodes.setdefault(mat.name, []).append(n)
 for f in want:
     scene.frame_set(f)
-    imgs = {m: (n.image.name if n.image else None) for m, n in sorted(face_nodes.items())}
+    imgs = {m: [(n.image.name if n.image else None) for n in nodes] for m, nodes in sorted(face_nodes.items())}
     print("VERIFY_FRAME", f, imgs, flush=True)
     scene.render.filepath = os.path.join(outdir, "frame_%04d.png" % f)
     bpy.ops.render.render(write_still=True)
