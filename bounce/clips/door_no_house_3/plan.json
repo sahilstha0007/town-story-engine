@@ -1643,6 +1643,159 @@
           "at": "w6"
         }
       ]
+    },
+    {
+      "text": "Starlin raised her phone to the spinning cube and shouted, follow for Part Four, Huss Huss Town is glitching out.",
+      "set": "driveway",
+      "place": {
+        "starlin": [
+          5,
+          10,
+          0
+        ],
+        "prashna": [
+          -2,
+          10.5,
+          0
+        ],
+        "officer": [
+          -5.5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "starlin",
+          "do": "point",
+          "xy": [
+            0,
+            7
+          ],
+          "face": "joy",
+          "at": "w9"
+        },
+        {
+          "who": "starlin",
+          "do": "face",
+          "face": "joy",
+          "at": "w13"
+        },
+        {
+          "who": "prashna",
+          "do": "look",
+          "turn": 0,
+          "nod": -18,
+          "at": "w5"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "terror",
+          "at": "w9"
+        },
+        {
+          "who": "officer",
+          "do": "point",
+          "xy": [
+            0,
+            7
+          ],
+          "face": "angry",
+          "at": "w17"
+        }
+      ],
+      "props": [
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            0,
+            6,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "prop": "default_cube",
+          "name": "default cube",
+          "pos": [
+            0,
+            7,
+            11
+          ],
+          "scale": 3.2,
+          "path": [
+            [
+              0,
+              0,
+              7,
+              0,
+              11
+            ],
+            [
+              "w8",
+              0,
+              7,
+              140,
+              11.3
+            ],
+            [
+              "w16",
+              0,
+              7,
+              280,
+              11
+            ]
+          ]
+        }
+      ],
+      "signs": [
+        {
+          "text": "FOLLOW FOR PART 4",
+          "pos": [
+            0,
+            9,
+            8.2
+          ],
+          "show": "w13",
+          "size": 1.2
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": [
+            "starlin",
+            "prashna",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "starlin",
+            "prashna",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w10"
+        }
+      ]
     }
   ]
 }

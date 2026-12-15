@@ -1594,6 +1594,111 @@
         0,
         0
       ]
+    },
+    {
+      "text": "Sam backed away from the glowing door and whispered, follow for Part Two, because I am going in.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          -2,
+          10,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "point",
+          "xy": [
+            0,
+            6
+          ],
+          "face": "terror",
+          "at": "w7"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "worried",
+          "at": "w10"
+        },
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "starlin",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w15"
+        },
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.2,
+          "height": 1.2,
+          "at": "w16"
+        }
+      ],
+      "props": [
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            0,
+            6,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "signs": [
+        {
+          "text": "FOLLOW FOR PART 2",
+          "pos": [
+            0,
+            8,
+            8.6
+          ],
+          "show": "w15",
+          "size": 1.2
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w9"
+        }
+      ]
     }
   ]
 }

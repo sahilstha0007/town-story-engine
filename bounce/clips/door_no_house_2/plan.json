@@ -1421,6 +1421,131 @@
           "at": "w9"
         }
       ]
+    },
+    {
+      "text": "The board flashed again, and Starlin whispered from the doorway, follow for Part Three, things are about to get clucky.",
+      "set": "dmv_office",
+      "look": "room",
+      "place": {
+        "starlin": [
+          -4.5,
+          4,
+          0
+        ],
+        "prashna": [
+          0,
+          3.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "starlin",
+          "do": "face",
+          "face": "joy",
+          "at": "w11"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "shock",
+          "at": "w4"
+        },
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.0,
+          "height": 1.1,
+          "at": "w15"
+        }
+      ],
+      "props": [
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            -8.5,
+            1,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "turkeys": [
+        {
+          "id": "mayorcluck",
+          "at": [
+            -7,
+            0,
+            0
+          ],
+          "show": 0,
+          "pecks": [
+            "w8"
+          ],
+          "scale": 0.9,
+          "style": "chicken"
+        },
+        {
+          "id": "chiefcluck",
+          "at": [
+            6.5,
+            0.5,
+            0
+          ],
+          "show": 0,
+          "pecks": [
+            "w12"
+          ],
+          "scale": 1.25,
+          "style": "chief"
+        }
+      ],
+      "signs": [
+        {
+          "text": "FOLLOW FOR PART 3",
+          "pos": [
+            0,
+            1,
+            6.8
+          ],
+          "show": "w15",
+          "size": 1.2
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w10"
+        }
+      ]
     }
   ]
 }

@@ -1,0 +1,1837 @@
+{
+  "cast": {
+    "prashna": "sahil",
+    "starlin": "prashna_sweater",
+    "reflection": "sahil_midnight",
+    "officer": "coach"
+  },
+  "beats": [
+    {
+      "text": "The next morning, Sam opened the fridge, and the tiny cube had doubled in size.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "look",
+          "turn": 30,
+          "nod": 0,
+          "at": "w6"
+        },
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": -0.8,
+          "height": 1.0,
+          "at": "w4"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "shock",
+          "at": "w12"
+        },
+        {
+          "who": "prashna",
+          "do": "shock",
+          "at": "w12"
+        },
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.5,
+          "height": 1.4,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "default_cube",
+          "name": "tiny cube",
+          "pos": [
+            4.6,
+            8.6,
+            0.1
+          ],
+          "scale": 0.5,
+          "path": [
+            [
+              0,
+              7.5,
+              9.5,
+              0,
+              2.2
+            ],
+            [
+              "w1",
+              4.6,
+              8.6,
+              120,
+              0.3
+            ],
+            [
+              "w3",
+              4.6,
+              8.6,
+              120,
+              0.3
+            ]
+          ]
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w7"
+        },
+        {
+          "on": "prop:tiny cube",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w12"
+        }
+      ]
+    },
+    {
+      "text": "It vibrated, rattled the soda bottles, and flashed a sticky note reading, rent is overdue.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.2,
+          "height": 1.3,
+          "at": "w1"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "terror",
+          "at": "w14"
+        },
+        {
+          "who": "prashna",
+          "do": "shock",
+          "at": "w2"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "default_cube",
+          "name": "tiny cube",
+          "pos": [
+            4.6,
+            8.6,
+            0.1
+          ],
+          "scale": 0.5
+        },
+        {
+          "prop": "soda",
+          "name": "soda",
+          "pos": [
+            2.6,
+            8.4,
+            0
+          ]
+        }
+      ],
+      "signs": [
+        {
+          "text": "RENT OVERDUE",
+          "pos": [
+            3.5,
+            7,
+            6.4
+          ],
+          "show": "w7",
+          "color": "#ff4444",
+          "size": 1.2
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w1"
+        },
+        {
+          "on": "prop:soda",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w2"
+        },
+        {
+          "on": [
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -20,
+          "at": "w14"
+        }
+      ]
+    },
+    {
+      "text": "Starlin arrived filming, and whispered, your fridge is charging you rent?",
+      "set": "driveway",
+      "place": {
+        "starlin": [
+          5,
+          10,
+          0
+        ],
+        "prashna": [
+          0,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "starlin",
+          "do": "point",
+          "xy": [
+            4.6,
+            8.6
+          ],
+          "at": "w4",
+          "face": "smug"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "worried",
+          "at": "w10"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "default_cube",
+          "name": "tiny cube",
+          "pos": [
+            4.6,
+            8.6,
+            0.1
+          ],
+          "scale": 0.5
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w5"
+        }
+      ]
+    },
+    {
+      "text": "The cube rolled off the shelf and bumped Sam's soda onto the floor.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.0,
+          "height": 1.2,
+          "at": "w2"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "shock",
+          "at": "w7"
+        },
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "starlin",
+          "do": "face",
+          "face": "joy",
+          "at": "w12"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "soda",
+          "name": "soda",
+          "pos": [
+            1.2,
+            9,
+            0.1
+          ],
+          "yaw": 70,
+          "show": "w7"
+        },
+        {
+          "prop": "default_cube",
+          "name": "tiny cube",
+          "pos": [
+            4.6,
+            8.6,
+            0.1
+          ],
+          "scale": 0.5
+        }
+      ],
+      "signs": [
+        {
+          "text": "PAY UP",
+          "pos": [
+            3.5,
+            7,
+            6.2
+          ],
+          "show": "w7",
+          "size": 1.2,
+          "color": "#ff4444"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "prop:soda",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w7"
+        },
+        {
+          "on": "prop:tiny cube",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w2"
+        }
+      ]
+    },
+    {
+      "text": "Officer Brick kicked the driveway, pointed at the cube, and growled, that cube owes three months.",
+      "set": "driveway",
+      "place": {
+        "officer": [
+          -4.5,
+          10,
+          0
+        ],
+        "prashna": [
+          1,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "officer",
+          "do": "point",
+          "xy": [
+            4.6,
+            8.6
+          ],
+          "at": "w5",
+          "face": "angry"
+        },
+        {
+          "who": "officer",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.1,
+          "at": "w10"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "worried",
+          "at": "w13"
+        },
+        {
+          "who": "prashna",
+          "do": "shock",
+          "at": "w13"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "default_cube",
+          "name": "tiny cube",
+          "pos": [
+            4.6,
+            8.6,
+            0.1
+          ],
+          "scale": 0.5
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "officer",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "officer",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w2"
+        },
+        {
+          "on": "prop:tiny cube",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w8"
+        }
+      ]
+    },
+    {
+      "text": "Mayor Cluck and Chief Cluck waddled in carrying a tribunal clipboard, acting extremely official.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10.5,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ],
+        "officer": [
+          -5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "shock",
+          "at": "w5"
+        },
+        {
+          "who": "officer",
+          "do": "face",
+          "face": "smug",
+          "at": "w13"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "clipboard",
+          "name": "clipboard",
+          "pos": [
+            0,
+            8,
+            2.2
+          ],
+          "yaw": 15
+        }
+      ],
+      "turkeys": [
+        {
+          "id": "mayorcluck",
+          "at": [
+            -8,
+            7,
+            90
+          ],
+          "show": 0,
+          "pecks": [
+            "w5"
+          ],
+          "scale": 0.9,
+          "style": "chicken",
+          "walk": [
+            [
+              "w0",
+              -3.2,
+              7.5
+            ]
+          ]
+        },
+        {
+          "id": "chiefcluck",
+          "at": [
+            8,
+            7,
+            -90
+          ],
+          "show": 0,
+          "pecks": [
+            "w7"
+          ],
+          "scale": 1.25,
+          "style": "chief",
+          "walk": [
+            [
+              "w0",
+              3.2,
+              7.5
+            ]
+          ]
+        }
+      ],
+      "signs": [
+        {
+          "text": "EVICTION TRIBUNAL",
+          "pos": [
+            0,
+            7,
+            7.6
+          ],
+          "show": "w9",
+          "size": 1.1
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w7"
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 10,
+          "at": "w13"
+        }
+      ]
+    },
+    {
+      "text": "In the bedroom mirror, the Reflection folded its arms and said, he owes me rent too.",
+      "set": "bedroom",
+      "place": {
+        "prashna": [
+          -3,
+          -4,
+          0
+        ],
+        "reflection": [
+          1.4,
+          -8.8,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "reflection",
+          "do": "face",
+          "face": "smug",
+          "at": "w10"
+        },
+        {
+          "who": "reflection",
+          "do": "point",
+          "xy": [
+            -3,
+            -4
+          ],
+          "at": "w12",
+          "face": "smug"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "shock",
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "default_cube",
+          "name": "tiny cube",
+          "pos": [
+            0,
+            -3.5,
+            0.1
+          ],
+          "scale": 0.4
+        }
+      ],
+      "signs": [
+        {
+          "text": "HE OWES ME TOO",
+          "pos": [
+            1.4,
+            -8.8,
+            5.5
+          ],
+          "show": "w10",
+          "size": 1.0
+        }
+      ],
+      "look": "day",
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "reflection"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "reflection"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w8"
+        }
+      ]
+    },
+    {
+      "text": "Sam grabbed a soda as tribute and begged the cube to accept snacks instead.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          -1,
+          10,
+          0
+        ],
+        "starlin": [
+          4.5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "hold",
+          "item": "soda",
+          "at": "w1"
+        },
+        {
+          "who": "prashna",
+          "do": "point",
+          "xy": [
+            4.6,
+            8.6
+          ],
+          "at": "w7",
+          "face": "worried"
+        },
+        {
+          "who": "starlin",
+          "do": "face",
+          "face": "joy",
+          "at": "w12"
+        },
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "default_cube",
+          "name": "tiny cube",
+          "pos": [
+            4.6,
+            8.6,
+            0.1
+          ],
+          "scale": 0.5
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w1"
+        },
+        {
+          "on": "prop:tiny cube",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w9"
+        }
+      ]
+    },
+    {
+      "text": "The cube accepted the soda, swelled proudly, and blocked out the sun.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10.5,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ],
+        "officer": [
+          -5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "look",
+          "turn": 0,
+          "nod": -18,
+          "at": "w11"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "terror",
+          "at": "w11"
+        },
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "officer",
+          "do": "shock",
+          "at": "w5"
+        },
+        {
+          "who": "prashna",
+          "do": "hold",
+          "item": "soda",
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "default_cube",
+          "name": "big cube",
+          "pos": [
+            0,
+            7,
+            7
+          ],
+          "scale": 2.4,
+          "show": "w2"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w6"
+        }
+      ]
+    },
+    {
+      "text": "Everyone looked up as the swollen cube cast a huge shadow over the street.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10.5,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ],
+        "officer": [
+          -5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "look",
+          "turn": 0,
+          "nod": -18,
+          "at": "w1"
+        },
+        {
+          "who": "starlin",
+          "do": "look",
+          "turn": 0,
+          "nod": -18,
+          "at": "w1"
+        },
+        {
+          "who": "officer",
+          "do": "look",
+          "turn": 0,
+          "nod": -18,
+          "at": "w1"
+        },
+        {
+          "who": "starlin",
+          "do": "selfie",
+          "at": "w10",
+          "face": "joy"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "shock",
+          "at": "w13"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "default_cube",
+          "name": "big cube",
+          "pos": [
+            0,
+            7,
+            7
+          ],
+          "scale": 2.4
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w7"
+        }
+      ]
+    },
+    {
+      "text": "Officer Brick stamped the tribunal form and shouted, approved, this cube pays in snacks.",
+      "set": "driveway",
+      "place": {
+        "officer": [
+          -4,
+          10,
+          0
+        ],
+        "prashna": [
+          1,
+          10.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "officer",
+          "do": "point",
+          "xy": [
+            0,
+            7
+          ],
+          "at": "w2",
+          "face": "angry"
+        },
+        {
+          "who": "officer",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.3,
+          "at": "w8"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "joy",
+          "at": "w13"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "default_cube",
+          "name": "big cube",
+          "pos": [
+            0,
+            7,
+            7
+          ],
+          "scale": 2.4
+        },
+        {
+          "prop": "clipboard",
+          "name": "clipboard",
+          "pos": [
+            -2,
+            8.4,
+            0.2
+          ],
+          "yaw": -15
+        }
+      ],
+      "signs": [
+        {
+          "text": "APPROVED: SNACK RENT",
+          "pos": [
+            0,
+            7,
+            12.5
+          ],
+          "show": "w2",
+          "size": 1.1
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "officer",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "officer",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w7"
+        }
+      ]
+    },
+    {
+      "text": "Mayor Cluck and Chief Cluck collected three sodas, one pizza box, and a heroic slice.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10.5,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "joy",
+          "at": "w5"
+        },
+        {
+          "who": "prashna",
+          "do": "hold",
+          "item": "soda",
+          "at": "w7"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "pizza_box",
+          "name": "pizza box",
+          "pos": [
+            -3.5,
+            8,
+            0
+          ],
+          "yaw": 20
+        },
+        {
+          "prop": "soda",
+          "name": "soda",
+          "pos": [
+            3.2,
+            8.2,
+            0
+          ]
+        }
+      ],
+      "turkeys": [
+        {
+          "id": "mayorcluck",
+          "at": [
+            -3.2,
+            7.5,
+            0
+          ],
+          "show": 0,
+          "pecks": [
+            "w4",
+            "w9"
+          ],
+          "scale": 0.9,
+          "style": "chicken"
+        },
+        {
+          "id": "chiefcluck",
+          "at": [
+            3.2,
+            7.5,
+            0
+          ],
+          "show": 0,
+          "pecks": [
+            "w6",
+            "w11"
+          ],
+          "scale": 1.25,
+          "style": "chief"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w5"
+        },
+        {
+          "on": "prop:soda",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w7"
+        }
+      ]
+    },
+    {
+      "text": "Satisfied, the cube shrank back to pocket size and rolled toward the door.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          -1,
+          10.5,
+          0
+        ],
+        "starlin": [
+          4.5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "joy",
+          "at": "w0"
+        },
+        {
+          "who": "prashna",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w12"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            0,
+            6,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "prop": "default_cube",
+          "name": "tiny cube",
+          "pos": [
+            1.2,
+            7.2,
+            0.2
+          ],
+          "scale": 0.5
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "prop:tiny cube",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w12"
+        }
+      ]
+    },
+    {
+      "text": "Starlin took a selfie with the tiny cube and whispered, best landlord ever.",
+      "set": "driveway",
+      "place": {
+        "starlin": [
+          4.5,
+          10,
+          0
+        ],
+        "prashna": [
+          -1,
+          10.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "starlin",
+          "do": "selfie",
+          "at": "w3",
+          "face": "joy"
+        },
+        {
+          "who": "starlin",
+          "do": "point",
+          "xy": [
+            0,
+            7
+          ],
+          "at": "w7",
+          "face": "joy"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "joy",
+          "at": "w9"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            0,
+            6,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "prop": "default_cube",
+          "name": "tiny cube",
+          "pos": [
+            4.6,
+            8.6,
+            0.1
+          ],
+          "scale": 0.5
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w3"
+        },
+        {
+          "on": "prop:tiny cube",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w7"
+        }
+      ]
+    },
+    {
+      "text": "Sam opened the now empty fridge and sighed, no bill, no cube, finally normal.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "look",
+          "turn": 30,
+          "nod": 0,
+          "at": "w5"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "joy",
+          "at": "w7"
+        },
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "starlin",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w13"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w7"
+        }
+      ]
+    },
+    {
+      "text": "Then something tiny knocked from inside the fridge, and Sam whispered, absolutely not.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.5,
+          "height": 1.5,
+          "at": "w10"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "terror",
+          "at": "w10"
+        },
+        {
+          "who": "starlin",
+          "do": "shock",
+          "at": "w3"
+        },
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "doorway",
+          "name": "tiny door",
+          "pos": [
+            3.5,
+            8.2,
+            2.2
+          ],
+          "scale": 0.22
+        }
+      ],
+      "signs": [
+        {
+          "text": "KNOCK KNOCK",
+          "pos": [
+            0,
+            8,
+            6.2
+          ],
+          "show": "w3",
+          "size": 1.2
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w6"
+        }
+      ]
+    },
+    {
+      "text": "Sam stared at the tiny door and whispered, follow for Part Six, because it is opening.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "point",
+          "xy": [
+            3.5,
+            8.2
+          ],
+          "face": "terror",
+          "at": "w5"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "worried",
+          "at": "w7"
+        },
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "starlin",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w8"
+        },
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.2,
+          "height": 1.3,
+          "at": "w15"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            3.5,
+            8.2,
+            2.2
+          ],
+          "scale": 0.22
+        }
+      ],
+      "signs": [
+        {
+          "text": "FOLLOW FOR PART 6",
+          "pos": [
+            0,
+            8,
+            6.6
+          ],
+          "show": "w8",
+          "size": 1.2
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w7"
+        },
+        {
+          "on": "prop:door",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w15"
+        }
+      ]
+    }
+  ]
+}

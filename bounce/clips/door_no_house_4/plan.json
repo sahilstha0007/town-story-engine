@@ -1927,6 +1927,128 @@
           "at": "w6"
         }
       ]
+    },
+    {
+      "text": "Sam slammed the fridge shut, backed away, and whispered, follow for Part Five, that cube is growing.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "point",
+          "xy": [
+            3.5,
+            7
+          ],
+          "face": "terror",
+          "at": "w10"
+        },
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.3,
+          "height": 1.3,
+          "at": "w17"
+        },
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "starlin",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w13"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "worried",
+          "at": "w11"
+        }
+      ],
+      "props": [
+        {
+          "prop": "fridge",
+          "name": "fridge",
+          "pos": [
+            3.5,
+            7,
+            0
+          ],
+          "yaw": -10
+        },
+        {
+          "prop": "default_cube",
+          "name": "tiny cube",
+          "pos": [
+            4.6,
+            8.6,
+            0.1
+          ],
+          "scale": 0.45
+        }
+      ],
+      "signs": [
+        {
+          "text": "FOLLOW FOR PART 5",
+          "pos": [
+            0,
+            8,
+            6.6
+          ],
+          "show": "w13",
+          "size": 1.2
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w8"
+        },
+        {
+          "on": "prop:tiny cube",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w16"
+        }
+      ]
     }
   ]
 }
