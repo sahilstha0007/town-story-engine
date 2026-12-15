@@ -1,0 +1,291 @@
+{
+  "cast": {
+    "sahil": "sahil",
+    "reflection": "sahil",
+    "mayor": "mayor",
+    "police": "coach",
+    "grandma": "grandma",
+    "dex": "dex",
+    "clerk": "mia"
+  },
+  "beats": [
+    {
+      "text": "Welcome to Huss Huss Town, where common sense is illegal, and nobody has been arrested, because the police forgot what crime means.",
+      "set": "park",
+      "look": "day",
+      "place": {"sahil": [-8, 0.5, -90], "police": [13, -5, -90]},
+      "do": [
+        {"who": "sahil", "do": "run", "to": [0, 0.5], "at": 0},
+        {"who": "sahil", "do": "face", "face": "joy", "at": "w13"},
+        {"who": "police", "do": "walk", "to": [9, -4.5], "at": "w15"},
+        {"who": "police", "do": "face", "face": "worried", "at": "w19"},
+        {"who": "police", "do": "look", "turn": -20, "nod": 10, "at": "w20"}
+      ],
+      "life": [3, 2]
+    },
+    {
+      "text": "One morning, Sahil woke up, looked in the mirror, and screamed.",
+      "set": "bedroom",
+      "look": "day",
+      "place": {"sahil": [-8.6, -3.6, 0], "reflection": [1.4, -8.8, 0]},
+      "do": [
+        {"who": "sahil", "do": "sleep", "on": "bed", "at": 0},
+        {"who": "sahil", "do": "stand", "at": "w3"},
+        {"who": "sahil", "do": "face", "face": "sleepy", "at": "w3"},
+        {"who": "sahil", "do": "look", "turn": -30, "nod": 0, "at": "w6"},
+        {"who": "reflection", "do": "face", "face": "happy", "at": "w8"},
+        {"who": "sahil", "do": "face", "face": "scream", "at": "w10"},
+        {"who": "sahil", "do": "shock", "at": "w10"}
+      ],
+      "shots": [
+        {"on": ["sahil", "reflection"], "size": "wide", "height": "chest", "az": 10, "at": 0},
+        {"on": ["sahil", "reflection"], "size": "wide", "height": "chest", "az": -10, "at": "w6"}
+      ],
+      "life": [0, 0]
+    },
+    {
+      "text": "Not because he looked ugly.",
+      "set": "bedroom",
+      "look": "day",
+      "place": {"sahil": [-2.2, -5.4, 0], "reflection": [1.4, -8.8, 0]},
+      "do": [
+        {"who": "sahil", "do": "look", "turn": 25, "nod": 0, "at": "w2"},
+        {"who": "sahil", "do": "face", "face": "smug", "at": "w3"},
+        {"who": "sahil", "do": "nod", "at": "w4"},
+        {"who": "reflection", "do": "face", "face": "smug", "at": "w4"}
+      ],
+      "shots": [{"on": ["sahil", "reflection"], "size": "wide", "height": "chest", "az": -10, "at": 0}],
+      "life": [0, 0]
+    },
+    {
+      "text": "He always looked like that.",
+      "set": "bedroom",
+      "look": "day",
+      "place": {"sahil": [-2.2, -5.4, 0], "reflection": [1.4, -8.8, 0]},
+      "do": [
+        {"who": "sahil", "do": "nod", "at": "w2"},
+        {"who": "reflection", "do": "nod", "at": "w3"},
+        {"who": "sahil", "do": "face", "face": "smug", "at": "w4"}
+      ],
+      "shots": [{"on": ["sahil", "reflection"], "size": "wide", "height": "chest", "az": -10, "at": 0}],
+      "life": [0, 0]
+    },
+    {
+      "text": "He screamed because his reflection was waving at him.",
+      "set": "bedroom",
+      "look": "day",
+      "place": {"sahil": [-2.2, -5.4, 0], "reflection": [1.4, -8.8, 0]},
+      "do": [
+        {"who": "sahil", "do": "face", "face": "scream", "at": "w1"},
+        {"who": "sahil", "do": "jump", "dx": 0, "dy": 1.5, "height": 1.4, "at": "w2"},
+        {"who": "reflection", "do": "wave", "side": "r", "face": "grin", "at": "w6"},
+        {"who": "sahil", "do": "shock", "at": "w7"},
+        {"who": "sahil", "do": "face", "face": "terror", "at": "w8"}
+      ],
+      "sfx": [["sparkle", "w6", 0.5]],
+      "shots": [{"on": ["sahil", "reflection"], "size": "wide", "height": "chest", "az": -10, "at": 0}],
+      "life": [0, 0]
+    },
+    {
+      "text": "Terrified, Sahil called the police.",
+      "set": "bedroom",
+      "look": "day",
+      "place": {"sahil": [-2.2, -5.4, 0], "reflection": [1.4, -8.8, 0]},
+      "do": [
+        {"who": "sahil", "do": "face", "face": "terror", "at": 0},
+        {"who": "sahil", "do": "hold", "item": "phone", "at": "w2"},
+        {"who": "sahil", "do": "face", "face": "worried", "at": "w2"},
+        {"who": "sahil", "do": "walk", "to": [-4, 7], "at": "w3"}
+      ],
+      "life": [0, 0]
+    },
+    {
+      "text": "The police arrived, arrested the mirror, and gave Sahil a ticket for disturbing public peace.",
+      "set": "bedroom",
+      "look": "day",
+      "place": {"sahil": [6.2, 4.8, 0], "police": [5.2, -6.2, 0], "reflection": [1.4, -8.8, 0]},
+      "do": [
+        {"who": "police", "do": "face", "face": "angry", "at": "w1"},
+        {"who": "police", "do": "point", "xy": [1.4, -8.8], "face": "angry", "at": "w3"},
+        {"who": "reflection", "do": "turn", "yaw": -30, "at": "w5"},
+        {"who": "police", "do": "walk", "to": [2.8, 1.5], "at": "w6"},
+        {"who": "police", "do": "give", "to": "sahil", "item": "ticket", "at": "w9"},
+        {"who": "sahil", "do": "face", "face": "shock", "at": "w10"},
+        {"who": "sahil", "do": "face", "face": "worried", "at": "w11"},
+        {"who": "reflection", "do": "walk", "to": [-7, 8.5], "at": "w11"},
+        {"who": "reflection", "do": "face", "face": "sad", "at": "w12"},
+        {"who": "police", "do": "walk", "to": [-3.2, 6.8], "at": "w12"}
+      ],
+      "shots": [
+        {"on": ["police", "reflection"], "size": "wide", "height": "chest", "az": 20, "at": 0},
+        {"on": ["police", "reflection"], "size": "wide", "height": "high", "az": 20, "at": "w6"}
+      ],
+      "life": [0, 0]
+    },
+    {
+      "text": "Meanwhile, the mayor announced that everyone in town must stop using their phones, because aliens were stealing people's intelligence.",
+      "set": "park",
+      "look": "day",
+      "place": {"mayor": [0, -1.5, 0], "sahil": [-4.5, 2.2, -15], "grandma": [4.5, 2.2, 15], "dex": [-8.5, 3.2, -10]},
+      "do": [
+        {"who": "sahil", "do": "hold", "item": "phone", "at": 0},
+        {"who": "grandma", "do": "hold", "item": "phone", "at": 0},
+        {"who": "dex", "do": "hold", "item": "phone", "at": 0},
+        {"who": "mayor", "do": "hold", "item": "phone", "at": "w2"},
+        {"who": "mayor", "do": "face", "face": "angry", "at": "w2"},
+        {"who": "sahil", "do": "look", "turn": 20, "nod": 0, "at": "w5"},
+        {"who": "grandma", "do": "look", "turn": -20, "nod": 0, "at": "w5"},
+        {"who": "mayor", "do": "point", "xy": [0, 7], "face": "angry", "at": "w13"}
+      ],
+      "shots": [
+        {"on": ["mayor", "sahil", "grandma", "dex"], "size": "wide", "height": "chest", "az": 0, "at": 0},
+        {"on": ["mayor", "sahil", "grandma", "dex"], "size": "wide", "height": "chest", "az": -12, "at": "w5"},
+        {"on": ["mayor", "sahil", "grandma", "dex"], "size": "wide", "height": "chest", "az": 12, "at": "w13"}
+      ],
+      "life": [0, 0]
+    },
+    {
+      "text": "Nobody believed him.",
+      "set": "park",
+      "look": "day",
+      "place": {"mayor": [0, -1.5, 0], "sahil": [-3.5, 1.8, -15], "grandma": [3.5, 1.8, 15], "dex": [-7, 2.2, -10]},
+      "do": [
+        {"who": "mayor", "do": "face", "face": "worried", "at": 0},
+        {"who": "sahil", "do": "face", "face": "joy", "at": "w1"},
+        {"who": "grandma", "do": "face", "face": "joy", "at": "w1"},
+        {"who": "dex", "do": "face", "face": "grin", "at": "w1"},
+        {"who": "sahil", "do": "turn", "yaw": -35, "at": "w1"},
+        {"who": "grandma", "do": "turn", "yaw": 35, "at": "w1"},
+        {"who": "mayor", "do": "shock", "at": "w2"}
+      ],
+      "shots": [{"on": ["mayor", "sahil", "grandma", "dex"], "size": "wide", "height": "chest", "az": 0, "at": 0}],
+      "life": [0, 0]
+    },
+    {
+      "text": "Until the mayor accidentally sent a voice message to the entire town saying, I have no idea what I'm doing.",
+      "set": "park",
+      "look": "day",
+      "place": {"mayor": [0, -1.5, 0], "sahil": [-4.5, 2.2, -15], "grandma": [4.5, 2.2, 15], "dex": [-8.5, 3.2, -10]},
+      "do": [
+        {"who": "mayor", "do": "hold", "item": "phone", "at": "w4"},
+        {"who": "sahil", "do": "hold", "item": "phone", "at": "w7"},
+        {"who": "grandma", "do": "hold", "item": "phone", "at": "w7"},
+        {"who": "mayor", "do": "face", "face": "shock", "at": "w13"},
+        {"who": "sahil", "do": "face", "face": "shock", "at": "w16"},
+        {"who": "grandma", "do": "face", "face": "worried", "at": "w17"},
+        {"who": "dex", "do": "face", "face": "shock", "at": "w18"}
+      ],
+      "shots": [
+        {"on": ["mayor", "sahil", "grandma", "dex"], "size": "wide", "height": "chest", "az": 0, "at": 0},
+        {"on": ["mayor", "sahil", "grandma", "dex"], "size": "wide", "height": "chest", "az": -12, "at": "w7"},
+        {"on": ["mayor", "sahil", "grandma", "dex"], "size": "wide", "height": "chest", "az": 12, "at": "w14"}
+      ],
+      "life": [0, 0]
+    },
+    {
+      "text": "Within five minutes, he became the most trusted leader in Huss Huss Town.",
+      "set": "park",
+      "look": "day",
+      "place": {"mayor": [0, -1.5, 0], "sahil": [-4.5, 2.2, -10], "grandma": [4.5, 2.2, 10], "dex": [-9, 3, -10]},
+      "do": [
+        {"who": "mayor", "do": "face", "face": "joy", "at": "w6"},
+        {"who": "sahil", "do": "jump", "dx": 0, "dy": 0, "height": 1.2, "at": "w8"},
+        {"who": "grandma", "do": "wave", "side": "r", "face": "joy", "at": "w9"},
+        {"who": "dex", "do": "wave", "side": "l", "face": "grin", "at": "w9"},
+        {"who": "sahil", "do": "wave", "side": "r", "face": "joy", "at": "w10"},
+        {"who": "mayor", "do": "wave", "side": "r", "face": "smug", "at": "w10"}
+      ],
+      "shots": [
+        {"on": ["mayor", "sahil", "grandma", "dex"], "size": "wide", "height": "chest", "az": 0, "at": 0},
+        {"on": ["mayor", "sahil", "grandma", "dex"], "size": "wide", "height": "chest", "az": -10, "at": "w8"}
+      ],
+      "life": [0, 0]
+    },
+    {
+      "text": "But things got worse.",
+      "set": "park",
+      "look": "day",
+      "place": {"mayor": [0, -1.5, 0], "sahil": [-3.5, 1.8, -10]},
+      "turkeys": [
+        {"id": "chick", "at": [-11, 0.5, -90], "show": 0.3, "walk": [[0.7, -4, 0.5]], "pecks": [1.3], "scale": 1.1, "style": "chicken"}
+      ],
+      "do": [
+        {"who": "mayor", "do": "face", "face": "worried", "at": 0},
+        {"who": "sahil", "do": "face", "face": "shock", "at": "w2"}
+      ],
+      "shots": [{"on": ["mayor", "sahil"], "size": "wide", "height": "chest", "az": 10, "at": 0}],
+      "life": [0, 0]
+    },
+    {
+      "text": "A chicken entered the bank, demanded a loan, and somehow left with the mayor's job.",
+      "set": "cafeteria",
+      "look": "hall",
+      "place": {"clerk": [1.2, -8.3, 0], "mayor": [8.5, -3.2, 35]},
+      "props": [
+        {"prop": "ticket", "name": "loan paper", "pos": [1.2, -5.6, 3.4], "yaw": 15}
+      ],
+      "turkeys": [
+        {"id": "chick", "at": [-5, -1.5, -90], "show": 0, "speed": 7.0, "walk": [[0.6, 1.2, -3.4], [3.4, -8, -3.5], [4.3, -8, -8.2], [5.0, 1.2, -8.2]], "pecks": [2.6, 3.1], "scale": 1.15, "style": "chicken"}
+      ],
+      "do": [
+        {"who": "clerk", "do": "face", "face": "shock", "at": "w5"},
+        {"who": "clerk", "do": "face", "face": "worried", "at": "w9"},
+        {"who": "mayor", "do": "face", "face": "shock", "at": "w8"},
+        {"who": "mayor", "do": "look", "turn": -25, "nod": 0, "at": "w9"},
+        {"who": "mayor", "do": "walk", "to": [11, -2], "at": "w11"},
+        {"who": "mayor", "do": "turn", "yaw": 0, "at": "w13"},
+        {"who": "mayor", "do": "face", "face": "worried", "at": "w13"}
+      ],
+      "life": [0, 0]
+    },
+    {
+      "text": "And the funniest part? The chicken was still more qualified than the mayor.",
+      "set": "cafeteria",
+      "look": "hall",
+      "place": {"clerk": [-3, -8.3, 0], "mayor": [6.5, -3.4, 25]},
+      "turkeys": [
+        {"id": "chick", "at": [1.2, -8.1, 0], "show": 0, "pecks": [0.9, 1.9, 3.0], "scale": 1.15, "style": "chicken"}
+      ],
+      "do": [
+        {"who": "mayor", "do": "face", "face": "sad", "at": "w5"},
+        {"who": "mayor", "do": "look", "turn": 0, "nod": 14, "at": "w8"},
+        {"who": "clerk", "do": "face", "face": "smug", "at": "w7"}
+      ],
+      "shots": [
+        {"on": ["clerk", "mayor"], "size": "wide", "height": "chest", "az": 0, "at": 0},
+        {"on": ["clerk", "mayor"], "size": "wide", "height": "chest", "az": -10, "at": "w7"}
+      ],
+      "life": [0, 0]
+    },
+    {
+      "text": "Welcome to Huss Huss Town.",
+      "set": "park",
+      "look": "day",
+      "place": {"sahil": [-3.5, 2.5, -20], "mayor": [3.2, 2.2, -15], "grandma": [7.5, 2.8, 10]},
+      "turkeys": [
+        {"id": "chick", "at": [0, 2, 0], "show": 0, "pecks": [0.5, 1.2], "scale": 1.15, "style": "chicken"}
+      ],
+      "do": [
+        {"who": "sahil", "do": "face", "face": "joy", "at": 0},
+        {"who": "mayor", "do": "face", "face": "sad", "at": 0},
+        {"who": "grandma", "do": "wave", "side": "r", "face": "joy", "at": "w3"}
+      ],
+      "life": [1, 1]
+    },
+    {
+      "text": "Where the chicken runs the government, the mirror has a criminal record, and Sahil is still trying to figure out why his reflection unfollowed him.",
+      "set": "bedroom",
+      "look": "day",
+      "place": {"sahil": [0, -5.2, 180]},
+      "do": [
+        {"who": "sahil", "do": "hold", "item": "phone", "at": "w11"},
+        {"who": "sahil", "do": "face", "face": "worried", "at": "w19"},
+        {"who": "sahil", "do": "look", "turn": 15, "nod": 10, "at": "w20"},
+        {"who": "sahil", "do": "turn", "yaw": 160, "at": "w22"},
+        {"who": "sahil", "do": "face", "face": "sad", "at": "w23"}
+      ],
+      "shots": [{"on": "sahil", "size": "medium", "height": "chest", "az": 35, "at": "w18"}],
+      "life": [0, 0]
+    }
+  ]
+}
