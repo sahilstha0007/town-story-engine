@@ -24,6 +24,11 @@ on:
         description: "Segment index to export as .blend"
         required: false
         default: "5"
+      auto_join:
+        description: "Join parts and upload final video in GitHub (full-video seg_frames runs)"
+        type: boolean
+        required: false
+        default: true
 permissions:
   contents: read
 jobs:
@@ -266,9 +271,9 @@ jobs:
           retention-days: 14
   join:
     needs: render
-    if: ${{ inputs.seg_frames == '' && inputs.export_blend != 'true' }}
+    if: ${{ inputs.export_blend != 'true' && inputs.auto_join }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -297,25 +302,37 @@ jobs:
           CLIP="${{ inputs.clip }}"
           ls -R "bounce/clips/$CLIP/segs" | head -100
           python - <<'PY'
-          import os, shutil, glob
+          import os, re, shutil, glob
           clip="bounce/clips/${{ inputs.clip }}"
           base=os.path.join(clip,"segs")
           for d in sorted(glob.glob(base+"/*")):
-              print(d, os.listdir(d)[:5] if os.path.isdir(d) else "")
-              # download-artifact with merge-multiple false puts each artifact in its own folder named part-<clip>-<seg>
-              # we need segs/<seg>/frames and segs/<seg>/bake.json
+              if not os.path.isdir(d):
+                  continue
+              print(d, os.listdir(d)[:5])
+              # download-artifact with merge-multiple false puts each artifact in its own folder named
+              # part-<clip>-<seg><suffix?> (suffix a/b/c... for frame-range split parts of one segment).
+              # Merge every part's frames/* into segs/<seg>/frames (global frame numbers, no collisions);
+              # bake.json and other files move over (identical across parts of a segment).
               name=os.path.basename(d)
-              if name.startswith("part-"):
-                  seg=name.rsplit("-",1)[-1]
-                  dst=os.path.join(base,seg)
-                  os.makedirs(dst,exist_ok=True)
-                  for item in os.listdir(d):
-                      src=os.path.join(d,item)
-                      dd=os.path.join(dst,item)
-                      if os.path.isdir(dd): shutil.rmtree(dd)
-                      elif os.path.exists(dd): os.remove(dd)
+              m=re.match(r"part-.+-(\d+)([a-z]?)$", name)
+              if not m:
+                  continue
+              seg=m.group(1)
+              dst=os.path.join(base,seg)
+              os.makedirs(os.path.join(dst,"frames"),exist_ok=True)
+              for item in os.listdir(d):
+                  src=os.path.join(d,item)
+                  dd=os.path.join(dst,item)
+                  if item=="frames" and os.path.isdir(src):
+                      for fn in os.listdir(src):
+                          shutil.copy2(os.path.join(src,fn), os.path.join(dst,"frames",fn))
+                  elif os.path.isdir(dd):
+                      shutil.rmtree(dd); shutil.move(src,dd)
+                  elif os.path.exists(dd):
+                      os.remove(dd); shutil.move(src,dd)
+                  else:
                       shutil.move(src,dd)
-                  print("moved",name,"->",dst, os.listdir(dst))
+              print("merged",name,"->",dst, os.listdir(dst))
           PY
           ls -R "bounce/clips/$CLIP/segs" | head -100
           python make_video.py post "$CLIP"

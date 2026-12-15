@@ -26,6 +26,13 @@ PROPS = {
     "phone":        dict(size=(0.55, 0.12, 0.95), hand=True),          # built in blender_render._hand_item
     "camera":       dict(size=(1.0, 0.6, 0.65), hand=True),
     "guitar":       dict(size=(1.7, 0.5, 3.6), hand=True),
+    "doorway":      dict(size=(4.8, 0.7, 7.9)),
+    "router":       dict(size=(1.7, 1.1, 2.0), hand=True),
+    "clipboard":    dict(size=(1.3, 0.2, 2.0), hand=True),
+    "extinguisher": dict(size=(0.7, 0.7, 1.7)),
+    "fridge":       dict(size=(2.3, 1.7, 5.2)),
+    "default_cube": dict(size=(2.0, 2.0, 2.0)),
+    "xkey":         dict(size=(4.4, 0.8, 5.2)),
     # table / floor props
     "lamp":         dict(size=(1.4, 1.4, 3.2)),
     "lamp_broken":  dict(size=(3.0, 2.4, 0.6)),
@@ -123,6 +130,10 @@ SEATS = {
     "school_front": {"bench": (30.0, 3.9, 0.0, 1.6)},
     "bedroom": {"bed": (-5.9, -3.0, -90.0, 2.5)},
     "map_room": {"chair": (0.0, -6.4, 0.0, 1.6)},
+    "dmv_office": {"chair1": (-6.0, -2.0, 180.0, 1.55), "chair2": (-2.0, -2.0, 180.0, 1.55),
+                   "chair3": (2.0, -2.0, 180.0, 1.55), "chair4": (6.0, -2.0, 180.0, 1.55),
+                   "chair5": (-6.0, 1.5, 180.0, 1.55), "chair6": (-2.0, 1.5, 180.0, 1.55),
+                   "chair7": (2.0, 1.5, 180.0, 1.55), "chair8": (6.0, 1.5, 180.0, 1.55)},
 }
 SWING_SEATS = ((-2.2, 0.0), (2.2, 0.0))       # seat offsets inside a swing_set prop; seat top 1.66
 

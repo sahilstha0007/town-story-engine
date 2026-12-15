@@ -11,3 +11,6 @@ cast_lineup.png
 
 # your own recording notes
 FILMING_NOTES.md
+# your voice dataset / reference recordings (personal biometric data - never commit)
+voice_dataset/
+my-voice-ref.wav

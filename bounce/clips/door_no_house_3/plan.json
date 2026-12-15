@@ -1,0 +1,1648 @@
+{
+  "cast": {
+    "prashna": "sahil_teal",
+    "starlin": "prashna_sport",
+    "reflection": "sahil_midnight",
+    "officer": "coach"
+  },
+  "beats": [
+    {
+      "text": "Chief Cluck clucked, I stepped out for five minutes, and you stole my office!",
+      "set": "dmv_office",
+      "place": {
+        "prashna": [
+          0,
+          3.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "worried",
+          "at": "w2"
+        },
+        {
+          "who": "prashna",
+          "do": "shock",
+          "at": "w11"
+        },
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.0,
+          "height": 1.0,
+          "at": "w2"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "turkeys": [
+        {
+          "id": "mayorcluck",
+          "at": [
+            -9.5,
+            0.5,
+            90
+          ],
+          "show": 0,
+          "pecks": [
+            "w10"
+          ],
+          "scale": 0.9,
+          "style": "chicken",
+          "walk": [
+            [
+              "w0",
+              -6.5,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "chiefcluck",
+          "at": [
+            9.5,
+            0.5,
+            -90
+          ],
+          "show": 0,
+          "pecks": [
+            "w4"
+          ],
+          "scale": 1.25,
+          "style": "chief",
+          "walk": [
+            [
+              "w0",
+              6.5,
+              0.5
+            ]
+          ]
+        }
+      ],
+      "signs": [
+        {
+          "text": "YOU STOLE MY OFFICE",
+          "pos": [
+            0,
+            0,
+            6.0
+          ],
+          "show": "w11",
+          "size": 1.1,
+          "color": "#ff4444"
+        }
+      ],
+      "look": "room",
+      "shots": [
+        {
+          "on": [
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w7"
+        }
+      ]
+    },
+    {
+      "text": "Mayor Cluck puffed up and clucked back, that office was becoming a burden anyway.",
+      "set": "dmv_office",
+      "place": {
+        "prashna": [
+          0,
+          3.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "shock",
+          "at": "w2"
+        },
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.0,
+          "height": 1.1,
+          "at": "w2"
+        },
+        {
+          "who": "prashna",
+          "do": "shock",
+          "at": "w12"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "turkeys": [
+        {
+          "id": "mayorcluck",
+          "at": [
+            -6.5,
+            0.5,
+            0
+          ],
+          "show": 0,
+          "pecks": [
+            "w7"
+          ],
+          "scale": 0.9,
+          "style": "chicken"
+        },
+        {
+          "id": "chiefcluck",
+          "at": [
+            6.5,
+            0.5,
+            0
+          ],
+          "show": 0,
+          "pecks": [
+            "w10"
+          ],
+          "scale": 1.25,
+          "style": "chief"
+        }
+      ],
+      "look": "room",
+      "shots": [
+        {
+          "on": [
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w7"
+        }
+      ]
+    },
+    {
+      "text": "A dramatic gust blew through the waiting area, and both ridiculous ties flapped like flags.",
+      "set": "dmv_office",
+      "place": {
+        "prashna": [
+          0,
+          3.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "shock",
+          "at": "w2"
+        },
+        {
+          "who": "prashna",
+          "do": "look",
+          "turn": -18,
+          "nod": 0,
+          "at": "w12"
+        },
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.0,
+          "height": 1.2,
+          "at": "w2"
+        },
+        {
+          "who": "prashna",
+          "do": "shock",
+          "at": "w12"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "turkeys": [
+        {
+          "id": "mayorcluck",
+          "at": [
+            -8,
+            1,
+            30
+          ],
+          "show": 0,
+          "pecks": [
+            "w5",
+            "w9"
+          ],
+          "scale": 0.9,
+          "style": "chicken",
+          "walk": [
+            [
+              "w3",
+              -6.5,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "chiefcluck",
+          "at": [
+            8,
+            1,
+            -30
+          ],
+          "show": 0,
+          "pecks": [
+            "w7",
+            "w11"
+          ],
+          "scale": 1.25,
+          "style": "chief",
+          "walk": [
+            [
+              "w5",
+              6.5,
+              0.5
+            ]
+          ]
+        }
+      ],
+      "look": "room",
+      "shots": [
+        {
+          "on": [
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w7"
+        }
+      ]
+    },
+    {
+      "text": "Outside, fifty townspeople camped around the floating door, staring at their phones.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10.5,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ],
+        "officer": [
+          -5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "worried",
+          "at": "w3"
+        },
+        {
+          "who": "officer",
+          "do": "face",
+          "face": "smug",
+          "at": "w7"
+        },
+        {
+          "who": "prashna",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w11"
+        },
+        {
+          "who": "officer",
+          "do": "point",
+          "xy": [
+            0,
+            6
+          ],
+          "face": "angry",
+          "at": "w7"
+        }
+      ],
+      "life": [
+        8,
+        0
+      ],
+      "props": [
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            0,
+            6,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w6"
+        }
+      ]
+    },
+    {
+      "text": "Yo, this mysterious void has five bars of free Wi-Fi, a townsperson shouted.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10.5,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "joy",
+          "at": "w0"
+        },
+        {
+          "who": "prashna",
+          "do": "point",
+          "xy": [
+            0,
+            6
+          ],
+          "at": "w3"
+        },
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w9"
+        },
+        {
+          "who": "starlin",
+          "do": "wave",
+          "side": "l",
+          "face": "joy",
+          "at": "w12"
+        }
+      ],
+      "life": [
+        6,
+        0
+      ],
+      "props": [
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            0,
+            6,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "signs": [
+        {
+          "text": "5 BARS FREE WI-FI",
+          "pos": [
+            0,
+            6,
+            8.5
+          ],
+          "show": "w0",
+          "size": 1.1
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w6"
+        }
+      ]
+    },
+    {
+      "text": "Road, you are under arrest for loitering, Officer Brick growled, slapping handcuffs onto the asphalt.",
+      "set": "driveway",
+      "place": {
+        "officer": [
+          -4,
+          10,
+          0
+        ],
+        "prashna": [
+          2,
+          10.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "officer",
+          "do": "point",
+          "xy": [
+            0,
+            7
+          ],
+          "at": "w9",
+          "face": "angry"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "shock",
+          "at": "w11"
+        },
+        {
+          "who": "officer",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.0,
+          "at": "w4"
+        },
+        {
+          "who": "prashna",
+          "do": "shock",
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            0,
+            6,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "officer",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "officer",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w7"
+        }
+      ]
+    },
+    {
+      "text": "Fifty phones streamed the floating door live, and the comments all said cube.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10.5,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ],
+        "officer": [
+          -5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "officer",
+          "do": "face",
+          "face": "angry",
+          "at": "w9"
+        },
+        {
+          "who": "starlin",
+          "do": "selfie",
+          "at": "w2",
+          "face": "joy"
+        },
+        {
+          "who": "prashna",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w6"
+        },
+        {
+          "who": "officer",
+          "do": "point",
+          "xy": [
+            0,
+            6
+          ],
+          "face": "angry",
+          "at": "w9"
+        }
+      ],
+      "life": [
+        6,
+        0
+      ],
+      "props": [
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            0,
+            6,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "signs": [
+        {
+          "text": "CUBE!",
+          "pos": [
+            0,
+            6,
+            8.5
+          ],
+          "show": "w12",
+          "size": 1.2
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w6"
+        }
+      ]
+    },
+    {
+      "text": "Inside, Starlin's phone battery hit one percent, and her livestream froze.",
+      "set": "dmv_office",
+      "place": {
+        "starlin": [
+          4,
+          3.5,
+          0
+        ],
+        "prashna": [
+          -3,
+          3.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "starlin",
+          "do": "face",
+          "face": "worried",
+          "at": "w3"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "worried",
+          "at": "w10"
+        },
+        {
+          "who": "starlin",
+          "do": "selfie",
+          "at": "w6",
+          "face": "worried"
+        },
+        {
+          "who": "prashna",
+          "do": "shock",
+          "at": "w10"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "signs": [
+        {
+          "text": "1%",
+          "pos": [
+            4,
+            3.5,
+            6.2
+          ],
+          "show": "w6",
+          "size": 1.3,
+          "color": "#ff4444"
+        }
+      ],
+      "look": "room",
+      "shots": [
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w5"
+        }
+      ]
+    },
+    {
+      "text": "Starlin ignored the two chickens sword-fighting with clipboards, and marched to the router.",
+      "set": "dmv_office",
+      "place": {
+        "starlin": [
+          3.5,
+          4.5,
+          0
+        ],
+        "prashna": [
+          -4,
+          3.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "starlin",
+          "do": "face",
+          "face": "smug",
+          "at": "w1"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "shock",
+          "at": "w7"
+        },
+        {
+          "who": "prashna",
+          "do": "shock",
+          "at": "w7"
+        },
+        {
+          "who": "prashna",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.0,
+          "height": 1.1,
+          "at": "w7"
+        },
+        {
+          "who": "starlin",
+          "do": "point",
+          "xy": [
+            6.5,
+            1
+          ],
+          "face": "smug",
+          "at": "w9"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "clipboard",
+          "name": "clipboard",
+          "pos": [
+            -6,
+            1,
+            2.2
+          ],
+          "yaw": 30
+        },
+        {
+          "prop": "clipboard",
+          "name": "clipboard",
+          "pos": [
+            6,
+            1,
+            2.2
+          ],
+          "yaw": -30
+        }
+      ],
+      "turkeys": [
+        {
+          "id": "mayorcluck",
+          "at": [
+            -6.5,
+            0.5,
+            0
+          ],
+          "show": 0,
+          "pecks": [
+            "w4",
+            "w8"
+          ],
+          "scale": 0.9,
+          "style": "chicken",
+          "walk": [
+            [
+              "w2",
+              -4,
+              1.5
+            ],
+            [
+              "w7",
+              -6.5,
+              0.5
+            ]
+          ]
+        },
+        {
+          "id": "chiefcluck",
+          "at": [
+            6.5,
+            0.5,
+            0
+          ],
+          "show": 0,
+          "pecks": [
+            "w6",
+            "w10"
+          ],
+          "scale": 1.25,
+          "style": "chief",
+          "walk": [
+            [
+              "w4",
+              6.0,
+              0.2
+            ],
+            [
+              "w9",
+              6.5,
+              0.5
+            ]
+          ]
+        }
+      ],
+      "look": "room",
+      "shots": [
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w6"
+        }
+      ]
+    },
+    {
+      "text": "She unplugged the Wi-Fi router and plugged in her charger, whispering, sorry guys, cannot miss this livestream.",
+      "set": "dmv_office",
+      "place": {
+        "starlin": [
+          4.5,
+          3.5,
+          0
+        ],
+        "prashna": [
+          -4,
+          3.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "starlin",
+          "do": "face",
+          "face": "smug",
+          "at": "w10"
+        },
+        {
+          "who": "starlin",
+          "do": "point",
+          "xy": [
+            6.5,
+            1
+          ],
+          "at": "w4"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "shock",
+          "at": "w16"
+        },
+        {
+          "who": "starlin",
+          "do": "loop",
+          "kind": "scrub",
+          "at": "w1",
+          "until": "w16"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "router",
+          "name": "router",
+          "pos": [
+            6.5,
+            1.2,
+            0
+          ]
+        }
+      ],
+      "look": "room",
+      "shots": [
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w4"
+        },
+        {
+          "on": "prop:router",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w9"
+        },
+        {
+          "on": [
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -20,
+          "at": "w13"
+        }
+      ]
+    },
+    {
+      "text": "Starlin, no! the Reflection screamed. That router holds the whole town together!",
+      "set": "dmv_office",
+      "place": {
+        "reflection": [
+          3.5,
+          3.5,
+          0
+        ],
+        "starlin": [
+          7.5,
+          3.5,
+          0
+        ],
+        "prashna": [
+          -3.5,
+          3.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "reflection",
+          "do": "face",
+          "face": "terror",
+          "at": "w4"
+        },
+        {
+          "who": "reflection",
+          "do": "point",
+          "xy": [
+            6.5,
+            1
+          ],
+          "at": "w6",
+          "face": "terror"
+        },
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "starlin",
+          "do": "face",
+          "face": "smug",
+          "at": "w7"
+        },
+        {
+          "who": "reflection",
+          "do": "shock",
+          "at": "w4"
+        },
+        {
+          "who": "reflection",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.2,
+          "height": 1.2,
+          "at": 0
+        },
+        {
+          "who": "prashna",
+          "do": "shock",
+          "at": "w7"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "router",
+          "name": "router",
+          "pos": [
+            6.5,
+            1.2,
+            0
+          ]
+        }
+      ],
+      "look": "room",
+      "shots": [
+        {
+          "on": [
+            "reflection",
+            "starlin",
+            "prashna"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "prop:router",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w6"
+        }
+      ]
+    },
+    {
+      "text": "The waiting area flickered, buzzed, and dissolved into total wireframe chaos.",
+      "set": "dmv_office",
+      "place": {
+        "prashna": [
+          -3.5,
+          3.5,
+          0
+        ],
+        "reflection": [
+          3,
+          3.5,
+          0
+        ],
+        "starlin": [
+          7.5,
+          5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "terror",
+          "at": "w3"
+        },
+        {
+          "who": "reflection",
+          "do": "face",
+          "face": "shock",
+          "at": "w4"
+        },
+        {
+          "who": "starlin",
+          "do": "face",
+          "face": "shock",
+          "at": "w6"
+        },
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "prashna",
+          "do": "shock",
+          "at": "w3"
+        },
+        {
+          "who": "reflection",
+          "do": "shock",
+          "at": "w4"
+        },
+        {
+          "who": "prashna",
+          "do": "sfx",
+          "name": "sparkle",
+          "gain": 0.9,
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "turkeys": [
+        {
+          "id": "mayorcluck",
+          "at": [
+            -7,
+            0.5,
+            0
+          ],
+          "show": 0,
+          "pecks": [
+            "w6"
+          ],
+          "scale": 0.9,
+          "style": "chicken"
+        },
+        {
+          "id": "chiefcluck",
+          "at": [
+            7,
+            0.5,
+            0
+          ],
+          "show": 0,
+          "pecks": [
+            "w8"
+          ],
+          "scale": 1.25,
+          "style": "chief"
+        }
+      ],
+      "signs": [
+        {
+          "text": "ERROR",
+          "pos": [
+            0,
+            1,
+            7.0
+          ],
+          "show": "w6",
+          "color": "#ff4444",
+          "size": 1.4
+        }
+      ],
+      "look": "room",
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "reflection",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "reflection",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w5"
+        }
+      ]
+    },
+    {
+      "text": "Outside, the blue sky flickered grey, and the whole street went completely silent.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10.5,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ],
+        "officer": [
+          -5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "terror",
+          "at": "w4"
+        },
+        {
+          "who": "officer",
+          "do": "face",
+          "face": "shock",
+          "at": "w12"
+        },
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "starlin",
+          "do": "face",
+          "face": "worried",
+          "at": "w5"
+        },
+        {
+          "who": "prashna",
+          "do": "look",
+          "turn": 0,
+          "nod": -18,
+          "at": "w12"
+        },
+        {
+          "who": "officer",
+          "do": "look",
+          "turn": 0,
+          "nod": -18,
+          "at": "w12"
+        },
+        {
+          "who": "starlin",
+          "do": "look",
+          "turn": 0,
+          "nod": -18,
+          "at": "w12"
+        },
+        {
+          "who": "officer",
+          "do": "shock",
+          "at": "w12"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            0,
+            6,
+            0
+          ],
+          "yaw": 0
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w6"
+        }
+      ]
+    },
+    {
+      "text": "Outside, a colossal Default Cube slowly spun over Huss Huss Town, and everyone looked up.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10.5,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ],
+        "officer": [
+          -5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "look",
+          "turn": 0,
+          "nod": -18,
+          "at": "w13"
+        },
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "terror",
+          "at": "w13"
+        },
+        {
+          "who": "officer",
+          "do": "face",
+          "face": "shock",
+          "at": "w6"
+        },
+        {
+          "who": "starlin",
+          "do": "selfie",
+          "at": "w13",
+          "face": "smug"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            0,
+            6,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "prop": "default_cube",
+          "name": "default cube",
+          "pos": [
+            0,
+            7,
+            11
+          ],
+          "scale": 3.2,
+          "path": [
+            [
+              "w0",
+              0,
+              7,
+              0,
+              11
+            ],
+            [
+              "w6",
+              0,
+              7,
+              120,
+              11.4
+            ],
+            [
+              "w12",
+              0,
+              7,
+              240,
+              11
+            ]
+          ]
+        }
+      ],
+      "signs": [
+        {
+          "text": "DEFAULT CUBE",
+          "pos": [
+            0,
+            7,
+            16.5
+          ],
+          "show": "w4",
+          "size": 1.4
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "high",
+          "az": 15,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin",
+            "officer"
+          ],
+          "size": "wide",
+          "height": "high",
+          "az": -12,
+          "at": "w6"
+        }
+      ]
+    },
+    {
+      "text": "Okay, who forgot to delete it? Sam whispered, staring at the sky.",
+      "set": "driveway",
+      "place": {
+        "prashna": [
+          0,
+          10.5,
+          0
+        ],
+        "starlin": [
+          5,
+          10,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "prashna",
+          "do": "face",
+          "face": "worried",
+          "at": "w2"
+        },
+        {
+          "who": "prashna",
+          "do": "look",
+          "turn": 0,
+          "nod": -18,
+          "at": "w8"
+        },
+        {
+          "who": "starlin",
+          "do": "hold",
+          "item": "phone",
+          "at": 0
+        },
+        {
+          "who": "starlin",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w8"
+        },
+        {
+          "who": "starlin",
+          "do": "shock",
+          "at": "w8"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "props": [
+        {
+          "prop": "doorway",
+          "name": "door",
+          "pos": [
+            0,
+            6,
+            0
+          ],
+          "yaw": 0
+        },
+        {
+          "prop": "default_cube",
+          "name": "default cube",
+          "pos": [
+            0,
+            7,
+            11
+          ],
+          "scale": 3.2
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "prashna",
+            "starlin"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w6"
+        }
+      ]
+    }
+  ]
+}

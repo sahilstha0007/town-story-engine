@@ -1012,6 +1012,78 @@ def lattai(k):
     k.torus(0.26, 0.07, (0, 0, 0.55), "#E8E4DA", rot=(0, 90, 0))               # wound string
 
 
+def doorway(k):
+    """Free-standing wooden door in a frame (no house): posts, lintel, slab, knob, hinges."""
+    wood, dark = "#8a5a33", "#6b4423"
+    for sx in (-2.1, 2.1):
+        k.box((0.6, 0.7, 7.8), (sx, 0, 3.9), wood, bevel=0.04)
+    k.box((4.8, 0.7, 0.7), (0, 0, 7.55), wood, bevel=0.04)
+    k.box((3.6, 0.25, 7.0), (0, 0, 3.5), "#7a4a26", bevel=0.03)
+    for pz in (2.1, 4.9):
+        k.box((2.6, 0.1, 2.3), (0, 0.18, pz), dark, bevel=0.02)
+    k.sphere(0.32, (1.35, 0.35, 3.4), "#d4a017", rough=0.3)
+    k.sphere(0.32, (1.35, -0.35, 3.4), "#d4a017", rough=0.3)
+    for hz in (2.0, 5.5):
+        k.box((0.3, 0.3, 0.5), (-1.75, 0, hz), "#374151", bevel=0.01)
+
+
+def router(k):
+    """Wi-Fi router: dark base, two antennas, green LED."""
+    k.box((1.7, 1.1, 0.4), (0, 0, 0.2), "#22262e", bevel=0.05)
+    k.box((1.5, 0.9, 0.15), (0, 0, 0.47), "#2f3642", bevel=0.03)
+    for sx in (-0.6, 0.6):
+        k.cyl(0.05, 1.6, (sx, -0.1, 1.15), "#9ca3af", rot=(-15, 0, 0), sides=8, bevel=0.0)
+    k.box((0.22, 0.06, 0.22), (0.4, 0.57, 0.28), "#22ff88", emit=2.0, bevel=0.0)
+    k.box((0.22, 0.06, 0.22), (-0.1, 0.57, 0.28), "#22ff88", emit=2.0, bevel=0.0)
+
+
+def clipboard(k):
+    """Clipboard: board, paper, metal clip."""
+    k.box((1.3, 0.08, 1.9), (0, 0, 0.95), "#9a6a38", bevel=0.02)
+    k.box((1.1, 0.05, 1.6), (0, 0.07, 0.9), "#f8fafc", bevel=0.0)
+    k.box((0.5, 0.14, 0.3), (0, 0.05, 1.8), "#9ca3af", bevel=0.01)
+
+
+def extinguisher(k):
+    """Fire extinguisher: red cylinder, black top, hose."""
+    k.cyl(0.34, 1.15, (0, 0, 0.65), "#d9262c", sides=16)
+    k.cyl(0.1, 0.3, (0, 0, 1.35), "#374151", sides=10)
+    k.box((0.5, 0.12, 0.12), (0.1, 0, 1.55), "#111827", bevel=0.01)
+    k.torus(0.28, 0.05, (0.32, 0, 1.05), "#111827", rot=(0, 90, 0))
+
+
+def fridge(k):
+    """Tall fridge: body, freezer/fridge doors, handles, feet."""
+    k.box((2.3, 1.7, 5.2), (0, 0, 2.65), "#cfe3ee", rough=0.35, bevel=0.06)
+    k.box((2.1, 0.08, 1.5), (0, 0.88, 4.3), "#e6f2f8", bevel=0.02)
+    k.box((2.1, 0.08, 3.2), (0, 0.88, 1.9), "#dcecf5", bevel=0.02)
+    k.cyl(0.06, 1.4, (-0.85, 0.98, 2.6), "#7d8a96", sides=10, bevel=0.0)
+    k.cyl(0.06, 1.0, (-0.85, 0.98, 4.1), "#7d8a96", sides=10, bevel=0.0)
+    for sx in (-0.9, 0.9):
+        k.box((0.3, 0.3, 0.25), (sx, 0.5, 0.12), "#374151", bevel=0.0)
+
+
+def default_cube(k):
+    """Blender Default Cube: grey cube with darker edge beams (base at z=0, 2 units tall; scale up in plan)."""
+    k.box((2.0, 2.0, 2.0), (0, 0, 1.0), "#8a8f98", rough=0.6, bevel=0.02)
+    edge = "#4b5058"
+    for sx in (-1, 1):
+        for sy in (-1, 1):
+            k.box((0.22, 0.22, 2.16), (sx * 1.0, sy * 1.0, 1.0), edge, bevel=0.0)
+    for sz in (0.0, 2.0):
+        for sy in (-1, 1):
+            k.box((2.16, 0.22, 0.22), (0, sy * 1.0, sz), edge, bevel=0.0)
+        for sx in (-1, 1):
+            k.box((0.22, 2.16, 0.22), (sx * 1.0, 0, sz), edge, bevel=0.0)
+
+
+def xkey(k):
+    """Giant floating keyboard X key: two crossed glowing bars on a base plate."""
+    k.box((5.2, 0.7, 0.7), (0, 0, 2.6), "#ff4444", rot=(0, 0, 32), emit=0.6, bevel=0.08)
+    k.box((5.2, 0.7, 0.7), (0, 0, 2.6), "#ff2222", rot=(0, 0, -32), emit=0.6, bevel=0.08)
+    k.box((2.2, 1.4, 0.35), (0, 0, 0.18), "#7f1d1d", bevel=0.05)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
@@ -1019,7 +1091,8 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "present rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "computer motorcycle kettle momo_steamer plastic_chair plastic_chair_red doko gagri silauta topi helmet safa_tempo yak "
-    "prayer_wheel madal sarangi khukuri backpack boat rickshaw bus jeep stethoscope ping kite paraglider rhino sel_roti thukpa_bowl lattai").split()}
+    "prayer_wheel madal sarangi khukuri backpack boat rickshaw bus jeep stethoscope ping kite paraglider rhino sel_roti thukpa_bowl lattai "
+    "doorway router clipboard extinguisher fridge default_cube xkey").split()}
 
 
 def build(name, parent=None):

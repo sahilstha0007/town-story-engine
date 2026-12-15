@@ -718,7 +718,7 @@ def turkey(loc=(0, 0, 0), yaw=0.0, scale=1.0, style="turkey"):
     bpy.context.scene.collection.objects.link(root)
     if style == "pigeon":                                   # grey pigeon: same build, no fan, pink feet
         brown, dark = mat("pg_body", "#8c94a3", 0.7), mat("pg_dark", "#5d6573", 0.7)
-    elif style == "chicken":                                # cream chicken: red comb, tail feathers, no fan
+    elif style in ("chicken", "chief"):                     # cream chicken: red comb, tail feathers, no fan
         brown, dark = mat("ck_body", "#efe3c2", 0.65), mat("ck_dark", "#7a5f43", 0.65)
     else:
         brown, dark = mat("tk_brown", "#7a4a26", 0.7), mat("tk_dark", "#4e2e16", 0.7)
@@ -753,13 +753,16 @@ def turkey(loc=(0, 0, 0), yaw=0.0, scale=1.0, style="turkey"):
         B.box((sx * 1.0, 0.0, 1.85), (0.3, 1.4, 1.1), dark)        # wings
         B.box((sx * 0.45, 0.1, 0.45), (0.22, 0.22, 0.9), orange)   # legs
         B.box((sx * 0.45, 0.35, 0.06), (0.5, 0.7, 0.12), orange)   # feet
-    if style == "chicken":
+    if style in ("chicken", "chief"):
         for cx in (-0.24, 0.0, 0.24):
             B.box((cx, 1.08, 3.98), (0.17, 0.5, 0.34), red)         # comb lobes
         for sx in (-0.5, 0.0, 0.5):
             B.box((sx, -1.2, 3.3), (0.42, 0.16, 1.7), dark)        # tail feathers
+    if style == "chief":
+        B.box((0, 1.18, 1.7), (0.55, 0.14, 2.6), red)              # absurdly huge tie
+        B.box((0, 1.3, 3.05), (0.5, 0.22, 0.55), red)              # tie knot
     cols = [red, orange, yel, brown, yel, orange, red]
-    for k in (range(7) if style not in ("pigeon", "chicken") else ()):             # fan tail
+    for k in (range(7) if style not in ("pigeon", "chicken", "chief") else ()):             # fan tail
         a = math.radians(-75 + k * 25)
         r_ = 1.9
         cx, cz = math.sin(a) * r_, 2.3 + math.cos(a) * r_
