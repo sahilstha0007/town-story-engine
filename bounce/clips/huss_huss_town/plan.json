@@ -78,7 +78,7 @@
       "do": [
         {"who": "sahil", "do": "face", "face": "scream", "at": "w1"},
         {"who": "sahil", "do": "jump", "dx": 0, "dy": 1.5, "height": 1.4, "at": "w2"},
-        {"who": "reflection", "do": "wave", "side": "r", "face": "grin", "at": "w6"},
+        {"who": "reflection", "do": "wave", "side": "r", "face": "happy", "at": "w6"},
         {"who": "sahil", "do": "shock", "at": "w7"},
         {"who": "sahil", "do": "face", "face": "terror", "at": "w8"}
       ],
@@ -222,19 +222,23 @@
       "look": "hall",
       "place": {"clerk": [1.2, -8.3, 0], "mayor": [8.5, -3.2, 35]},
       "props": [
-        {"prop": "ticket", "name": "loan paper", "pos": [1.2, -5.6, 3.4], "yaw": 15}
+        {"prop": "ticket", "name": "loan paper", "pos": [2.6, -5.05, 3.45], "yaw": 15}
       ],
       "turkeys": [
-        {"id": "chick", "at": [-5, -1.5, -90], "show": 0, "speed": 7.0, "walk": [[0.6, 1.2, -3.4], [3.4, -8, -3.5], [4.3, -8, -8.2], [5.0, 1.2, -8.2]], "pecks": [2.6, 3.1], "scale": 1.15, "style": "chicken"}
+        {"id": "chick", "at": [-2, -1.5, -90], "show": 0, "speed": 9.0, "walk": [["w0", 1.2, -3.4], ["w9", 1.2, -5.8]], "z_keys": [["w9", 0], ["w11", 3.4]], "pecks": ["w5", "w12"], "scale": 1.3, "style": "chicken"}
       ],
       "do": [
         {"who": "clerk", "do": "face", "face": "shock", "at": "w5"},
         {"who": "clerk", "do": "face", "face": "worried", "at": "w9"},
         {"who": "mayor", "do": "face", "face": "shock", "at": "w8"},
         {"who": "mayor", "do": "look", "turn": -25, "nod": 0, "at": "w9"},
-        {"who": "mayor", "do": "walk", "to": [11, -2], "at": "w11"},
-        {"who": "mayor", "do": "turn", "yaw": 0, "at": "w13"},
+        {"who": "mayor", "do": "turn", "yaw": 55, "at": "w11"},
         {"who": "mayor", "do": "face", "face": "worried", "at": "w13"}
+      ],
+      "shots": [
+        {"on": ["clerk", "mayor"], "size": "wide", "height": "chest", "az": 0, "at": 0},
+        {"on": "prop:loan paper", "size": "wide", "height": "chest", "az": 180, "at": "w6"},
+        {"on": ["clerk", "mayor"], "size": "wide", "height": "chest", "az": 0, "at": "w9"}
       ],
       "life": [0, 0]
     },
@@ -244,7 +248,7 @@
       "look": "hall",
       "place": {"clerk": [-3, -8.3, 0], "mayor": [6.5, -3.4, 25]},
       "turkeys": [
-        {"id": "chick", "at": [1.2, -8.1, 0], "show": 0, "pecks": [0.9, 1.9, 3.0], "scale": 1.15, "style": "chicken"}
+        {"id": "chick", "at": [1.2, -8.1, 0], "show": 0, "pecks": [0.9, 1.9, 3.0], "scale": 1.3, "style": "chicken"}
       ],
       "do": [
         {"who": "mayor", "do": "face", "face": "sad", "at": "w5"},
@@ -263,7 +267,7 @@
       "look": "day",
       "place": {"sahil": [-3.5, 2.5, -20], "mayor": [3.2, 2.2, -15], "grandma": [7.5, 2.8, 10]},
       "turkeys": [
-        {"id": "chick", "at": [0, 2, 0], "show": 0, "pecks": [0.5, 1.2], "scale": 1.15, "style": "chicken"}
+        {"id": "chick", "at": [0, 2, 0], "show": 0, "pecks": [0.5, 1.2], "scale": 1.25, "style": "chicken"}
       ],
       "do": [
         {"who": "sahil", "do": "face", "face": "joy", "at": 0},

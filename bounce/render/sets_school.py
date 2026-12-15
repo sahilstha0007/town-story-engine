@@ -718,8 +718,8 @@ def turkey(loc=(0, 0, 0), yaw=0.0, scale=1.0, style="turkey"):
     bpy.context.scene.collection.objects.link(root)
     if style == "pigeon":                                   # grey pigeon: same build, no fan, pink feet
         brown, dark = mat("pg_body", "#8c94a3", 0.7), mat("pg_dark", "#5d6573", 0.7)
-    elif style == "chicken":                                # white chicken: red comb, tail feathers, no fan
-        brown, dark = mat("ck_body", "#f7f5ef", 0.65), mat("ck_dark", "#d8dde2", 0.65)
+    elif style == "chicken":                                # cream chicken: red comb, tail feathers, no fan
+        brown, dark = mat("ck_body", "#efe3c2", 0.65), mat("ck_dark", "#7a5f43", 0.65)
     else:
         brown, dark = mat("tk_brown", "#7a4a26", 0.7), mat("tk_dark", "#4e2e16", 0.7)
     orange, red = mat("tk_orange", "#f39a1e", 0.5), mat("tk_red", "#d9262c", 0.5)
