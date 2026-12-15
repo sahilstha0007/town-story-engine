@@ -12,6 +12,18 @@ on:
         description: "Comma list of part numbers to render, empty = all"
         required: false
         default: ""
+      seg_frames:
+        description: 'JSON map seg->frame ranges, e.g. {"5":["1-17","18-34"]} (overrides segs; join is skipped)'
+        required: false
+        default: ""
+      export_blend:
+        description: "true = only export a farm-ready .blend for blend_seg (no render jobs)"
+        required: false
+        default: "false"
+      blend_seg:
+        description: "Segment index to export as .blend"
+        required: false
+        default: "5"
 permissions:
   contents: read
 jobs:
@@ -21,6 +33,7 @@ jobs:
     outputs:
       nseg: ${{ steps.n.outputs.nseg }}
       segs: ${{ steps.n.outputs.segs }}
+      jobs: ${{ steps.n.outputs.jobs }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,22 +69,38 @@ jobs:
           test -f "bounce/clips/$CLIP/timings.json"
       - name: Count parts
         id: n
-        env: { SEGS_IN: "${{ inputs.segs }}" }
+        env:
+          SEGS_IN: "${{ inputs.segs }}"
+          SEG_FRAMES_IN: "${{ inputs.seg_frames }}"
         run: |
           python - <<'PY'
           import json, os
           n=len(json.load(open("bounce/clips/${{ inputs.clip }}/plan.json"))["beats"])
-          raw=os.environ.get("SEGS_IN","").strip()
-          if raw:
-              segs=[int(x) for x in raw.split(",") if x.strip()!=""]
+          sf_raw=os.environ.get("SEG_FRAMES_IN","").strip()
+          jobs=[]
+          if sf_raw:
+              sf=json.loads(sf_raw)
+              for seg_str, ranges in sf.items():
+                  seg=int(seg_str)
+                  for idx, rng in enumerate(ranges):
+                      part=chr(97+idx) if len(ranges)>1 else ""
+                      jobs.append({"seg":seg,"part":part,"frames":str(rng)})
+              segs=sorted(set(j["seg"] for j in jobs))
           else:
-              segs=list(range(n))
+              raw=os.environ.get("SEGS_IN","").strip()
+              if raw:
+                  segs=[int(x) for x in raw.split(",") if x.strip()!=""]
+              else:
+                  segs=list(range(n))
+              jobs=[{"seg":s,"part":"","frames":""} for s in segs]
           open("/tmp/nseg","w").write(str(n))
           open("/tmp/segs","w").write(json.dumps(segs))
-          print("nseg",n,"segs",segs)
+          open("/tmp/jobs","w").write(json.dumps(jobs))
+          print("nseg",n,"segs",segs,"jobs",jobs)
           PY
           echo "nseg=$(cat /tmp/nseg)" >> "$GITHUB_OUTPUT"
           echo "segs=$(cat /tmp/segs)" >> "$GITHUB_OUTPUT"
+          echo "jobs=$(cat /tmp/jobs)" >> "$GITHUB_OUTPUT"
       - name: Save voice files
         uses: actions/upload-artifact@v4
         with:
@@ -112,15 +141,18 @@ jobs:
 
   render:
     needs: [voice, prep-blender]
+    if: ${{ !(inputs.export_blend == 'true' && inputs.seg_frames == '') }}
     runs-on: ubuntu-latest
     timeout-minutes: 180
     strategy:
       fail-fast: false
       matrix:
-        seg: ${{ fromJSON(needs.voice.outputs.segs) }}
+        include: ${{ fromJSON(needs.voice.outputs.jobs) }}
     env:
       CLIP: ${{ inputs.clip }}
       SEG: ${{ matrix.seg }}
+      PART: ${{ matrix.part }}
+      FRAMES: ${{ matrix.frames }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -153,19 +185,88 @@ jobs:
         env: { BLENDER: /home/runner/blender/blender }
         run: |
           ls -lh "bounce/clips/$CLIP/audio/vo.wav" "bounce/clips/$CLIP/timings.json"
-          SEG="$SEG" BLENDER=/home/runner/blender/blender python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res 1080x1920 --samples 24 --quality final --sheet-only --out "bounce/clips/$CLIP/segs/$SEG"
-          test -d "bounce/clips/$CLIP/segs/$SEG/frames" || { echo "no frames for seg $SEG"; find "bounce/clips/$CLIP" -maxdepth 4 -type d | head -40; exit 1; }
-          ls "bounce/clips/$CLIP/segs/$SEG/frames" | wc -l
-          test -f "bounce/clips/$CLIP/segs/$SEG/bake.json"
+          OUTSUFFIX="${SEG}${PART}"
+          EXTRA=""
+          if [ -n "$FRAMES" ]; then EXTRA="--frames $FRAMES"; fi
+          echo "render seg=$SEG part=$PART frames=$FRAMES -> segs/$OUTSUFFIX"
+          SEG="$SEG" BLENDER=/home/runner/blender/blender python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res 1080x1920 --samples 24 --quality final --sheet-only $EXTRA --out "bounce/clips/$CLIP/segs/$OUTSUFFIX"
+          test -d "bounce/clips/$CLIP/segs/$OUTSUFFIX/frames" || { echo "no frames for seg $OUTSUFFIX"; find "bounce/clips/$CLIP" -maxdepth 4 -type d | head -40; exit 1; }
+          ls "bounce/clips/$CLIP/segs/$OUTSUFFIX/frames" | wc -l
+          test -f "bounce/clips/$CLIP/segs/$OUTSUFFIX/bake.json"
       - name: Upload part frames
         uses: actions/upload-artifact@v4
         with:
-          name: part-${{ inputs.clip }}-${{ matrix.seg }}
-          path: bounce/clips/${{ inputs.clip }}/segs/${{ matrix.seg }}/
+          name: part-${{ inputs.clip }}-${{ matrix.seg }}${{ matrix.part }}
+          path: bounce/clips/${{ inputs.clip }}/segs/${{ matrix.seg }}${{ matrix.part }}/
           if-no-files-found: error
           retention-days: 7
+  export-blend:
+    needs: [voice, prep-blender]
+    if: ${{ inputs.export_blend == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLIP: ${{ inputs.clip }}
+      BSEG: ${{ inputs.blend_seg }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12", cache: "pip" }
+      - name: Install tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1 libsm6 libice6
+          pip install -r requirements.txt
+      - name: Get Blender from prep job
+        uses: actions/download-artifact@v4
+        with:
+          name: blender-tar
+          path: /tmp
+      - name: Install Blender from shared tarball
+        run: |
+          set -e
+          mkdir -p "$HOME/blender"
+          tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
+          "$HOME/blender/blender" --version | head -2
+      - name: Make settings
+        run: |
+          cp -n settings.example.json settings.json || true
+          python -c "import json; c=json.load(open('settings.json')); c['render_jobs']=1; json.dump(c,open('settings.json','w'),indent=2)"
+      - name: Get voice files
+        uses: actions/download-artifact@v4
+        with:
+          name: voice-${{ inputs.clip }}
+          path: bounce/clips/${{ inputs.clip }}
+      - name: Bake segment
+        env: { BLENDER: /home/runner/blender/blender }
+        run: |
+          SEG="$BSEG" BLENDER=/home/runner/blender/blender python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res 1080x1920 --samples 24 --quality final --curves --out /tmp/blendbake
+          test -f /tmp/blendbake/bake.json
+          mkdir -p "bounce/clips/$CLIP/blend"
+          cp /tmp/blendbake/bake.json "bounce/clips/$CLIP/blend/seg${BSEG}-bake.json"
+          python3 -c "import json; d=json.load(open('/tmp/blendbake/bake.json')); print('BAKED_FRAMES', len(d['frames']))"
+      - name: Export .blend (handler state baked to keyframes)
+        run: |
+          set -e
+          "$HOME/blender/blender" -b --python bounce/render/export_blend.py -- /tmp/blendbake/bake.json "$PWD/bounce/clips/$CLIP/blend/seg${BSEG}.blend" 2>&1 | tee /tmp/export.log
+          grep -q "EXPORT_BLEND_DONE" /tmp/export.log
+          ls -lh "bounce/clips/$CLIP/blend/"
+      - name: Verify blend (test frames 1 and 40, preview size)
+        run: |
+          mkdir -p /tmp/verify
+          "$HOME/blender/blender" -b "bounce/clips/$CLIP/blend/seg${BSEG}.blend" --python bounce/render/verify_blend.py -- /tmp/verify 1,40 2>&1 | tee /tmp/verify.log
+          grep -q "VERIFY_DONE" /tmp/verify.log
+          ls -lh /tmp/verify/
+          cp /tmp/verify/*.png "bounce/clips/$CLIP/blend/"
+      - name: Upload blend artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: blend-${{ inputs.clip }}-seg${{ inputs.blend_seg }}
+          path: bounce/clips/${{ inputs.clip }}/blend/
+          if-no-files-found: error
+          retention-days: 14
   join:
     needs: render
+    if: ${{ inputs.seg_frames == '' && inputs.export_blend != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
