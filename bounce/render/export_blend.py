@@ -75,19 +75,33 @@ def _bake_one_face(name, node, orig):
     nt = node.id_data  # a shader node's id_data IS its ShaderNodeTree
     mat = next((m for m in bpy.data.materials if m.node_tree is nt), None)
     color_out = node.outputs.get("Color")
+    alpha_out = node.outputs.get("Alpha")
     targets = [l.to_socket for l in nt.links if l.from_node == node and l.from_socket == color_out]
+    # head_material() drives its skin<->face mix Factor from tex Alpha; that
+    # link dies with the original node, so rewire Alpha through a parallel
+    # mix chain driven by the same value nodes.
+    alpha_targets = [l.to_socket for l in nt.links if l.from_node == node and l.from_socket == alpha_out]
     print("FACE_MIX", name, "mat=", mat.name if mat else nt.name,
-          "seq=", [(f, im.name if im else None) for f, im in seq], "targets=", len(targets), flush=True)
+          "seq=", [(f, im.name if im else None) for f, im in seq],
+          "targets=", len(targets), "alpha_targets=", len(alpha_targets), flush=True)
     if not targets:
         return
     base_loc = node.location.copy()
-    texouts = []
+    texnodes = []
     for idx, (_f0, img) in enumerate(seq):
         t = nt.nodes.new("ShaderNodeTexImage")
         t.image = img
+        t.interpolation = node.interpolation
+        t.extension = node.extension
+        t.projection = node.projection
+        try:
+            t.projection_blend = node.projection_blend
+        except Exception:
+            pass
         t.location = (base_loc.x - 320, base_loc.y - idx * 220)
-        texouts.append(t.outputs["Color"])
-    cur = texouts[0]
+        texnodes.append(t)
+    cur = texnodes[0].outputs["Color"]
+    cur_a = texnodes[0].outputs["Alpha"] if alpha_targets else None
     masks = []
     for idx in range(1, len(seq)):
         mix = nt.nodes.new("ShaderNodeMix")
@@ -104,8 +118,22 @@ def _bake_one_face(name, node, orig):
         val = nt.nodes.new("ShaderNodeValue")
         val.location = (mix.location.x - 220, mix.location.y + 130)
         val.outputs[0].default_value = 0.0
+        if cur_a is not None:
+            mixa = nt.nodes.new("ShaderNodeMix")
+            mixa.data_type = "FLOAT"
+            mixa.blend_type = "MIX"
+            mixa.location = (mix.location.x, mix.location.y - 160)
+            aa = _pick(mixa.inputs, "A", "VALUE")
+            ab = _pick(mixa.inputs, "B", "VALUE")
+            af = _pick(mixa.inputs, "Factor", "VALUE")
+            if not (aa and ab and af):
+                raise RuntimeError(f"alpha mix sockets not found A={aa} B={ab} F={af}")
+            nt.links.new(cur_a, aa)
+            nt.links.new(texnodes[idx].outputs["Alpha"], ab)
+            nt.links.new(val.outputs[0], af)
+            cur_a = _pick(mixa.outputs, "Result", "VALUE") or mixa.outputs[-1]
         nt.links.new(cur, a_sock)
-        nt.links.new(texouts[idx], b_sock)
+        nt.links.new(texnodes[idx].outputs["Color"], b_sock)
         nt.links.new(val.outputs[0], f_sock)
         cur = _pick(mix.outputs, "Result", "RGBA") or mix.outputs[-1]
         masks.append((val, seq[idx][0]))
@@ -116,13 +144,15 @@ def _bake_one_face(name, node, orig):
             val.outputs[0].default_value = vx
             val.outputs[0].keyframe_insert(data_path="default_value", frame=fr_)
             nkeys += 1
-    # chain built + keyframed OK -> swap out the original tex node
+    # chains built + keyframed OK -> swap out the original tex node
     for l in list(nt.links):
         if l.from_node == node:
             nt.links.remove(l)
     nt.nodes.remove(node)
     for tgt in targets:
         nt.links.new(cur, tgt)
+    for tgt in alpha_targets:
+        nt.links.new(cur_a, tgt)
     print("FACE_MIX_DONE", name, flush=True)
 
 
