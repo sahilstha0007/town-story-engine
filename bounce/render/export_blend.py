@@ -71,11 +71,11 @@ def bake_faces():
         if len(seq) <= 1:
             print("FACE_SOLO", name, seq[0][1].name if seq and seq[0][1] else None, flush=True)
             continue
-        mat = node.id_data
-        nt = mat.node_tree
+        nt = node.id_data  # a shader node's id_data IS its ShaderNodeTree
+        mat = next((m for m in bpy.data.materials if m.node_tree is nt), None)
         color_out = node.outputs.get("Color")
         targets = [l.to_socket for l in nt.links if l.from_node == node and l.from_socket == color_out]
-        print("FACE_MIX", name, "mat=", mat.name,
+        print("FACE_MIX", name, "mat=", mat.name if mat else nt.name,
               "seq=", [(f, im.name if im else None) for f, im in seq], "targets=", len(targets), flush=True)
         if not targets:
             continue
