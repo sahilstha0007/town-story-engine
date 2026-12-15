@@ -368,6 +368,17 @@ def microphone(k):
     k.sphere(0.2, (0, 0.25, 4.65), "#9ca3af", rough=0.3)
 
 
+def guitar(k):
+    """Chunky acoustic guitar held upright: body, sound hole, bridge, neck, headstock."""
+    k.box((1.7, 0.5, 1.9), (0, 0, 1.05), "#b06a2e", bevel=0.12)          # body
+    k.box((1.25, 0.45, 0.8), (0, 0, 2.05), "#b06a2e", bevel=0.1)          # upper bout
+    k.cyl(0.42, 0.1, (0, 0.27, 1.35), "#241407", rot=(90, 0, 0), sides=20)  # sound hole
+    k.box((0.95, 0.12, 0.25), (0, 0.3, 0.72), "#5b3a1a", bevel=0.02)      # bridge
+    k.box((0.38, 0.3, 1.5), (0.42, 0, 2.75), "#6b4423", rot=(0, 0, -8), bevel=0.03)   # neck
+    k.box((0.45, 0.25, 0.6), (0.62, 0, 3.4), "#6b4423", rot=(0, 0, -8), bevel=0.03)   # headstock
+    k.box((0.07, 0.06, 2.3), (0.05, 0.3, 1.9), "#d9d9d9", bevel=0.0)      # strings
+
+
 def soccer_ball(k):
     k.sphere(0.65, (0, 0, 0.65), "#f8fafc", rough=0.4)
     for i in range(12):                                   # small dark patches spread over the whole ball
@@ -1004,7 +1015,7 @@ def lattai(k):
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
-    "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
+    "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone guitar soccer_ball cereal_bowl wedding_arch "
     "present rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "computer motorcycle kettle momo_steamer plastic_chair plastic_chair_red doko gagri silauta topi helmet safa_tempo yak "

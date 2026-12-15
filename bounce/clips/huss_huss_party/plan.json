@@ -1,0 +1,2485 @@
+{
+  "cast": {
+    "sahil": "sahil",
+    "kevin": "ben",
+    "linda": "mia",
+    "grandma": "grandma",
+    "mayor": "mayor"
+  },
+  "beats": [
+    {
+      "text": "Huss! Huss! Huss! Huss! Huss! Huss!",
+      "set": "park",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          0.5,
+          0
+        ],
+        "kevin": [
+          -4,
+          1,
+          0
+        ],
+        "linda": [
+          4,
+          1,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.3,
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "joy",
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "kevin",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w3"
+        },
+        {
+          "who": "linda",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w4"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -15,
+          "at": "w3"
+        }
+      ],
+      "life": [
+        3,
+        2
+      ]
+    },
+    {
+      "text": "You see, every single night there's a party somewhere.",
+      "set": "park",
+      "look": "day",
+      "place": {
+        "sahil": [
+          -4,
+          1.5,
+          0
+        ],
+        "kevin": [
+          0,
+          0.5,
+          0
+        ],
+        "linda": [
+          4,
+          1.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "kevin",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w4"
+        },
+        {
+          "who": "linda",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w5"
+        }
+      ]
+    },
+    {
+      "text": "Pool parties, pizza parties, even a birthday party for the mayor's goldfish.",
+      "set": "cafeteria",
+      "look": "hall",
+      "place": {
+        "kevin": [
+          -3,
+          -2,
+          0
+        ],
+        "linda": [
+          1.5,
+          -2,
+          0
+        ],
+        "mayor": [
+          4.5,
+          -3.5,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "cereal_bowl",
+          "name": "goldfish bowl",
+          "pos": [
+            5.5,
+            -5.8,
+            3.4
+          ]
+        }
+      ],
+      "turkeys": [
+        {
+          "id": "gf",
+          "at": [
+            5.5,
+            -5.8,
+            0
+          ],
+          "show": 0,
+          "z": 3.6,
+          "pecks": [
+            "w10"
+          ],
+          "scale": 0.55,
+          "style": "goldfish"
+        }
+      ],
+      "do": [
+        {
+          "who": "kevin",
+          "do": "hold",
+          "item": "pool_noodle",
+          "at": 0
+        },
+        {
+          "who": "kevin",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.1,
+          "at": "w1"
+        },
+        {
+          "who": "linda",
+          "do": "hold",
+          "item": "pizza_box",
+          "at": "w2"
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "mayor",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w10"
+        }
+      ],
+      "life": [
+        1,
+        1
+      ],
+      "shots": [
+        {
+          "on": [
+            "kevin",
+            "linda",
+            "mayor"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "kevin",
+            "linda",
+            "mayor"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w5"
+        },
+        {
+          "on": "prop:goldfish bowl",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": "w9"
+        }
+      ]
+    },
+    {
+      "text": "Nobody here practices anything.",
+      "set": "park",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          0.5,
+          0
+        ],
+        "kevin": [
+          -4,
+          1.5,
+          0
+        ],
+        "linda": [
+          4,
+          1.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "smug",
+          "at": 0
+        },
+        {
+          "who": "linda",
+          "do": "look",
+          "turn": -20,
+          "nod": 0,
+          "at": "w1"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "smug",
+          "at": "w2"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ],
+      "shots": [
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "Why would they?",
+      "set": "park",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "look",
+          "turn": -25,
+          "nod": 8,
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "smug",
+          "at": "w1"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": "sahil",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "There's always another party going on.",
+      "set": "cafeteria",
+      "look": "hall",
+      "place": {
+        "kevin": [
+          -3,
+          -2,
+          0
+        ],
+        "linda": [
+          2,
+          -2,
+          0
+        ],
+        "sahil": [
+          -7,
+          -0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w2"
+        },
+        {
+          "who": "linda",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w3"
+        },
+        {
+          "who": "sahil",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w4"
+        }
+      ],
+      "life": [
+        1,
+        1
+      ],
+      "shots": [
+        {
+          "on": [
+            "kevin",
+            "linda",
+            "sahil"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "My best friend Kevin goes to every party.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "kevin": [
+          0,
+          0.5,
+          0
+        ],
+        "sahil": [
+          -4,
+          1.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.3,
+          "at": "w3"
+        },
+        {
+          "who": "kevin",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w5"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ],
+      "shots": [
+        {
+          "on": "kevin",
+          "size": "medium",
+          "height": "chest",
+          "az": -10,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "My neighbor Linda goes to every party.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "linda": [
+          0,
+          0.5,
+          0
+        ],
+        "kevin": [
+          -4,
+          1.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "linda",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.3,
+          "at": "w2"
+        },
+        {
+          "who": "linda",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w4"
+        },
+        {
+          "who": "kevin",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w5"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ],
+      "shots": [
+        {
+          "on": "linda",
+          "size": "medium",
+          "height": "chest",
+          "az": -10,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "Even my grandma goes dancing on Tuesdays, but not me.",
+      "set": "park",
+      "look": "day",
+      "place": {
+        "grandma": [
+          0,
+          1,
+          0
+        ],
+        "kevin": [
+          -4,
+          1.5,
+          0
+        ],
+        "sahil": [
+          4,
+          1.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w1"
+        },
+        {
+          "who": "grandma",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 0.8,
+          "at": "w3"
+        },
+        {
+          "who": "grandma",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w5"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "smug",
+          "at": "w7"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ],
+      "shots": [
+        {
+          "on": [
+            "grandma",
+            "kevin",
+            "sahil"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "Huss! Huss! Huss! Huss! Huss! Huss!",
+      "set": "park",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          0.5,
+          0
+        ],
+        "kevin": [
+          -4.5,
+          1,
+          0
+        ],
+        "linda": [
+          4.5,
+          1.5,
+          0
+        ],
+        "grandma": [
+          -10,
+          3.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.3,
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "kevin",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w3"
+        },
+        {
+          "who": "grandma",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 0.9,
+          "at": "w3"
+        },
+        {
+          "who": "linda",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w4"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda",
+            "grandma"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda",
+            "grandma"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -15,
+          "at": "w3"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "Day by day.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "sahil": [
+          -4,
+          0.5,
+          -90
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "walk",
+          "to": [
+            3,
+            0.5
+          ],
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        }
+      ],
+      "life": [
+        1,
+        1
+      ]
+    },
+    {
+      "text": "Huss! Huss! Huss! Huss! Huss! Huss!",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          0.5,
+          0
+        ],
+        "kevin": [
+          -4,
+          1.5,
+          0
+        ],
+        "linda": [
+          4,
+          1.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.3,
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "hold",
+          "item": "soccer_ball",
+          "at": "w2"
+        },
+        {
+          "who": "kevin",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w4"
+        },
+        {
+          "who": "linda",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w4"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ],
+      "shots": [
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w3"
+        }
+      ]
+    },
+    {
+      "text": "Then came the biggest party of the year, the Summer Party basketball game.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          0.5,
+          0
+        ],
+        "kevin": [
+          -4,
+          1.5,
+          0
+        ],
+        "linda": [
+          4,
+          1.5,
+          0
+        ],
+        "grandma": [
+          7,
+          2,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "joy",
+          "at": "w3"
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "joy",
+          "at": "w4"
+        },
+        {
+          "who": "sahil",
+          "do": "hold",
+          "item": "soccer_ball",
+          "at": "w9"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "smug",
+          "at": "w9"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda",
+            "grandma"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda",
+            "grandma"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "at": "w6"
+        }
+      ],
+      "life": [
+        3,
+        2
+      ]
+    },
+    {
+      "text": "Everybody showed up in party hats.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "kevin": [
+          -4,
+          1.5,
+          0
+        ],
+        "linda": [
+          3.5,
+          1.5,
+          0
+        ],
+        "grandma": [
+          8.5,
+          3.5,
+          0
+        ],
+        "sahil": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w2"
+        },
+        {
+          "who": "linda",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w3"
+        },
+        {
+          "who": "grandma",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 0.9,
+          "at": "w4"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "smug",
+          "at": "w4"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "kevin",
+            "linda",
+            "grandma",
+            "sahil"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "kevin",
+            "linda",
+            "grandma",
+            "sahil"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 12,
+          "at": "w3"
+        }
+      ],
+      "life": [
+        3,
+        2
+      ]
+    },
+    {
+      "text": "When I walked onto the court everybody laughed.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "sahil": [
+          -5,
+          0.5,
+          -90
+        ],
+        "kevin": [
+          -3,
+          8,
+          0
+        ],
+        "linda": [
+          3.5,
+          8,
+          0
+        ],
+        "grandma": [
+          7,
+          8,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "walk",
+          "to": [
+            0,
+            0.5
+          ],
+          "at": 0
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "joy",
+          "at": "w6"
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "grin",
+          "at": "w7"
+        },
+        {
+          "who": "grandma",
+          "do": "face",
+          "face": "joy",
+          "at": "w7"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ],
+      "shots": [
+        {
+          "on": "sahil",
+          "size": "wide",
+          "height": "chest",
+          "az": 20,
+          "follow": true,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "Who's the kid in the beanie?",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "kevin": [
+          4.5,
+          1.5,
+          0
+        ],
+        "sahil": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "point",
+          "xy": [
+            0,
+            0.5
+          ],
+          "face": "grin",
+          "at": "w2"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "smug",
+          "at": "w4"
+        }
+      ],
+      "life": [
+        1,
+        1
+      ],
+      "shots": [
+        {
+          "on": [
+            "kevin",
+            "sahil"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "Then I got the ball.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "jump",
+          "dx": 0,
+          "dy": 1.5,
+          "height": 1.4,
+          "at": "w3"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "joy",
+          "at": "w4"
+        }
+      ],
+      "shots": [
+        {
+          "on": "sahil",
+          "size": "medium",
+          "height": "chest",
+          "az": -15,
+          "at": 0
+        }
+      ],
+      "life": [
+        1,
+        1
+      ],
+      "props": [
+        {
+          "prop": "soccer_ball",
+          "name": "ball",
+          "pos": [
+            0,
+            1.8,
+            0
+          ]
+        }
+      ]
+    },
+    {
+      "text": "Huss! Huss! Huss! Huss! Huss! Huss!",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          0.5,
+          0
+        ],
+        "kevin": [
+          -4,
+          1.5,
+          0
+        ],
+        "linda": [
+          4,
+          1.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "hold",
+          "item": "soccer_ball",
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.3,
+          "at": 0
+        },
+        {
+          "who": "kevin",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w3"
+        },
+        {
+          "who": "linda",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w4"
+        }
+      ],
+      "life": [
+        2,
+        1
+      ]
+    },
+    {
+      "text": "Fifty points, all by myself.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          0.5,
+          0
+        ],
+        "kevin": [
+          -5,
+          2,
+          0
+        ],
+        "linda": [
+          5,
+          2,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "hold",
+          "item": "soccer_ball",
+          "until": "w2",
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "pose",
+          "pose": {
+            "rarm.swing": 150,
+            "rarm.raise": -10
+          },
+          "face": "joy",
+          "at": "w1"
+        },
+        {
+          "who": "sahil",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.5,
+          "at": "w3"
+        },
+        {
+          "who": "kevin",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w2"
+        },
+        {
+          "who": "linda",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w3"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "The music stopped.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          0.5,
+          0
+        ],
+        "kevin": [
+          -4,
+          1.5,
+          0
+        ],
+        "linda": [
+          4,
+          1.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "shock",
+          "at": 0
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "shock",
+          "at": 0
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "shock",
+          "at": "w1"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "The whole crowd went silent.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          1.5,
+          0
+        ],
+        "kevin": [
+          -4,
+          1.5,
+          0
+        ],
+        "linda": [
+          4,
+          1.5,
+          0
+        ],
+        "grandma": [
+          7,
+          2,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "worried",
+          "at": "w1"
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "worried",
+          "at": "w1"
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "worried",
+          "at": "w2"
+        },
+        {
+          "who": "grandma",
+          "do": "face",
+          "face": "worried",
+          "at": "w2"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda",
+            "grandma"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "followers": [
+        {
+          "leader": "sahil",
+          "n": 6,
+          "cols": 3,
+          "gap": 3.4,
+          "row": 3.4,
+          "back": 3.8
+        }
+      ]
+    },
+    {
+      "text": "Kevin walked up to me and asked, When did you get so good?",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "kevin": [
+          4.5,
+          1,
+          0
+        ],
+        "sahil": [
+          0,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "walk",
+          "to": [
+            3.2,
+            1.0
+          ],
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "turn",
+          "yaw": -35,
+          "at": "w8"
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "joy",
+          "at": "w11"
+        }
+      ],
+      "life": [
+        1,
+        1
+      ],
+      "shots": [
+        {
+          "on": "kevin",
+          "size": "medium",
+          "height": "chest",
+          "az": 40,
+          "follow": true,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "I told him the truth.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          0.5,
+          -35
+        ],
+        "kevin": [
+          3.2,
+          1.0,
+          -60
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "look",
+          "turn": -20,
+          "nod": 0,
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "smug",
+          "at": "w2"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "While you were out partying.",
+      "set": "playground",
+      "look": "day",
+      "place": {
+        "sahil": [
+          0,
+          0.5,
+          -20
+        ],
+        "kevin": [
+          3.2,
+          1.0,
+          -60
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "point",
+          "xy": [
+            5,
+            2
+          ],
+          "face": "smug",
+          "at": "w1"
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "worried",
+          "at": "w3"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "The next night I walked through town and something was wrong.",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "sahil": [
+          -6,
+          6,
+          -90
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "walk",
+          "to": [
+            3,
+            6
+          ],
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "worried",
+          "at": "w9"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "No music.",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "sahil": [
+          3,
+          6,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "look",
+          "turn": 40,
+          "nod": 0,
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "worried",
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": "sahil",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "No party lights?",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "sahil": [
+          3,
+          6,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "look",
+          "turn": -40,
+          "nod": 0,
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "worried",
+          "at": "w1"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Nothing.",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "sahil": [
+          3,
+          6,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "nod",
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "sad",
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Then I heard it from every single window.",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "sahil": [
+          3,
+          6,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "shock",
+          "at": "w4"
+        },
+        {
+          "who": "sahil",
+          "do": "look",
+          "turn": 0,
+          "nod": -12,
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Huss! Huss! Huss! Huss! Huss! Huss!",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "sahil": [
+          3,
+          6,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "sahil",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "shock",
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "look",
+          "turn": 35,
+          "nod": 0,
+          "at": "w1"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "joy",
+          "at": "w3"
+        },
+        {
+          "who": "sahil",
+          "do": "look",
+          "turn": -35,
+          "nod": 0,
+          "at": "w4"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Kevin was practicing the guitar.",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "kevin": [
+          3,
+          4,
+          0
+        ],
+        "sahil": [
+          -2,
+          2,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "hold",
+          "item": "guitar",
+          "at": 0
+        },
+        {
+          "who": "kevin",
+          "do": "loop",
+          "kind": "scrub",
+          "at": 0
+        },
+        {
+          "who": "kevin",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "shock",
+          "at": "w1"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Linda was practicing karate.",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "linda": [
+          -3,
+          4,
+          0
+        ],
+        "sahil": [
+          2,
+          2,
+          -20
+        ]
+      },
+      "do": [
+        {
+          "who": "linda",
+          "do": "loop",
+          "kind": "swat",
+          "at": 0
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "angry",
+          "at": "w1"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "shock",
+          "at": "w2"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "My grandma was doing pushups.",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "grandma": [
+          0,
+          5,
+          0
+        ],
+        "sahil": [
+          -3,
+          2,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "grandma",
+          "do": "lie",
+          "x": 0,
+          "y": 5,
+          "z": 0,
+          "yaw": 0,
+          "at": 0
+        },
+        {
+          "who": "grandma",
+          "do": "nod",
+          "at": "w3"
+        },
+        {
+          "who": "grandma",
+          "do": "nod",
+          "at": "w4"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "shock",
+          "at": "w2"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": [
+            "grandma",
+            "sahil"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -10,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "Nobody goes to parties anymore.",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "sahil": [
+          0,
+          0,
+          0
+        ],
+        "kevin": [
+          5,
+          3,
+          0
+        ],
+        "linda": [
+          -5,
+          3,
+          0
+        ],
+        "grandma": [
+          -7.5,
+          6.5,
+          90
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "hold",
+          "item": "guitar",
+          "at": 0
+        },
+        {
+          "who": "grandma",
+          "do": "lie",
+          "x": -7.5,
+          "y": 6.5,
+          "z": 0,
+          "yaw": 90,
+          "at": 0
+        },
+        {
+          "who": "linda",
+          "do": "face",
+          "face": "angry",
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "shock",
+          "at": "w2"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "The whole town is grinding, which is great.",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "sahil": [
+          0,
+          0,
+          0
+        ],
+        "kevin": [
+          5,
+          3,
+          0
+        ],
+        "linda": [
+          -5,
+          3,
+          0
+        ],
+        "grandma": [
+          -7.5,
+          6.5,
+          90
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "hold",
+          "item": "guitar",
+          "at": 0
+        },
+        {
+          "who": "kevin",
+          "do": "loop",
+          "kind": "scrub",
+          "at": 0
+        },
+        {
+          "who": "linda",
+          "do": "loop",
+          "kind": "swat",
+          "at": 0
+        },
+        {
+          "who": "grandma",
+          "do": "lie",
+          "x": -7.5,
+          "y": 6.5,
+          "z": 0,
+          "yaw": 90,
+          "at": 0
+        },
+        {
+          "who": "grandma",
+          "do": "nod",
+          "at": "w4"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "joy",
+          "at": "w6"
+        },
+        {
+          "who": "sahil",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.1,
+          "at": "w7"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Except now I'm the only one who's free on a Friday night.",
+      "set": "driveway",
+      "look": "night",
+      "place": {
+        "sahil": [
+          0,
+          1,
+          0
+        ],
+        "kevin": [
+          5,
+          3,
+          0
+        ],
+        "linda": [
+          -5,
+          3,
+          0
+        ],
+        "grandma": [
+          -7.5,
+          6.5,
+          90
+        ]
+      },
+      "do": [
+        {
+          "who": "kevin",
+          "do": "hold",
+          "item": "guitar",
+          "at": 0
+        },
+        {
+          "who": "kevin",
+          "do": "loop",
+          "kind": "scrub",
+          "at": 0
+        },
+        {
+          "who": "linda",
+          "do": "loop",
+          "kind": "swat",
+          "at": 0
+        },
+        {
+          "who": "grandma",
+          "do": "lie",
+          "x": -7.5,
+          "y": 6.5,
+          "z": 0,
+          "yaw": 90,
+          "at": 0
+        },
+        {
+          "who": "grandma",
+          "do": "nod",
+          "at": "w5"
+        },
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "sad",
+          "at": "w5"
+        },
+        {
+          "who": "sahil",
+          "do": "look",
+          "turn": 0,
+          "nod": 12,
+          "at": "w9"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": [
+            "sahil",
+            "kevin",
+            "linda"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "So I threw a party.",
+      "set": "dining_room",
+      "look": "room",
+      "place": {
+        "sahil": [
+          0,
+          -1.5,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "pizza_box",
+          "name": "party pizza",
+          "on": "dining_table",
+          "x": -2
+        }
+      ],
+      "do": [
+        {
+          "who": "sahil",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "sahil",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.2,
+          "at": "w3"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": "sahil",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "The only guest was the mayor's goldfish.",
+      "set": "dining_room",
+      "look": "room",
+      "place": {
+        "sahil": [
+          -3,
+          -1.5,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "cereal_bowl",
+          "name": "goldfish bowl",
+          "on": "dining_table",
+          "x": 1.0
+        }
+      ],
+      "turkeys": [
+        {
+          "id": "gf",
+          "at": [
+            1.0,
+            -6.0,
+            0
+          ],
+          "show": 0,
+          "z": 3.35,
+          "pecks": [
+            "w4"
+          ],
+          "scale": 0.55,
+          "style": "goldfish"
+        }
+      ],
+      "do": [
+        {
+          "who": "sahil",
+          "do": "face",
+          "face": "joy",
+          "at": "w2"
+        },
+        {
+          "who": "sahil",
+          "do": "look",
+          "turn": 30,
+          "nod": 0,
+          "at": "w3"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": "prop:goldfish bowl",
+          "size": "wide",
+          "height": "chest",
+          "az": 180,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "text": "He's actually a pretty good dancer.",
+      "set": "dining_room",
+      "look": "room",
+      "place": {
+        "sahil": [
+          -3,
+          -1.5,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "cereal_bowl",
+          "name": "goldfish bowl",
+          "on": "dining_table",
+          "x": 1.0
+        }
+      ],
+      "turkeys": [
+        {
+          "id": "gf",
+          "at": [
+            1.0,
+            -6.0,
+            0
+          ],
+          "show": 0,
+          "z": 3.35,
+          "walk": [
+            [
+              "w0",
+              0.6,
+              -6.0
+            ],
+            [
+              "w3",
+              1.4,
+              -6.0
+            ]
+          ],
+          "z_keys": [
+            [
+              "w0",
+              3.35
+            ],
+            [
+              "w1",
+              4.1
+            ],
+            [
+              "w2",
+              3.35
+            ],
+            [
+              "w3",
+              4.1
+            ],
+            [
+              "w4",
+              3.35
+            ],
+            [
+              "w5",
+              4.05
+            ]
+          ],
+          "scale": 0.55,
+          "style": "goldfish"
+        }
+      ],
+      "do": [
+        {
+          "who": "sahil",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w2"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Huss! Huss! Huss!",
+      "set": "dining_room",
+      "look": "room",
+      "place": {
+        "sahil": [
+          -3,
+          -1.5,
+          0
+        ]
+      },
+      "props": [
+        {
+          "prop": "cereal_bowl",
+          "name": "goldfish bowl",
+          "on": "dining_table",
+          "x": 1.0
+        }
+      ],
+      "turkeys": [
+        {
+          "id": "gf",
+          "at": [
+            1.0,
+            -6.0,
+            0
+          ],
+          "show": 0,
+          "z": 3.35,
+          "z_keys": [
+            [
+              "w0",
+              3.35
+            ],
+            [
+              "w1",
+              4.1
+            ],
+            [
+              "w2",
+              3.35
+            ]
+          ],
+          "scale": 0.55,
+          "style": "goldfish"
+        }
+      ],
+      "do": [
+        {
+          "who": "sahil",
+          "do": "jump",
+          "dx": 0,
+          "dy": 0,
+          "height": 1.3,
+          "at": 0
+        },
+        {
+          "who": "sahil",
+          "do": "wave",
+          "side": "r",
+          "face": "joy",
+          "at": "w1"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "shots": [
+        {
+          "on": "sahil",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ]
+    }
+  ]
+}

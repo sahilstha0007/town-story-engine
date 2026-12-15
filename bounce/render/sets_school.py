@@ -724,6 +724,22 @@ def turkey(loc=(0, 0, 0), yaw=0.0, scale=1.0, style="turkey"):
         brown, dark = mat("tk_brown", "#7a4a26", 0.7), mat("tk_dark", "#4e2e16", 0.7)
     orange, red = mat("tk_orange", "#f39a1e", 0.5), mat("tk_red", "#d9262c", 0.5)
     yel, white, blk = mat("tk_yellow", "#f6c445", 0.5), mat("tk_white", "#ffffff", 0.4), mat("tk_black", "#111111", 0.4)
+    if style == "goldfish":                                   # orange fish for a bowl: body, tail/top fins, eyes
+        B = Batch("goldfish")
+        B.box((0, 0, 0.55), (0.85, 1.9, 0.75), orange)            # body
+        B.box((0, 0.95, 0.55), (0.75, 0.7, 0.65), orange)         # head
+        B.box((0, -1.25, 0.8), (0.14, 0.7, 1.15), red)            # tail fin
+        B.box((0, -0.2, 1.05), (0.12, 1.0, 0.5), yel)             # top fin
+        for sx in (-1, 1):
+            B.box((sx * 0.5, 0.15, 0.5), (0.35, 0.7, 0.12), yel)   # side fins
+            B.box((sx * 0.39, 1.05, 0.62), (0.1, 0.3, 0.3), white)  # eyes
+            B.box((sx * 0.45, 1.08, 0.62), (0.08, 0.18, 0.18), blk)
+        for o in B.build():
+            o.parent = root
+        root.location = loc
+        root.rotation_euler = (0, 0, math.radians(yaw))
+        root.scale = (scale, scale, scale)
+        return root
     B = Batch("turkey")
     B.box((0, 0, 1.75), (1.9, 2.1, 1.7), brown)                    # body
     B.box((0, 0.2, 2.5), (1.6, 1.6, 0.4), brown)
