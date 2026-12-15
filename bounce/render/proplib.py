@@ -614,12 +614,185 @@ def finish_ribbon(k):
         k.box((0.45, 0.22, 0.45), (x * 1.1, 0.02, 4.3), "#111827" if x % 2 else "#ffffff", rough=0.6, bevel=0.0)
 
 
+# ------------------------------------------------------------------ nepali town (2026-12-15)
+
+def computer(k):
+    """Office desktop on a desk surface: monitor facing +y (user sits +y side), keyboard, mouse, CPU tower."""
+    k.box((0.9, 1.5, 0.18), (1.55, -0.25, 0.09), "#1F2733", bevel=0.04)                 # CPU tower
+    k.box((0.7, 0.08, 0.9), (0, -0.55, 0.95), "#1F2733", bevel=0.03)                    # monitor neck arm
+    k.box((2.9, 0.22, 1.85), (0, -0.62, 1.95), "#11151C", bevel=0.05)                   # monitor slab
+    k.box((2.65, 0.06, 1.6), (0, -0.48, 1.95), "#BFE3F5", emit=1.1, bevel=0.0)           # lit screen
+    k.box((1.5, 0.05, 0.35), (-0.4, -0.47, 2.35), "#2563EB", emit=0.7, bevel=0.0)        # window bar on screen
+    k.box((0.9, 1.3, 0.14), (0, -0.65, 2.75), "#374151", bevel=0.03)                    # monitor top vent hint
+    for sx in (-1, 1):
+        k.box((0.5, 0.7, 0.45), (sx * 1.15, -0.6, 0.22), "#1F2733", bevel=0.04)         # monitor feet
+    k.box((2.3, 0.85, 0.16), (0, 0.55, 0.10), "#2B3442", rot=(6, 0, 0), bevel=0.05)      # keyboard
+    for i in range(3):
+        k.box((2.0, 0.10, 0.05), (0, 0.32 + i * 0.22, 0.20), "#9AA7B4", rot=(6, 0, 0), bevel=0.0)
+    k.sphere(0.22, (1.55, 0.5, 0.16), "#2B3442", scale=(0.75, 1.25, 0.55))              # mouse
+
+
+def motorcycle(k):
+    """Commuter motorcycle (Pulsar-type), front +y, wheels on the ground. Parked or ridden in sets."""
+    red, black, chrome, grey = "#A61C24", "#17181C", "#C7CED6", "#4B5563"
+    for y in (-1.55, 1.55):
+        k.torus(0.60, 0.17, (0, y, 0.62), black, rot=(0, 90, 0))
+        k.cyl(0.20, 0.22, (0, y, 0.62), grey, rot=(0, 90, 0))
+        for a in range(0, 180, 60):
+            k.box((0.05, 1.05, 0.05), (0, y, 0.62), "#9AA7B4", rot=(a, 0, 0), bevel=0.0)
+    k.box((0.72, 1.15, 0.72), (0, -0.15, 0.95), "#39404A", bevel=0.08)                  # engine block
+    k.box((0.62, 1.55, 0.55), (0, 0.42, 1.52), red, rot=(-10, 0, 0), bevel=0.14)         # fuel tank
+    k.box((0.58, 1.25, 0.30), (0, -1.05, 1.48), black, rot=(4, 0, 0), bevel=0.10)        # seat
+    k.box((0.52, 0.95, 0.10), (0, -1.15, 1.78), red, bevel=0.03)                        # rear cowl
+    k.box((0.14, 0.14, 1.65), (0, 1.28, 1.45), chrome, rot=(24, 0, 0), bevel=0.03)       # front fork
+    k.box((1.30, 0.12, 0.12), (0, 1.12, 2.18), black, bevel=0.04)                       # handlebar
+    for sx in (-1, 1):
+        k.box((0.08, 0.08, 0.55), (sx * 0.58, 1.10, 2.42), chrome, bevel=0.02)          # mirror stalks
+        k.box((0.34, 0.06, 0.24), (sx * 0.58, 1.06, 2.72), "#1F2733", bevel=0.03)       # mirrors
+    k.sphere(0.20, (0, 1.52, 1.78), "#FFF3B0", emit=0.8)                               # headlight
+    k.cyl(0.11, 1.5, (0.42, -0.55, 0.62), chrome, rot=(88, 0, 0))                       # exhaust
+    k.box((0.66, 1.15, 0.09), (0, -1.62, 1.28), red, rot=(18, 0, 0), bevel=0.03)         # rear mudguard
+    k.box((0.50, 0.08, 0.38), (0, -2.05, 1.05), "#F8FAFC", bevel=0.02)                  # number plate
+    k.cyl(0.05, 1.1, (-0.38, -0.45, 0.42), grey, rot=(0, 0, 32))                        # side stand
+
+
+def kettle(k):
+    """Chiya kettle on a small stove (tea shop / kitchen)."""
+    k.cyl(0.62, 0.85, (0, 0, 0.42), "#374151", sides=18)
+    k.cyl(0.45, 0.10, (0, 0, 0.88), "#111318", sides=18)
+    k.sphere(0.52, (0, 0, 1.28), "#C7CED6", scale=(1, 1, 0.82))                        # kettle body
+    k.cyl(0.20, 0.18, (0, 0, 1.66), "#9AA7B4", sides=14)
+    k.sphere(0.11, (0, 0, 1.80), "#111318")
+    k.cyl(0.09, 0.62, (0.48, 0.08, 1.42), "#C7CED6", rot=(55, 0, -38), sides=12)        # spout
+    k.torus(0.34, 0.05, (0, -0.10, 1.62), "#111318", rot=(0, 65, 0))                   # handle
+
+
+def momo_steamer(k):
+    """Stack of aluminium momo steamers with a side plate of momos + chutney pot."""
+    for i in range(3):
+        k.cyl(0.88, 0.42, (0, 0, 0.28 + i * 0.46), "#C7CED6", sides=24)
+        k.torus(0.88, 0.045, (0, 0, 0.48 + i * 0.46), "#9AA7B4")
+    k.cyl(0.88, 0.14, (0, 0, 1.72), "#AEB8C2", r2=0.25, sides=24)                       # lid
+    k.sphere(0.12, (0, 0, 1.84), "#111318")
+    k.cyl(0.75, 0.08, (1.35, 0.55, 0.06), "#F8FAFC", sides=22)                          # plate
+    for (x, y) in ((1.05, 0.35), (1.35, 0.30), (1.65, 0.42), (1.20, 0.72), (1.55, 0.75)):
+        k.sphere(0.21, (x, y, 0.20), "#FFF6E8", scale=(1, 1, 0.62))
+        k.sphere(0.07, (x, y, 0.36), "#F3E2C7", scale=(1, 1, 0.6))
+    k.cyl(0.26, 0.34, (1.35, -0.55, 0.17), "#B91C1C", sides=16)                         # chutney pot
+    k.cyl(0.22, 0.06, (1.35, -0.55, 0.36), "#DC2626", sides=16)
+
+
+def _plastic_chair(k, color):
+    k.box((1.55, 1.45, 0.16), (0, 0, 1.32), color, bevel=0.06)
+    for (x, y) in ((-0.62, -0.58), (0.62, -0.58), (-0.62, 0.58), (0.62, 0.58)):
+        k.box((0.18, 0.18, 1.32), (x * 1.06, y * 1.06, 0.66), color, rot=(y * 4, x * -4, 0), bevel=0.04)
+    for x in (-0.62, 0.62):
+        k.box((0.16, 0.16, 1.75), (x, -0.66, 2.20), color, rot=(-7, 0, 0), bevel=0.04)
+    k.box((1.45, 0.14, 0.42), (0, -0.76, 2.95), color, rot=(-7, 0, 0), bevel=0.05)
+    k.box((1.45, 0.14, 0.34), (0, -0.70, 2.35), color, rot=(-7, 0, 0), bevel=0.05)
+
+
+def plastic_chair(k):
+    _plastic_chair(k, "#2563EB")
+
+
+def plastic_chair_red(k):
+    _plastic_chair(k, "#DC2626")
+
+
+def doko(k):
+    """Bamboo doko basket (frustum) with woven bands + carrying straps."""
+    k.cyl(0.62, 1.55, (0, 0, 0.78), "#B0894A", r2=0.98, sides=14)
+    k.cyl(0.88, 0.10, (0, 0, 1.52), "#3A2A16", sides=14)                       # dark open mouth
+    for z, r in ((0.35, 0.72), (0.80, 0.85), (1.25, 0.96)):
+        k.torus(r, 0.055, (0, 0, z), "#8B6A38")
+    k.torus(0.98, 0.07, (0, 0, 1.55), "#6E5329")
+    for sx in (-1, 1):
+        k.box((0.14, 0.08, 1.15), (sx * 0.55, 0.78, 1.05), "#7A4A21", rot=(18, 0, sx * 10), bevel=0.03)
+
+
+def gagri(k):
+    """Metal gagri water pot (brass/steel) for kitchen tap corner."""
+    k.sphere(0.62, (0, 0, 0.60), "#B08D4F", scale=(1, 1, 0.95))
+    k.cyl(0.34, 0.42, (0, 0, 1.18), "#B08D4F", r2=0.40, sides=18)
+    k.torus(0.40, 0.06, (0, 0, 1.38), "#8A6D3B")
+    k.sphere(0.30, (0.52, 0, 0.88), "#B08D4F", scale=(0.55, 1, 1))
+
+
+def silauta(k):
+    """Silauta grinding stone with lohoro roller + red chutney paste."""
+    k.box((1.9, 1.45, 0.30), (0, 0, 0.15), "#6B7280", bevel=0.08)
+    k.box((1.6, 1.15, 0.10), (0, 0, 0.34), "#9AA3AD", bevel=0.04)
+    k.cyl(0.18, 1.25, (0.15, -0.1, 0.55), "#4B5563", rot=(0, 90, 12), sides=16)
+    k.sphere(0.30, (-0.45, 0.25, 0.46), "#C1272D", scale=(1, 1, 0.35))
+
+
+def topi(k):
+    """Dhaka topi cap prop (patterned band of cream diamonds on crimson) — shelf/counter dressing or thumb prop."""
+    k.cyl(0.82, 0.62, (0, 0, 0.42), "#7A1E28", r2=0.68, sides=16)
+    k.cyl(0.68, 0.10, (0, 0, 0.76), "#8E2432", sides=16)
+    k.torus(0.82, 0.05, (0, 0, 0.16), "#F39C12")
+    for i in range(8):
+        a = math.radians(i * 45)
+        x, y = 0.80 * math.cos(a), 0.80 * math.sin(a)
+        k.box((0.24, 0.06, 0.24), (x, y, 0.44), "#F5E9D0", rot=(0, 0, 45 - math.degrees(a)), bevel=0.0)
+    k.box((0.9, 0.14, 0.08), (0, 0, 0.84), "#5C1420", bevel=0.02)
+
+
+def helmet(k):
+    """Motorcycle helmet dome with visor (parked on a bike seat / held)."""
+    k.sphere(0.68, (0, 0, 0.62), "#17181C", scale=(1, 1.08, 0.88))
+    k.torus(0.62, 0.07, (0, 0, 0.30), "#A61C24", rot=(0, 0, 0))
+    k.box((0.95, 0.42, 0.10), (0, 0.62, 0.72), "#9CC8E8", rot=(22, 0, 0), bevel=0.03)
+
+
+def safa_tempo(k):
+    """Safa tempo electric three-wheeler: green body, canvas roof, open bench — front +y."""
+    green, canvas, black = "#1E7A46", "#E8DFC8", "#17181C"
+    for (x, y) in ((-1.05, -1.7), (1.05, -1.7), (0, 1.95)):
+        k.torus(0.48, 0.14, (x, y, 0.48), black, rot=(0, 90, 0))
+    k.box((2.5, 4.9, 0.35), (0, 0, 0.95), green, bevel=0.08)                            # floor/body base
+    k.box((2.3, 1.5, 1.5), (0, 1.55, 1.85), green, bevel=0.10)                          # front cab
+    k.box((2.05, 0.10, 0.85), (0, 2.18, 2.25), "#BFE3F5", rot=(-14, 0, 0), bevel=0.02)   # windshield
+    k.box((1.9, 0.9, 0.55), (0, 1.05, 1.55), "#14532D", bevel=0.08)                     # driver saddle area
+    for sx in (-1, 1):
+        k.box((0.16, 3.1, 1.05), (sx * 1.17, -0.85, 1.65), green, bevel=0.04)           # side walls
+        k.box((0.14, 0.14, 2.2), (sx * 1.12, -2.3, 2.2), "#374151", bevel=0.03)         # roof posts rear
+    k.box((2.4, 0.16, 1.5), (0, -2.42, 1.6), green, bevel=0.04)                         # rear panel
+    k.box((2.1, 2.4, 0.35), (0, -1.15, 1.45), "#374151", bevel=0.06)                    # bench seat
+    k.box((2.1, 0.30, 0.9), (0, -2.25, 1.95), "#374151", bevel=0.06)                    # bench back
+    k.box((2.75, 5.1, 0.18), (0, -0.15, 3.35), canvas, bevel=0.06)                      # canvas roof
+    k.box((0.8, 0.10, 0.4), (0, 2.40, 2.75), "#F2C230", bevel=0.02)                     # destination board
+
+
+def yak(k):
+    """Blocky Himalayan yak with saddle blanket + load boxes, front +y."""
+    fur, dark, horn = "#4A3626", "#2C2019", "#E8DFC8"
+    for (x, y) in ((-0.62, -1.25), (0.62, -1.25), (-0.62, 1.25), (0.62, 1.25)):
+        k.box((0.42, 0.42, 1.55), (x, y, 0.78), dark, bevel=0.10)              # legs
+    k.box((1.85, 3.5, 1.75), (0, 0, 2.35), fur, bevel=0.22)                    # shaggy body
+    k.box((1.95, 3.1, 0.85), (0, -0.05, 1.85), "#3B2C1E", bevel=0.18)          # skirt of hair
+    k.box((1.15, 0.9, 0.55), (0, 1.55, 3.30), "#3B2C1E", bevel=0.16)           # shoulder hump
+    k.box((1.25, 1.15, 1.15), (0, 2.15, 2.55), fur, bevel=0.18)                # head
+    k.box((0.95, 0.55, 0.70), (0, 2.75, 2.15), "#6B5A48", bevel=0.12)          # muzzle
+    for sx in (-1, 1):
+        k.cyl(0.09, 0.95, (sx * 0.85, 2.10, 3.25), horn, rot=(18, 0, sx * -52), sides=10)   # horns out+up
+        k.sphere(0.13, (sx * 0.42, 2.74, 2.75), "#17181C")                    # eyes
+    k.box((1.95, 1.5, 0.18), (0, -0.25, 3.38), "#A61C24", bevel=0.03)          # saddle blanket
+    k.box((1.95, 1.5, 0.14), (0, -0.25, 3.52), "#0E7C7B", bevel=0.03)
+    k.box((0.75, 1.1, 0.65), (-0.85, -0.25, 3.35), "#8B6A38", bevel=0.06)      # load boxes
+    k.box((0.75, 1.1, 0.65), (0.85, -0.25, 3.35), "#7A5230", bevel=0.06)
+    k.cyl(0.10, 1.5, (0, -1.95, 2.55), dark, rot=(22, 0, 0), sides=10)         # tail
+    k.sphere(0.22, (0, -2.25, 1.95), dark, scale=(1, 1, 1.4))
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone soccer_ball cereal_bowl wedding_arch "
     "present rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
-    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon").split()}
+    "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
+    "computer motorcycle kettle momo_steamer plastic_chair plastic_chair_red doko gagri silauta topi helmet safa_tempo yak").split()}
 
 
 def build(name, parent=None):

@@ -75,6 +75,73 @@ python new_character.py sam --copy-user SomeRobloxName      # copies what that a
 **If it says "refused the API key":** check step 4 (legacy-asset, manage) and step 5 (IP addresses), and that the
 key hasn't expired. Delete the key at the same page any time to turn it off.
 
+## Way 4: a fully custom character (the Sahil method, advanced)
+
+For a character who should look like a specific person — own face, own outfit
+details, own hair behaviour — mix-and-match (Way 1) is only the starting point.
+The worked example is **Sahil** (`sahil`, made 2026-12-15; full recipe in
+[SAHIL.md](SAHIL.md)). In short:
+
+1. **Draw the face yourself** as a 256×256 transparent PNG (supersample ×8,
+   then downscale) and point the spec's `"face"` at it
+   (`assets/generated/faces_classic/<name>.png`). Keep features **large and
+   wide-set** — the head UV compresses them. Facial hair should be drawn as
+   individual strands (varied browns), not flat shapes. Personal marks
+   (moles, scars) go on the same texture.
+2. **Write the spec by hand** in `avatars_classic/<name>.json`: skin colours,
+   height, and catalog ids for shirt/pants/hair picked from the bundled cast
+   (`--shirt-from` / `--pants-from` / `--hair-from` via `new_character.py`
+   gives you a starting spec to edit).
+3. **Build** with `build_avatar.build(spec, out_root="assets/avatars_classic")`
+   (the CLI default writes to the wrong folder). Building needs Roblox
+   installed for the body meshes — on Windows that's automatic; in WSL export
+   `LOCALAPPDATA=/mnt/c/Users/gauta/AppData/Local` first.
+4. **Built-only edits** (a plain rebuild wipes these — always in this order:
+   build → deform → widen → paint → render):
+   - reshape accessory meshes in `avatar.json` (e.g. lift a fringe so the
+     eyes show, stretch hair length);
+   - widen leg meshes for baggy pants **without shifting them sideways** — keep leg centres and outer edges flush under the torso so head, torso and legs form one straight column like the bundled characters (shifting both legs the same way was tried and reverted: it visibly breaks the alignment);
+   - fix long-hair poke-through: hair meshes often intersect the torso/clothes.
+     Delete only the faces crossing the torso sides (centroid inside the torso
+     box with |x|>0.82, then >0.68) and front-draped faces below the neckline
+     (centroid z<−0.48, y<−0.15). Clamping verts to the torso surface or deleting
+     every inside face destroys the hair shape (see PRASHNA.md §4);
+   - paint outfit details into `body.png` (buttons, hems, boots) by
+     rasterising the body-part meshes with correct barycentric interpolation. Shoes need toe/heel/sole/lace detail painted on the foot faces — a flat
+     colour band reads as a sock or hem, not a shoe (coach's X-lace sneakers are
+     the reference). Boot tops get a stitch line so they separate from pants;
+5. **Expressions:** draw extra faces the same way and save them as
+   `assets/generated/faces/<character>_<expression>.png` (1024², what video
+   rendering loads) plus 256² copies in `faces_classic/`. Use them in a plan
+   with `{"who": "<name>", "do": "face", "face": "<character>_<expression>"}`.
+   Generic expression names would replace the character's own face entirely. Outfit variants are separate cast entries sharing face/hair (e.g.
+   `sahil_formal`, `prashna_tee`, `mona_gown`) — rebuild each from its spec and
+   reapply the hair/leg/texture edits per variant. Picture props (bag, watch,
+   necklace) are per-outfit styling: e.g. Sahil's bag only with his signature
+   henley outfit.
+
+Picture-only props (a bag, a watch) can be added in Blender for a single
+render via a patched `thumb_blender.py` — they are not part of the character
+asset. See [SAHIL.md](SAHIL.md) §7 for that recipe and its limits.
+
+## Nepali cast (2026-12-15)
+
+Five Nepali characters for the Nepali town sets — full research, dress specs and
+build notes in [NEPALI_TOWN.md](NEPALI_TOWN.md); faces by `tools/make_np_faces.py`,
+builds (incl. built-only hair/texture edits) by `tools/build_np_characters.py`:
+
+- `aakash` — young office worker: light-blue daura top, navy slacks, Remy hair fringe-lifted.
+- `aakash_topi` — festive Aakash: off-white daura suruwal + patuka + plain dark topi
+  (spec key `"topi"` in `build_avatar.py`, survives rebuild; same face as `aakash`).
+- `hari` — hill farmer: faded daura + patuka + patterned Dhaka topi, thin mustache face.
+- `rita` — kirana shopkeeper: teal kurtha + orange dupatta sash, bindi, long dark hair.
+- `gita` — Newari elder: black Haku Patasi with red border (texture-painted), white
+  patuka, green pote + gold tilhari painted at the chest, phuli nose stud, grey-tinted hair.
+
+Expressions for all five: `face="<name>_<expr>"` (angry/happy/laugh/shock/sleepy/wink),
+same pattern as Sahil/Prashna. Sets: `np_chowk`, `np_office`, `np_home`, `np_village`
+in `bounce/render/setlib/` (see NEPALI_TOWN.md §5).
+
 ## Where characters live
 
 - `avatars_classic/<name>.json`: the recipe (skin colours, shirt, pants, accessories).
