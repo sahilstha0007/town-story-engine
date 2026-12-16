@@ -29,6 +29,18 @@ on:
         type: boolean
         required: false
         default: true
+      chunk_frames:
+        description: "Auto-split every segment into frame chunks of N frames so matrix jobs render in parallel (0 = one job per whole segment)"
+        required: false
+        default: "20"
+      samples:
+        description: "Blender render samples (24 = full final quality)"
+        required: false
+        default: "24"
+      res:
+        description: "Render resolution WxH (1080x1920 = full final quality)"
+        required: false
+        default: "1080x1920"
 permissions:
   contents: read
 jobs:
@@ -77,10 +89,15 @@ jobs:
         env:
           SEGS_IN: "${{ inputs.segs }}"
           SEG_FRAMES_IN: "${{ inputs.seg_frames }}"
+          CHUNK_FRAMES: "${{ inputs.chunk_frames }}"
         run: |
           python - <<'PY'
-          import json, os
-          n=len(json.load(open("bounce/clips/${{ inputs.clip }}/plan.json"))["beats"])
+          import json, os, sys
+          clip="${{ inputs.clip }}"
+          sys.path.insert(0, "bounce/tools")
+          import plan_story
+          plan=plan_story.Plan("bounce/clips/"+clip)
+          n=len(plan.p["beats"])
           sf_raw=os.environ.get("SEG_FRAMES_IN","").strip()
           jobs=[]
           if sf_raw:
@@ -97,7 +114,26 @@ jobs:
                   segs=[int(x) for x in raw.split(",") if x.strip()!=""]
               else:
                   segs=list(range(n))
-              jobs=[{"seg":s,"part":"","frames":""} for s in segs]
+              try:
+                  chunk=int(float(os.environ.get("CHUNK_FRAMES","0") or 0))
+              except ValueError:
+                  chunk=0
+              if chunk>0:
+                  for s in segs:
+                      b=plan.p["beats"][s]
+                      f0,f1=plan_story.frames_of(b["_t0"], b["_t1"])
+                      N=f1-f0
+                      ranges=["%d-%d" % (a, min(a+chunk-1, N)) for a in range(1, N+1, chunk)]
+                      if len(ranges)>26:
+                          raise SystemExit("chunk_frames=%d gives %d chunks for seg %d (max 26); raise chunk_frames" % (chunk, len(ranges), s))
+                      for idx, rng in enumerate(ranges):
+                          part=chr(97+idx) if len(ranges)>1 else ""
+                          jobs.append({"seg":s,"part":part,"frames":rng})
+                  print("auto-split chunk_frames=%d -> %d jobs" % (chunk, len(jobs)))
+              else:
+                  jobs=[{"seg":s,"part":"","frames":""} for s in segs]
+              if len(jobs)>250:
+                  raise SystemExit("too many matrix jobs (%d > 250); raise chunk_frames or pass segs" % len(jobs))
           open("/tmp/nseg","w").write(str(n))
           open("/tmp/segs","w").write(json.dumps(segs))
           open("/tmp/jobs","w").write(json.dumps(jobs))
@@ -148,7 +184,7 @@ jobs:
     needs: [voice, prep-blender]
     if: ${{ !(inputs.export_blend == 'true' && inputs.seg_frames == '') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 240
     strategy:
       fail-fast: false
       matrix:
@@ -187,14 +223,17 @@ jobs:
           name: voice-${{ inputs.clip }}
           path: bounce/clips/${{ inputs.clip }}
       - name: Render one part
-        env: { BLENDER: /home/runner/blender/blender }
+        env:
+          BLENDER: /home/runner/blender/blender
+          RES: ${{ inputs.res }}
+          SAMPLES: ${{ inputs.samples }}
         run: |
           ls -lh "bounce/clips/$CLIP/audio/vo.wav" "bounce/clips/$CLIP/timings.json"
           OUTSUFFIX="${SEG}${PART}"
           EXTRA=""
           if [ -n "$FRAMES" ]; then EXTRA="--frames $FRAMES"; fi
-          echo "render seg=$SEG part=$PART frames=$FRAMES -> segs/$OUTSUFFIX"
-          SEG="$SEG" BLENDER=/home/runner/blender/blender python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res 1080x1920 --samples 24 --quality final --sheet-only $EXTRA --out "bounce/clips/$CLIP/segs/$OUTSUFFIX"
+          echo "render seg=$SEG part=$PART frames=$FRAMES res=$RES samples=$SAMPLES -> segs/$OUTSUFFIX"
+          SEG="$SEG" BLENDER=/home/runner/blender/blender python bounce/run.py "bounce/clips/$CLIP/story.py" --fps 24 --res "$RES" --samples "$SAMPLES" --quality final --sheet-only $EXTRA --out "bounce/clips/$CLIP/segs/$OUTSUFFIX"
           test -d "bounce/clips/$CLIP/segs/$OUTSUFFIX/frames" || { echo "no frames for seg $OUTSUFFIX"; find "bounce/clips/$CLIP" -maxdepth 4 -type d | head -40; exit 1; }
           ls "bounce/clips/$CLIP/segs/$OUTSUFFIX/frames" | wc -l
           test -f "bounce/clips/$CLIP/segs/$OUTSUFFIX/bake.json"
