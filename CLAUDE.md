@@ -36,6 +36,7 @@ python make_video.py demo                            the built-in test video
 python make_video.py cast                            who can be in a video (picture: assets/cast_lineup.jpg)
 python make_video.py new <name> --text "script..."   start a video
 python make_video.py voice <name> --target <sec>     narration (free voice by default) + word timings
+python make_video.py scriptcheck <name> --seconds 60  checks the script before staging (ViewGum: pace, beats, endings)
 python make_video.py check <name>                    finds staging problems: fix every one
 python make_video.py preview <name>                  quick low-res render + contact sheets to look at
 python make_video.py final <name>                    full 1080x1920 -> bounce/clips/<name>/out.mp4

@@ -167,6 +167,23 @@ score: <n>/22
 
 Then give the user just the title and the script text, and ask if they want it made.
 
+## 8b. Script reference + deterministic checker (ViewGum, CC BY 4.0)
+
+`reference/viewgum/` holds the ViewGum "In this town story" skill: `beats.md` (11 beats with runtime shares;
+trouble ~35%, idea ~64%, twist ~74%), `twists.md` (7 twist kinds), `music.md` (6 cues) and `check.mjs`
+(zero-dependency Node checker). Use those beats alongside the beat map in section 4.
+
+Before showing a script, run the checker on it (needs Node 18+):
+
+```
+python make_video.py scriptcheck <clip_name> --seconds <target seconds>
+```
+
+It checks: rule first ("In this town," / "In this world,"), rule length 8-12 words, total words vs 264 wpm
+(words / 4.4 = seconds), median sentence length <= 9, no sentence > 16 words, first person, the trouble line
+near 35%, the idea line near 64%, last line <= 12 words, a "Now" line near the end, <= 6 quoted lines, and
+banned endings (a dream, a moral, "part two", "follow/subscribe"). FAIL means fix the script; WARN is advice.
+
 ## 9. Check before showing
 
 - [ ] Starts with "In this town," or "In this world,".
@@ -175,4 +192,5 @@ Then give the user just the title and the script text, and ask if they want it m
       they're flagged "to build").
 - [ ] Word count within 5% of the budget.
 - [ ] Loophole planted and paid off. Last line is a callback, not a moral.
+- [ ] Ran `python make_video.py scriptcheck <name> --seconds <target>`: 0 FAIL (WARNs read and accepted).
 - [ ] Kid-safe, original names, no real brands or creator names.

@@ -6,6 +6,7 @@
                                                                 default, see settings.json) -> vo.wav + word timings.
                                                                 Your own recording at audio/vo_raw.mp3 always wins.
                                                                 --redo makes a new voice even if one exists.
+    python make_video.py scriptcheck <name> [--seconds 60]      script check (ViewGum: pace, beats, forbidden endings)
     python make_video.py check <name>                           every beat: picture matches the line, collisions
                                                                 (incl. extras/creatures), hook motion, cut rate,
                                                                 camera (back of head, blocked, tiny, edge, inside)
@@ -229,19 +230,49 @@ def cmd_cast():
         print("  %-12s %s" % (n, roles.get(n, "")))
 
 
+
+def cmd_scriptcheck(a):
+    """Run the ViewGum script checker (264 wpm, beat placement, forbidden endings) on a clip's script.txt
+    (or on --text). Prints PASS/WARN/FAIL lines; exit 1 if anything FAILs."""
+    import shutil as _sh
+    import tempfile
+    checker = os.path.join(ROOT, ".claude", "skills", "town-story-scripts", "reference", "viewgum", "check.mjs")
+    if not os.path.exists(checker):
+        sys.exit("script checker missing: " + checker)
+    if not _sh.which("node"):
+        sys.exit("scriptcheck needs Node 18+ (node was not found in PATH)")
+    if getattr(a, "text", None):
+        tf = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
+        tf.write(a.text); tf.close(); path = tf.name
+    elif a.name:
+        path = os.path.join(clip_dir(a.name), "script.txt")
+    else:
+        sys.exit("give a clip name or --text \"In this town, ...\"")
+    if not os.path.exists(path):
+        sys.exit("no script at " + path)
+    cmd = ["node", checker]
+    if getattr(a, "seconds", None):
+        cmd += ["--seconds", str(a.seconds)]
+    cmd.append(path)
+    sys.exit(subprocess.run(cmd).returncode)
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["new", "voice", "check", "preview", "final", "post", "dub", "cast", "demo"])
+    ap.add_argument("cmd", choices=["new", "voice", "check", "scriptcheck", "preview", "final", "post", "dub", "cast", "demo"])
     ap.add_argument("name", nargs="?")
     ap.add_argument("--script")
     ap.add_argument("--text")
     ap.add_argument("--target", type=float, default=89.0)
+    ap.add_argument("--seconds", type=float, default=None, help="scriptcheck: length aimed at (e.g. 60)")
     ap.add_argument("--jobs", default=None)
     ap.add_argument("--redo", action="store_true", help="voice: make a new voice even if one exists")
     ap.add_argument("--final", action="store_true", help="demo: full quality 1080x1920")
     a = ap.parse_args()
     if a.cmd == "cast":
         return cmd_cast()
+    if a.cmd == "scriptcheck":
+        return cmd_scriptcheck(a)
     if a.jobs is None:
         sys.path.insert(0, ROOT)
         import settings

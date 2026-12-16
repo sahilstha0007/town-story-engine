@@ -99,6 +99,17 @@ catalogue clothing:
 
 To add a character: `python new_character.py` (see CHARACTERS.md).
 
+## 0f. Camera + 3D-bug rules (snx-style, MIT; full text in `.claude/skills/make-town-video/reference/snx_camera_and_bugs.md`)
+
+- Camera never stops (0 static shots). Default move: slow LINEAR dolly-in (median push +16.6%/shot, ~12.7%/s).
+  Dutch roll 2-5 deg on ~1 in 3 shots (~3.3 deg/s). No ease-in/out, no DOF blur.
+- Shots short: median 1.40 s (most 0.8-2.0 s, max ~3.4 s); cut on the narration word while the camera still moves.
+- Big moves only on story beats: crash push (+40-290%) on the shock word, whips ~9% of shots, shake only on impacts.
+- Normal lens, eye level; vertical FOV ~70 (80-90 wide/ground, 45-55 faces).
+- Before any final render: camera check passes (not inside a mesh, behind a fence/wall, no foreground blocking);
+  3D intersections fixed (nothing passes through anything); every shot's first/middle/last frame looked at;
+  faces judged by the image not the file name; clocks/signs/screens match the script; floaters/sinking objects fixed.
+
 ## 1. Script
 
 Use the `roblox-story-scripts` skill. In the script's beat table, name the **place** of every beat. The place

@@ -39,6 +39,7 @@ Before the first video in a session, read:
 1. `bounce/STORY_PIPELINE.md` (all rules: hooks, sets, props, verbs, checks): the whole file.
 2. The docstring at the top of `bounce/tools/plan_story.py` (the plan.json format and every verb).
 3. `examples/demo/plan.json` (a small working example).
+4. `reference/snx_camera_and_bugs.md` (camera-movement and 3D-bug rules; numbers in `reference/snx_style_measurements.json`).
 
 Then fill in every beat:
 - `"cast"`: role -> character name (`{"leo": "red", "mia": "mia"}`).
@@ -83,6 +84,12 @@ python make_video.py preview <name>
 Then **look at the contact sheets yourself**: `bounce/clips/<name>/sheet_01.jpg`, `sheet_02.jpg`, ... (one row = a
 few seconds). Check: the right place for each line, faces visible, nobody tiny or cut off, no camera inside a wall,
 the hook moves. Fix what's wrong in plan.json, then check + preview again. One or two rounds is normal.
+
+Also run the snx-style 3D-bug checklist in `reference/snx_camera_and_bugs.md`: look at the first, middle and last
+frame of every shot (not just the sheet); flags: half-cut subject, tall prop in the middle of the frame, floating or
+sinking objects, wrong face (judge by looking, not by file name), sign/clock/screen text not matching the line.
+Camera rules: never static, push in on the default move, cut on the narration word, shots mostly 0.8-2.0 s, big
+moves (crash push, whip, shake) only on story beats.
 
 You can offer the preview to the user too: `bounce/clips/<name>/out.mp4` (small, quick quality).
 
