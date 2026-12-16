@@ -6,14 +6,8 @@ one jeans/shorts style, soft shading. Characters differ by colour and silhouette
 
 paint_atlas(spec) -> PIL image (same 1024x512 layout the engine uses).
 spec: dict(skin="#F5CDB0", top=dict(style, color, trim=None, inner=None), bottom=dict(style, color, shoes, sole))
-top styles:    sweater, hoodie, tee, stripes, jacket, shirt_tie, suit, dress, santa, daura, kurtha
+top styles:    sweater, hoodie, tee, stripes, jacket, shirt_tie, suit, dress, santa
 bottom styles: jeans, slacks, shorts, skirt
-
-Nepali styles (2026-12-15, see NEPALI_TOWN.md):
-  daura   closed-neck wrap tunic: diagonal wrap edge + tie buttons down the front,
-          optional "waist" patuka sash band, patterned hem in trim.
-  kurtha  V-neck tunic: optional diagonal "sash" band (dupatta / pallu / ghalek),
-          optional "waist" patuka band.
 """
 import os
 
@@ -66,39 +60,8 @@ def _top(part, x, y, z, nz, ny, S):
             if style == "shirt_tie":
                 out[~(front & (np.abs(x) < 0.09 + 0.05 * (0.9 - y)) & (y > -0.25) & (y < 0.78))] = base
                 out[front & (np.abs(x) < 0.09 + 0.05 * (0.9 - y)) & (y > -0.25) & (y < 0.78)] = tie
-        if style == "daura":
-            out[y > 0.84] = trim                       # closed neck collar band (no scoop)
-        elif style == "kurtha":
-            vneck = front & (np.abs(x) < (y - 0.30) * 0.42) & (y > 0.30)
-            vrim = front & (np.abs(x) < (y - 0.30) * 0.42 + 0.07) & (y > 0.30) & ~vneck
-            out[vrim] = trim
-            out[vneck] = skin
-            if t.get("sash"):                          # diagonal dupatta / pallu / ghalek band
-                sash = rgb(t["sash"])
-                edge = 0.55 - 0.75 * (y + 1.0) / 2.0   # right shoulder -> left waist
-                band = front & (np.abs(x - edge) < 0.16)
-                out[band] = sash
-                out[front & (np.abs(np.abs(x - edge) - 0.16) < 0.025)] = shade(sash, -0.25)
-            if t.get("waist"):                         # patuka waist band
-                out[(y < -0.68) & (y > -0.88)] = rgb(t["waist"])
-        else:
-            out[rim] = trim
-            out[neck] = skin
-        if style == "daura":
-            # wrap-around front: diagonal edge right-over-left, overlap panel lighter, tie buttons on the edge
-            edge = 0.42 - 0.92 * (0.90 - y) / 1.80
-            wrap_band = front & (np.abs(x - edge) < 0.035)
-            out[front & (x > edge)] = shade(base, 0.10)
-            out[wrap_band] = shade(base, -0.30)
-            for by in (0.60, 0.15, -0.30, -0.75):
-                bx = 0.42 - 0.92 * (0.90 - by) / 1.80
-                btn = front & (((x - bx) / 0.045) ** 2 + ((y - by) / 0.055) ** 2 < 1.0)
-                out[btn] = trim
-            if t.get("waist"):                         # patuka sash wound at the waist
-                waist = rgb(t["waist"])
-                out[(y < -0.68) & (y > -0.88)] = waist
-                fold = (np.sin(y * 60.0) > 0.6) & (y < -0.68) & (y > -0.88)
-                out[fold] = shade(waist, -0.22)
+        out[rim] = trim
+        out[neck] = skin
         if style == "hoodie":
             pocket = front & (np.abs(x) < 0.55) & (y < -0.25) & (y > -0.72)
             edge = pocket & ((np.abs(np.abs(x) - 0.55) < 0.03) | (np.abs(y + 0.25) < 0.03))

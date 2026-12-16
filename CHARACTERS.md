@@ -124,24 +124,6 @@ Picture-only props (a bag, a watch) can be added in Blender for a single
 render via a patched `thumb_blender.py` — they are not part of the character
 asset. See [SAHIL.md](SAHIL.md) §7 for that recipe and its limits.
 
-## Nepali cast (2026-12-15)
-
-Five Nepali characters for the Nepali town sets — full research, dress specs and
-build notes in [NEPALI_TOWN.md](NEPALI_TOWN.md); faces by `tools/make_np_faces.py`,
-builds (incl. built-only hair/texture edits) by `tools/build_np_characters.py`:
-
-- `aakash` — young office worker: light-blue daura top, navy slacks, Remy hair fringe-lifted.
-- `aakash_topi` — festive Aakash: off-white daura suruwal + patuka + plain dark topi
-  (spec key `"topi"` in `build_avatar.py`, survives rebuild; same face as `aakash`).
-- `hari` — hill farmer: faded daura + patuka + patterned Dhaka topi, thin mustache face.
-- `rita` — kirana shopkeeper: teal kurtha + orange dupatta sash, bindi, long dark hair.
-- `gita` — Newari elder: black Haku Patasi with red border (texture-painted), white
-  patuka, green pote + gold tilhari painted at the chest, phuli nose stud, grey-tinted hair.
-
-Expressions for all five: `face="<name>_<expr>"` (angry/happy/laugh/shock/sleepy/wink),
-same pattern as Sahil/Prashna. Sets: `np_chowk`, `np_office`, `np_home`, `np_village`
-in `bounce/render/setlib/` (see NEPALI_TOWN.md §5).
-
 ## Where characters live
 
 - `avatars_classic/<name>.json`: the recipe (skin colours, shirt, pants, accessories).

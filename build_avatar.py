@@ -68,53 +68,6 @@ def save_image(data, path):
     Image.open(io.BytesIO(data) if isinstance(data, bytes) else data).convert("RGBA").save(path)
 
 
-def _topi_accessory(tint):
-    """Dhaka topi mesh in Head part space (x lateral, y up, front -z; head is +/-0.6).
-    Spec key: "topi": {"tint": [r, g, b]} (texture assets/textures/dhaka_topi.png).
-    Built-only accessory regenerated on every build, so a plain rebuild keeps the topi."""
-    import math as _m
-    seg = 16
-    exp = 2.0 / 3.2
-
-    def ring_pt(t, w):
-        c, s = _m.cos(t), _m.sin(t)
-        return (w * (abs(c) ** exp) * (1 if c >= 0 else -1), w * (abs(s) ** exp) * (1 if s >= 0 else -1))
-
-    rings = [(0.30, 0.700), (0.40, 0.690), (0.58, 0.662), (0.76, 0.615)]      # (y, half-width)
-    verts, uvs = [], []
-    for ri, (y, w) in enumerate(rings):
-        for i in range(seg + 1):
-            t = 2 * _m.pi * i / seg
-            x, z = ring_pt(t, w)
-            verts.append([round(x, 5), y, round(z, 5)])
-            uvs.append([round(i / seg * 2.0, 5), round(ri / (len(rings) - 1) * 0.45, 5)])
-    faces = []
-    stride = seg + 1
-    for r in range(len(rings) - 1):
-        for i in range(seg):
-            b, t = r * stride + i, (r + 1) * stride + i
-            faces.append([b, t, t + 1])
-            faces.append([b, t + 1, b + 1])
-    top_c = len(verts)
-    verts.append([0.0, 0.845, 0.02])
-    uvs.append([1.0, 0.45])
-    top0 = (len(rings) - 1) * stride
-    for i in range(seg):
-        faces.append([top_c, top0 + i + 1, top0 + i])
-    # smooth normals from faces
-    nrm = np.zeros((len(verts), 3))
-    V = np.array(verts, dtype=float)
-    for f in faces:
-        fn = np.cross(V[f[1]] - V[f[0]], V[f[2]] - V[f[0]])
-        for vi in f:
-            nrm[vi] += fn
-    ln = np.linalg.norm(nrm, axis=1, keepdims=True)
-    ln[ln == 0] = 1.0
-    return dict(id=0, name="Dhaka topi", part="Head", texture="acc_dhaka_topi.png",
-                tint=list(tint), verts=verts, normals=np.round(nrm / ln, 4).tolist(),
-                uvs=uvs, faces=faces)
-
-
 def build(spec_path, out_root=None):
     spec = json.load(open(spec_path))
     out = os.path.join(out_root or os.path.join(ROOT, "assets", "avatars"), spec["name"])
@@ -196,13 +149,6 @@ def build(spec_path, out_root=None):
             save_image(fetch.fetch(tex_ref), os.path.join(out, tex))
         accessories.append(dict(id=aid, name=root.name, part=part, texture=tex, tint=list(tint), **g))
         print("  accessory %-28s -> %s  (%d verts, mesh v%s)" % (root.name, part, len(m["verts"]), m["version"]))
-
-    if spec.get("topi"):                                       # Nepali dhaka topi (see NEPALI_TOWN.md)
-        topi = spec["topi"] if isinstance(spec["topi"], dict) else {}
-        accessories.append(_topi_accessory(topi.get("tint", [1.0, 1.0, 1.0])))
-        save_image(os.path.join(ROOT, topi.get("texture", "assets/textures/dhaka_topi.png")),
-                   os.path.join(out, "acc_dhaka_topi.png"))
-        print("  accessory Dhaka topi -> Head")
 
     with open(os.path.join(out, "avatar.json"), "w") as f:
         json.dump(dict(name=spec["name"], rig="R6", height=spec.get("height", 1.0), parts=parts, accessories=accessories), f)
