@@ -1,0 +1,233 @@
+{
+  "cast": {
+    "daniel_new": "remy",
+    "zack": "jax",
+    "mira": "mia",
+    "vasco": "coach"
+  },
+  "beats": [
+    {
+      "text": "Zack Lee stormed down the hallway and swung straight at Daniel's face.",
+      "set": "school_hall",
+      "place": {
+        "zack": [-5.5, 0.5, -50],
+        "daniel_new": [2.5, 0.5, 25],
+        "mira": [6.5, -1.5, 15]
+      },
+      "do": [
+        {"who": "zack", "do": "run", "to": [-1.5, 0.5], "at": 0, "stop": true},
+        {"who": "zack", "do": "face", "face": "furious", "at": 0},
+        {"who": "zack", "do": "pose", "pose": {"rarm.swing": 100, "torso.pitch": 12}, "face": "furious", "at": "w5"},
+        {"who": "daniel_new", "do": "shock", "at": "w5"}
+      ],
+      "shots": [
+        {"on": "zack", "size": "medium", "height": "chest", "az": -45, "world_az": true, "follow": true, "at": 0},
+        {"on": ["zack", "daniel_new"], "size": "wide", "height": "chest", "az": -45, "world_az": true, "at": "w5"}
+      ],
+      "life": [0, 2]
+    },
+    {
+      "text": "Zack was a middle school boxing star, and nobody could dodge his fists.",
+      "set": "school_hall",
+      "place": {
+        "zack": [-2.0, 0.5, -20],
+        "daniel_new": [2.5, 0.5, 25],
+        "mira": [6.5, -1.5, 15]
+      },
+      "do": [
+        {"who": "zack", "do": "pose", "pose": {"larm.swing": 95, "rarm.swing": 50}, "face": "angry", "at": "w2"},
+        {"who": "mira", "do": "face", "face": "worried", "at": "w4"},
+        {"who": "daniel_new", "do": "face", "face": "worried", "at": "w6"}
+      ],
+      "shots": [
+        {"on": "zack", "size": "medium", "height": "chest", "az": 0, "at": 0},
+        {"on": "mira", "size": "medium", "height": "chest", "az": 0, "at": "w7"}
+      ],
+      "life": [0, 1]
+    },
+    {
+      "text": "Everyone gasped as Zack threw another wild punch right at Daniel.",
+      "set": "school_hall",
+      "place": {
+        "zack": [-2.0, 0.5, -20],
+        "daniel_new": [2.5, 0.5, 25],
+        "mira": [6.5, -1.5, 15]
+      },
+      "do": [
+        {"who": "mira", "do": "shock", "at": "w1"},
+        {"who": "zack", "do": "pose", "pose": {"rarm.swing": 110, "torso.pitch": 15}, "face": "furious", "at": "w3"},
+        {"who": "daniel_new", "do": "shock", "at": "w4"}
+      ],
+      "shots": [
+        {"on": "mira", "size": "close", "height": "chest", "az": 0, "at": 0},
+        {"on": ["zack", "daniel_new"], "size": "wide", "height": "chest", "az": 0, "world_az": true, "at": "w4"}
+      ],
+      "life": [0, 2]
+    },
+    {
+      "text": "But Daniel's new body moved on its own with unbelievable speed.",
+      "set": "school_hall",
+      "place": {
+        "zack": [-2.5, 0.5, -20],
+        "daniel_new": [2.0, 0.5, 15]
+      },
+      "do": [
+        {"who": "daniel_new", "do": "jump", "dx": 3.5, "dy": 0.5, "height": 1.6, "at": "w3"},
+        {"who": "daniel_new", "do": "face", "face": "shock", "at": "w4"},
+        {"do": "sfx", "name": "whoosh", "gain": 0.6, "at": "w3"}
+      ],
+      "shots": [
+        {"on": "daniel_new", "size": "wide", "height": "chest", "az": 0, "world_az": true, "follow": true, "at": 0},
+        {"on": "daniel_new", "size": "close", "height": "chest", "az": 0, "at": "w6"}
+      ],
+      "life": [0, 2]
+    },
+    {
+      "text": "Wait, Daniel could see every single punch coming in slow motion.",
+      "set": "school_hall",
+      "place": {
+        "zack": [-2.5, 0.5, -20],
+        "daniel_new": [2.5, 0.5, 20]
+      },
+      "do": [
+        {"who": "daniel_new", "do": "face", "face": "shock", "at": 0},
+        {"who": "daniel_new", "do": "backwards", "dist": 2.5, "dur": 1.0, "at": "w3"},
+        {"who": "zack", "do": "face", "face": "angry", "at": "w2"}
+      ],
+      "shots": [
+        {"on": "daniel_new", "size": "close", "height": "chest", "az": 0, "at": 0},
+        {"on": ["zack", "daniel_new"], "size": "wide", "height": "chest", "az": 0, "world_az": true, "at": "w5"}
+      ],
+      "life": [0, 2]
+    },
+    {
+      "text": "Zack missed completely and crashed onto the hallway floor.",
+      "set": "school_hall",
+      "place": {
+        "zack": [-2.0, 0.5, -20],
+        "daniel_new": [4.5, 0.5, 20]
+      },
+      "do": [
+        {"who": "zack", "do": "fall", "at": "w3", "face": "pain", "direction": 1},
+        {"who": "daniel_new", "do": "face", "face": "shock", "at": "w4"}
+      ],
+      "shots": [
+        {"on": "zack", "size": "wide", "height": "ground", "az": 0, "world_az": true, "at": 0},
+        {"on": "daniel_new", "size": "medium", "height": "chest", "az": 0, "at": "w5"}
+      ],
+      "life": [0, 2]
+    },
+    {
+      "text": "The hallway students gasped in total shock at the new transfer kid.",
+      "set": "school_hall",
+      "place": {
+        "daniel_new": [2.0, 0.5, 10],
+        "mira": [-3.0, -0.5, -15]
+      },
+      "do": [
+        {"who": "mira", "do": "shock", "at": "w2"},
+        {"who": "daniel_new", "do": "face", "face": "confused", "at": "w3"}
+      ],
+      "shots": [
+        {"on": "mira", "size": "medium", "height": "chest", "az": 0, "at": 0},
+        {"on": "daniel_new", "size": "medium", "height": "chest", "az": 0, "at": "w5"}
+      ],
+      "life": [0, 1]
+    },
+    {
+      "text": "Humiliated and furious, Zack jumped back up to attack again.",
+      "set": "school_hall",
+      "place": {
+        "zack": [-2.0, 0.5, -20],
+        "daniel_new": [3.0, 0.5, 20]
+      },
+      "do": [
+        {"who": "zack", "do": "get_up", "at": 0},
+        {"who": "zack", "do": "jump", "dx": 0.5, "dy": 0.0, "height": 1.0, "at": "w4"},
+        {"who": "zack", "do": "face", "face": "furious", "at": "w3"},
+        {"who": "daniel_new", "do": "face", "face": "worried", "at": "w5"}
+      ],
+      "shots": [
+        {"on": "zack", "size": "medium", "height": "chest", "az": 0, "at": 0},
+        {"on": ["zack", "daniel_new"], "size": "wide", "height": "chest", "az": 0, "world_az": true, "at": "w5"}
+      ],
+      "life": [0, 2]
+    },
+    {
+      "text": "Suddenly, the hallway went quiet as Vasco stepped right between them.",
+      "set": "school_hall",
+      "place": {
+        "zack": [-5.5, 0.5, -20],
+        "daniel_new": [5.5, -1.0, 15],
+        "vasco": [1.5, -0.5, 25]
+      },
+      "do": [
+        {"who": "vasco", "do": "walk", "to": [0.0, 1.5], "at": "w4"},
+        {"who": "vasco", "do": "face", "face": "angry", "at": "w4"},
+        {"who": "zack", "do": "shock", "at": "w7"}
+      ],
+      "shots": [
+        {"on": "vasco", "size": "medium", "height": "chest", "az": 35, "world_az": true, "follow": true, "at": 0},
+        {"on": ["zack", "vasco"], "size": "wide", "height": "chest", "az": 35, "world_az": true, "at": "w7"}
+      ],
+      "life": [0, 2]
+    },
+    {
+      "text": "Vasco looked terrifying, but he hated bullies picking on weak students.",
+      "set": "school_hall",
+      "place": {
+        "zack": [-4.5, 0.5, -20],
+        "vasco": [-0.5, 1.0, 25],
+        "daniel_new": [4.5, -1.0, 15]
+      },
+      "do": [
+        {"who": "vasco", "do": "face", "face": "angry", "at": 0},
+        {"who": "vasco", "do": "point", "xy": [-4.5, 4.0], "at": "w4"},
+        {"who": "zack", "do": "face", "face": "worried", "at": "w5"}
+      ],
+      "shots": [
+        {"on": "vasco", "size": "close", "height": "chest", "az": 0, "at": 0},
+        {"on": ["zack", "vasco"], "size": "wide", "height": "chest", "az": 0, "world_az": true, "at": "w5"}
+      ],
+      "life": [0, 2]
+    },
+    {
+      "text": "Zack backed down fast and walked away before Vasco lost his temper.",
+      "set": "school_hall",
+      "place": {
+        "zack": [-4.0, 0.5, 40],
+        "vasco": [0.0, 1.0, 15],
+        "daniel_new": [4.5, -1.0, 15]
+      },
+      "do": [
+        {"who": "zack", "do": "walk", "to": [-9.5, 0.5], "at": "w3"},
+        {"who": "zack", "do": "face", "face": "angry", "at": 0},
+        {"who": "vasco", "do": "face", "face": "neutral", "at": "w4"}
+      ],
+      "shots": [
+        {"on": "zack", "size": "wide", "height": "chest", "az": 45, "world_az": true, "follow": true, "at": 0},
+        {"on": ["vasco", "daniel_new"], "size": "wide", "height": "chest", "az": 0, "world_az": true, "at": "w6"}
+      ],
+      "life": [0, 2]
+    },
+    {
+      "text": "Vasco nodded at Daniel, and Daniel realized his crazy new life had just begun.",
+      "set": "school_hall",
+      "place": {
+        "vasco": [-2.0, 0.5, -20],
+        "daniel_new": [2.5, 0.5, 15]
+      },
+      "do": [
+        {"who": "vasco", "do": "nod", "at": "w1"},
+        {"who": "vasco", "do": "face", "face": "happy", "at": "w1"},
+        {"who": "daniel_new", "do": "face", "face": "happy", "at": "w5"},
+        {"who": "daniel_new", "do": "face", "face": "smug", "at": "w9"}
+      ],
+      "shots": [
+        {"on": "vasco", "size": "medium", "height": "chest", "az": 0, "at": 0},
+        {"on": "daniel_new", "size": "close", "height": "chest", "az": 0, "at": "w5"}
+      ],
+      "life": [0, 2]
+    }
+  ]
+}
