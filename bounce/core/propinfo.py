@@ -33,6 +33,8 @@ PROPS = {
     "fridge":       dict(size=(2.3, 1.7, 5.2)),
     "default_cube": dict(size=(2.0, 2.0, 2.0)),
     "xkey":         dict(size=(4.4, 0.8, 5.2)),
+    "tangerine":    dict(size=(0.9, 0.9, 1.0)),
+    "cabbage":      dict(size=(1.1, 1.1, 1.0)),
     # table / floor props
     "lamp":         dict(size=(1.4, 1.4, 3.2)),
     "lamp_broken":  dict(size=(3.0, 2.4, 0.6)),

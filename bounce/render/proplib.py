@@ -1063,6 +1063,21 @@ def fridge(k):
         k.box((0.3, 0.3, 0.25), (sx, 0.5, 0.12), "#374151", bevel=0.0)
 
 
+def tangerine(k):
+    """Jeju tangerine: orange sphere, brown stem, green leaf."""
+    k.sphere(0.42, (0, 0, 0.42), "#f97316", scale=(1, 1, 0.88), rough=0.45)
+    k.cyl(0.05, 0.22, (0, 0, 0.85), "#7c4a21", sides=8, bevel=0.0)
+    k.box((0.5, 0.16, 0.05), (0.22, 0, 0.92), "#3f9e4d", rot=(0, 18, 25), bevel=0.02)
+
+
+def cabbage(k):
+    """Market cabbage: pale green layered sphere with two outer leaves."""
+    k.sphere(0.52, (0, 0, 0.46), "#a8d08d", scale=(1, 1, 0.85), rough=0.6)
+    k.sphere(0.38, (0.1, 0.08, 0.62), "#cdeac0", scale=(1, 1, 0.8), rough=0.6)
+    k.box((0.7, 0.08, 0.4), (-0.35, -0.3, 0.3), "#7fb35a", rot=(12, 0, 30), bevel=0.03)
+    k.box((0.7, 0.08, 0.4), (0.35, 0.3, 0.3), "#7fb35a", rot=(-12, 0, -150), bevel=0.03)
+
+
 def default_cube(k):
     """Blender Default Cube: grey cube with darker edge beams (base at z=0, 2 units tall; scale up in plan)."""
     k.box((2.0, 2.0, 2.0), (0, 0, 1.0), "#8a8f98", rough=0.6, bevel=0.02)
@@ -1092,7 +1107,7 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "computer motorcycle kettle momo_steamer plastic_chair plastic_chair_red doko gagri silauta topi helmet safa_tempo yak "
     "prayer_wheel madal sarangi khukuri backpack boat rickshaw bus jeep stethoscope ping kite paraglider rhino sel_roti thukpa_bowl lattai "
-    "doorway router clipboard extinguisher fridge default_cube xkey").split()}
+    "doorway router clipboard extinguisher fridge default_cube xkey tangerine cabbage").split()}
 
 
 def build(name, parent=None):
