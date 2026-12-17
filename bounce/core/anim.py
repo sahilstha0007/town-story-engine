@@ -25,6 +25,28 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import ease as E  # noqa: E402
 
+_FACE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                         "assets", "generated", "faces")
+_FACE_ALIAS = {"sleep": "sleepy", "joy": "happy", "grin": "happy", "furious": "angry"}
+
+
+def resolve_face(name, avatar=None):
+    """Use a character's own face file when one exists: "<avatar>_<expr>.png" for expression swaps and
+    "<avatar>.png" for "neutral", so generic plan faces like "happy" keep the custom character look instead of
+    swapping in the generic engine face. Falls back to the generic face name for bundled avatars."""
+    if not name or not avatar or "_" in name:
+        return name
+    want = _FACE_ALIAS.get(name, name)
+    if want == "neutral":
+        if os.path.exists(os.path.join(_FACE_DIR, avatar + ".png")):
+            return avatar
+        return name
+    for prefix in (avatar, avatar.split("_")[0]):
+        cand = "%s_%s" % (prefix, want)
+        if os.path.exists(os.path.join(_FACE_DIR, cand + ".png")):
+            return cand
+    return name
+
 GROUPS = ("root", "torso", "head", "larm", "rarm", "lleg", "rleg")
 CHANNELS = {
     "root": ("x", "y", "z", "yaw", "ground", "pivot"),
@@ -602,6 +624,7 @@ class Scene:
         self.duration = duration
         self.set = set_name
         self.look = None     # optional look preset override for the renderer ("day" | "night" | "interior")
+        self.aura = None     # optional {actor: colour/preset} character auras for this segment (render/aura.py)
         self.actors = []
         self.cam = Camera()
         self.cuts = []       # (t, Camera) camera switches: from t on use that camera
@@ -653,7 +676,7 @@ class Scene:
                 fr["actors"][a.name] = dict(
                     loc=(x, y, z), yaw=w["yaw"],
                     joints={k: [round(x, 5) for x in v] for k, v in eul.items()},
-                    face=a.face_at(t), vis=a.visible_at(t))
+                    face=resolve_face(a.face_at(t), a.avatar), vis=a.visible_at(t))
                 if getattr(a, "girth_keys", None):                    # belly size 0..1 (plan_story sink/girth)
                     g = 0.0
                     for (t0, val, dur) in sorted(a.girth_keys):
@@ -679,6 +702,8 @@ class Scene:
             frames.append(fr)
         _hide_blocking_extras(self, frames)
         extra = {"look": self.look} if self.look else {}
+        if self.aura:
+            extra["aura"] = self.aura
         return dict(name=self.name, fps=fps, set=self.set, frames=frames, **extra, joint_order=JOINT_ORDER,
                     actors={a.name: a.avatar for a in self.actors},
                     captions=self.captions, effects=self.effects, props=self.props, events=self.events(),

@@ -29,6 +29,7 @@ sys.path.insert(0, os.path.join(ROOT, "blender"))
 sys.path.insert(0, HERE)
 import rbx_import  # noqa: E402
 import sets as bsets  # noqa: E402  (bounce/render/sets.py)
+import aura as baura  # noqa: E402  (bounce/render/aura.py)
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 bake_path, outdir = os.path.abspath(argv[0]), os.path.abspath(argv[1])
@@ -124,6 +125,9 @@ for name, avatar in data["actors"].items():
     for ob in rig["collection"].objects:
         if ob.type == "MESH":
             ob.visible_shadow = True
+
+# character auras (data["aura"]: role -> colour; a no-op when the bake has no aura key)
+baura.build(rigs, data)
 
 # hand props (phone / camera) on the right hand, shown in their windows; belly shell for heavy characters
 HELD = {}
@@ -609,6 +613,7 @@ def _apply_frame(scn, *_):
                 root.scale = (rad, rad, 1.0)
         if name in BUGS:
             _bug_update(name, st, vis, t_now)
+        baura.update(name, st, vis, t_now, fr["cam"]["pos"])
         if name in BELLY:
             g = st.get("girth", 0.0)
             BELLY[name].hide_render = (not vis) or g < 0.03

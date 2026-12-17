@@ -21,7 +21,9 @@ plan.json
      "life": [4, 2],            extras: walkers, idle groups (default from the set; [0, 0] = nobody)
      "bus": "w2",               a school bus passes behind (school_front)
      "sfx": [["sparkle", "w5", 0.5]],
-     "look": "hall_night"}      optional look override
+     "look": "hall_night",      optional look override
+     "aura": {"daniel_new": "#8fd3ff", "zack": "rage"}}   optional character auras: role -> colour/preset
+                                                                 (rage calm gold dark toxic ice), whole beat
   ]
 }
 
@@ -457,6 +459,8 @@ def build_beat(plan, i):
     S = anim.Scene("beat_%02d" % i, duration=(f1 - f0) / FPS, set_name=b.get("set", "baseplate"))
     if b.get("look"):
         S.look = b["look"]
+    if b.get("aura"):
+        S.aura = dict(b["aura"])
     cast = plan.p["cast"]
     who = set(b.get("place", {})) | {d["who"] for d in b.get("do", []) if "who" in d}
     actors = {}

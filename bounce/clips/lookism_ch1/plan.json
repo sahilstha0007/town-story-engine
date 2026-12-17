@@ -1,300 +1,1035 @@
 {
   "cast": {
-    "daniel": "ben",
-    "daniel_new": "remy",
-    "logan": "jax",
+    "daniel": "daniel",
+    "daniel_new": "daniel_new",
+    "logan": "logan",
     "bully": "kai",
-    "mom": "mom"
+    "mom": "mrs_park"
   },
   "beats": [
     {
       "text": "Daniel gets shoved to the hallway floor every single day at school.",
       "set": "school_hall",
       "place": {
-        "daniel": [2.5, 0.5, -20],
-        "logan": [-5.5, 0.5, -60],
-        "bully": [7.0, -0.5, 25]
+        "daniel": [
+          2.5,
+          0.5,
+          -20
+        ],
+        "logan": [
+          -5.5,
+          0.5,
+          -60
+        ],
+        "bully": [
+          7.0,
+          -0.5,
+          25
+        ]
       },
       "do": [
-        {"who": "logan", "do": "run", "to": [-1.5, 0.5], "at": 0, "stop": true},
-        {"who": "daniel", "do": "face", "face": "worried", "at": 0},
-        {"who": "daniel", "do": "face", "face": "shock", "at": "w1"},
-        {"who": "daniel", "do": "fall", "at": "w2", "face": "pain", "direction": 1},
-        {"who": "logan", "do": "turn", "yaw": -20, "at": "w3"},
-        {"who": "logan", "do": "face", "face": "joy", "at": "w5"},
-        {"who": "bully", "do": "face", "face": "joy", "at": "w6"},
-        {"who": "logan", "do": "point", "xy": [2.5, 3.5], "at": "w7"}
+        {
+          "who": "logan",
+          "do": "run",
+          "to": [
+            -1.5,
+            0.5
+          ],
+          "at": 0,
+          "stop": true
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "worried",
+          "at": 0
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "shock",
+          "at": "w1"
+        },
+        {
+          "who": "daniel",
+          "do": "fall",
+          "at": "w2",
+          "face": "pain",
+          "direction": 1
+        },
+        {
+          "who": "logan",
+          "do": "turn",
+          "yaw": -20,
+          "at": "w3"
+        },
+        {
+          "who": "logan",
+          "do": "face",
+          "face": "joy",
+          "at": "w5"
+        },
+        {
+          "who": "bully",
+          "do": "face",
+          "face": "joy",
+          "at": "w6"
+        },
+        {
+          "who": "logan",
+          "do": "point",
+          "xy": [
+            2.5,
+            3.5
+          ],
+          "at": "w7"
+        }
       ],
       "shots": [
-        {"on": "daniel", "size": "medium", "height": "chest", "az": 0, "at": 0},
-        {"on": ["logan", "daniel"], "size": "wide", "height": "ground", "az": 15, "world_az": true, "at": "w4"}
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "logan",
+            "daniel"
+          ],
+          "size": "wide",
+          "height": "ground",
+          "az": 15,
+          "world_az": true,
+          "at": "w4"
+        }
       ],
-      "life": [1, 1]
+      "life": [
+        1,
+        1
+      ]
     },
     {
       "text": "Just for being short and chubby, Logan Lee made his life a living nightmare.",
       "set": "school_hall",
       "place": {
-        "daniel": [1.5, 0.5, 10],
-        "logan": [-3.0, -0.5, -25],
-        "bully": [6.0, -0.5, 25]
+        "daniel": [
+          1.5,
+          0.5,
+          10
+        ],
+        "logan": [
+          -3.0,
+          -0.5,
+          -25
+        ],
+        "bully": [
+          6.0,
+          -0.5,
+          25
+        ]
       },
       "do": [
-        {"who": "daniel", "do": "get_up", "at": 0},
-        {"who": "logan", "do": "face", "face": "smug", "at": 0},
-        {"who": "daniel", "do": "face", "face": "cry", "at": "w3"},
-        {"who": "bully", "do": "face", "face": "grin", "at": "w4"},
-        {"who": "logan", "do": "point", "xy": [1.5, 2.5], "at": "w6"}
+        {
+          "who": "daniel",
+          "do": "get_up",
+          "at": 0
+        },
+        {
+          "who": "logan",
+          "do": "face",
+          "face": "smug",
+          "at": 0
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "cry",
+          "at": "w3"
+        },
+        {
+          "who": "bully",
+          "do": "face",
+          "face": "grin",
+          "at": "w4"
+        },
+        {
+          "who": "logan",
+          "do": "point",
+          "xy": [
+            1.5,
+            2.5
+          ],
+          "at": "w6"
+        }
       ],
       "shots": [
-        {"on": "daniel", "size": "medium", "height": "chest", "az": 0, "at": 0},
-        {"on": ["logan", "daniel"], "size": "wide", "height": "chest", "az": 0, "world_az": true, "at": "w5"}
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "logan",
+            "daniel"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "at": "w5"
+        }
       ],
-      "life": [1, 1]
+      "life": [
+        1,
+        1
+      ]
     },
     {
       "text": "Every time Daniel walked down the hallway, the bullies laughed right in his face.",
       "set": "school_hall",
       "place": {
-        "daniel": [-7.0, 2.0, -60],
-        "logan": [-1.5, -3.5, -10],
-        "bully": [2.5, -3.5, 10]
+        "daniel": [
+          -7.0,
+          2.0,
+          -60
+        ],
+        "logan": [
+          -1.5,
+          -3.5,
+          -10
+        ],
+        "bully": [
+          2.5,
+          -3.5,
+          10
+        ]
       },
       "do": [
-        {"who": "daniel", "do": "walk", "to": [4.0, 2.0], "at": 0},
-        {"who": "daniel", "do": "face", "face": "sad", "at": "w2"},
-        {"who": "logan", "do": "face", "face": "joy", "at": "w4"},
-        {"who": "bully", "do": "face", "face": "joy", "at": "w6"},
-        {"who": "logan", "do": "point", "xy": [1.0, 3.0], "at": "w8"}
+        {
+          "who": "daniel",
+          "do": "walk",
+          "to": [
+            4.0,
+            2.0
+          ],
+          "at": 0
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "sad",
+          "at": "w2"
+        },
+        {
+          "who": "logan",
+          "do": "face",
+          "face": "joy",
+          "at": "w4"
+        },
+        {
+          "who": "bully",
+          "do": "face",
+          "face": "joy",
+          "at": "w6"
+        },
+        {
+          "who": "logan",
+          "do": "point",
+          "xy": [
+            1.0,
+            3.0
+          ],
+          "at": "w8"
+        }
       ],
       "shots": [
-        {"on": "daniel", "size": "wide", "height": "chest", "az": -45, "world_az": true, "follow": true, "at": 0},
-        {"on": ["logan", "bully"], "size": "wide", "height": "chest", "az": 0, "world_az": true, "at": "w7"}
+        {
+          "on": "daniel",
+          "size": "wide",
+          "height": "chest",
+          "az": -45,
+          "world_az": true,
+          "follow": true,
+          "at": 0
+        },
+        {
+          "on": [
+            "logan",
+            "bully"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "at": "w7"
+        }
       ],
-      "life": [0, 2]
+      "life": [
+        0,
+        2
+      ]
     },
     {
       "text": "One afternoon, Logan cornered Daniel outside school just as Daniel's mom walked up.",
       "set": "school_front",
       "place": {
-        "daniel": [0.5, 1.5, 20],
-        "logan": [-3.5, 0.5, -25],
-        "mom": [9.5, 1.5, 45]
+        "daniel": [
+          0.5,
+          1.5,
+          20
+        ],
+        "logan": [
+          -3.5,
+          0.5,
+          -25
+        ],
+        "mom": [
+          9.5,
+          1.5,
+          45
+        ]
       },
       "do": [
-        {"who": "daniel", "do": "face", "face": "worried", "at": 0},
-        {"who": "logan", "do": "face", "face": "angry", "at": "w2"},
-        {"who": "logan", "do": "point", "xy": [0.5, 3.0], "at": "w2"},
-        {"who": "mom", "do": "walk", "to": [4.5, 1.5], "at": "w7"},
-        {"who": "mom", "do": "face", "face": "worried", "at": "w7"}
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "worried",
+          "at": 0
+        },
+        {
+          "who": "logan",
+          "do": "face",
+          "face": "angry",
+          "at": "w2"
+        },
+        {
+          "who": "logan",
+          "do": "point",
+          "xy": [
+            0.5,
+            3.0
+          ],
+          "at": "w2"
+        },
+        {
+          "who": "mom",
+          "do": "walk",
+          "to": [
+            4.5,
+            1.5
+          ],
+          "at": "w7"
+        },
+        {
+          "who": "mom",
+          "do": "face",
+          "face": "worried",
+          "at": "w7"
+        }
       ],
       "shots": [
-        {"on": ["logan", "daniel"], "size": "wide", "height": "chest", "az": 0, "world_az": true, "at": 0},
-        {"on": "mom", "size": "medium", "height": "chest", "az": 0, "follow": true, "at": "w7"}
+        {
+          "on": [
+            "logan",
+            "daniel"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "at": 0
+        },
+        {
+          "on": "mom",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "follow": true,
+          "at": "w7"
+        }
       ],
       "bus": "w4",
-      "life": [1, 1]
+      "life": [
+        1,
+        1
+      ]
     },
     {
       "text": "Seeing her son bullied, Mom stepped between them to protect him.",
       "set": "school_front",
       "place": {
-        "daniel": [4.5, -1.5, 10],
-        "logan": [-4.5, 0.5, -25],
-        "mom": [1.0, 1.5, 20]
+        "daniel": [
+          4.5,
+          -1.5,
+          10
+        ],
+        "logan": [
+          -4.5,
+          0.5,
+          -25
+        ],
+        "mom": [
+          1.0,
+          1.5,
+          20
+        ]
       },
       "do": [
-        {"who": "mom", "do": "walk", "to": [-1.0, 1.5], "at": 0},
-        {"who": "mom", "do": "face", "face": "angry", "at": "w4"},
-        {"who": "daniel", "do": "face", "face": "shock", "at": "w5"},
-        {"who": "mom", "do": "point", "xy": [-4.5, 5.5], "at": "w6"},
-        {"who": "logan", "do": "shock", "at": "w6"},
-        {"who": "logan", "do": "backwards", "dist": 3.5, "dur": 1.2, "at": "w7"}
+        {
+          "who": "mom",
+          "do": "walk",
+          "to": [
+            -1.0,
+            1.5
+          ],
+          "at": 0
+        },
+        {
+          "who": "mom",
+          "do": "face",
+          "face": "angry",
+          "at": "w4"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "shock",
+          "at": "w5"
+        },
+        {
+          "who": "mom",
+          "do": "point",
+          "xy": [
+            -4.5,
+            5.5
+          ],
+          "at": "w6"
+        },
+        {
+          "who": "logan",
+          "do": "shock",
+          "at": "w6"
+        },
+        {
+          "who": "logan",
+          "do": "backwards",
+          "dist": 3.5,
+          "dur": 1.2,
+          "at": "w7"
+        }
       ],
       "shots": [
-        {"on": "mom", "size": "medium", "height": "chest", "az": 45, "world_az": true, "at": 0},
-        {"on": ["logan", "mom"], "size": "wide", "height": "chest", "az": 25, "world_az": true, "at": "w6"}
+        {
+          "on": "mom",
+          "size": "medium",
+          "height": "chest",
+          "az": 45,
+          "world_az": true,
+          "at": 0
+        },
+        {
+          "on": [
+            "logan",
+            "mom"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 25,
+          "world_az": true,
+          "at": "w6"
+        }
       ],
-      "life": [1, 1]
+      "life": [
+        1,
+        1
+      ]
     },
     {
       "text": "Instead of thanking her, Daniel snapped and yelled at his own mother.",
       "set": "driveway",
       "place": {
-        "daniel": [-2.5, 0.5, -25],
-        "mom": [2.5, 0.5, 25]
+        "daniel": [
+          -2.5,
+          0.5,
+          -25
+        ],
+        "mom": [
+          2.5,
+          0.5,
+          25
+        ]
       },
       "do": [
-        {"who": "daniel", "do": "face", "face": "furious", "at": "w4"},
-        {"who": "daniel", "do": "point", "xy": [2.5, 3.0], "at": "w5"},
-        {"who": "mom", "do": "face", "face": "sad", "at": "w6"},
-        {"who": "mom", "do": "shock", "at": "w7"}
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "furious",
+          "at": "w4"
+        },
+        {
+          "who": "daniel",
+          "do": "point",
+          "xy": [
+            2.5,
+            3.0
+          ],
+          "at": "w5"
+        },
+        {
+          "who": "mom",
+          "do": "face",
+          "face": "sad",
+          "at": "w6"
+        },
+        {
+          "who": "mom",
+          "do": "shock",
+          "at": "w7"
+        }
       ],
       "shots": [
-        {"on": "daniel", "size": "medium", "height": "chest", "az": 0, "at": 0},
-        {"on": "mom", "size": "close", "height": "chest", "az": 0, "at": "w6"}
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "mom",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w6"
+        }
       ],
-      "life": [0, 0]
+      "life": [
+        0,
+        0
+      ]
     },
     {
       "text": "He blamed her for everything and demanded to move far away to Seoul.",
       "set": "driveway",
       "place": {
-        "daniel": [-2.5, 0.5, -20],
-        "mom": [2.5, 0.5, 25]
+        "daniel": [
+          -2.5,
+          0.5,
+          -20
+        ],
+        "mom": [
+          2.5,
+          0.5,
+          25
+        ]
       },
       "do": [
-        {"who": "daniel", "do": "face", "face": "angry", "at": 0},
-        {"who": "mom", "do": "face", "face": "teary", "at": "w3"},
-        {"who": "daniel", "do": "turn", "yaw": 25, "at": "w6"},
-        {"who": "mom", "do": "walk", "to": [0.8, 1.2], "at": "w6"}
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "angry",
+          "at": 0
+        },
+        {
+          "who": "mom",
+          "do": "face",
+          "face": "teary",
+          "at": "w3"
+        },
+        {
+          "who": "daniel",
+          "do": "turn",
+          "yaw": 25,
+          "at": "w6"
+        },
+        {
+          "who": "mom",
+          "do": "walk",
+          "to": [
+            0.8,
+            1.2
+          ],
+          "at": "w6"
+        }
       ],
       "shots": [
-        {"on": "daniel", "size": "medium", "height": "chest", "az": 0, "at": 0},
-        {"on": "mom", "size": "medium", "height": "chest", "az": 0, "at": "w6"}
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "mom",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w6"
+        }
       ],
-      "life": [0, 0]
+      "life": [
+        0,
+        0
+      ]
     },
     {
       "text": "That night at home, Mom quietly handed him the money for Seoul.",
       "set": "dining_room",
       "place": {
-        "mom": [-2.5, 0.5, -25],
-        "daniel": [2.5, 0.5, 25]
+        "mom": [
+          -2.5,
+          0.5,
+          -25
+        ],
+        "daniel": [
+          2.5,
+          0.5,
+          25
+        ]
       },
       "do": [
-        {"who": "mom", "do": "face", "face": "sad", "at": 0},
-        {"who": "mom", "do": "give", "to": "daniel", "item": "ticket", "at": "w5"},
-        {"who": "daniel", "do": "face", "face": "shock", "at": "w7"}
+        {
+          "who": "mom",
+          "do": "face",
+          "face": "sad",
+          "at": 0
+        },
+        {
+          "who": "mom",
+          "do": "give",
+          "to": "daniel",
+          "item": "ticket",
+          "at": "w5"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "shock",
+          "at": "w7"
+        }
       ],
       "shots": [
-        {"on": "mom", "size": "medium", "height": "chest", "az": 0, "at": 0},
-        {"on": "daniel", "size": "close", "height": "chest", "az": 45, "world_az": true, "at": "w7"}
+        {
+          "on": "mom",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "daniel",
+          "size": "close",
+          "height": "chest",
+          "az": 45,
+          "world_az": true,
+          "at": "w7"
+        }
       ],
-      "life": [0, 0]
+      "life": [
+        0,
+        0
+      ]
     },
     {
       "text": "That is when Daniel realized she had known about the bullying all along.",
       "set": "dining_room",
       "place": {
-        "mom": [-2.5, 0.5, -30],
-        "daniel": [2.5, 0.5, 30]
+        "mom": [
+          -2.5,
+          0.5,
+          -30
+        ],
+        "daniel": [
+          2.5,
+          0.5,
+          30
+        ]
       },
       "do": [
-        {"who": "mom", "do": "face", "face": "sad", "at": "w1"},
-        {"who": "daniel", "do": "shock", "at": "w3"},
-        {"who": "daniel", "do": "face", "face": "teary", "at": "w5"},
-        {"who": "mom", "do": "nod", "at": "w8"}
+        {
+          "who": "mom",
+          "do": "face",
+          "face": "sad",
+          "at": "w1"
+        },
+        {
+          "who": "daniel",
+          "do": "shock",
+          "at": "w3"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "teary",
+          "at": "w5"
+        },
+        {
+          "who": "mom",
+          "do": "nod",
+          "at": "w8"
+        }
       ],
       "shots": [
-        {"on": "daniel", "size": "close", "height": "chest", "az": -15, "at": 0},
-        {"on": "mom", "size": "medium", "height": "chest", "az": 15, "at": "w6"}
+        {
+          "on": "daniel",
+          "size": "close",
+          "height": "chest",
+          "az": -15,
+          "at": 0
+        },
+        {
+          "on": "mom",
+          "size": "medium",
+          "height": "chest",
+          "az": 15,
+          "at": "w6"
+        }
       ],
-      "life": [0, 0]
+      "life": [
+        0,
+        0
+      ]
     },
     {
       "text": "She only stayed quiet to protect his pride, and Daniel cried in shame.",
       "set": "dining_room",
       "place": {
-        "mom": [-2.0, 0.5, -25],
-        "daniel": [2.0, 0.5, 25]
+        "mom": [
+          -2.0,
+          0.5,
+          -25
+        ],
+        "daniel": [
+          2.0,
+          0.5,
+          25
+        ]
       },
       "do": [
-        {"who": "daniel", "do": "face", "face": "sob", "at": "w4"},
-        {"who": "daniel", "do": "hug", "to": "mom", "face": "cry", "at": "w8"}
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "sob",
+          "at": "w4"
+        },
+        {
+          "who": "daniel",
+          "do": "hug",
+          "to": "mom",
+          "face": "cry",
+          "at": "w8"
+        }
       ],
       "shots": [
-        {"on": "daniel", "size": "medium", "height": "chest", "az": 0, "at": 0},
-        {"on": ["mom", "daniel"], "size": "wide", "height": "chest", "az": 0, "world_az": true, "at": "w7"}
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "mom",
+            "daniel"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "world_az": true,
+          "at": "w7"
+        }
       ],
-      "life": [0, 0]
+      "life": [
+        0,
+        0
+      ]
     },
     {
       "text": "So Daniel took the bus alone to Seoul, hoping for a fresh start.",
       "set": "school_front",
       "place": {
-        "daniel": [-3.0, 0.5, -35]
+        "daniel": [
+          -3.0,
+          0.5,
+          -35
+        ]
       },
       "do": [
-        {"who": "daniel", "do": "walk", "to": [3.0, 0.5], "at": 0},
-        {"who": "daniel", "do": "hold", "item": "homework", "at": 0, "until": "w12"},
-        {"who": "daniel", "do": "face", "face": "happy", "at": "w7"}
+        {
+          "who": "daniel",
+          "do": "walk",
+          "to": [
+            3.0,
+            0.5
+          ],
+          "at": 0
+        },
+        {
+          "who": "daniel",
+          "do": "hold",
+          "item": "homework",
+          "at": 0,
+          "until": "w12"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "happy",
+          "at": "w7"
+        }
       ],
       "shots": [
-        {"on": "daniel", "size": "wide", "height": "chest", "az": -45, "world_az": true, "follow": true, "at": 0},
-        {"on": "daniel", "size": "medium", "height": "chest", "az": 0, "at": "w6"}
+        {
+          "on": "daniel",
+          "size": "wide",
+          "height": "chest",
+          "az": -45,
+          "world_az": true,
+          "follow": true,
+          "at": 0
+        },
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w6"
+        }
       ],
       "bus": "w2",
-      "life": [1, 1]
+      "life": [
+        1,
+        1
+      ]
     },
     {
       "text": "Alone in his tiny bedroom, Daniel looked in the mirror and still hated himself.",
       "set": "bedroom",
       "place": {
-        "daniel": [2.0, -3.0, -145]
+        "daniel": [
+          2.0,
+          -3.0,
+          -145
+        ]
       },
       "do": [
-        {"who": "daniel", "do": "walk", "to": [0.0, -6.5], "at": "w2"},
-        {"who": "daniel", "do": "face", "face": "sad", "at": "w5"}
+        {
+          "who": "daniel",
+          "do": "walk",
+          "to": [
+            0.0,
+            -6.5
+          ],
+          "at": "w2"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "sad",
+          "at": "w5"
+        }
       ],
       "shots": [
-        {"on": "daniel", "size": "wide", "height": "chest", "az": -40, "at": 0},
-        {"on": "daniel", "size": "close", "height": "chest", "az": 0, "at": "w7"}
+        {
+          "on": "daniel",
+          "size": "wide",
+          "height": "chest",
+          "az": -40,
+          "at": 0
+        },
+        {
+          "on": "daniel",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w7"
+        }
       ],
-      "life": [0, 0]
+      "life": [
+        0,
+        0
+      ]
     },
     {
       "text": "Exhausted from crying, he finally lay down on his bed to sleep.",
       "set": "bedroom",
       "place": {
-        "daniel": [-5.0, -3.5, 45]
+        "daniel": [
+          -5.0,
+          -3.5,
+          45
+        ]
       },
       "do": [
-        {"who": "daniel", "do": "face", "face": "cry", "at": 0},
-        {"who": "daniel", "do": "sleep", "on": "bed", "at": "w5"}
+        {
+          "who": "daniel",
+          "do": "face",
+          "face": "cry",
+          "at": 0
+        },
+        {
+          "who": "daniel",
+          "do": "sleep",
+          "on": "bed",
+          "at": "w5"
+        }
       ],
       "shots": [
-        {"on": "daniel", "size": "medium", "height": "chest", "az": 35, "at": 0},
-        {"on": "daniel", "size": "wide", "height": "high", "az": -30, "world_az": true, "at": "w6"}
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 35,
+          "at": 0
+        },
+        {
+          "on": "daniel",
+          "size": "wide",
+          "height": "high",
+          "az": -30,
+          "world_az": true,
+          "at": "w6"
+        }
       ],
-      "life": [0, 0]
+      "life": [
+        0,
+        0
+      ]
     },
     {
       "text": "When Daniel woke up, he gasped, because a stranger was staring back in the mirror.",
       "set": "bedroom",
       "place": {
-        "daniel": [-8.6, -3.6, 0],
-        "daniel_new": [0.5, -5.5, 180]
+        "daniel": [
+          -8.6,
+          -3.6,
+          0
+        ],
+        "daniel_new": [
+          0.5,
+          -5.5,
+          180
+        ]
       },
       "do": [
-        {"who": "daniel", "do": "sleep", "on": "bed", "at": 0},
-        {"who": "daniel_new", "do": "shock", "at": "w4"},
-        {"do": "sfx", "name": "sparkle", "gain": 0.7, "at": "w4"}
+        {
+          "who": "daniel",
+          "do": "sleep",
+          "on": "bed",
+          "at": 0
+        },
+        {
+          "who": "daniel_new",
+          "do": "shock",
+          "at": "w4"
+        },
+        {
+          "do": "sfx",
+          "name": "sparkle",
+          "gain": 0.7,
+          "at": "w4"
+        }
       ],
       "shots": [
-        {"on": "daniel_new", "size": "close", "height": "chest", "az": 0, "at": 0},
-        {"on": "daniel_new", "size": "medium", "height": "chest", "az": 25, "at": "w6"}
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "daniel_new",
+          "size": "medium",
+          "height": "chest",
+          "az": 25,
+          "at": "w6"
+        }
       ],
-      "life": [0, 0]
+      "life": [
+        0,
+        0
+      ]
     },
     {
       "text": "His old body was still asleep, while Daniel now owned a tall, handsome second body.",
       "set": "bedroom",
       "place": {
-        "daniel": [-8.6, -3.6, 0],
-        "daniel_new": [0.5, -2.5, 10]
+        "daniel": [
+          -8.6,
+          -3.6,
+          0
+        ],
+        "daniel_new": [
+          0.5,
+          -2.5,
+          10
+        ]
       },
       "do": [
-        {"who": "daniel", "do": "sleep", "on": "bed", "at": 0},
-        {"who": "daniel_new", "do": "turn", "yaw": 0, "at": 0},
-        {"who": "daniel_new", "do": "face", "face": "smug", "at": "w5"},
-        {"who": "daniel_new", "do": "pose", "pose": {"rarm.swing": 45, "head.tilt": -6}, "face": "joy", "at": "w9"}
+        {
+          "who": "daniel",
+          "do": "sleep",
+          "on": "bed",
+          "at": 0
+        },
+        {
+          "who": "daniel_new",
+          "do": "turn",
+          "yaw": 0,
+          "at": 0
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "face": "smug",
+          "at": "w5"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "pose": {
+            "rarm.swing": 45,
+            "head.tilt": -6
+          },
+          "face": "joy",
+          "at": "w9"
+        }
       ],
       "shots": [
-        {"on": ["daniel", "daniel_new"], "size": "wide", "height": "chest", "az": -12, "world_az": true, "at": 0},
-        {"on": "daniel_new", "size": "close", "height": "chest", "az": -15, "at": "w7"}
+        {
+          "on": [
+            "daniel",
+            "daniel_new"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -12,
+          "world_az": true,
+          "at": 0
+        },
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": -15,
+          "at": "w7"
+        }
       ],
-      "life": [0, 0]
+      "life": [
+        0,
+        0
+      ],
+      "aura": {
+        "daniel_new": "gold"
+      }
     }
   ]
 }

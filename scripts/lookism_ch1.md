@@ -1,7 +1,7 @@
 # Lookism: Chapter One
 length: 47 s | words: 196
 source: Lookism Webtoon Episode 1 (https://m.webtoons.com/en/drama/lookism/list?title_no=1049)
-cast: Daniel Park (daniel = ben, girth 0.75), Second Body Daniel (daniel_new = remy), Logan Lee (logan = jax), Bully (bully = kai), Mom (mom = mom)
+cast: Daniel Park (daniel = daniel, girth 0.75), Second Body Daniel (daniel_new = daniel_new), Logan Lee (logan = logan), Bully (bully = kai), Mom (mom = mrs_park)
 
 ## Script
 Daniel gets shoved to the hallway floor every single day at school. Just for being short and chubby, Logan Lee made his life a living nightmare. Every time Daniel walked down the hallway, the bullies laughed right in his face. One afternoon, Logan cornered Daniel outside school just as Daniel's mom walked up. Seeing her son bullied, Mom stepped between them to protect him. Instead of thanking her, Daniel snapped and yelled at his own mother. He blamed her for everything and demanded to move far away to Seoul. That night at home, Mom quietly handed him the money for Seoul. That is when Daniel realized she had known about the bullying all along. She only stayed quiet to protect his pride, and Daniel cried in shame. So Daniel took the bus alone to Seoul, hoping for a fresh start. Alone in his tiny bedroom, Daniel looked in the mirror and still hated himself. Exhausted from crying, he finally lay down on his bed to sleep. When Daniel woke up, he gasped, because a stranger was staring back in the mirror. His old body was still asleep, while Daniel now owned a tall, handsome second body.
