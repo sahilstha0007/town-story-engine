@@ -497,6 +497,33 @@ def floral_shirt(arr, T, A, ORI, base, petal, center, leaf, skin):
     mult(arr, A & (ORI == 2), 0.86); mult(arr, A & (ORI == 1), 0.93)
 
 
+def belt(arr, T, ORI, buckle=True):
+    front = T & (ORI == 0)
+    band = T & (Y < -0.80) & (Y > -0.94)
+    blend(arr, band, (26, 26, 30), 0.92)
+    blend(arr, band & (np.abs(Y + 0.80) < 0.014), (128, 118, 100), 0.55)
+    blend(arr, band & (np.abs(Y + 0.94) < 0.014), (110, 102, 88), 0.45)
+    if buckle:
+        b = front & (np.abs(X) < 0.115) & (Y < -0.815) & (Y > -0.925)
+        blend(arr, b, (198, 200, 208), 0.95)
+        blend(arr, b & (np.abs(X) < 0.075) & (Y < -0.845) & (Y > -0.895), (36, 36, 40), 0.95)
+        blend(arr, b & (np.abs(X) < 0.016) & (Y > -0.925) & (Y < -0.815), (150, 152, 160), 0.8)
+
+
+def polish(arr, T, A, LEG, ORI):
+    """Soft 3D form shading: lit fronts, shaded flanks, neck shadow, inner-leg AO."""
+    front = ORI == 0
+    mult(arr, T & front, 1.0 + 0.05 * np.clip(1.0 - np.abs(X) / 1.05, 0, 1))
+    mult(arr, T & (np.abs(X) > 0.80), 0.93)
+    mult(arr, T & front & (Y > 0.62) & (Y < 0.86) & (np.abs(X) < 0.55), 0.90)
+    mult(arr, T & front & (Y < -0.86), 0.95)
+    mult(arr, A, 1.0 + 0.05 * np.clip(1.0 - np.abs(X) / 0.58, 0, 1) * np.clip(1.0 - np.abs(Y - 0.25) / 1.3, 0.3, 1))
+    mult(arr, A & (Y < -0.78), 0.94)
+    mult(arr, LEG & front, 1.0 + 0.04 * np.clip(1.0 - np.abs(X) / 0.58, 0, 1))
+    mult(arr, LEG & (np.abs(X) < 0.12) & (Y > -0.72), 0.93)
+    mult(arr, LEG & (Y < -0.66), 0.95)
+
+
 # ---------------------------------------------------------------- per-character configs
 WHITE_SHOE, WHITE_SOLE = C("#F2F0EB"), C("#C9C9C4")
 BLACK_SHOE, BLACK_SOLE = C("#1C1C22"), C("#0D0D10")
@@ -573,6 +600,9 @@ def run(name):
         floral_shirt(arr, T, ARM, ORI, C("#1E1A18"), (190, 160, 104), (120, 92, 52), (150, 120, 70), C("#EBC09A"))
         pants(arr, LEG, ORI, C("#14151A"))
         shoes(arr, LEG, ORI, WHITE_SHOE, WHITE_SOLE)
+    if name in ("daniel_new", "logan", "james", "jake", "gun", "goo"):
+        belt(arr, T, ORI)
+    polish(arr, T, ARM, LEG, ORI)
     save(d, arr)
     print("detailed", name)
 

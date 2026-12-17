@@ -197,31 +197,59 @@ def render(path):
 if job["mode"] == "lineup":
     names = list(job["chars"])
     cols = max(1, min(9, len(names)))
+    def _mat(name, col, rough=0.95):
+        m = bpy.data.materials.new(name); m.use_nodes = True
+        bs = next(n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED")
+        bs.inputs["Base Color"].default_value = (col[0], col[1], col[2], 1)
+        bs.inputs["Roughness"].default_value = rough
+        return m
+    def _quad(name, pts, mat):
+        me = bpy.data.meshes.new(name); me.from_pydata(pts, [], [(0, 1, 2, 3)]); me.update()
+        ob = bpy.data.objects.new(name, me); scene.collection.objects.link(ob); me.materials.append(mat)
+        return ob
+    floor_m = _mat("studio_floor_m", (0.54, 0.57, 0.64))
+    back_m = _mat("studio_back_m", (0.50, 0.53, 0.60))
+    rows0 = (len(names) + cols - 1) // cols
+    rgap = 7.4
+    zlow = -(rows0 - 1) * rgap - 6.0
+    _quad("studio_back", [(-120, -16, zlow), (-120, -16, 70), (120, -16, 70), (120, -16, zlow)], back_m)
+    for rr in range(rows0):
+        zf = -rr * rgap
+        _quad("studio_floor_%d" % rr, [(-120, -16, zf), (120, -16, zf), (120, 2.6, zf), (-120, 2.6, zf)], floor_m)
     for i, n in enumerate(names):
-        x, z = (i % cols) * 4.2, -(i // cols) * 9.0
+        x, z = (i % cols) * 4.2, -(i // cols) * rgap
         st = dict(job["chars"][n], yaw=0.0, z=z)
         rig = build(n, st, (x, 0))
         t = bpy.data.curves.new(n + "_t", "FONT")
-        t.body, t.align_x, t.size = n, "CENTER", 0.75
+        t.body, t.align_x, t.size = n, "CENTER", 0.70
         to = bpy.data.objects.new(n + "_t", t)
         scene.collection.objects.link(to)
-        to.location = (x, 0.5, z - 1.0)
+        to.location = (x, -15.3, z - 3.06)
         to.rotation_euler = (math.radians(90), 0, math.radians(180))
         m = bpy.data.materials.new(n + "_tm")
-        m.diffuse_color = (0, 0, 0, 1)
+        m.use_nodes = True
+        tbs = next(q for q in m.node_tree.nodes if q.type == "BSDF_PRINCIPLED")
+        tbs.inputs["Base Color"].default_value = (0.93, 0.94, 0.96, 1)
+        if "Emission Color" in tbs.inputs:
+            tbs.inputs["Emission Color"].default_value = (0.95, 0.96, 0.98, 1)
+            tbs.inputs["Emission Strength"].default_value = 0.8
         to.data.materials.append(m)
     R.film_transparent = False
-    bg.inputs["Strength"].default_value = 1.0
-    bg.inputs["Color"].default_value = (0.8, 0.8, 0.8, 1)
+    bg.inputs["Strength"].default_value = 0.75
+    bg.inputs["Color"].default_value = (0.70, 0.74, 0.84, 1)
     rows = (len(names) + cols - 1) // cols
     cam.data.type = "ORTHO"
-    w, h = cols * 4.2, rows * 9.0
-    R.resolution_x, R.resolution_y = 2400, int(2400 * h / w * 1.05)
-    cam.data.ortho_scale = w * 1.05
-    cam.location = ((cols - 1) * 4.2 / 2, 40, -(rows - 1) * 9.0 / 2 + 2.0)
+    w, h = cols * 4.2, rows * rgap
+    R.resolution_x, R.resolution_y = 2400, int(2400 * h / w * 1.16)
+    cam.data.ortho_scale = w * 1.06
+    tilt = math.radians(8.0)
+    cam_z = -(rows - 1) * rgap / 2 + 1.9
+    cam.location = ((cols - 1) * 4.2 / 2, 40, cam_z + 40 * math.tan(tilt))
     cam.rotation_mode = "XYZ"
-    cam.rotation_euler = (math.radians(90), 0, math.radians(180))
+    cam.rotation_euler = (math.radians(90) - tilt, 0, math.radians(180))
     light_for((0, 1))
+    KEY.data.energy, FILL.data.energy = 2.5, 0.8
+    RIM_L.data.energy, RIM_R.data.energy = 1.5, 1.3
     render(os.path.join(job["out"], "lineup.png"))
 else:
     rigs = {n: build(n, st) for n, st in job["chars"].items()}

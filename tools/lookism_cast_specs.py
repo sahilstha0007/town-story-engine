@@ -116,9 +116,9 @@ S["gun"] = spec("gun", "Gun Park - Lookism", 1.14, [78195816190825], t, b,
                 "Reference sheet: spiky black hair (Kai hair), black fitted short-sleeve compression shirt (muscle shading painted), black trousers, white sneakers. Very broad shoulders.")
 
 t, b = outfit("suit", "#15161C", "slacks", "#15161C", shoes=WHITE_SHOE, sole=WHITE_SOLE, trim="#0C0D11", inner="#F6F4EF", tie="#101116")
-S["james"] = spec("james", "James Lee - Lookism", 1.12, [11111488248], t, b,
+S["james"] = spec("james", "James Lee - Lookism", 1.12, [63690008], t, b,
                   "smooth, low, measured, calm and analytical",
-                  "Reference sheet: swept-back pale blonde hair (Doctor hair recoloured blonde), black tailored suit, white shirt, black tie, black trousers, white sneakers.")
+                  "Reference sheet: swept-back pale blonde hair (Dad Pal hair recoloured blonde), black tailored suit, white shirt, black tie, black trousers, white sneakers.")
 
 t, b = outfit("sweater", "#F2F0EB", "slacks", "#1B1C22", shoes=WHITE_SHOE, sole=WHITE_SOLE, trim="#DAD4C8")
 S["johan"] = spec("johan", "Johan Seong - Lookism", 1.04, [139952763739095], t, b,
