@@ -1,0 +1,1235 @@
+{
+  "cast": {
+    "daniel": "daniel",
+    "daniel_new": "daniel_new",
+    "crystal": "nora",
+    "doo": "dex",
+    "friend": "kai",
+    "bully2": "ben",
+    "jiho": "theo",
+    "vasco": "vasco"
+  },
+  "beats": [
+    {
+      "text": "That night, Daniel's handsome body fell asleep,",
+      "set": "bedroom",
+      "place": {
+        "daniel_new": [
+          -4.5,
+          -3.5,
+          25
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "sleep",
+          "at": 0,
+          "on": "bed"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "wide",
+          "height": "high",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "not_shown": {
+        "fell": "fell asleep = went to sleep (staged with the sleep move)"
+      }
+    },
+    {
+      "text": "and he woke up in his old, chubby body for the night shift.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          -1.6,
+          0.5,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "sleepy"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": "w4",
+          "face": "worried"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "larm.swing": 35,
+            "rarm.swing": 35,
+            "head.nod": 10
+          },
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "He looked at his reflection and realized how weak this body really was.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          0.0,
+          0.5,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "head.nod": 10,
+            "torso.pitch": 6
+          },
+          "face": "sad"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": "w8",
+          "face": "sad"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "daniel",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w5"
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "So between customers, he got down and started doing push-ups.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          0.0,
+          0.5,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "daniel",
+          "do": "lie",
+          "at": "w4",
+          "x": 0.0,
+          "y": 0.5,
+          "z": 0.0,
+          "yaw": 0,
+          "face": "angry"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w6",
+          "pose": {
+            "torso.pitch": -84,
+            "head.nod": -18,
+            "larm.swing": 65,
+            "rarm.swing": 65,
+            "larm.twist": 18,
+            "rarm.twist": 18
+          },
+          "face": "angry"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w7",
+          "pose": {
+            "torso.pitch": -72,
+            "head.nod": -26,
+            "larm.swing": 45,
+            "rarm.swing": 45,
+            "larm.twist": 24,
+            "rarm.twist": 24
+          },
+          "face": "angry"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w8",
+          "pose": {
+            "torso.pitch": -84,
+            "head.nod": -18,
+            "larm.swing": 65,
+            "rarm.swing": 65,
+            "larm.twist": 18,
+            "rarm.twist": 18
+          },
+          "face": "angry"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w9",
+          "pose": {
+            "torso.pitch": -72,
+            "head.nod": -26,
+            "larm.swing": 45,
+            "rarm.swing": 45,
+            "larm.twist": 24,
+            "rarm.twist": 24
+          },
+          "face": "angry"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "daniel",
+          "size": "wide",
+          "height": "high",
+          "az": -30,
+          "at": "w6",
+          "world_az": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Then a pretty girl walked in and caught him.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          0.6,
+          0.5,
+          0
+        ],
+        "crystal": [
+          -8.2,
+          0.5,
+          -50
+        ]
+      },
+      "do": [
+        {
+          "who": "crystal",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            -3.8,
+            0.5
+          ],
+          "stop": true
+        },
+        {
+          "who": "crystal",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "crystal",
+          "do": "turn",
+          "at": "w5",
+          "yaw": -50
+        },
+        {
+          "who": "daniel",
+          "do": "lie",
+          "at": 0,
+          "x": 0.6,
+          "y": 0.5,
+          "z": 0.0,
+          "yaw": 0,
+          "face": "shock"
+        },
+        {
+          "who": "daniel",
+          "do": "loop",
+          "at": 0,
+          "until": "w5",
+          "kind": "scrub"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": "w6",
+          "face": "shock"
+        },
+        {
+          "who": "crystal",
+          "do": "face",
+          "at": "w7",
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "crystal",
+          "size": "medium",
+          "height": "chest",
+          "az": -45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": [
+            "crystal",
+            "daniel"
+          ],
+          "size": "wide",
+          "height": "ground",
+          "az": 0,
+          "at": "w6",
+          "world_az": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Daniel froze, embarrassed, but she just smiled.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          1.4,
+          0.5,
+          15
+        ],
+        "crystal": [
+          -3.0,
+          0.5,
+          -15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w2",
+          "pose": "hands_on_face",
+          "face": "worried"
+        },
+        {
+          "who": "crystal",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "crystal",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "head.tilt": 8,
+            "rarm.swing": 20
+          },
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "daniel",
+            "crystal"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": "crystal",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w4"
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "She told him he trained hard, and bought him a cold drink.",
+      "set": "store",
+      "place": {
+        "crystal": [
+          -3.0,
+          0.5,
+          -15
+        ],
+        "daniel": [
+          1.4,
+          0.5,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "crystal",
+          "do": "hold",
+          "at": 0,
+          "item": "soda",
+          "face": "happy"
+        },
+        {
+          "who": "crystal",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "crystal",
+          "do": "pose",
+          "at": "w3",
+          "pose": {
+            "larm.swing": 45,
+            "head.nod": 4
+          },
+          "face": "happy"
+        },
+        {
+          "who": "crystal",
+          "do": "pose",
+          "at": "w7",
+          "pose": {
+            "rarm.swing": 92,
+            "rarm.raise": -10,
+            "torso.pitch": 4
+          },
+          "face": "happy"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": "w8",
+          "face": "shock"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": "w11",
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "crystal",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "crystal",
+            "daniel"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w7",
+          "world_az": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Nobody had ever been that kind to this body before.",
+      "set": "store",
+      "place": {
+        "crystal": [
+          -3.0,
+          0.5,
+          -15
+        ],
+        "daniel": [
+          1.4,
+          0.5,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "hold",
+          "at": 0,
+          "item": "soda"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": "w4",
+          "face": "teary"
+        },
+        {
+          "who": "crystal",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "daniel",
+            "crystal"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w5",
+          "world_az": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Later that night, Doo and his friends came back.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          4.4,
+          0.5,
+          10
+        ],
+        "doo": [
+          -8.4,
+          1.0,
+          -50
+        ],
+        "friend": [
+          -9.0,
+          -2.8,
+          -50
+        ],
+        "bully2": [
+          -12.2,
+          -0.4,
+          -50
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            -2.4,
+            1.0
+          ],
+          "stop": true
+        },
+        {
+          "who": "friend",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            -3.4,
+            -2.8
+          ],
+          "stop": true
+        },
+        {
+          "who": "bully2",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            -8.0,
+            -0.6
+          ],
+          "stop": true
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": "w7",
+          "face": "joy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "doo",
+          "size": "medium",
+          "height": "chest",
+          "az": -45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w5"
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "They ordered a small boy in glasses named Jiho to steal a charger.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          4.8,
+          0.5,
+          10
+        ],
+        "doo": [
+          -3.4,
+          -0.4,
+          -15
+        ],
+        "jiho": [
+          0.6,
+          1.4,
+          -20
+        ],
+        "friend": [
+          -6.2,
+          -2.2,
+          10
+        ],
+        "bully2": [
+          -6.0,
+          1.0,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "doo",
+          "do": "point",
+          "at": "w1",
+          "xy": [
+            4.2,
+            4.0
+          ]
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "shock",
+          "at": "w7"
+        },
+        {
+          "who": "jiho",
+          "do": "pose",
+          "at": "w9",
+          "pose": {
+            "torso.pitch": 8,
+            "head.nod": 10
+          },
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "doo",
+            "jiho"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": "jiho",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w8"
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Jiho was caught in a second, but Daniel didn't call the police.",
+      "set": "store",
+      "place": {
+        "jiho": [
+          -1.6,
+          0.6,
+          20
+        ],
+        "daniel": [
+          2.8,
+          0.5,
+          -15
+        ]
+      },
+      "do": [
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "confused"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": "w6",
+          "face": "happy"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": "w8",
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "pose",
+          "at": "w9",
+          "pose": {
+            "larm.swing": 55,
+            "rarm.swing": 55,
+            "torso.pitch": 10
+          },
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "jiho",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "jiho",
+            "daniel"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w6",
+          "world_az": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "He just smiled and let him go.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          4.4,
+          0.5,
+          -20
+        ],
+        "jiho": [
+          1.0,
+          0.5,
+          25
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "rarm.swing": 30,
+            "head.tilt": -6
+          },
+          "face": "happy"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": "w4",
+          "face": "happy"
+        },
+        {
+          "who": "jiho",
+          "do": "walk",
+          "at": "w4",
+          "to": [
+            -2.2,
+            0.5
+          ],
+          "stop": true
+        },
+        {
+          "who": "daniel",
+          "do": "nod",
+          "at": "w5"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "daniel",
+            "jiho"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Then Doo looked at them both and grinned.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          5.0,
+          0.5,
+          10
+        ],
+        "jiho": [
+          2.6,
+          -2.4,
+          15
+        ],
+        "doo": [
+          -0.6,
+          0.5,
+          0
+        ],
+        "friend": [
+          -5.2,
+          0.5,
+          10
+        ],
+        "bully2": [
+          -5.2,
+          -2.4,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "doo",
+          "do": "pose",
+          "at": "w2",
+          "pose": {
+            "rarm.swing": 45,
+            "torso.pitch": 4
+          },
+          "face": "happy"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": "w7",
+          "face": "joy"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "confused"
+        }
+      ],
+      "shots": [
+        {
+          "on": "doo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "A loser battle, between Daniel and Jiho.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          5.0,
+          0.5,
+          10
+        ],
+        "jiho": [
+          2.6,
+          -2.4,
+          15
+        ],
+        "doo": [
+          -0.6,
+          0.5,
+          0
+        ],
+        "friend": [
+          -5.2,
+          0.5,
+          10
+        ],
+        "bully2": [
+          -5.2,
+          -2.4,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "doo",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "rarm.swing": 85,
+            "torso.pitch": 6
+          },
+          "face": "joy"
+        },
+        {
+          "who": "doo",
+          "do": "point",
+          "at": "w4",
+          "xy": [
+            5.0,
+            4.0
+          ]
+        },
+        {
+          "who": "doo",
+          "do": "point",
+          "at": "w6",
+          "xy": [
+            2.6,
+            4.0
+          ]
+        },
+        {
+          "who": "daniel",
+          "do": "shock",
+          "at": "w4"
+        },
+        {
+          "who": "jiho",
+          "do": "shock",
+          "at": "w6"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "doo",
+            "daniel",
+            "jiho"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": [
+            "daniel",
+            "jiho"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w5",
+          "world_az": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "And in the corner of the store, a huge boy named Vasco was listening to every word.",
+      "set": "store",
+      "place": {
+        "vasco": [
+          -7.2,
+          0.6,
+          35
+        ],
+        "doo": [
+          0.0,
+          0.5,
+          0
+        ],
+        "daniel": [
+          5.2,
+          0.5,
+          10
+        ],
+        "jiho": [
+          2.8,
+          -2.4,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "vasco",
+          "do": "pose",
+          "at": "w8",
+          "pose": "arms_crossed",
+          "face": "angry"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "confused"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "vasco",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "vasco",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w11"
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    }
+  ]
+}

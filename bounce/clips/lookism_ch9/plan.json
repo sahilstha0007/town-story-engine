@@ -1,0 +1,1606 @@
+{
+  "cast": {
+    "daniel": "daniel",
+    "daniel_new": "daniel_new",
+    "jiho": "theo",
+    "doo": "dex",
+    "friend": "kai",
+    "bully2": "ben",
+    "vasco": "vasco",
+    "vin": "jax",
+    "zack": "zack",
+    "zoe": "zoe",
+    "mira": "mira"
+  },
+  "beats": [
+    {
+      "text": "Doo explained the rules.",
+      "set": "school_front",
+      "place": {
+        "doo": [
+          -8.6,
+          0.5,
+          -40
+        ],
+        "daniel": [
+          1.8,
+          0.5,
+          0
+        ],
+        "jiho": [
+          -1.8,
+          -3.4,
+          20
+        ],
+        "friend": [
+          -12.4,
+          -2.2,
+          10
+        ],
+        "bully2": [
+          -12.0,
+          2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            -4.4,
+            0.5
+          ],
+          "stop": true
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "doo",
+          "size": "medium",
+          "height": "chest",
+          "az": -45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Whoever won this fight would have his embarrassing photo deleted, and Jiho would finally be free.",
+      "set": "school_front",
+      "place": {
+        "doo": [
+          -4.2,
+          0.5,
+          10
+        ],
+        "daniel": [
+          1.8,
+          0.5,
+          0
+        ],
+        "jiho": [
+          -1.6,
+          -2.6,
+          -8
+        ],
+        "friend": [
+          -12.4,
+          -2.2,
+          10
+        ],
+        "bully2": [
+          -12.0,
+          2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "hold",
+          "at": 0,
+          "item": "camera"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "doo",
+          "do": "pose",
+          "at": "w6",
+          "pose": {
+            "rarm.swing": 80,
+            "torso.pitch": 5
+          },
+          "face": "joy"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "shock",
+          "at": "w11"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": "w9",
+          "face": "angry"
+        }
+      ],
+      "shots": [
+        {
+          "on": "doo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "doo",
+            "jiho"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w7",
+          "world_az": true
+        },
+        {
+          "on": "jiho",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w11"
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Jiho had no choice.",
+      "set": "school_front",
+      "place": {
+        "jiho": [
+          -2.0,
+          0.5,
+          15
+        ],
+        "daniel": [
+          2.6,
+          0.5,
+          0
+        ],
+        "doo": [
+          -6.6,
+          0.5,
+          10
+        ],
+        "friend": [
+          -12.4,
+          -2.2,
+          10
+        ],
+        "bully2": [
+          -12.0,
+          2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "head.nod": 10,
+            "torso.pitch": 6,
+            "larm.swing": 12,
+            "rarm.swing": 12
+          },
+          "face": "worried"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "jiho",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "He ran at Daniel, swinging with everything he had.",
+      "set": "school_front",
+      "place": {
+        "jiho": [
+          -5.6,
+          0.5,
+          -50
+        ],
+        "daniel": [
+          3.4,
+          0.5,
+          0
+        ],
+        "doo": [
+          -11.0,
+          0.6,
+          10
+        ],
+        "friend": [
+          -11.6,
+          -3.0,
+          10
+        ],
+        "bully2": [
+          -14.6,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "jiho",
+          "do": "run",
+          "at": "w0",
+          "to": [
+            -1.2,
+            0.5
+          ],
+          "stop": true
+        },
+        {
+          "who": "jiho",
+          "do": "turn",
+          "at": "w3",
+          "yaw": -25
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "jiho",
+          "do": "pose",
+          "at": "w4",
+          "pose": {
+            "rarm.swing": 95,
+            "torso.pitch": 10,
+            "torso.twist": -8
+          },
+          "face": "angry"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w6",
+          "pose": {
+            "torso.roll": 8,
+            "head.tilt": -6
+          },
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "jiho",
+          "size": "medium",
+          "height": "chest",
+          "az": -45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": [
+            "jiho",
+            "daniel"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w5",
+          "world_az": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Daniel could have ended it with one punch, but he saw himself in the smaller boy.",
+      "set": "school_front",
+      "place": {
+        "daniel": [
+          3.2,
+          0.5,
+          0
+        ],
+        "jiho": [
+          -1.4,
+          0.5,
+          20
+        ],
+        "doo": [
+          -11.0,
+          0.6,
+          10
+        ],
+        "friend": [
+          -11.6,
+          -3.0,
+          10
+        ],
+        "bully2": [
+          -14.6,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w6",
+          "pose": {
+            "rarm.swing": 95,
+            "torso.pitch": 10
+          },
+          "face": "angry"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w9",
+          "pose": {
+            "rarm.swing": 15,
+            "torso.pitch": 2
+          },
+          "face": "sad"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "pose",
+          "at": "w3",
+          "pose": {
+            "larm.swing": 40,
+            "rarm.swing": 40,
+            "torso.pitch": 8
+          },
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "daniel",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w6"
+        },
+        {
+          "on": [
+            "daniel",
+            "jiho"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w14",
+          "world_az": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "So he didn't fight back, and let every hit land.",
+      "set": "school_front",
+      "place": {
+        "daniel": [
+          3.6,
+          0.5,
+          0
+        ],
+        "jiho": [
+          0.2,
+          0.5,
+          25
+        ],
+        "doo": [
+          -11.0,
+          0.6,
+          10
+        ],
+        "friend": [
+          -11.6,
+          -3.0,
+          10
+        ],
+        "bully2": [
+          -14.6,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "sad"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "larm.swing": 0,
+            "rarm.swing": 0,
+            "torso.pitch": 4
+          },
+          "face": "sad"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "jiho",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "rarm.swing": 95,
+            "torso.pitch": 10
+          },
+          "face": "angry"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w6",
+          "pose": {
+            "torso.pitch": 18,
+            "head.nod": 12,
+            "torso.roll": 6
+          },
+          "face": "pain"
+        },
+        {
+          "who": "jiho",
+          "do": "pose",
+          "at": "w8",
+          "pose": {
+            "larm.swing": 90,
+            "torso.pitch": 8
+          },
+          "face": "angry"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "daniel",
+            "jiho"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": "daniel",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w7"
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Then heavy footsteps echoed through the night.",
+      "set": "school_front",
+      "place": {
+        "daniel": [
+          3.2,
+          0.5,
+          0
+        ],
+        "jiho": [
+          -0.4,
+          0.5,
+          20
+        ],
+        "vasco": [
+          -9.8,
+          0.5,
+          -50
+        ]
+      },
+      "do": [
+        {
+          "who": "vasco",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            -5.6,
+            0.5
+          ],
+          "stop": true
+        },
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "look",
+          "at": "w1",
+          "turn": 25
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "pain"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": 0,
+          "pose": {
+            "torso.pitch": 14,
+            "head.nod": 8
+          },
+          "face": "pain"
+        }
+      ],
+      "shots": [
+        {
+          "on": "jiho",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "vasco",
+          "size": "medium",
+          "height": "chest",
+          "az": -45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Vasco stepped out of the dark, and Doo and his friends ran.",
+      "set": "school_front",
+      "place": {
+        "vasco": [
+          -8.4,
+          0.4,
+          -50
+        ],
+        "daniel": [
+          2.8,
+          0.4,
+          0
+        ],
+        "jiho": [
+          -1.0,
+          0.4,
+          20
+        ],
+        "doo": [
+          -11.8,
+          2.2,
+          10
+        ],
+        "friend": [
+          -12.6,
+          -1.8,
+          10
+        ],
+        "bully2": [
+          -16.2,
+          6.2,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "vasco",
+          "do": "walk",
+          "at": "w0",
+          "to": [
+            -5.0,
+            0.4
+          ],
+          "stop": true
+        },
+        {
+          "who": "vasco",
+          "do": "turn",
+          "at": "w5",
+          "yaw": 8
+        },
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "vasco",
+          "do": "pose",
+          "at": "w6",
+          "pose": {
+            "larm.swing": 35,
+            "rarm.swing": 35,
+            "torso.pitch": 6
+          },
+          "face": "angry"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "doo",
+          "do": "shock",
+          "at": "w5"
+        },
+        {
+          "who": "friend",
+          "do": "shock",
+          "at": "w5"
+        },
+        {
+          "who": "bully2",
+          "do": "shock",
+          "at": "w5"
+        },
+        {
+          "who": "doo",
+          "do": "run",
+          "at": "w7",
+          "to": [
+            -16.2,
+            2.2
+          ]
+        },
+        {
+          "who": "friend",
+          "do": "run",
+          "at": "w8",
+          "to": [
+            -17.0,
+            -1.8
+          ]
+        },
+        {
+          "who": "bully2",
+          "do": "run",
+          "at": "w9",
+          "to": [
+            -20.2,
+            6.2
+          ]
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        }
+      ],
+      "shots": [
+        {
+          "on": "vasco",
+          "size": "medium",
+          "height": "chest",
+          "az": -45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": "doo",
+          "size": "medium",
+          "height": "chest",
+          "az": 45,
+          "at": "w7",
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": [
+            "vasco",
+            "jiho",
+            "daniel"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w10",
+          "world_az": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "The fight was over.",
+      "set": "school_front",
+      "place": {
+        "vasco": [
+          -5.0,
+          0.4,
+          15
+        ],
+        "jiho": [
+          -0.8,
+          0.4,
+          10
+        ],
+        "daniel": [
+          2.8,
+          0.4,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": "w1",
+          "face": "happy"
+        },
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "vasco",
+          "do": "pose",
+          "at": 0,
+          "pose": "hips",
+          "face": "angry"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "daniel",
+            "jiho",
+            "vasco"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        }
+      ],
+      "look": "night",
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "The next day at school, Daniel invited Jiho to sit with him at lunch.",
+      "set": "cafeteria",
+      "place": {
+        "daniel_new": [
+          1.2,
+          0.4,
+          5
+        ],
+        "jiho": [
+          -5.8,
+          0.4,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "wave",
+          "at": "w6",
+          "side": "r",
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "sit",
+          "at": "w10",
+          "on": "floor",
+          "face": "happy"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "walk",
+          "at": "w6",
+          "to": [
+            -3.8,
+            0.4
+          ],
+          "stop": true
+        },
+        {
+          "who": "jiho",
+          "do": "turn",
+          "at": "w8",
+          "yaw": -30
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": "w9",
+          "face": "happy"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": "w11",
+          "on": "floor",
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "daniel_new",
+            "jiho"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w9",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Vin Jin mocked Zack for losing to Daniel, but the two just glared at each other.",
+      "set": "cafeteria",
+      "place": {
+        "vin": [
+          -7.8,
+          1.0,
+          25
+        ],
+        "zack": [
+          -3.2,
+          1.4,
+          -25
+        ],
+        "daniel_new": [
+          2.4,
+          0.6,
+          5
+        ],
+        "jiho": [
+          0.2,
+          -2.4,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "vin",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "vin",
+          "do": "point",
+          "at": "w3",
+          "xy": [
+            -3.2,
+            4.0
+          ]
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "vin",
+          "do": "face",
+          "at": "w10",
+          "face": "angry"
+        },
+        {
+          "who": "zack",
+          "do": "pose",
+          "at": "w11",
+          "pose": {
+            "rarm.swing": 80,
+            "torso.pitch": 8
+          },
+          "face": "furious"
+        },
+        {
+          "who": "vin",
+          "do": "pose",
+          "at": "w12",
+          "pose": {
+            "larm.swing": 75,
+            "torso.pitch": 8
+          },
+          "face": "furious"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "shock",
+          "at": "w12"
+        }
+      ],
+      "shots": [
+        {
+          "on": "vin",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "zack",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w3"
+        },
+        {
+          "on": [
+            "vin",
+            "zack"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w8",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Then Daniel saw Vasco and waved.",
+      "set": "cafeteria",
+      "place": {
+        "daniel_new": [
+          -0.8,
+          0.6,
+          -15
+        ],
+        "jiho": [
+          -3.8,
+          -2.6,
+          15
+        ],
+        "vasco": [
+          4.4,
+          0.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "wave",
+          "at": "w4",
+          "side": "r",
+          "face": "happy"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "happy"
+        },
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "daniel_new",
+            "vasco"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w3",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "But Vasco noticed Jiho beside him, and his face turned cold.",
+      "set": "cafeteria",
+      "place": {
+        "vasco": [
+          4.8,
+          0.6,
+          15
+        ],
+        "jiho": [
+          -2.2,
+          0.6,
+          15
+        ],
+        "daniel_new": [
+          1.0,
+          -1.6,
+          -15
+        ]
+      },
+      "do": [
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "vasco",
+          "do": "look",
+          "at": "w2",
+          "turn": -18
+        },
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": "w7",
+          "face": "angry"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "happy"
+        },
+        {
+          "who": "jiho",
+          "do": "face",
+          "at": "w7",
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w7",
+          "face": "confused"
+        }
+      ],
+      "shots": [
+        {
+          "on": "vasco",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "vasco",
+            "jiho"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w8",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "He thought Daniel was a bully.",
+      "set": "cafeteria",
+      "place": {
+        "vasco": [
+          4.0,
+          0.6,
+          -25
+        ],
+        "daniel_new": [
+          0.2,
+          0.6,
+          15
+        ],
+        "jiho": [
+          -2.0,
+          -2.4,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "vasco",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "rarm.swing": 40,
+            "torso.pitch": 6
+          },
+          "face": "angry"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "vasco",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "He slammed his giant hand on Daniel's shoulder, and waited for him to buckle.",
+      "set": "cafeteria",
+      "place": {
+        "vasco": [
+          4.8,
+          0.6,
+          -25
+        ],
+        "daniel_new": [
+          0.6,
+          0.6,
+          15
+        ],
+        "jiho": [
+          -2.6,
+          -2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "vasco",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "rarm.swing": 80,
+            "torso.pitch": 10
+          },
+          "face": "angry"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "shock",
+          "at": "w4"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w6",
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "shock",
+          "at": "w4"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "vasco",
+            "daniel_new"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": [
+            "vasco",
+            "daniel_new"
+          ],
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w6",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Daniel didn't even move.",
+      "set": "cafeteria",
+      "place": {
+        "vasco": [
+          4.8,
+          0.6,
+          -25
+        ],
+        "daniel_new": [
+          0.6,
+          0.6,
+          15
+        ],
+        "jiho": [
+          -2.0,
+          -2.4,
+          15
+        ],
+        "zoe": [
+          -6.8,
+          0.8,
+          20
+        ],
+        "mira": [
+          7.6,
+          -2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "neutral"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w3",
+          "face": "smug"
+        },
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "vasco",
+          "do": "shock",
+          "at": "w1"
+        },
+        {
+          "who": "zoe",
+          "do": "shock",
+          "at": "w2"
+        },
+        {
+          "who": "mira",
+          "do": "shock",
+          "at": "w2"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "shock",
+          "at": "w2"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "vasco",
+            "daniel_new"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    }
+  ]
+}
