@@ -80,7 +80,11 @@ jobs:
         run: |
           CLIP="${{ inputs.clip }}"
           mkdir -p "bounce/clips/$CLIP/audio"
-          python make_video.py voice "$CLIP" --target "${{ inputs.target }}"  # reuses committed vo_raw.mp3 when present (edge-tts is unreliable from GH runners)
+          if git ls-files --error-unmatch "bounce/clips/$CLIP/audio/vo.wav" "bounce/clips/$CLIP/timings.json" >/dev/null 2>&1; then
+            echo "using committed voice + timings for $CLIP (skip voice regeneration)"
+          else
+            python make_video.py voice "$CLIP" --target "${{ inputs.target }}"  # reuses committed vo_raw.mp3 when present (edge-tts is unreliable from GH runners)
+          fi
           python make_video.py check "$CLIP"
           test -f "bounce/clips/$CLIP/audio/vo.wav"
           test -f "bounce/clips/$CLIP/timings.json"

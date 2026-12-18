@@ -33,11 +33,11 @@ NEW_EXPR = {
 
 # expressions the three chapter clips actually use on each Lookism cast member (after face aliases)
 NEEDED = {
-    "daniel": ["angry", "cry", "happy", "pain", "sad", "shock", "sleepy", "sob", "teary", "worried"],
+    "daniel": ["angry", "cry", "happy", "pain", "sad", "scream", "shock", "sleepy", "smug", "sob", "teary", "worried"],
     "daniel_new": ["angry", "confused", "happy", "sad", "shock", "sleepy", "smug", "worried"],
     "logan": ["angry", "happy", "shock", "smug"],
     "mrs_park": ["angry", "cry", "sad", "shock", "teary", "worried"],
-    "zack": ["angry", "happy", "pain", "scream", "shock", "worried"],
+    "zack": ["angry", "confused", "happy", "pain", "scream", "shock", "smug", "worried"],
     "mira": ["happy", "shock", "worried"],
     "vasco": ["angry", "happy"],
 }

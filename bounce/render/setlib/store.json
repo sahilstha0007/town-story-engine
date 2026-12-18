@@ -1,0 +1,9 @@
+{
+  "use": "convenience store, corner shop, mart, night shift job, cashier counter, shelves, fridges",
+  "look": "room",
+  "surface": "tile",
+  "ambience": null,
+  "stage": [-9, -3.5, 9, 6],
+  "lanes": [],
+  "spots": []
+}

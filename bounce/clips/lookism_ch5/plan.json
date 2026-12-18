@@ -1,0 +1,930 @@
+{
+  "cast": {
+    "daniel": "daniel",
+    "daniel_new": "daniel_new",
+    "owner": "dad",
+    "zack": "zack",
+    "doo": "dex",
+    "friend": "kai",
+    "bully2": "ben"
+  },
+  "beats": [
+    {
+      "text": "Daniel needed money, so he got a job at a small convenience store.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          -5.8,
+          0.5,
+          -50
+        ],
+        "owner": [
+          4.6,
+          0.3,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            -0.5,
+            0.5
+          ],
+          "stop": true
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "owner",
+          "do": "face",
+          "at": "w7",
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": -35,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": "owner",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w7"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "In his handsome body, the owner hired him in a heartbeat.",
+      "set": "store",
+      "place": {
+        "daniel_new": [
+          0.0,
+          0.5,
+          5
+        ],
+        "owner": [
+          4.8,
+          0.2,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "owner",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "owner",
+          "do": "point",
+          "at": "w5",
+          "xy": [
+            0.0,
+            3.6
+          ]
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w7",
+          "pose": {
+            "rarm.swing": 25,
+            "head.tilt": -5
+          },
+          "face": "smug"
+        }
+      ],
+      "shots": [
+        {
+          "on": "owner",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "aura": {
+        "daniel_new": "gold"
+      }
+    },
+    {
+      "text": "In his old body, the owner almost kicked him out.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          -0.5,
+          0.5,
+          10
+        ],
+        "owner": [
+          4.8,
+          0.2,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "owner",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "owner",
+          "do": "point",
+          "at": "w5",
+          "xy": [
+            -0.5,
+            3.6
+          ]
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": "w7",
+          "face": "sad"
+        }
+      ],
+      "shots": [
+        {
+          "on": "owner",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "daniel",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "Then Daniel named every cigarette brand in the store, and the owner's jaw dropped.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          0.0,
+          0.5,
+          10
+        ],
+        "owner": [
+          4.8,
+          0.2,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": "w4",
+          "face": "smug"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "rarm.swing": 55,
+            "larm.swing": 45,
+            "torso.pitch": -3
+          },
+          "face": "smug"
+        },
+        {
+          "who": "owner",
+          "do": "shock",
+          "at": "w10"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "owner",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w8"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "He got the job, but for lower pay.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          -0.5,
+          0.5,
+          10
+        ],
+        "owner": [
+          4.8,
+          0.2,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "owner",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": "w4",
+          "face": "sad"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "One night, Zack and his friends walked into the store and demanded cigarettes.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          4.4,
+          0.5,
+          10
+        ],
+        "zack": [
+          -7.8,
+          0.5,
+          -45
+        ],
+        "doo": [
+          -8.0,
+          -2.8,
+          -45
+        ],
+        "friend": [
+          -11.6,
+          0.5,
+          -45
+        ]
+      },
+      "do": [
+        {
+          "who": "zack",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            -2.4,
+            0.5
+          ],
+          "stop": true
+        },
+        {
+          "who": "doo",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            -2.8,
+            -2.8
+          ],
+          "stop": true
+        },
+        {
+          "who": "friend",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            -6.2,
+            0.5
+          ],
+          "stop": true
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": "w4",
+          "face": "joy"
+        },
+        {
+          "who": "zack",
+          "do": "point",
+          "at": "w10",
+          "xy": [
+            4.4,
+            4.2
+          ]
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": "w10",
+          "face": "angry"
+        }
+      ],
+      "shots": [
+        {
+          "on": "zack",
+          "size": "medium",
+          "height": "chest",
+          "az": -45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w8"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "look": "night"
+    },
+    {
+      "text": "Daniel refused to sell them.",
+      "set": "store",
+      "place": {
+        "daniel": [
+          4.4,
+          0.5,
+          10
+        ],
+        "zack": [
+          -2.4,
+          0.5,
+          -15
+        ],
+        "doo": [
+          -2.8,
+          -2.8,
+          -10
+        ],
+        "friend": [
+          -6.2,
+          0.5,
+          -20
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": "w2",
+          "face": "furious"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "look": "night"
+    },
+    {
+      "text": "So they dragged him outside, beat him, and took an embarrassing photo to blackmail him.",
+      "set": "school_front",
+      "place": {
+        "daniel": [
+          1.4,
+          0.5,
+          0
+        ],
+        "zack": [
+          -4.8,
+          0.5,
+          25
+        ],
+        "doo": [
+          -0.6,
+          -2.9,
+          20
+        ],
+        "friend": [
+          -9.0,
+          -2.9,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "furious"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "zack",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "rarm.swing": 100,
+            "torso.pitch": 12
+          },
+          "face": "furious"
+        },
+        {
+          "who": "daniel",
+          "do": "fall",
+          "at": "w5",
+          "face": "pain",
+          "direction": 1
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": "w6",
+          "face": "joy"
+        },
+        {
+          "who": "doo",
+          "do": "photo",
+          "at": "w8",
+          "item": "camera",
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "zack",
+            "daniel"
+          ],
+          "size": "wide",
+          "height": "ground",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": "doo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w8"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ],
+      "look": "night",
+      "aura": {
+        "zack": "rage"
+      }
+    },
+    {
+      "text": "Later, his phone rang. It was his mom.",
+      "set": "bedroom",
+      "place": {
+        "daniel": [
+          -0.5,
+          -2.8,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "hold",
+          "at": 0,
+          "item": "phone"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": "w5",
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "He told her everything was fine, and never mentioned what happened.",
+      "set": "bedroom",
+      "place": {
+        "daniel": [
+          -0.5,
+          -2.8,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel",
+          "do": "hold",
+          "at": 0,
+          "item": "phone"
+        },
+        {
+          "who": "daniel",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w2",
+          "pose": {
+            "larm.swing": 40,
+            "head.nod": 4
+          },
+          "face": "happy"
+        },
+        {
+          "who": "daniel",
+          "do": "pose",
+          "at": "w6",
+          "pose": {
+            "larm.swing": 0,
+            "head.nod": 10
+          },
+          "face": "sad"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "daniel",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "The next day at school, the bullies were showing his photo to the whole class.",
+      "set": "school_hall",
+      "place": {
+        "doo": [
+          -4.5,
+          0.5,
+          25
+        ],
+        "friend": [
+          -0.8,
+          -2.6,
+          10
+        ],
+        "bully2": [
+          -8.2,
+          -2.6,
+          15
+        ],
+        "daniel_new": [
+          4.8,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w4",
+          "face": "worried"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": "w7",
+          "face": "joy"
+        },
+        {
+          "who": "doo",
+          "do": "photo",
+          "at": "w9",
+          "item": "camera",
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "doo",
+            "friend",
+            "bully2"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": "doo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w6"
+        },
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w12"
+        }
+      ],
+      "life": [
+        0,
+        2
+      ]
+    },
+    {
+      "text": "Daniel stood there in silence and listened to them laugh at him.",
+      "set": "school_hall",
+      "place": {
+        "doo": [
+          -4.5,
+          0.5,
+          25
+        ],
+        "friend": [
+          -0.8,
+          -2.6,
+          10
+        ],
+        "bully2": [
+          -8.2,
+          -2.6,
+          15
+        ],
+        "daniel_new": [
+          4.8,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "sad"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w6",
+          "face": "angry"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": "w7",
+          "face": "joy"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": "w7",
+          "face": "happy"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": "w7",
+          "face": "grin"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "doo",
+            "daniel_new"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w7",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        2
+      ]
+    },
+    {
+      "text": "He kept his head down, for now.",
+      "set": "school_hall",
+      "place": {
+        "doo": [
+          -4.5,
+          0.5,
+          25
+        ],
+        "friend": [
+          -0.8,
+          -2.6,
+          10
+        ],
+        "daniel_new": [
+          4.8,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "sad"
+        },
+        {
+          "who": "daniel_new",
+          "do": "look",
+          "at": "w3",
+          "turn": -15,
+          "nod": 12
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        2
+      ]
+    }
+  ]
+}

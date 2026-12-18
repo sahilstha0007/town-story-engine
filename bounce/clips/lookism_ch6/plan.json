@@ -1,0 +1,1149 @@
+{
+  "cast": {
+    "daniel_new": "daniel_new",
+    "zack": "zack",
+    "doo": "dex",
+    "friend": "kai",
+    "bully2": "ben",
+    "jay": "theo",
+    "mira": "mira",
+    "zoe": "zoe"
+  },
+  "beats": [
+    {
+      "text": "The next morning, the bullies held up Daniel's photo and laughed in his face.",
+      "set": "school_hall",
+      "place": {
+        "doo": [
+          -7.6,
+          0.5,
+          -55
+        ],
+        "friend": [
+          -0.6,
+          -2.6,
+          10
+        ],
+        "bully2": [
+          -8.8,
+          -2.6,
+          15
+        ],
+        "daniel_new": [
+          4.8,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "run",
+          "at": 0,
+          "to": [
+            -3.2,
+            0.5
+          ],
+          "stop": true
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "doo",
+          "do": "turn",
+          "at": "w7",
+          "yaw": 15
+        },
+        {
+          "who": "doo",
+          "do": "photo",
+          "at": "w8",
+          "item": "camera",
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w11",
+          "face": "sad"
+        }
+      ],
+      "shots": [
+        {
+          "on": "doo",
+          "size": "medium",
+          "height": "chest",
+          "az": -45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": "doo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w8"
+        },
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w11"
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Daniel kept his head down and said nothing.",
+      "set": "school_hall",
+      "place": {
+        "doo": [
+          -4.2,
+          0.5,
+          25
+        ],
+        "friend": [
+          -0.6,
+          -2.6,
+          10
+        ],
+        "bully2": [
+          -8.0,
+          -2.6,
+          15
+        ],
+        "daniel_new": [
+          4.8,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "sad"
+        },
+        {
+          "who": "daniel_new",
+          "do": "look",
+          "at": "w3",
+          "turn": -12,
+          "nod": 14
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "But then they started laughing about his mother.",
+      "set": "school_hall",
+      "place": {
+        "doo": [
+          -4.2,
+          0.5,
+          25
+        ],
+        "friend": [
+          -0.6,
+          -2.6,
+          10
+        ],
+        "bully2": [
+          -8.0,
+          -2.6,
+          15
+        ],
+        "daniel_new": [
+          4.8,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "doo",
+          "do": "pose",
+          "at": "w3",
+          "pose": {
+            "torso.pitch": 10,
+            "head.nod": -8
+          },
+          "face": "joy"
+        },
+        {
+          "who": "friend",
+          "do": "pose",
+          "at": "w3",
+          "pose": {
+            "torso.pitch": 10,
+            "head.nod": -8
+          },
+          "face": "joy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w6",
+          "face": "angry"
+        }
+      ],
+      "shots": [
+        {
+          "on": "doo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w5"
+        }
+      ],
+      "life": [
+        0,
+        2
+      ]
+    },
+    {
+      "text": "Something inside Daniel finally snapped.",
+      "set": "school_hall",
+      "place": {
+        "doo": [
+          -4.2,
+          0.5,
+          25
+        ],
+        "friend": [
+          -0.6,
+          -2.6,
+          10
+        ],
+        "bully2": [
+          -8.0,
+          -2.6,
+          15
+        ],
+        "daniel_new": [
+          4.8,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w3",
+          "pose": {
+            "larm.swing": 12,
+            "rarm.swing": 12,
+            "torso.pitch": 5,
+            "head.nod": 6
+          },
+          "face": "furious"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        2
+      ],
+      "aura": {
+        "daniel_new": "gold"
+      }
+    },
+    {
+      "text": "He stood up and told them to stop.",
+      "set": "school_hall",
+      "place": {
+        "doo": [
+          -4.2,
+          0.5,
+          25
+        ],
+        "friend": [
+          -0.6,
+          -2.6,
+          10
+        ],
+        "daniel_new": [
+          4.8,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            2.4,
+            0.8
+          ],
+          "stop": true
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "daniel_new",
+          "do": "point",
+          "at": "w4",
+          "xy": [
+            -4.2,
+            4.0
+          ]
+        },
+        {
+          "who": "doo",
+          "do": "shock",
+          "at": "w6"
+        },
+        {
+          "who": "friend",
+          "do": "shock",
+          "at": "w6"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "medium",
+          "height": "chest",
+          "az": 45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        }
+      ],
+      "life": [
+        0,
+        2
+      ]
+    },
+    {
+      "text": "Zack froze. The new kid had just embarrassed him in front of everyone.",
+      "set": "school_hall",
+      "place": {
+        "zack": [
+          -4.8,
+          0.5,
+          -15
+        ],
+        "daniel_new": [
+          2.8,
+          0.8,
+          15
+        ],
+        "doo": [
+          -0.8,
+          -3.2,
+          10
+        ],
+        "zoe": [
+          7.6,
+          0.5,
+          20
+        ],
+        "mira": [
+          7.6,
+          -2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "smug"
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": "w7",
+          "face": "angry"
+        },
+        {
+          "who": "doo",
+          "do": "shock",
+          "at": "w7"
+        },
+        {
+          "who": "zoe",
+          "do": "shock",
+          "at": "w8"
+        },
+        {
+          "who": "mira",
+          "do": "shock",
+          "at": "w8"
+        }
+      ],
+      "shots": [
+        {
+          "on": "zack",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "zack",
+            "daniel_new",
+            "zoe"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w5",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        2
+      ]
+    },
+    {
+      "text": "So Zack stepped forward and challenged Daniel to a fight.",
+      "set": "school_hall",
+      "place": {
+        "zack": [
+          -4.8,
+          0.5,
+          -15
+        ],
+        "daniel_new": [
+          2.8,
+          0.8,
+          15
+        ],
+        "doo": [
+          -5.6,
+          -3.2,
+          10
+        ],
+        "zoe": [
+          7.6,
+          0.5,
+          20
+        ],
+        "mira": [
+          7.6,
+          -2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "zack",
+          "do": "walk",
+          "at": "w2",
+          "to": [
+            -1.2,
+            0.5
+          ],
+          "stop": true
+        },
+        {
+          "who": "zack",
+          "do": "pose",
+          "at": "w6",
+          "pose": {
+            "rarm.swing": 85,
+            "torso.pitch": 8
+          },
+          "face": "furious"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w6",
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "zack",
+          "size": "medium",
+          "height": "chest",
+          "az": -45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": [
+            "daniel_new",
+            "zack"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": -45,
+          "at": "w5",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "A classmate named Jay tried to stop the fight.",
+      "set": "school_hall",
+      "place": {
+        "zack": [
+          -5.6,
+          0.5,
+          -10
+        ],
+        "daniel_new": [
+          4.2,
+          1.2,
+          15
+        ],
+        "jay": [
+          -5.2,
+          -2.8,
+          10
+        ],
+        "doo": [
+          -9.8,
+          0.5,
+          15
+        ],
+        "mira": [
+          8.6,
+          -2.8,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "jay",
+          "do": "walk",
+          "at": "w3",
+          "to": [
+            0.6,
+            -1.6
+          ],
+          "stop": true
+        },
+        {
+          "who": "jay",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jay",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "larm.raise": 55,
+            "rarm.raise": 55
+          },
+          "face": "worried"
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        }
+      ],
+      "shots": [
+        {
+          "on": "jay",
+          "size": "medium",
+          "height": "chest",
+          "az": -45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        }
+      ],
+      "life": [
+        0,
+        2
+      ]
+    },
+    {
+      "text": "But Zack shoved him aside and threw a jab straight at Daniel's face.",
+      "set": "school_hall",
+      "place": {
+        "zack": [
+          -3.0,
+          0.5,
+          -10
+        ],
+        "jay": [
+          0.6,
+          -1.6,
+          20
+        ],
+        "daniel_new": [
+          4.4,
+          1.2,
+          15
+        ],
+        "doo": [
+          -8.6,
+          0.5,
+          15
+        ],
+        "mira": [
+          8.8,
+          -2.8,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "furious"
+        },
+        {
+          "who": "zack",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "larm.swing": 95,
+            "torso.pitch": 8
+          },
+          "face": "furious"
+        },
+        {
+          "who": "jay",
+          "do": "shock",
+          "at": "w2"
+        },
+        {
+          "who": "jay",
+          "do": "backwards",
+          "at": "w2",
+          "dist": 2.4,
+          "dur": 0.6
+        },
+        {
+          "who": "zack",
+          "do": "pose",
+          "at": "w7",
+          "pose": {
+            "rarm.swing": 110,
+            "torso.pitch": 15
+          },
+          "face": "furious"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "zack",
+            "jay"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": [
+            "zack",
+            "daniel_new"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w5",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        2
+      ]
+    },
+    {
+      "text": "Daniel dodged it easily.",
+      "set": "school_hall",
+      "place": {
+        "zack": [
+          -3.0,
+          0.5,
+          -10
+        ],
+        "daniel_new": [
+          4.4,
+          1.2,
+          15
+        ],
+        "doo": [
+          -8.6,
+          0.5,
+          15
+        ],
+        "mira": [
+          7.0,
+          -3.8,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "daniel_new",
+          "do": "jump",
+          "at": 0,
+          "dx": 2.4,
+          "dy": 0.0,
+          "height": 0.9
+        },
+        {
+          "who": "zack",
+          "do": "shock",
+          "at": "w2"
+        },
+        {
+          "who": "mira",
+          "do": "shock",
+          "at": "w2"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w3",
+          "face": "confused"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        }
+      ],
+      "life": [
+        0,
+        2
+      ],
+      "aura": {
+        "daniel_new": "ice"
+      }
+    },
+    {
+      "text": "The whole class went silent.",
+      "set": "school_hall",
+      "place": {
+        "zack": [
+          -3.0,
+          0.5,
+          -10
+        ],
+        "daniel_new": [
+          6.8,
+          1.2,
+          15
+        ],
+        "doo": [
+          -8.6,
+          0.5,
+          15
+        ],
+        "mira": [
+          7.4,
+          -3.8,
+          15
+        ],
+        "zoe": [
+          -4.6,
+          -3.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "shock",
+          "at": 0
+        },
+        {
+          "who": "mira",
+          "do": "shock",
+          "at": 0
+        },
+        {
+          "who": "zoe",
+          "do": "shock",
+          "at": 0
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "smug"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "zack",
+            "daniel_new"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        2
+      ]
+    },
+    {
+      "text": "Zack stared at his own fist, confused.",
+      "set": "school_hall",
+      "place": {
+        "zack": [
+          -3.0,
+          0.5,
+          -10
+        ],
+        "daniel_new": [
+          6.8,
+          1.2,
+          15
+        ],
+        "doo": [
+          -8.6,
+          0.5,
+          15
+        ],
+        "mira": [
+          7.4,
+          -3.8,
+          15
+        ],
+        "zoe": [
+          -4.6,
+          -3.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "confused"
+        },
+        {
+          "who": "zack",
+          "do": "pose",
+          "at": "w2",
+          "pose": {
+            "rarm.swing": 75,
+            "head.nod": 12
+          },
+          "face": "confused"
+        }
+      ],
+      "shots": [
+        {
+          "on": "zack",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        2
+      ]
+    },
+    {
+      "text": "Then Daniel looked at his own fist and realized the truth.",
+      "set": "school_hall",
+      "place": {
+        "zack": [
+          -3.0,
+          0.5,
+          -10
+        ],
+        "daniel_new": [
+          6.8,
+          1.2,
+          15
+        ],
+        "doo": [
+          -8.6,
+          0.5,
+          15
+        ],
+        "mira": [
+          7.4,
+          -3.8,
+          15
+        ],
+        "zoe": [
+          -4.6,
+          -3.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "confused"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w3",
+          "pose": {
+            "rarm.swing": 70,
+            "head.nod": 14
+          },
+          "face": "confused"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w8",
+          "face": "smug"
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": "w8",
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "daniel_new",
+            "zack"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w7",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        2
+      ]
+    },
+    {
+      "text": "His new body wasn't just handsome. It was fast.",
+      "set": "school_hall",
+      "place": {
+        "zack": [
+          -3.0,
+          0.5,
+          -10
+        ],
+        "daniel_new": [
+          6.8,
+          1.2,
+          15
+        ],
+        "doo": [
+          -8.6,
+          0.5,
+          15
+        ],
+        "mira": [
+          7.4,
+          -3.8,
+          15
+        ],
+        "zoe": [
+          -4.6,
+          -3.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "smug"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "rarm.swing": 50,
+            "head.tilt": -6
+          },
+          "face": "smug"
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": "w6",
+          "face": "angry"
+        },
+        {
+          "who": "mira",
+          "do": "shock",
+          "at": "w7"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w6"
+        }
+      ],
+      "life": [
+        0,
+        1
+      ],
+      "aura": {
+        "daniel_new": "ice"
+      }
+    }
+  ]
+}
