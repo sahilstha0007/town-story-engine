@@ -115,6 +115,52 @@ def look_for(set_name, override=None):
     return lk
 
 
+
+TOD_PRESETS = {
+    "morning": dict(sun=dict(elev=28.0, az=-52.0, color="#ffe7c7", energy=2.8, angle=2.4),
+                    ambient=dict(color="#bfd4ff", strength=0.68), emit_scale=0.6),
+    "noon":    dict(sun=dict(elev=62.0, az=-30.0, color="#fff6e6", energy=3.1, angle=1.8),
+                    ambient=dict(color="#a7aef0", strength=0.62), emit_scale=0.4),
+    "golden":  dict(sun=dict(elev=18.0, az=-46.0, color="#ffc57d", energy=3.3, angle=2.6),
+                    ambient=dict(color="#a69cd8", strength=0.56),
+                    haze=dict(color="#f3c58e", start=22.0, scale=58.0, max=0.42), emit_scale=1.2),
+    "dusk":    dict(sun=dict(elev=8.0, az=-58.0, color="#ff9666", energy=2.2, angle=3.2),
+                    ambient=dict(color="#686bb8", strength=0.45),
+                    haze=dict(color="#4a4068", start=18.0, scale=50.0, max=0.55), emit_scale=2.4),
+    "night_neon": dict(sun=dict(elev=42.0, az=35.0, color="#8fa8ff", energy=1.6, angle=2.8),
+                       ambient=dict(color="#2e3568", strength=0.32),
+                       haze=dict(color="#12182b", start=16.0, scale=42.0, max=0.65), emit_scale=3.2),
+}
+
+STYLE_PRESETS = {
+    "roblox_clean":     dict(contrast=0.04, sat=1.08, bloom=0.12, bloom_threshold=1.65, rim=0.06, cel=False, outlines=False),
+    "lookism_dramatic": dict(contrast=0.10, sat=1.14, bloom=0.16, bloom_threshold=1.60, rim=0.10, cel=True,  outlines=True),
+    "manhwa_cel":       dict(contrast=0.10, sat=1.15, bloom=0.14, bloom_threshold=1.65, rim=0.12, cel=True,  outlines=True),
+    "cinematic_warm":   dict(contrast=0.07, sat=1.10, bloom=0.15, bloom_threshold=1.55, rim=0.08, cel=False, outlines=False),
+}
+
+
+def apply_tod_style(lk, tod=None, style=None):
+    """Apply --tod and --style presets on top of a look dict."""
+    if tod and tod in TOD_PRESETS:
+        tp = TOD_PRESETS[tod]
+        for k, v in tp.items():
+            if isinstance(v, dict) and isinstance(lk.get(k), dict):
+                lk[k].update(v)
+            else:
+                lk[k] = dict(v) if isinstance(v, dict) else v
+        if tod == "night_neon":
+            lk["name"] = "night"
+    sp = STYLE_PRESETS.get(style or "roblox_clean", STYLE_PRESETS["roblox_clean"])
+    lk["contrast"] = sp["contrast"]
+    lk["sat"] = sp["sat"]
+    lk["bloom"] = sp["bloom"]
+    lk["bloom_threshold"] = sp.get("bloom_threshold", 1.55)
+    lk["rim_strength"] = sp["rim"]
+    lk["cel"] = sp.get("cel", False)
+    lk["outlines"] = sp.get("outlines", False)
+    return lk
+
 # ------------------------------------------------------------------ basics
 
 
@@ -1359,7 +1405,7 @@ def _ease_out(u):
 def build_effects(data):
     fps = data["fps"]
     rng = random.Random(3)
-    puff = mat("puff", "#eeeae6", rough=1.0, emit=0.35, spec=0.1)
+    puff = mat("puff", "#d9c8b4", rough=0.95, emit=0.0, spec=0.05)
     puff["no_haze"] = True
     spark = emit_mat("sparkle", "#ffffff", 9.0)
     arcs = emit_mat("impact", "#ffffff", 2.2, alpha=0.85)
@@ -1369,7 +1415,7 @@ def build_effects(data):
         kind = e["kind"]
         f0 = int(round(e["t"] * fps)) + 1
         if kind == "dust":
-            n, size = e.get("n", 7), e.get("size", 0.55)
+            n, size = e.get("n", 5), e.get("size", 0.55) * 0.36
             spread = e.get("spread", 2.0)
             dur = max(4, int(round(e.get("dur", 0.45) * fps)))
             for i in range(n):
@@ -1380,8 +1426,8 @@ def build_effects(data):
                 ob.visible_shadow = False
                 a = 2 * math.pi * i / n + rng.uniform(-0.35, 0.35)
                 dirv = Vector((math.cos(a), math.sin(a), 0))
-                p0 = Vector(e["pos"]) + dirv * 0.45 + Vector((0, 0, 0.25))
-                p1 = p0 + dirv * spread * rng.uniform(0.75, 1.15) + Vector((0, 0, rng.uniform(0.35, 0.8)))
+                p0 = Vector(e["pos"]) + dirv * 0.25 + Vector((0, 0, 0.12))
+                p1 = p0 + dirv * (spread * 0.55) * rng.uniform(0.75, 1.15) + Vector((0, 0, rng.uniform(0.18, 0.42)))
                 sz = size * rng.uniform(0.75, 1.2)
                 _key_life(ob, f0, f0 + dur)
                 for f in range(f0, f0 + dur + 1):

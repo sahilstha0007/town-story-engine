@@ -69,3 +69,14 @@ Full rules: **bounce/STORY_PIPELINE.md**. Read it before staging a video. The ma
 | `bounce/render/`, `bounce/render/setlib/` | sets (built-in and saved) |
 | `examples/demo/` | the smallest complete example (script.txt + plan.json) |
 | `assets/` | characters, set models, sounds, textures, fonts |
+
+## R15, Manhwa Look & v2 Studio Pipeline (`assets/avatars_r15/`)
+
+- **17 R15 Avatars (`assets/avatars_r15/`)**: `prashna_r15` + 16 Lookism avatars (`daniel_r15`, `daniel_new_r15`, `logan_r15`, `mrs_park_r15`, `zack_r15`, `mira_r15`, `vasco_r15`, `hyeji_r15`, `mae_r15`, `beom_r15`, `soojin_r15`, `gun_r15`, `james_r15`, `johan_r15`, `jake_r15`, `goo_r15`), cleanly isolated from `assets/avatars_classic/` (R6).
+- **Build & QA**:
+  - `python3 tools/r15_cast.py all [--render]` — rebuilds body geometry (`r15_rig.py`), 3D garment shells (`r15_clothes.py`), sculpted ribbon hair (`r15_hair_styles.py`), and `1024x1024` Manhwa face/expression packs (`lookism_r15_paint.py`).
+  - `python3 tools/r15_qa.py --only manhwa_lineup,manhwa_faces,manhwa_turn,manhwa_action,r6` — generates `bounce/out/qa/r15_lineup_manhwa.png`, `manhwa_face_closeup_grid.png`, `manhwa_turnaround_male_female.png`, `manhwa_action_qa.png`, and `r6_smoke_ben.png`.
+- **v2 Studio & Render Flags (`bounce/render/blender_render.py`, `bounce/core/`)**:
+  - `--style roblox_clean|lookism_dramatic|manhwa_cel|cinematic_warm`, `--tod morning|noon|golden|dusk|night_neon`, `--outlines auto|on|off`, `--shutter <float>` (default `0.18`).
+  - `bounce/core/director.py` (`shot_wide`, `shot_closeup`, `shot_ots`, `shot_two_shot`, `shot_dutch`, `whip_pan`, `dramatic_zoom`, `cam_trauma`), `actor.look_at(...)`, `bounce/moves/combat.py` (`martial_stance`, `jab_cross`, `uppercut`, `roundhouse_kick`, `dodge_slip`, `stagger_back`, `knockback_slide`, `clash_exchange`), `bounce/moves/social.py`, `bounce/render/vfx.py` (3D emotes, strike smear arcs, 1–2f impact frames), `bounce/render/props.py`, `bounce/render/setlib/alleyway_night.py`, `bounce/audio/` (multi-voice TTS + WAV lip sync + SFX mixer + face-aware `.ass` captions), `bounce/core/episode.py` (per-shot SHA-256 caching), and `tools/retarget_action.py` (`assets/r15_actions.blend`).
+- **Sets & Corridors**: `basantapur` (`y in [-4, 4], x in [-30, 30]`, `az = -34..-20` for `+X` runs), `j_high` (main building at `Y = -28`, shoot from `+Y` looking `-Y` with `az ≈ 0`), `alleyway_night` (corridor `y in [-2.5, 2.5]`).

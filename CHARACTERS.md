@@ -129,3 +129,31 @@ asset. See [SAHIL.md](SAHIL.md) §7 for that recipe and its limits.
 - `avatars_classic/<name>.json`: the recipe (skin colours, shirt, pants, accessories).
 - `assets/avatars_classic/<name>/`: the built character the renderer uses.
 - `assets/cache/`: downloaded Roblox files (everything the bundled characters need is already here).
+
+## R15 Cast (`assets/avatars_r15/`)
+
+R15 avatars live in `assets/avatars_r15/<name>/` (checked first by the renderer before `assets/avatars_classic/`), shaped with distinct masculine V-taper/bulky/chubby or feminine silhouettes (`tools/r15_rig.py`), conform-wrapped 3D clothing shells & glasses (`tools/r15_clothes.py`), sculpted ribbon hairstyles (`tools/r15_hair_styles.py`), and `1024x1024` Manhwa expression sheets (`tools/lookism_r15_paint.py`).
+
+| ID | Build / Preset | Hair Style (`r15_hair_styles.py`) | 3D Outfit / Signature Details (`r15_clothes.py` + `paint`) |
+|---|---|---|---|
+| `prashna_r15` | female template (`1.00`) | `PrashnaHairR15` (espresso) | Polka-dot dress, 3D white collar, clean `limb_dress_legs.png` |
+| `daniel_r15` | male `chubby` (`0.89`) | `messy_bowl` (dark) | Soft cheeks, round 3D glasses, J High white shirt & collar |
+| `daniel_new_r15` | male `model_athletic` (`1.05`) | `two_block` (jet black) | V-jaw, J High blazer, white shirt, 3D tie |
+| `logan_r15` | male `heavy_bulky` (`1.12`) | `logan_pomp` (blonde) | Barrel chest, open jacket, untucked tee, brow scar, smirk |
+| `zack_r15` | male `model_athletic` (`1.04`) | `spiky_undercut` (black) | Open white/black jacket, taped boxer knuckles, chin mark |
+| `vasco_r15` | male `muscular_tall` (`1.10`) | `pompadour_tall` (black) | Broad V-taper, dark bomber + white tee V, goatee, forearm tattoos |
+| `beom_r15` | male `slim_nerd` (`0.96`) | `tidy_part` (dark) | Round 3D glasses, white shirt, 3D navy tie |
+| `gun_r15` | male `muscular_tall` (`1.08`) | `slick_back` (black + strays) | Pitch-black UI sclera + white iris ring, dark blazer, chest ink |
+| `james_r15` | male `model_athletic` (`1.05`) | `pink_curtain` (pastel pink) | White designer blazer, dark 3D turtleneck |
+| `johan_r15` | male `model_athletic` (`1.02`) | `shaggy_brown` (chestnut) | Open dark jacket over off-white collared shirt |
+| `jake_r15` | male `muscular_tall` (`1.07`) | `slick_back` (dark) | Big Deal dark suit + 3D tie, diagonal nose-bridge scar |
+| `goo_r15` | male `model_athletic` (`1.04`) | `swept_blonde` (blonde) | Translucent amber-tinted 3D glasses, gold-floral open coat, smirk |
+| `mira_r15` | female `petite` (`0.92`) | `long_soft_wavy` (brown) | J High blazer, 3D red bow, 3D flared pleated navy skirt |
+| `hyeji_r15` | female `slim` (`0.93`) | `hime_cut` (espresso) | Navy vest blouse, 3D red tie, 3D pleated skirt |
+| `mae_r15` | female `slim` (`0.94`) | `wavy_bob` (blonde) | Cardigan over J High blouse, 3D red tie, 3D pleated skirt |
+| `soojin_r15` | female `slim` (`0.93`) | `high_ponytail` (black) | White blouse, 3D navy bow, 3D pleated skirt |
+| `mrs_park_r15` | female `mature` (`0.88`) | `mature_bob` (dark brown) | Beige 3D cardigan, floral dress & apron |
+
+- **Rebuild / tune**: `python3 tools/r15_cast.py all --render` or `python3 tools/r15_cast.py build <name> --height ... --render`.
+- **Manhwa Cel & Ink Outlines (`bounce/render/manhwa_look.py`)**: `--style manhwa_cel` / `--style lookism_dramatic` + `--outlines auto|on|off` (3-band `ShaderToRGB` Webtoon shading, hair gloss sheen, thin inverted-hull Solidify outlines skipped on fingers/feet/glasses/crowds).
+- **Visual QA**: `python3 tools/r15_qa.py --only manhwa_lineup,manhwa_faces,manhwa_turn,manhwa_action,r6`.

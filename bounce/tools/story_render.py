@@ -34,6 +34,9 @@ ap.add_argument("--ambience", action="store_true", help="add per-set ambience be
 ap.add_argument("--jobs", type=int, default=3, help="segments rendered at the same time")
 ap.add_argument("--grade", default="vivid", help="colour grade preset from grade.py, or none")
 ap.add_argument("--music-db", default="21", help="music bed level under the voice, dB")
+ap.add_argument("--no-cache", action="store_true", help="Force full re-render without per-shot cache")
+ap.add_argument("--tod", default=None, help="Time-of-day preset (morning, noon, golden, dusk, night_neon)")
+ap.add_argument("--style", default="roblox_clean", help="Visual style preset (roblox_clean, lookism_dramatic, cinematic_warm)")
 args = ap.parse_args()
 clip = os.path.abspath(args.clip)
 

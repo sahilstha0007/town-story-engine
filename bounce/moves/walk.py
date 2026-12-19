@@ -417,6 +417,8 @@ def walk(a, t, x, y, scene=None, gait="walk", stop_at_end=True):
     for k, tc in enumerate(contacts, start=1):
         tk = t0 + tc
         a.event(tk, "step", gait=gait)
+        if scene is not None:
+            scene.emit_event(tk, "footstep", actor=a.name, gait=gait)
         if G.get("arm"):
             A = G["arm"] * (0.7 if k == 1 else 1.0)
             sgn = 1 if k % 2 == 1 else -1        # contact 1 = right foot forward -> left arm forward
@@ -470,4 +472,5 @@ def walk(a, t, x, y, scene=None, gait="walk", stop_at_end=True):
         return t1
     if scene is not None and gait in ("run", "scurry"):
         scene.effect(t1 - 2 * F, "dust", pos=(x + dx / D * 0.8, y + dy / D * 0.8, 0.0))
+        scene.emit_event(t1 - 2 * F, "skid", actor=a.name, gait=gait, pos=(x, y, 0.0))
     return stop(a, t1, gait=gait, scene=scene)

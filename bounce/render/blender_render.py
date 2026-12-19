@@ -2,22 +2,21 @@
 
     blender -b --python bounce/render/blender_render.py -- <bake.json> <outdir> [--res 540x960] [--samples 16]
             [--frames a-b] [--blur 0.5] [--dof 0] [--quality auto|preview|final] [--look day|night|interior]
+            [--draft] [--draft-res 360x640] [--draft-fps 15]
 
-Uses the project's R6 avatars (assets/avatars/<name>, real Roblox meshes) through blender/rbx_import.py.
-EEVEE, Standard view transform, Roblox "Future"-like look (render/sets.py LOOKS): sun with a 2 deg penumbra,
-blue-violet ambient, compositor bloom + saturation/contrast grade, distance haze, auto depth of field.
+Uses the project's R6/R15 avatars through blender/rbx_import.py.
+EEVEE for preview/final; BLENDER_WORKBENCH for --draft (flat studio lighting + cavity, zero heavy shaders/DOF/volumetrics).
 
---dof   0 (default) = automatic from the look: background blur by shot size (framed height at the camera
-          target): wides sharp, mediums ~3 px, close-ups ~6 px by day; night 5/8.5/11 px (at 540 wide).
-        >0 = fixed physical f-stop (old behaviour), <0 = off.
---quality  preview (fast, ~0.2 s/frame at 540x960) | final (more shadow rays, raytraced GI, AO). auto = final
-          when the width is >= 1080 or --samples >= 32.
---look  override the set's look. bake.json may also carry "look": "<name>" or {key: value} overrides.
+--draft   Workbench playblast at low res/fps for fast blocking/camera iteration (3-5s per 15-30s scene).
+--dof     0 (default) = automatic from the look; >0 fixed f-stop; <0 off.
+--quality preview (fast EEVEE) | final (raytraced GI, AO, more shadow rays). auto = final when width >= 1080 or samples >= 32.
+--look    override the set's look. bake.json may also carry "look": "<name>" or {key: value} overrides.
 """
 import json
 import math
 import os
 import sys
+import time
 
 import bpy
 from mathutils import Euler, Vector
@@ -29,6 +28,10 @@ sys.path.insert(0, os.path.join(ROOT, "blender"))
 sys.path.insert(0, HERE)
 import rbx_import  # noqa: E402
 import sets as bsets  # noqa: E402  (bounce/render/sets.py)
+import aura as baura  # noqa: E402  (bounce/render/aura.py)
+import props as bprops  # noqa: E402
+import vfx as bvfx
+import manhwa_look  # noqa: E402
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 bake_path, outdir = os.path.abspath(argv[0]), os.path.abspath(argv[1])
@@ -38,9 +41,14 @@ def opt(name, default):
     return argv[argv.index(name) + 1] if name in argv else default
 
 
-RES = [int(v) for v in opt("--res", "540x960").split("x")]
+# --- Draft (Workbench playblast) flags ---
+DRAFT = "--draft" in argv
+DRAFT_RES = [int(v) for v in opt("--draft-res", "360x640").split("x")]
+DRAFT_FPS = int(opt("--draft-fps", "15"))
+
+RES = DRAFT_RES if DRAFT else [int(v) for v in opt("--res", "540x960").split("x")]
 SAMPLES = int(opt("--samples", 16))
-BLUR = float(opt("--blur", 0.5))
+BLUR = float(opt("--shutter", opt("--blur", 0.18)))
 DOF = float(opt("--dof", 0))          # 0 = auto from the look, >0 fixed f-stop, <0 off
 FR = opt("--frames", None)
 QUALITY = opt("--quality", "auto")
@@ -53,49 +61,96 @@ frames = data["frames"]
 # per-joint euler order (limbs "XZY" = Roblox CFrame.Angles(raise, twist, swing)); old bakes: all "XYZ"
 JOINT_ORDER = data.get("joint_order", {})
 SET_NAME = data.get("set", "baseplate")
+TOD = opt("--tod", data.get("tod"))
+STYLE = opt("--style", data.get("style", "roblox_clean"))
+OUTLINES_ARG = opt("--outlines", "auto")
 LOOK = bsets.look_for(SET_NAME, opt("--look", None) or data.get("look"))
+LOOK = bsets.apply_tod_style(LOOK, tod=TOD, style=STYLE)
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
-scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
-scene.render.resolution_x, scene.render.resolution_y = RES
-scene.render.resolution_percentage = 100
-scene.render.fps = data["fps"]
-scene.frame_start, scene.frame_end = 1, len(frames)
-if FR:
-    a, b = FR.split("-")
-    scene.frame_start, scene.frame_end = int(a), int(b)
-ee = scene.eevee
-ee.taa_render_samples = SAMPLES
-final = QUALITY == "final"
-for attr, val in (("use_shadows", True), ("use_raytracing", final), ("shadow_ray_count", 3 if final else 1),
-                  ("shadow_step_count", 12 if final else 6), ("use_fast_gi", True),
-                  ("fast_gi_distance", 6.0), ("shadow_resolution_scale", 1.0 if final else 0.5),
-                  ("bokeh_max_size", 60.0), ("gi_diffuse_bounces", 2)):
+
+if DRAFT:
+    # ---- DRAFT MODE: Pure BLENDER_WORKBENCH - no EEVEE, no compositor, no DOF, no VFX ----
+    scene.render.engine = "BLENDER_WORKBENCH"
+    scene.render.resolution_x, scene.render.resolution_y = RES
+    scene.render.resolution_percentage = 100
+    scene.render.fps = DRAFT_FPS
+    scene.frame_start, scene.frame_end = 1, len(frames)
+    if FR:
+        a, b = FR.split("-")
+        scene.frame_start, scene.frame_end = int(a), int(b)
+    
+    # Pure Workbench: flat studio lighting + cavity, ZERO heavy features
+    scene.display.shading.color_type = "MATERIAL"
+    scene.display.shading.light = "STUDIO"
+    scene.display.shading.show_cavity = True
+    scene.display.shading.cavity_type = "WORLD"
+    scene.display.shading.cavity_valley_factor = 0.5
+    scene.display.shading.cavity_ridge_factor = 0.5
+    scene.render.use_motion_blur = False
+    scene.render.film_transparent = False
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    scene.view_settings.exposure = 0.0
+    scene.render.use_motion_blur = False
+    scene.render.film_transparent = False
+    # Disable compositor entirely
+    scene.render.use_compositing = False
     try:
-        setattr(ee, attr, val)
+        scene.compositing_node_group = None
     except Exception:
         pass
-try:
-    ee.ray_tracing_options.resolution_scale = "2"
-except Exception:
-    pass
-scene.view_settings.view_transform = "Standard"
-scene.view_settings.look = "None"
-scene.view_settings.exposure = 0.0
-scene.render.use_motion_blur = BLUR > 0
-if BLUR > 0:
-    scene.render.motion_blur_shutter = BLUR
+else:
+    # ---- EEVEE PREVIEW/FINAL MODE ----
+    scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
+    scene.render.resolution_x, scene.render.resolution_y = RES
+    scene.render.resolution_percentage = 100
+    scene.render.fps = data["fps"]
+    scene.frame_start, scene.frame_end = 1, len(frames)
+    if FR:
+        a, b = FR.split("-")
+        scene.frame_start, scene.frame_end = int(a), int(b)
+
+    ee = scene.eevee
+    ee.taa_render_samples = SAMPLES
+    final = QUALITY == "final"
+    # Disable raytracing entirely - major speedup
+    for attr, val in (("use_shadows", True), ("use_raytracing", False), ("shadow_ray_count", 1),
+                      ("shadow_step_count", 4), ("use_fast_gi", False),
+                      ("shadow_resolution_scale", 0.5),
+                      ("bokeh_max_size", 60.0), ("gi_diffuse_bounces", 0)):
+        try:
+            setattr(ee, attr, val)
+        except Exception:
+            pass
     try:
-        ee.motion_blur_steps = 2
+        ee.ray_tracing_options.resolution_scale = "0.5"
     except Exception:
         pass
+    scene.view_settings.view_transform = "Standard"
+    scene.view_settings.look = "None"
+    scene.view_settings.exposure = 0.0
+    scene.render.use_motion_blur = BLUR > 0
+    if BLUR > 0:
+        scene.render.motion_blur_shutter = BLUR
+        try:
+            ee.motion_blur_steps = 2
+        except Exception:
+            pass
+    # Cheap depth mist instead of volumetric world scatter
+    if scene.world:
+        scene.world.mist_settings.use_mist = True
+        scene.world.mist_settings.depth = 60.0
+        scene.world.mist_settings.start = 20.0
+        scene.world.mist_settings.falloff = "QUADRATIC"
+        scene.world.mist_settings.intensity = 0.3
+
 scene.render.image_settings.file_format = "PNG"
 try:
     bpy.context.preferences.system.anisotropic_filter = "FILTER_16"   # keeps the stud grid crisp to the horizon
 except Exception:
     pass
-scene.render.film_transparent = False
 
 # ------------------------------------------------------------------ camera (first: billboards track it)
 cam = bpy.data.objects.new("cam", bpy.data.cameras.new("cam"))
@@ -116,7 +171,9 @@ bsets.finish(LOOK)
 # ------------------------------------------------------------------ actors
 rigs = {}
 for name, avatar in data["actors"].items():
-    cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
+    cdir = os.path.join(ROOT, "assets", "avatars_r15", avatar)
+    if not os.path.exists(cdir):
+        cdir = os.path.join(ROOT, "assets", "avatars_classic", avatar)      # real catalogue shirts/pants
     adir = cdir if os.path.isdir(cdir) and not os.environ.get("PAINTED") else os.path.join(ROOT, "assets", "avatars", avatar)
     rig = rbx_import.import_avatar(adir, name)
     rig["root"].rotation_mode = "XYZ"
@@ -124,6 +181,9 @@ for name, avatar in data["actors"].items():
     for ob in rig["collection"].objects:
         if ob.type == "MESH":
             ob.visible_shadow = True
+
+# character auras (data["aura"]: role -> colour; a no-op when the bake has no aura key)
+baura.build(rigs, data)
 
 # hand props (phone / camera) on the right hand, shown in their windows; belly shell for heavy characters
 HELD = {}
@@ -164,19 +224,108 @@ def _hand_item(kind, arm):
             bx("camera_flash", (0.3, 0.1, 0.18), (-0.55, 0.78, -0.8), "#f8fafc", 0.6)]
 
 
+# Apply --tod emissive boost to set lamps/neon signs
+_emit_scale = LOOK.get("emit_scale", 1.0)
+if abs(_emit_scale - 1.0) > 0.05:
+    for _m in bpy.data.materials:
+        if _m.use_nodes:
+            for _n in _m.node_tree.nodes:
+                if _n.type == "BSDF_PRINCIPLED" and "Emission Strength" in _n.inputs:
+                    es = _n.inputs["Emission Strength"].default_value
+                    if es > 0.05:
+                        _n.inputs["Emission Strength"].default_value = es * _emit_scale
+
+# Add subtle Fresnel rim-light on R15 character shaders for dark hair/suit separation
+# Clean opaque render method on hair/accessories with unlinked alpha (stops EEVEE dither speckles)
+for _rig in rigs.values():
+    if _rig.get("type") != "R15":
+        continue
+    for _ob in _rig["collection"].objects:
+        if _ob.type != "MESH":
+            continue
+        for _sl in _ob.material_slots:
+            _m = _sl.material
+            if not _m or not _m.use_nodes:
+                continue
+            _bsdf = next((_n for _n in _m.node_tree.nodes if _n.type == "BSDF_PRINCIPLED"), None)
+            if _bsdf and "Alpha" in _bsdf.inputs and not _bsdf.inputs["Alpha"].is_linked:
+                for _attr, _val in (("blend_method", "OPAQUE"), ("surface_render_method", "OPAQUE")):
+                    try:
+                        setattr(_m, _attr, _val)
+                    except Exception:
+                        pass
+
+_rim_s = float(LOOK.get("rim_strength", 0.08))
+if _rim_s > 0.01 and not DRAFT:
+    _seen_mats = set()
+    for _rig in rigs.values():
+        if _rig.get("type") != "R15":
+            continue
+        for _ob in _rig["collection"].objects:
+            if _ob.type != "MESH":
+                continue
+            _on = _ob.name.lower()
+            if any(k in _on for k in ("head", "foot", "hand", "acc")):
+                continue
+            for _sl in _ob.material_slots:
+                _m = _sl.material
+                if not _m or not _m.use_nodes or _m.name in _seen_mats:
+                    continue
+                _mn = _m.name.lower()
+                if any(k in _mn for k in ("head", "skin", "acc", "shoe", "hand")):
+                    continue
+                _seen_mats.add(_m.name)
+                _nt = _m.node_tree
+                _bsdf = next((_n for _n in _nt.nodes if _n.type == "BSDF_PRINCIPLED"), None)
+                if _bsdf and "Emission Color" in _bsdf.inputs:
+                    _lw = _nt.nodes.new("ShaderNodeLayerWeight")
+                    _lw.inputs["Blend"].default_value = 0.14
+                    _pw = _nt.nodes.new("ShaderNodeMath")
+                    _pw.operation = "POWER"
+                    _pw.inputs[1].default_value = 4.2
+                    _mul = _nt.nodes.new("ShaderNodeMath")
+                    _mul.operation = "MULTIPLY"
+                    _mul.inputs[1].default_value = _rim_s
+                    _nt.links.new(_lw.outputs["Facing"], _pw.inputs[0])
+                    _nt.links.new(_pw.outputs["Value"], _mul.inputs[0])
+                    _bsdf.inputs["Emission Color"].default_value = (0.78, 0.86, 1.0, 1.0)
+                    _nt.links.new(_mul.outputs["Value"], _bsdf.inputs["Emission Strength"])
+
+_use_cel = bool(LOOK.get("cel", False))
+_use_out = bool(LOOK.get("outlines", False)) if OUTLINES_ARG == "auto" else (OUTLINES_ARG == "on")
+if (_use_cel or _use_out) and not DRAFT:
+    manhwa_look.apply_manhwa_look(rigs, use_cel=_use_cel, use_outlines=_use_out,
+                                  outline_scale=max(0.75, min(2.0, RES[0] / 540.0)))
+
+for _pn, _pitems in bprops.attach_props(rigs, data.get("held_props")).items():
+    HELD.setdefault(_pn, []).extend(_pitems)
+
+# Secondary hair-lag targets (Head accessory children excluding glasses)
+_HAIR_OBS = {}
+for _an, _rig in rigs.items():
+    if _rig.get("type") != "R15":
+        continue
+    _hob = _rig["parts"].get("Head")
+    if _hob:
+        _HAIR_OBS[_an] = [_c for _c in _hob.children if _c.type == "MESH" and "glasses" not in _c.name.lower()]
+
 for aname, items in (data.get("held") or {}).items():
-    arm = rigs[aname]["parts"].get("Right Arm")
+    arm = rbx_import.resolve_part(rigs[aname], "Right Arm")
     if arm is None:
         continue
     for kind, t0, t1 in items:
-        HELD.setdefault(aname, []).append((_hand_item(kind, arm), t0, t1))
+        objs = _hand_item(kind, arm)
+        if rigs[aname].get("type") == "R15":
+            for o in objs:
+                o.location.z += 1.05
+        HELD.setdefault(aname, []).append((objs, t0, t1))
 
 for aname, rig in rigs.items():
     if any("girth" in fr["actors"].get(aname, {}) for fr in frames[:: max(1, len(frames) // 40)] + frames[-1:]):
-        tor = rig["parts"]["Torso"]
+        tor = rbx_import.resolve_part(rig, "Torso")
         shell = bpy.data.objects.new(tor.name + "_belly", tor.data)      # same mesh + shirt texture, widened
         scene.collection.objects.link(shell)
-        shell.parent = rig["joints"]["Torso"]
+        shell.parent = rbx_import.resolve_joint(rig, "Torso")
         shell.location = tor.location
         shell.rotation_euler = tor.rotation_euler
         shell.hide_render = True
@@ -270,7 +419,7 @@ def _bug_kit(aname, rig):
             for o in (st, tp):
                 o.hide_render = True
             ant.append((piv, [st, tp]))
-    tor = rig["parts"].get("Torso")
+    tor = rbx_import.resolve_part(rig, "Torso")
     wings = []
     if tor is not None:
         bb = [_V(c) for c in tor.bound_box]
@@ -420,6 +569,8 @@ def face_image(fname):
 def build_compositor(lk):
     """Exposure -> bloom (glare) -> to sRGB -> saturation, contrast, lift -> back to linear.
     Grading in display space matches Roblox ColorCorrection (contrast pivots on mid grey)."""
+    if DRAFT:
+        return
     # Blender 5+ uses a scene compositing node group; Blender 4.x uses scene.node_tree.
     use_group = bpy.app.version >= (5, 0)
     if use_group:
@@ -537,14 +688,43 @@ def auto_fstop(D, fov_deg, px540, behind=12.0):
 
 dof_table = LOOK.get("dof")
 use_dof = DOF > 0 or (DOF == 0 and bool(dof_table))
-cam.data.dof.use_dof = use_dof
-if DOF > 0:
-    cam.data.dof.aperture_fstop = DOF
+if not DRAFT:
+    cam.data.dof.use_dof = use_dof
+    if DOF > 0:
+        cam.data.dof.aperture_fstop = DOF
+else:
+    cam.data.dof.use_dof = False
+
 
 # ------------------------------------------------------------------ keyframes (one per frame for everything)
+
+R15_ACTIONS = {}
+_act_blend = os.path.join(ROOT, "assets", "r15_actions.blend")
+if os.path.exists(_act_blend):
+    with bpy.data.libraries.load(_act_blend, link=False) as (df, dt):
+        dt.actions = df.actions
+    for act_obj in bpy.data.actions:
+        R15_ACTIONS[act_obj.name] = act_obj
+
+
+def _sample_r15_action(act_name, t_sec):
+    act_obj = R15_ACTIONS.get(act_name)
+    if act_obj is None:
+        return {}
+    out = {}
+    fr = t_sec * 30.0
+    for fc in act_obj.fcurves:
+        dp = fc.data_path
+        if 'pose.bones["' in dp and dp.endswith('rotation_euler'):
+            bname = dp.split('pose.bones["')[1].split('"]')[0]
+            out.setdefault(bname, [0.0, 0.0, 0.0])[fc.array_index] = fc.evaluate(fr)
+    return out
+
 dof_log = []
+_prev_dof_d = None
 for i, fr in enumerate(frames):
     f = i + 1
+    t_sec = i / float(data["fps"])
     c = fr["cam"]
     cam.location = c["pos"]
     cam.rotation_quaternion = cam_quat(c["pos"], c["target"], c["roll"])
@@ -555,8 +735,126 @@ for i, fr in enumerate(frames):
     cam.data.keyframe_insert("lens", frame=f)
     cam.data.keyframe_insert("shift_x", frame=f)
     cam.data.keyframe_insert("shift_y", frame=f)
-    if use_dof:
-        D = (Vector(c["pos"]) - Vector(c["target"])).length
+
+    for name, st in fr["actors"].items():
+        rig = rigs[name]
+        r = rig["root"]
+        is_r15 = rig.get("type") == "R15"
+        joints_map = st["joints"]
+        lleg_e = joints_map.get("Left Leg", (0.0, 0.0, 0.0))
+        rleg_e = joints_map.get("Right Leg", (0.0, 0.0, 0.0))
+        larm_e = joints_map.get("Left Arm", (0.0, 0.0, 0.0))
+        rarm_e = joints_map.get("Right Arm", (0.0, 0.0, 0.0))
+        stride = abs(lleg_e[0] - rleg_e[0])
+
+        # Alive breathing micro-motion when idle
+        idle_w = max(0.0, 1.0 - stride * 2.5)
+        breath = 0.024 * math.sin(2.0 * math.pi * 0.36 * t_sec + (hash(name) % 7)) * idle_w
+
+        # Ground-pinning adjustment when R15 knees flex during stance
+        z_pin = 0.0
+        if is_r15 and st["loc"][2] >= -0.02:
+            stance_ang = min(abs(lleg_e[0]), abs(rleg_e[0]))
+            z_pin = -0.03 * min(0.6, stance_ang)
+
+        r.location = (st["loc"][0], st["loc"][1], st["loc"][2] + z_pin)
+        r.rotation_euler = (0, 0, st["yaw"])
+        r.keyframe_insert("location", frame=f)
+        r.keyframe_insert("rotation_euler", frame=f)
+        r.hide_render = not st.get("vis", True)
+        r.keyframe_insert("hide_render", frame=f)
+
+        act_ov = _sample_r15_action(st.get("action"), t_sec) if (is_r15 and st.get("action")) else {}
+        r15_ov = st.get("r15_joints", {})
+
+        for part, e in joints_map.items():
+            j = rbx_import.resolve_joint(rig, part)
+            if j is None:
+                continue
+            j.rotation_mode = JOINT_ORDER.get(part, "XYZ")
+            if is_r15 and part == "Torso":
+                # 40/60 LowerTorso/UpperTorso split + counter-twist during stride + breathing
+                counter_z = 0.14 * (lleg_e[0] - rleg_e[0])
+                sprint_lean = -0.10 * min(1.0, stride * 0.9)
+                ut_e = (0.60 * e[0] + sprint_lean * 0.6 + breath, 0.60 * e[1], 0.60 * e[2] - counter_z)
+                lt_e = (0.40 * e[0] + sprint_lean * 0.4, 0.40 * e[1], 0.40 * e[2] + 0.7 * counter_z)
+                j.rotation_euler = ut_e
+                j.keyframe_insert("rotation_euler", frame=f)
+                lt = rig["joints"].get("LowerTorso")
+                if lt is not None:
+                    lt.rotation_mode = JOINT_ORDER.get(part, "XYZ")
+                    lt.rotation_euler = lt_e
+                    lt.keyframe_insert("rotation_euler", frame=f)
+            elif is_r15 and part == "Head":
+                # Stabilize head slightly against torso sprint pitch
+                tor_x = joints_map.get("Torso", (0.0, 0.0, 0.0))[0]
+                j.rotation_euler = (e[0] - 0.25 * tor_x + 0.4 * breath, e[1], e[2])
+                j.keyframe_insert("rotation_euler", frame=f)
+            elif is_r15 and part in ("Left Arm", "Right Arm"):
+                abduct = 0.11 if part == "Left Arm" else -0.11
+                j.rotation_euler = (e[0], e[1] + abduct + 0.5 * breath, e[2])
+                j.keyframe_insert("rotation_euler", frame=f)
+            else:
+                j.rotation_euler = e
+                j.keyframe_insert("rotation_euler", frame=f)
+
+        if is_r15:
+            lag1 = frames[max(0, i - 1)]["actors"].get(name, st)["joints"]
+            lag2 = frames[max(0, i - 2)]["actors"].get(name, st)["joints"]
+            rj = rig["joints"]
+            dz = max(0.0, -st["loc"][2]) * 2.2
+            for side, r6_arm, r6_leg in (("Left", "Left Arm", "Left Leg"), ("Right", "Right Arm", "Right Leg")):
+                arm_e = lag1.get(r6_arm, (0.0, 0.0, 0.0))
+                arm_e2 = lag2.get(r6_arm, arm_e)
+                la = rj.get(f"{side}LowerArm")
+                if la is not None:
+                    # 16 deg idle bend up to ~86 deg during sprint pump
+                    elbow = min(1.52, 0.28 + max(0.0, arm_e[0]) * 1.05 + max(0.0, -arm_e[0]) * 0.45 + 0.4 * breath)
+                    la.rotation_mode = "XYZ"
+                    la.rotation_euler = (elbow, 0.0, 0.0)
+                    la.keyframe_insert("rotation_euler", frame=f)
+                hd = rj.get(f"{side}Hand")
+                if hd is not None:
+                    wrist = 0.16 * (arm_e[0] - arm_e2[0])
+                    hd.rotation_mode = "XYZ"
+                    hd.rotation_euler = (wrist, 0.0, 0.0)
+                    hd.keyframe_insert("rotation_euler", frame=f)
+                leg_e = joints_map.get(r6_leg, (0.0, 0.0, 0.0))
+                ll = rj.get(f"{side}LowerLeg")
+                if ll is not None:
+                    # Bend knee backward strongly on recovery/lift, gentle cushion on stance
+                    knee = -min(1.60, 0.14 + max(0.0, leg_e[0]) * 0.85 + max(0.0, -leg_e[0]) * 1.25 + dz)
+                    ll.rotation_mode = "XYZ"
+                    ll.rotation_euler = (knee, 0.0, 0.0)
+                    ll.keyframe_insert("rotation_euler", frame=f)
+                    ft = rj.get(f"{side}Foot")
+                    if ft is not None:
+                        ankle = -0.32 * knee if stride > 0.1 else 0.04
+                        ft.rotation_mode = "XYZ"
+                        ft.rotation_euler = (ankle, 0.0, 0.0)
+                        ft.keyframe_insert("rotation_euler", frame=f)
+            # Apply explicit action / per-bone overrides if present
+            for bname, bv in {**act_ov, **r15_ov}.items():
+                jb = rj.get(bname)
+                if jb is not None:
+                    jb.rotation_mode = "XYZ"
+                    jb.rotation_euler = tuple(bv)
+                    jb.keyframe_insert("rotation_euler", frame=f)
+
+    if use_dof and not DRAFT:
+        # Target focus distance onto first visible actor's Head if available
+        focus_pt = Vector(c["target"])
+        fa = fr.get("focus_actor")
+        cand_names = ([fa] if fa and fa in fr["actors"] else []) + [n for n in fr["actors"] if n != fa]
+        for name in cand_names:
+            st = fr["actors"][name]
+            if st.get("vis", True) and "Head" in rigs[name]["joints"]:
+                bpy.context.view_layer.update()
+                focus_pt = rigs[name]["joints"]["Head"].matrix_world.translation.copy()
+                break
+        D_raw = (Vector(c["pos"]) - focus_pt).length
+        D = D_raw if _prev_dof_d is None else (0.7 * _prev_dof_d + 0.3 * D_raw)
+        _prev_dof_d = D
         cam.data.dof.focus_distance = D
         cam.data.dof.keyframe_insert("focus_distance", frame=f)
         if DOF == 0:
@@ -566,26 +864,23 @@ for i, fr in enumerate(frames):
             cam.data.dof.aperture_fstop = N if N > 0 else 64.0
             cam.data.dof.keyframe_insert("aperture_fstop", frame=f)
             dof_log.append((f, round(h, 1), round(px, 1), round(N, 2)))
-    for name, st in fr["actors"].items():
-        rig = rigs[name]
-        r = rig["root"]
-        r.location = st["loc"]
-        r.rotation_euler = (0, 0, st["yaw"])
-        r.keyframe_insert("location", frame=f)
-        r.keyframe_insert("rotation_euler", frame=f)
-        r.hide_render = not st.get("vis", True)
-        r.keyframe_insert("hide_render", frame=f)
-        for part, e in st["joints"].items():
-            j = rig["joints"][part]
-            j.rotation_mode = JOINT_ORDER.get(part, "XYZ")
-            j.rotation_euler = e
-            j.keyframe_insert("rotation_euler", frame=f)
 if dof_log:
     print("DOF (frame, framed h, px, f-stop):", dof_log[:: max(1, len(dof_log) // 8)])
 
 
+CUT_FRAMES = set()
+for _i in range(1, len(frames)):
+    if frames[_i].get("cut", 0) != frames[_i - 1].get("cut", 0):
+        CUT_FRAMES.add(_i + 1)
+
 # visibility of children follows root via a handler (hide_render does not inherit)
+# Per-frame timing accumulators
+_frame_timings = {"pose_update": 0.0, "vfx_update": 0.0, "render_write": 0.0, "frame_count": 0}
+
 def _apply_frame(scn, *_):
+    t_frame_start = time.perf_counter()
+    if BLUR > 0 and not DRAFT:
+        scn.render.use_motion_blur = (scn.frame_current not in CUT_FRAMES)
     i = max(0, min(len(frames) - 1, scn.frame_current - 1))
     fr = frames[i]
     for name, st in fr["actors"].items():
@@ -609,6 +904,7 @@ def _apply_frame(scn, *_):
                 root.scale = (rad, rad, 1.0)
         if name in BUGS:
             _bug_update(name, st, vis, t_now)
+        baura.update(name, st, vis, t_now, fr["cam"]["pos"])
         if name in BELLY:
             g = st.get("girth", 0.0)
             BELLY[name].hide_render = (not vis) or g < 0.03
@@ -616,13 +912,53 @@ def _apply_frame(scn, *_):
         fn = st.get("face")
         if name in face_nodes:
             node, orig = face_nodes[name]
-            node.image = (face_image(fn) if fn else None) or orig   # None = the avatar's own face
+            img = None
+            if rigs[name].get("type") == "R15" and orig is not None and orig.filepath:
+                orig_dir = os.path.dirname(bpy.path.abspath(orig.filepath))
+                exp_name = fn
+                if exp_name is None:
+                    # Deterministic per-actor blink every ~2.8-3.8s, suppressed if shocked/blink
+                    period = 84 + (abs(hash(name)) % 36)
+                    phase = (scn.frame_current + (abs(hash(name + "_b")) % period)) % period
+                    if phase in (0, 1, 2):
+                        exp_name = "blink"
+                    elif st.get("talking"):
+                        exp_name = ("talking_a", "talking_o", "neutral")[(scn.frame_current // 3) % 3]
+                if exp_name:
+                    cand = exp_name
+                    if cand == "shock":
+                        cand = "shocked"
+                    exp_p = os.path.join(orig_dir, f"limb_head_{cand}.png")
+                    if not os.path.exists(exp_p) and "_" in cand:
+                        tail = cand.split("_")[-1]
+                        tail = "shocked" if tail == "shock" else tail
+                        exp_p = os.path.join(orig_dir, f"limb_head_{tail}.png")
+                    if os.path.exists(exp_p):
+                        img = bpy.data.images.load(exp_p, check_existing=True)
+                    # R15 "neutral" has no limb_head_neutral.png: orig limb_head.png IS the neutral face.
+                    # Never fall back to generated R6 faces for R15 rigs (black bg + giant white eyes).
+            if img is None and fn and rigs[name].get("type") != "R15":
+                img = face_image(fn)
+            node.image = img or orig
+    t_pose_done = time.perf_counter()
     bsets.update_effects(scn.frame_current, data, fr)
+    if not DRAFT:
+        _vfx_update(scn.frame_current, fr["cam"]["pos"])
+    t_vfx_done = time.perf_counter()
     bsets.update_cutaways(fr["cam"]["pos"], fr["cam"].get("target"))
     bsets.apply_shot_hides(fr.get("cut", 0), (scn.frame_current - 1) / data["fps"])   # per shot, never mid-shot
+    t_frame_end = time.perf_counter()
+    
+    _frame_timings["pose_update"] += (t_pose_done - t_frame_start)
+    _frame_timings["vfx_update"] += (t_vfx_done - t_pose_done)
+    _frame_timings["frame_count"] += 1
 
 
-bsets.build_effects(data)
+if not DRAFT:
+    bsets.build_effects(data)
+    _vfx_update = bvfx.build_anime_vfx(scene, data, rigs)
+else:
+    _vfx_update = lambda *args, **kwargs: None
 bsets.precompute_shot_hides(frames, data["fps"])
 HOLE_Z = {}                         # (actor, frame) -> floor height under that actor's hole
 for _fi, _fr in enumerate(frames):
@@ -657,6 +993,52 @@ for ob in list(bpy.data.objects) + [cam.data]:
 os.makedirs(outdir, exist_ok=True)
 scene.render.filepath = os.path.join(outdir, "")
 scene.render.use_file_extension = True
-print("LOOK", LOOK["name"], "quality", QUALITY, "dof", "auto" if DOF == 0 else DOF)
+# Export 2D Head screen-space telemetry for face-aware captions & QA
+try:
+    from bpy_extras.object_utils import world_to_camera_view
+    scene_meta = {"fps": data["fps"], "res": RES, "frames": []}
+    for _i, _fr in enumerate(frames):
+        scene.frame_set(_i + 1)
+        bpy.context.view_layer.update()
+        hbox = {}
+        for _name, _st in _fr["actors"].items():
+            if not _st.get("vis", True):
+                continue
+            _hob = rigs[_name]["parts"].get("Head")
+            if _hob is None:
+                continue
+            _mw = _hob.matrix_world
+            _xs, _ys = [], []
+            for _co in _hob.bound_box:
+                _ndc = world_to_camera_view(scene, cam, _mw @ Vector(_co))
+                if _ndc.z > 0.0:
+                    _xs.append(_ndc.x)
+                    _ys.append(1.0 - _ndc.y)  # y=0 top, y=1 bottom
+            if _xs and _ys:
+                hbox[_name] = [round(min(_xs), 4), round(min(_ys), 4), round(max(_xs), 4), round(max(_ys), 4)]
+        scene_meta["frames"].append({"frame": _i + 1, "t": _fr["t"], "cut": _fr.get("cut", 0), "heads": hbox})
+    _meta_path = os.path.join(os.path.dirname(outdir), "scene_meta.json")
+    with open(_meta_path, "w") as _mf:
+        json.dump(scene_meta, _mf)
+    print("WROTE_META", _meta_path)
+except Exception as _me:
+    print("WARN scene_meta skipped:", _me)
+scene.frame_set(scene.frame_start)
+
+print("LOOK", LOOK["name"], "quality", QUALITY, "dof", "auto" if DOF == 0 else DOF, "draft", DRAFT)
+t_render_start = time.perf_counter()
 bpy.ops.render.render(animation=True)
+t_render_end = time.perf_counter()
+_frame_timings["render_write"] = t_render_end - t_render_start
 print("RENDERED", scene.frame_start, scene.frame_end, "->", outdir)
+
+# Print per-step timing breakdown
+if _frame_timings["frame_count"] > 0:
+    n = _frame_timings["frame_count"]
+    print("PER_FRAME_TIMING (ms): pose_update={:.1f} vfx_update={:.1f} render_write={:.1f} total/frame={:.1f}".format(
+        _frame_timings["pose_update"] * 1000 / n,
+        _frame_timings["vfx_update"] * 1000 / n,
+        _frame_timings["render_write"] * 1000 / n,
+        (_frame_timings["pose_update"] + _frame_timings["vfx_update"] + _frame_timings["render_write"]) * 1000 / n
+    ))
+

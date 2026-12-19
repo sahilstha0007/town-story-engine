@@ -103,15 +103,20 @@ def build(spec_path, out_root=None):
     else:
         save_image(os.path.join(content, "textures", "face.png"), os.path.join(out, "face.png"))
 
+    body_scale = spec.get("body_scale", {})
     parts = {}
     for name, d in R6.items():
         if d["mesh"]:
             m = parse_mesh(open(os.path.join(content, "avatar", "meshes", d["mesh"] + ".mesh"), "rb").read())
             tex = "body.png"
+            scale = body_scale.get(name.lower(), (1, 1, 1))
+            if isinstance(scale, (int, float)):
+                scale = (scale, scale, scale)
         else:
             m = parse_mesh(open(os.path.join(content, "avatar", "heads", "head.mesh"), "rb").read())
             tex = "face.png"
-        parts[name] = dict(center=d["center"], pivot=d["pivot"], parent=d["parent"], texture=tex, **geo(m))
+            scale = (1, 1, 1)
+        parts[name] = dict(center=d["center"], pivot=d["pivot"], parent=d["parent"], texture=tex, **geo(m, scale=scale))
     parts["Head"]["color"] = colors["head"]
 
     accessories = []

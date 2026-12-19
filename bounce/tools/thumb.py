@@ -97,7 +97,7 @@ def main():
 
     if args.mode == "lineup":
         names = sorted(os.path.basename(os.path.dirname(p))
-                       for p in glob.glob(os.path.join(ROOT, "assets", "avatars_classic", "*", "avatar.json")))
+                       for sub in ("avatars_classic", "avatars_r15") for p in glob.glob(os.path.join(ROOT, "assets", sub, "*", "avatar.json")))
         if args.only:
             names = [n for n in args.only.split(",") if n in names]
         specs = {n: dict(avatar=n, pose="rest") for n in names}

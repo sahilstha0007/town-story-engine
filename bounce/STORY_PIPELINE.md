@@ -449,3 +449,10 @@ settings.json, e.g. edge `es-MX-JorgeNeural`; dubs also need `pip install faster
 
 Captions come from `captions.json` (the spoken language); `timings.json` keeps the source words so every `wN` still
 lands in its beat. Spanish runs ~15 % longer than English: expect the 1.25x speed cap.
+
+
+## 8. R15 Avatars & Basantapur Set
+
+- **R15 resolution & kinematics**: `blender/rbx_import.py` checks `assets/avatars_r15/<name>` before `assets/avatars_classic/<name>`, detects R15 rigs structurally via `LowerTorso`, grounds foot soles at `Z = 0`, and drives 15-joint secondary kinematics (40/60 `LowerTorso`/`UpperTorso` split, stride counter-twist, lagged elbows, knees, ankle toe clearance, `Head` stabilization, and alive breathing).
+- **Expressions & actions**: R15 avatars support `neutral`, `blink`, `happy`, `smirk`, `angry`, `shocked`, `sad`, `talking_a`, `talking_o`, procedural per-actor blinking, `actor.talking(t0, t1)`, and optional `assets/r15_actions.blend` strips via `actor.action(t0, t1, name)`.
+- **Basantapur (`basantapur`)**: Enclosed Kathmandu Durbar Square courtyard. Landmarks: 3-tiered pagoda at `(0, -20)`, Hanuman Dhoka palace wing at `(-21, -17.5)`, right shrine pavilion at `(20.5, -17)`, perimeter Newari shophouses enclosing `y = -31` and `x = ±47`. Safe corridor: `y in [-4.0, +4.0]`, `x in [-30.0, +30.0]`. Recommended hero camera azimuth for `+X` runs: `az = -34` to `-20`.

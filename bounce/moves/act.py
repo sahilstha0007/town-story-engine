@@ -520,3 +520,17 @@ def loop(a, t0, t1, kind="scrub", scene=None):
         a.move(tt, 2 * F, {"torso.roll": 0, "head.tilt": 0})
         return t1
     raise ValueError(kind)
+
+
+def idle_breathe(a, t0, t1, scene=None):
+    """Gentle continuous breathing & weight shift on [t0, t1] so actors stay alive."""
+    segs = [(1.0, 12.0, 6.0), (-1.0, 12.0, 6.0)]
+    _wave_layer(a, t0, t1, segs, {"torso.pitch": (1.8, 0.0), "head.nod": (-1.2, 2.0)}, bounce=0.05)
+    return t1
+
+
+def look_around(a, t, dur=1.2, deg=22.0, scene=None):
+    """Curiously glance left/right and settle back forward."""
+    look(a, t, turn=deg, nod=-4.0, dur=dur * 0.35, scene=scene)
+    look(a, t + dur * 0.45, turn=-deg * 0.7, nod=-2.0, dur=dur * 0.35, scene=scene)
+    return look(a, t + dur * 0.85, turn=0.0, nod=0.0, dur=dur * 0.25, scene=scene)

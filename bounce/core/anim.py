@@ -38,6 +38,23 @@ CHANNELS = {
 DEFAULT = {"root.ground": 1.0}
 F30 = 1 / 30.0
 CAM_FLOOR = 0.3   # lowest camera height (studs)
+
+_FACE_DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),
+                         "assets", "generated", "faces")
+_FACE_ALIAS = {"sleep": "sleepy", "joy": "happy", "grin": "happy", "furious": "angry"}
+
+
+def resolve_face(name, avatar=None):
+    """Use a character's own <avatar>_<expr>.png face when one exists, so generic plan faces like "happy"
+    keep the character's custom look instead of swapping in the generic engine face."""
+    if not name or not avatar or "_" in name:
+        return name
+    want = _FACE_ALIAS.get(name, name)
+    for prefix in (avatar, avatar.split("_")[0]):
+        cand = "%s_%s" % (prefix, want)
+        if os.path.exists(os.path.join(_FACE_DIR, cand + ".png")):
+            return cand
+    return name
 # (period s, damping ratio) per group; measured: body period 5-6 fr, zeta ~0.5 (16-20 % overshoot, 1 visible
 # oscillation, still in 3-6 fr); heads overshoot most and arrive last; arms period ~10 fr for gestures.
 # Measured spring classes (analysis/curves.md, fitted to 12 tracked moves): (period s, zeta, kick).
@@ -133,6 +150,11 @@ class Actor:
         self.face_keys = []     # (t, face name) for expression swaps
         self.events = []        # recorded key moments (see event())
         self.visible = [(0.0, True)]
+        self.talk_spans = []
+        self.action_spans = []
+        self.look_spans = []
+        self.emote_list = []
+        self.held_props = []
 
     # -------------------------------------------------- authoring
     def value(self, c, t):
@@ -226,6 +248,26 @@ class Actor:
     def face(self, t, name):
         self.face_keys.append((t, name))
         self.face_keys.sort()
+
+    def look_at(self, t0, t1, target, weight=1.0, blend=0.2):
+        """Aim head (and overflow torso twist) toward another Actor, 'camera', or (x,y,z) on [t0, t1]."""
+        self.look_spans.append((t0, t1, target, weight, blend))
+
+    def emote(self, t, kind, duration=0.8):
+        """Trigger a floating 3D anime emote above this actor's head and emit an 'emote' event."""
+        self.emote_list.append((t, kind, duration))
+
+    def hold_prop(self, prop_name, hand="right", t0=0.0, t1=1e9):
+        """Attach a standardized 3D prop (smartphone, backpack, boba_cup, wooden_stick, cash_stack, umbrella)."""
+        self.held_props.append((prop_name, hand, t0, t1))
+
+    def talking(self, t0, t1):
+        """Mark [t0, t1] as voiced speech for R15 mouth-flap animation."""
+        self.talk_spans.append((t0, t1))
+
+    def action(self, t0, t1, name):
+        """Schedule an optional R15 Action strip from assets/r15_actions.blend."""
+        self.action_spans.append((t0, t1, name))
 
     def show(self, t, on=True):
         self.visible = [v for v in self.visible if abs(v[0] - t) > 1e-9] + [(t, on)]
@@ -366,6 +408,15 @@ class Actor:
         effects can hook onto it: Scene.events("land")."""
         data.update(t=t, name=name, actor=self.name)
         self.events.append(data)
+
+    def talking_at(self, t):
+        return any(a <= t <= b for a, b in self.talk_spans)
+
+    def action_at(self, t):
+        for a, b, n in reversed(self.action_spans):
+            if a <= t <= b:
+                return n
+        return None
 
     def face_at(self, t):
         cur = None
@@ -602,12 +653,15 @@ class Scene:
         self.duration = duration
         self.set = set_name
         self.look = None     # optional look preset override for the renderer ("day" | "night" | "interior")
+        self.aura = None     # optional {actor: colour/preset} character auras for this segment (render/aura.py)
         self.actors = []
         self.cam = Camera()
         self.cuts = []       # (t, Camera) camera switches: from t on use that camera
         self.captions = []   # (t0, t1, text, style)
         self.effects = []    # dict(t, kind, pos, ...)
         self.props = []      # dict(kind, pos, size, color, ...)
+        self.timeline_events = []
+        self.director = None
 
     def actor(self, *a, **kw):
         act = Actor(*a, **kw)
@@ -625,10 +679,41 @@ class Scene:
         c = Camera(**init)
         self.cuts.append((t, c))
         self.cuts.sort(key=lambda x: x[0])
+        if t > 1e-6:
+            self.emit_event(t, "cut")
         return c
 
     def caption(self, t0, t1, text, style="title"):
         self.captions.append((t0, t1, text, style))
+
+    def emit_event(self, t, kind, **payload):
+        """Record a standardized timeline event (footstep, skid, whoosh, impact, impact_frame, emote, cut, voice_start)."""
+        ev = dict(t=round(float(t), 4), kind=kind, name=kind)
+        ev.update(payload)
+        self.timeline_events.append(ev)
+        return ev
+
+    def add_crowd(self, count=6, area=(-24, -14, 24, -7), seed=42, avatars=None):
+        """Spawn lightweight background extras walking/idling outside the hero corridor."""
+        import random
+        rng = random.Random(seed)
+        pool = avatars or ["beom_r15", "soojin_r15", "hyeji_r15", "mae_r15", "ben", "kai", "lily", "zoe"]
+        x0, y0, x1, y1 = area
+        extras = []
+        for i in range(count):
+            av = pool[i % len(pool)]
+            x = rng.uniform(x0, x1)
+            y = rng.uniform(y0, y1)
+            yaw = rng.choice([-90.0, 90.0, 15.0, -15.0, 180.0])
+            ex = self.actor(f"extra_{i}", avatar=av, x=x, y=y, yaw=yaw)
+            ex.extra = True
+            # Gentle idle nod/head sway on extras
+            ph = rng.uniform(0.0, 3.0)
+            ex.move(0.0, 0.2, {"head.turn": rng.uniform(-12, 12)}, ease="smooth")
+            ex.move(1.5 + ph * 0.3, 0.6, {"head.turn": rng.uniform(-15, 15)}, ease="smooth")
+            extras.append(ex)
+        self._crowd = extras
+        return extras
 
     def effect(self, t, kind, **kw):
         kw.update(t=t, kind=kind)
@@ -653,7 +738,7 @@ class Scene:
                 fr["actors"][a.name] = dict(
                     loc=(x, y, z), yaw=w["yaw"],
                     joints={k: [round(x, 5) for x in v] for k, v in eul.items()},
-                    face=a.face_at(t), vis=a.visible_at(t))
+                    face=resolve_face(a.face_at(t), a.avatar), vis=a.visible_at(t))
                 if getattr(a, "girth_keys", None):                    # belly size 0..1 (plan_story sink/girth)
                     g = 0.0
                     for (t0, val, dur) in sorted(a.girth_keys):
@@ -676,13 +761,77 @@ class Scene:
                         else:
                             break
                     fr["actors"][a.name]["bug"] = round(g, 4)
+            # Emit per-actor emotes into effects + timeline_events once at i==0
+            if i == 0:
+                for a in self.actors:
+                    for et, ekind, edur in getattr(a, "emote_list", []):
+                        self.effect(et, "emote_3d", actor=a.name, emote=ekind, dur=edur)
+                        self.emit_event(et, "emote", actor=a.name, emote=ekind)
+                # Crowd extras turn heads toward loud impact events
+                impacts = [e for e in self.timeline_events if e.get("kind") == "impact"]
+                for ex in getattr(self, "_crowd", []):
+                    for im_ev in impacts:
+                        if "pos" in im_ev:
+                            ex.look_at(im_ev["t"] + 0.08, min(self.duration, im_ev["t"] + 1.8), im_ev["pos"], weight=0.9, blend=0.15)
+            # Apply look_at overrides onto head.nod/head.turn and overflow torso.twist
+            cam_pos = fr["cam"]["pos"]
+            for a in self.actors:
+                st = fr["actors"][a.name]
+                for (t0, t1, target, weight, blend) in getattr(a, "look_spans", []):
+                    if t0 <= t <= t1:
+                        if t < t0 + blend and blend > 1e-4:
+                            w_in = (t - t0) / blend
+                        elif t > t1 - blend and blend > 1e-4:
+                            w_in = (t1 - t) / blend
+                        else:
+                            w_in = 1.0
+                        w_eff = max(0.0, min(1.0, weight * w_in))
+                        if target == "camera":
+                            tx, ty, tz = cam_pos
+                        elif hasattr(target, "name") and target.name in fr["actors"]:
+                            tl = fr["actors"][target.name]["loc"]
+                            tx, ty, tz = tl[0], tl[1], tl[2] + 4.0
+                        elif isinstance(target, (tuple, list)) and len(target) >= 2:
+                            tx, ty = target[0], target[1]
+                            tz = target[2] if len(target) > 2 else 4.0
+                        else:
+                            continue
+                        ax, ay, az = st["loc"]
+                        dx, dy, dz = tx - ax, ty - ay, tz - (az + 4.0)
+                        dist_xy = max(0.1, math.hypot(dx, dy))
+                        # Avatar forward for yaw is (-sin(yaw), cos(yaw)) -> world angle atan2(-dx, dy)
+                        desired_yaw = math.degrees(math.atan2(-dx, dy))
+                        rel_yaw = desired_yaw - math.degrees(st["yaw"])
+                        while rel_yaw > 180.0:
+                            rel_yaw -= 360.0
+                        while rel_yaw < -180.0:
+                            rel_yaw += 360.0
+                        rel_pitch = -math.degrees(math.atan2(dz, dist_xy))
+                        head_yaw = max(-55.0, min(55.0, rel_yaw))
+                        overflow_yaw = max(-25.0, min(25.0, rel_yaw - head_yaw))
+                        head_pitch = max(-28.0, min(28.0, rel_pitch))
+                        he = list(st["joints"]["Head"])
+                        he[2] += math.radians(head_yaw) * w_eff
+                        he[0] += math.radians(head_pitch) * w_eff
+                        st["joints"]["Head"] = [round(v, 5) for v in he]
+                        if abs(overflow_yaw) > 0.5:
+                            te = list(st["joints"]["Torso"])
+                            te[2] += math.radians(overflow_yaw) * w_eff
+                            st["joints"]["Torso"] = [round(v, 5) for v in te]
+            if self.director is not None:
+                fa = self.director.focus_at(t)
+                if fa:
+                    fr["focus_actor"] = fa
             frames.append(fr)
         _hide_blocking_extras(self, frames)
         extra = {"look": self.look} if self.look else {}
+        if self.aura:
+            extra["aura"] = self.aura
         return dict(name=self.name, fps=fps, set=self.set, frames=frames, **extra, joint_order=JOINT_ORDER,
                     actors={a.name: a.avatar for a in self.actors},
                     captions=self.captions, effects=self.effects, props=self.props, events=self.events(),
-                    held={a.name: a.held for a in self.actors if getattr(a, "held", None)})
+                    held={a.name: a.held for a in self.actors if getattr(a, "held", None)},
+                    held_props={a.name: a.held_props for a in self.actors if getattr(a, "held_props", None)})
 
     def collisions(self, fps=12, shrink=0.35, min_overlap=0.25, skip_extras=True):
         """Body-overlap check: pairs of visible actors whose posed boxes (shrunk by `shrink` studs) overlap by more
@@ -713,8 +862,9 @@ class Scene:
         return [(round(t, 2), a, b, round(ov, 2)) for (a, b), (t, ov) in sorted(worst.items(), key=lambda x: x[1][0])]
 
     def events(self, name=None):
-        """All recorded actor events (sorted by time), optionally filtered by name."""
-        ev = [e for a in self.actors for e in a.events if name is None or e["name"] == name]
+        """All recorded actor + timeline events (sorted by time), optionally filtered by name/kind."""
+        ev = [e for a in self.actors for e in a.events if name is None or e.get("name") == name or e.get("kind") == name]
+        ev += [e for e in self.timeline_events if name is None or e.get("name") == name or e.get("kind") == name]
         return sorted(ev, key=lambda e: e["t"])
 
     def channels(self, actor, fps=30, names=None):

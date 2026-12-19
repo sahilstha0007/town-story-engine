@@ -15,6 +15,8 @@ B = os.path.dirname(HERE)
 ROOT = os.path.dirname(B)
 sys.path.insert(0, os.path.join(ROOT, "blender"))
 import rbx_import  # noqa: E402
+sys.path.insert(0, os.path.join(B, "render"))
+import manhwa_look  # noqa: E402
 
 job = json.load(open(sys.argv[sys.argv.index("--") + 1]))
 FACES = os.path.join(ROOT, "assets", "generated", "faces")
@@ -27,12 +29,18 @@ if job["engine"] == "cycles":
     R.engine = "CYCLES"
     cy = scene.cycles
     cy.samples = job["samples"]
-    cy.use_denoising = True
+    # Debian's Blender build ships without OpenImageDenoise; only enable when available.
+    cy.use_denoising = bool(getattr(bpy.app.build_options, "openimagedenoise", False))
     cy.max_bounces, cy.diffuse_bounces, cy.glossy_bounces = 6, 3, 3
     cy.transparent_max_bounces = 16
+    cy.use_adaptive_sampling = True
+    cy.adaptive_threshold = 0.01
+    cy.adaptive_min_samples = 64
+    cy.sample_clamp_indirect = 3.0
     try:
-        prefs = bpy.context.preferences.addons["cycles"].preferences
-        for kind in ("OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"):
+        if job.get("device", "GPU").upper() != "CPU":
+          prefs = bpy.context.preferences.addons["cycles"].preferences
+          for kind in ("OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"):
             try:
                 prefs.compute_device_type = kind
                 prefs.get_devices()
@@ -49,8 +57,8 @@ if job["engine"] == "cycles":
 else:
     R.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items] else "BLENDER_EEVEE"
     scene.eevee.taa_render_samples = job["samples"]
-    for attr, val in (("use_raytracing", True), ("use_shadows", True), ("shadow_ray_count", 3),
-                      ("shadow_step_count", 12), ("use_fast_gi", True)):
+    for attr, val in (("use_raytracing", job["samples"] >= 32), ("use_shadows", True), ("shadow_ray_count", 1),
+                      ("shadow_step_count", 6), ("use_fast_gi", job["samples"] >= 32)):
         try:
             setattr(scene.eevee, attr, val)
         except Exception:
@@ -104,8 +112,8 @@ def dir_from(fwd, az, elev):
     return (h * math.cos(e) + Vector((0, 0, math.sin(e)))).normalized()
 
 
-KEY = sun("key", 2.7, 0, 0, angle=6.0)
-FILL = sun("fill", 0.7, 0, 0, angle=20.0, color=(0.85, 0.9, 1.0))
+KEY = sun("key", 1.85, 0, 0, angle=6.0)
+FILL = sun("fill", 0.62, 0, 0, angle=20.0, color=(0.85, 0.9, 1.0))
 RIM_L = sun("rim_l", 3.2, 0, 0, angle=3.0, color=(1.0, 0.95, 0.9))
 RIM_R = sun("rim_r", 2.6, 0, 0, angle=3.0, color=(0.85, 0.92, 1.0))
 
@@ -134,24 +142,57 @@ def set_face(rig, fname):
                 n.image = img
 
 
+def _apply_r15_bends(rig, joints_dict):
+    """Apply secondary R15 bends (40/60 torso split, elbows, knees, ankles) for static poses."""
+    if rig.get("type") != "R15":
+        return
+    rj = rig["joints"]
+    tor = joints_dict.get("Torso")
+    if tor and "LowerTorso" in rj and "UpperTorso" in rj:
+        rj["UpperTorso"].rotation_mode = "XYZ"
+        rj["UpperTorso"].rotation_euler = tuple(0.6 * v for v in tor)
+        rj["LowerTorso"].rotation_mode = "XYZ"
+        rj["LowerTorso"].rotation_euler = tuple(0.4 * v for v in tor)
+    for side, r6_arm, r6_leg in (("Left", "Left Arm", "Left Leg"), ("Right", "Right Arm", "Right Leg")):
+        arm = joints_dict.get(r6_arm)
+        if arm and f"{side}LowerArm" in rj:
+            elbow = min(1.31, 0.31 + max(0.0, arm[0]) * 0.85 + max(0.0, -arm[0]) * 0.35)
+            rj[f"{side}LowerArm"].rotation_mode = "XYZ"
+            rj[f"{side}LowerArm"].rotation_euler = (elbow, 0.0, 0.0)
+        leg = joints_dict.get(r6_leg)
+        if leg and f"{side}LowerLeg" in rj:
+            knee = -min(1.65, 0.12 + abs(leg[0]) * 1.15)
+            rj[f"{side}LowerLeg"].rotation_mode = "XYZ"
+            rj[f"{side}LowerLeg"].rotation_euler = (knee, 0.0, 0.0)
+            if f"{side}Foot" in rj:
+                rj[f"{side}Foot"].rotation_mode = "XYZ"
+                rj[f"{side}Foot"].rotation_euler = (-0.30 * knee, 0.0, 0.0)
+
 def build(name, st, loc=(0, 0)):
-    adir = os.path.join(ROOT, "assets", "avatars_classic", st["avatar"])
+    adir = os.path.join(ROOT, "assets", "avatars_r15", st["avatar"])
+    if not os.path.exists(adir):
+        adir = os.path.join(ROOT, "assets", "avatars_classic", st["avatar"])
     rig = rbx_import.import_avatar(adir, name)
     r = rig["root"]
     r.rotation_mode = "XYZ"
     r.location = (loc[0], loc[1], st.get("z", 0.0))
     r.rotation_euler = (0, 0, st["yaw"])
     for part, e in st["joints"].items():
-        j = rig["joints"].get(part)
+        j = rbx_import.resolve_joint(rig, part)
         if j is None:
             continue
         j.rotation_mode = ORDER.get(part, "XYZ")
         j.rotation_euler = e
+    _apply_r15_bends(rig, st["joints"])
     set_face(rig, st.get("face"))
-    for ob in rig["collection"].objects:
-        if ob.type == "MESH":
-            for poly in ob.data.polygons:
-                poly.use_smooth = False
+    if rig.get("type") != "R15":
+        # R6 parts stay flat-shaded (blocky Roblox classic look); R15 keeps rbx_import's smooth shading
+        for ob in rig["collection"].objects:
+            if ob.type == "MESH":
+                for poly in ob.data.polygons:
+                    poly.use_smooth = False
+    if rig.get("type") == "R15":
+        manhwa_look.apply_manhwa_look({name: rig}, use_cel=True, use_outlines=True)
     return rig
 
 
@@ -268,7 +309,8 @@ else:
         render(os.path.join(job["out"], n + "_full.png"))
         # close: waist up, square, for the thumbnail crop
         R.resolution_x = R.resolution_y = res
-        hip = rig["joints"]["Torso"].matrix_world.translation.z - 1.0
+        _torso_key = "Torso" if "Torso" in rig["joints"] else "LowerTorso"
+        hip = rig["joints"][_torso_key].matrix_world.translation.z - 1.0
         frame(mesh_points(rig, zmin=hip - 0.3), dir_from(fwd, 0, 2), 85, 0.06)
         render(os.path.join(job["out"], n + "_close.png"))
 print("THUMBS DONE")

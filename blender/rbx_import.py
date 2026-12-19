@@ -47,6 +47,8 @@ def _tex_node(nt, path, interpolation="Linear"):
 def body_material(name, tex_path):
     mat, nt, bsdf = _principled(name, 0.62)
     tex = _tex_node(nt, tex_path)
+    if tex.image and "limb_head" in os.path.basename(tex_path):
+        tex.image.alpha_mode = "NONE"
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     return mat
 
@@ -67,8 +69,23 @@ def head_material(name, face_path, color):
     return mat
 
 
-def accessory_material(name, tex_path, tint):
-    mat, nt, bsdf = _principled(name, 0.7)
+def accessory_material(name, tex_path, tint, roughness=0.7, specular=0.5):
+    mat, nt, bsdf = _principled(name, 0.16 if "tinted_lens" in name.lower() else roughness)
+    if "tinted_lens" in name.lower():
+        bsdf.inputs["Alpha"].default_value = 0.34
+        for _attr, _val in (("blend_method", "BLEND"), ("surface_render_method", "BLENDED")):
+            try:
+                setattr(mat, _attr, _val)
+            except Exception:
+                pass
+    # sculpted ribbon/clump accessories (hair, lashes, capes) expose their undersides -> keep double-sided
+    mat.use_backface_culling = False
+    if hasattr(mat, "use_backface_culling_shadow"):
+        mat.use_backface_culling_shadow = False
+    if "Specular IOR Level" in bsdf.inputs:
+        bsdf.inputs["Specular IOR Level"].default_value = specular
+    elif "Specular" in bsdf.inputs:
+        bsdf.inputs["Specular"].default_value = specular
     tint = lin(tint)
     if tex_path:
         tex = _tex_node(nt, tex_path)
@@ -95,15 +112,17 @@ def make_mesh(name, g, material, collection):
     for loop in me.loops:
         u, v = uvs[loop.vertex_index]
         uv.data[loop.index].uv = (u, 1.0 - v)
-    for p in me.polygons:
-        p.use_smooth = True
     me.validate()
     me.update()
+    # smooth shading on every face (head/limbs/torso read as rounded, not faceted)
+    if len(me.polygons):
+        me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
     if len(me.vertices) == len(g["normals"]):
         try:
             me.normals_split_custom_set_from_vertices([conv(n).normalized() for n in g["normals"]])
         except Exception as e:  # keep going with auto normals
             print("custom normals skipped for", name, e)
+    me.update()
     me.materials.append(material)
     ob = bpy.data.objects.new(name, me)
     collection.objects.link(ob)
@@ -132,8 +151,15 @@ def import_avatar(avatar_dir, name=None):
             body_mats[tex] = body_material("%s_%s" % (name, tex[:-4]), os.path.join(avatar_dir, tex))
         return body_mats[tex]
 
-    # Torso first, then everything hanging off it
-    order = sorted(data["parts"], key=lambda k: data["parts"][k]["parent"] is not None)
+    # Topological order: parents before children (works for both R6 and R15)
+    def depth(name):
+        d = 0
+        cur = data["parts"][name]["parent"]
+        while cur is not None:
+            d += 1
+            cur = data["parts"].get(cur, {}).get("parent")
+        return d
+    order = sorted(data["parts"], key=depth)
     for pname in order:
         p = data["parts"][pname]
         if p["texture"] == "body.png" or p["texture"].startswith("limb_"):
@@ -142,22 +168,96 @@ def import_avatar(avatar_dir, name=None):
             mat = head_material(name + "_head", os.path.join(avatar_dir, p["texture"]), p["color"])
         joint = _empty("%s_%s_joint" % (name, pname), col)
         ob = make_mesh("%s_%s" % (name, pname), p, mat, col)
+        # Remap collapsed/seam back-of-head UVs on R15 Head into non-degenerate skin corner (eliminates slit & speckles)
+        if pname == "Head" and (data.get("rig_type") == "R15" or data.get("rig") == "R15" or "LowerTorso" in data["parts"]):
+            _uv_lay = ob.data.uv_layers[0].data
+            for _poly in ob.data.polygons:
+                _vs = [ob.data.vertices[_vi].co for _vi in _poly.vertices]
+                if (sum(_v.y for _v in _vs) / max(1, len(_vs))) < 0.08:
+                    for _li, _vi in zip(_poly.loop_indices, _poly.vertices):
+                        _co = ob.data.vertices[_vi].co
+                        _u = 0.075 + 0.06 * max(-1.0, min(1.0, _co.x / 0.65))
+                        _v = 0.915 + 0.06 * max(-1.0, min(1.0, _co.z / 0.65))
+                        _uv_lay[_li].uv = (_u, _v)
+            ob.data.update()
         if p["parent"] is None:
             joint.parent = root
-            joint.location = conv(p["center"]) + Vector((0, 0, 3.0))   # torso centre is 3 studs above the feet
+            is_r15 = data.get("rig_type") == "R15" or data.get("rig") == "R15" or "LowerTorso" in data["parts"]
+            if is_r15:
+                foot_ys = []
+                for fn in ("LeftFoot", "RightFoot"):
+                    fp = data["parts"].get(fn)
+                    if fp and fp.get("verts"):
+                        foot_ys.append(fp["center"][1] + min(v[1] for v in fp["verts"]))
+                z_ground = -min(foot_ys) if foot_ys else 2.048
+            else:
+                z_ground = 3.0
+            joint.location = conv(p["center"]) + Vector((0, 0, z_ground))
             ob.parent = joint
         else:
             joint.parent = parts[p["parent"]]
-            joint.location = conv(p["pivot"])
+            parent_center = data["parts"][p["parent"]]["center"]
+            joint.location = conv(p["pivot"]) - conv(parent_center)   # world-space pivots -> parent-local
             ob.parent = joint
             ob.location = conv(p["center"]) - conv(p["pivot"])
         parts[pname], joints[pname] = ob, joint
 
+    _is_r15 = data.get("rig_type") == "R15" or data.get("rig") == "R15" or "LowerTorso" in data["parts"]
     for a in data["accessories"]:
         tex = os.path.join(avatar_dir, a["texture"]) if a["texture"] else None
-        mat = accessory_material("%s_acc_%s" % (name, a["id"]), tex, a["tint"])
+        mat = accessory_material("%s_acc_%s" % (name, a["id"]), tex, a["tint"],
+                                 roughness=a.get("roughness", 0.7), specular=a.get("specular", 0.5))
         ob = make_mesh("%s_%s" % (name, a["name"]), a, mat, col)
-        ob.parent = parts[a["part"]]
+        p_ob = parts[a["part"]]
+        ob.parent = p_ob
+        # Push tight R15 hair inner shell verts just clear of Head surface to eliminate Z-fighting noise
+        if _is_r15 and a["part"] == "Head" and "glasses" not in a["name"].lower():
+            moved = False
+            for v in ob.data.vertices:
+                ok, loc, nrm, _ = p_ob.closest_point_on_mesh(v.co)
+                if ok:
+                    d = (v.co - loc).dot(nrm)
+                    if -0.08 <= d < 0.020:
+                        v.co = loc + nrm * 0.022
+                        moved = True
+            if moved:
+                ob.data.update()
 
     return dict(root=root, joints=joints, parts=parts, collection=col, height=data.get("height", 1.0),
                 type=data.get("rig", "R6"), root_part=data.get("root_part", "Torso"), data=data)
+
+
+R15_JOINTS = (
+    "LowerTorso", "UpperTorso", "Head",
+    "LeftUpperArm", "LeftLowerArm", "LeftHand",
+    "RightUpperArm", "RightLowerArm", "RightHand",
+    "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
+    "RightUpperLeg", "RightLowerLeg", "RightFoot",
+)
+
+R6_TO_R15 = {
+    "Torso": "UpperTorso",
+    "Head": "Head",
+    "Left Arm": "LeftUpperArm",
+    "Right Arm": "RightUpperArm",
+    "Left Leg": "LeftUpperLeg",
+    "Right Leg": "RightUpperLeg",
+}
+
+
+def resolve_joint(rig, name):
+    """Return Blender joint empty for an R6 or R15 part name."""
+    joints = rig["joints"]
+    if name in joints:
+        return joints[name]
+    return joints.get(R6_TO_R15.get(name, name))
+
+
+def resolve_part(rig, name):
+    """Return Blender mesh object for an R6 or R15 part name."""
+    parts = rig["parts"]
+    if name in parts:
+        return parts[name]
+    if name == "Right Arm" and "RightHand" in parts:
+        return parts["RightHand"]
+    return parts.get(R6_TO_R15.get(name, name))

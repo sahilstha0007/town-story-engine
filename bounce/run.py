@@ -62,6 +62,13 @@ def main():
     ap.add_argument("--sheet-only", action="store_true")
     ap.add_argument("--quality", default=None, help="preview | final (renderer default: auto by resolution)")
     ap.add_argument("--look", default=None, help="look preset override: day | night | interior")
+    ap.add_argument("--tod", default=None, help="time of day: golden | night | interior")
+    ap.add_argument("--style", default=None, help="style preset: lookism_dramatic | manhwa_cel | roblox_clean")
+    ap.add_argument("--shutter", type=float, default=0.18, help="motion blur shutter (0 = off)")
+    ap.add_argument("--outlines", action="store_true", help="enable outline/celshader pass")
+    ap.add_argument("--draft", action="store_true", help="Workbench playblast: 360x640 @ 15fps, flat shading")
+    ap.add_argument("--draft-res", default="360x640")
+    ap.add_argument("--draft-fps", type=int, default=15)
     args = ap.parse_args()
 
     sc = load_scene(args.scene)
@@ -82,12 +89,22 @@ def main():
             os.remove(f)
     cmd = [blender_exe(), "-b", "--python", os.path.join(HERE, "render", "blender_render.py"), "--", bake, fdir,
            "--res", args.res, "--samples", str(args.samples), "--blur", str(args.blur), "--dof", str(args.dof)]
+    if args.draft:
+        cmd += ["--draft", "--draft-res", args.draft_res, "--draft-fps", str(args.draft_fps)]
     if args.frames:
         cmd += ["--frames", args.frames]
     if args.quality:
         cmd += ["--quality", args.quality]
     if args.look:
         cmd += ["--look", args.look]
+    if args.tod:
+        cmd += ["--tod", args.tod]
+    if args.style:
+        cmd += ["--style", args.style]
+    if args.shutter != 0.18:
+        cmd += ["--shutter", str(args.shutter)]
+    if args.outlines:
+        cmd += ["--outlines"]
     r = subprocess.run(cmd, capture_output=True, text=True)
     if "RENDERED" not in r.stdout:
         print(r.stdout[-4000:])
