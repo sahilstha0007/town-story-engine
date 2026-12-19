@@ -37,7 +37,7 @@ NEEDED = {
     "daniel_new": ["angry", "confused", "happy", "sad", "shock", "sleepy", "smug", "worried"],
     "logan": ["angry", "happy", "shock", "smug"],
     "mrs_park": ["angry", "cry", "sad", "shock", "teary", "worried"],
-    "zack": ["angry", "confused", "happy", "pain", "scream", "shock", "smug", "worried"],
+    "zack": ["angry", "confused", "happy", "pain", "scream", "shock", "sleepy", "smug", "worried"],
     "mira": ["happy", "shock", "worried"],
     "vasco": ["angry", "happy", "shock"],
 }

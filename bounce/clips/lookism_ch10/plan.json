@@ -1,0 +1,1481 @@
+{
+  "cast": {
+    "daniel_new": "daniel_new",
+    "vasco": "vasco",
+    "jace": "milo",
+    "jiho": "theo",
+    "doo": "dex",
+    "friend": "kai",
+    "bully2": "ben",
+    "zoe": "zoe",
+    "zack": "zack"
+  },
+  "beats": [
+    {
+      "text": "Vasco's hand was still clamped on Daniel's shoulder.",
+      "set": "cafeteria",
+      "place": {
+        "vasco": [
+          8.8,
+          0.6,
+          -50
+        ],
+        "daniel_new": [
+          0.6,
+          0.6,
+          15
+        ],
+        "jiho": [
+          -2.6,
+          -2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "vasco",
+          "do": "run",
+          "at": 0,
+          "to": [
+            4.8,
+            0.6
+          ],
+          "stop": true
+        },
+        {
+          "who": "vasco",
+          "do": "turn",
+          "at": "w3",
+          "yaw": -18
+        },
+        {
+          "who": "vasco",
+          "do": "pose",
+          "at": "w4",
+          "pose": {
+            "rarm.swing": 78,
+            "torso.pitch": 8
+          },
+          "face": "angry"
+        },
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w6",
+          "face": "angry"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "vasco",
+          "size": "medium",
+          "height": "chest",
+          "az": 45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": [
+            "vasco",
+            "daniel_new"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w4",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Vasco couldn't back down.",
+      "set": "cafeteria",
+      "place": {
+        "vasco": [
+          4.8,
+          0.6,
+          -25
+        ],
+        "daniel_new": [
+          0.6,
+          0.6,
+          15
+        ],
+        "jiho": [
+          -2.6,
+          -2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "vasco",
+          "do": "pose",
+          "at": "w0",
+          "pose": {
+            "torso.pitch": 12,
+            "rarm.swing": 40
+          },
+          "face": "furious"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "vasco",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Giving up would disgrace his crew.",
+      "set": "cafeteria",
+      "place": {
+        "vasco": [
+          4.8,
+          0.6,
+          -25
+        ],
+        "daniel_new": [
+          0.6,
+          0.6,
+          15
+        ],
+        "jiho": [
+          -2.6,
+          -2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "vasco",
+          "do": "pose",
+          "at": "w2",
+          "pose": {
+            "larm.swing": 50,
+            "rarm.swing": 50,
+            "torso.pitch": 8
+          },
+          "face": "furious"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "vasco",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "But before a fight could start, Jace jumped in, smiling, and played it off as one big misunderstanding.",
+      "set": "cafeteria",
+      "place": {
+        "daniel_new": [
+          0.0,
+          0.6,
+          15
+        ],
+        "jace": [
+          10.2,
+          -3.2,
+          -50
+        ],
+        "vasco": [
+          9.4,
+          1.0,
+          -25
+        ],
+        "jiho": [
+          -2.8,
+          -2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w10",
+          "face": "happy"
+        },
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": "w12",
+          "face": "shock"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "worried"
+        },
+        {
+          "who": "jace",
+          "do": "run",
+          "at": "w6",
+          "to": [
+            3.6,
+            -0.8
+          ],
+          "stop": true
+        },
+        {
+          "who": "jace",
+          "do": "turn",
+          "at": "w10",
+          "yaw": -10
+        },
+        {
+          "who": "jace",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "jace",
+          "do": "pose",
+          "at": "w11",
+          "pose": {
+            "larm.swing": 70,
+            "rarm.swing": 70,
+            "torso.pitch": 4
+          },
+          "face": "happy"
+        },
+        {
+          "who": "jace",
+          "do": "hop",
+          "at": "w13"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "vasco",
+            "daniel_new"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": "jace",
+          "size": "medium",
+          "height": "chest",
+          "az": 25,
+          "at": "w7",
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": "jace",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w11"
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Vasco let it go, for now.",
+      "set": "cafeteria",
+      "place": {
+        "vasco": [
+          7.6,
+          0.6,
+          -25
+        ],
+        "daniel_new": [
+          0.0,
+          0.6,
+          15
+        ],
+        "jace": [
+          3.6,
+          -0.6,
+          -10
+        ],
+        "jiho": [
+          -2.8,
+          -2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "vasco",
+          "do": "turn",
+          "at": "w1",
+          "yaw": 20
+        },
+        {
+          "who": "vasco",
+          "do": "pose",
+          "at": "w2",
+          "pose": {
+            "larm.swing": 18,
+            "rarm.swing": 18,
+            "torso.pitch": 2
+          },
+          "face": "angry"
+        },
+        {
+          "who": "jace",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "vasco",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Daniel thanked Jace, but Jace narrowed his eyes.",
+      "set": "cafeteria",
+      "place": {
+        "daniel_new": [
+          0.4,
+          0.6,
+          15
+        ],
+        "jace": [
+          4.4,
+          0.4,
+          -15
+        ],
+        "vasco": [
+          8.4,
+          0.6,
+          -25
+        ],
+        "jiho": [
+          -3.2,
+          -2.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "rarm.swing": 20,
+            "head.nod": 6
+          },
+          "face": "happy"
+        },
+        {
+          "who": "jace",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "jace",
+          "do": "face",
+          "at": "w4",
+          "face": "sus"
+        },
+        {
+          "who": "jace",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "head.nod": -4,
+            "torso.pitch": -2
+          },
+          "face": "sus"
+        },
+        {
+          "who": "jiho",
+          "do": "sit",
+          "at": 0,
+          "on": "floor",
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "daniel_new",
+            "jace"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": "jace",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w4"
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "No normal person could have pried that hand off.",
+      "set": "cafeteria",
+      "place": {
+        "daniel_new": [
+          0.4,
+          0.6,
+          15
+        ],
+        "jace": [
+          4.4,
+          0.4,
+          -15
+        ],
+        "vasco": [
+          8.4,
+          0.6,
+          -25
+        ]
+      },
+      "do": [
+        {
+          "who": "jace",
+          "do": "face",
+          "at": 0,
+          "face": "sus"
+        },
+        {
+          "who": "jace",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "head.tilt": -8,
+            "torso.pitch": 4
+          },
+          "face": "sus"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w5",
+          "face": "happy"
+        },
+        {
+          "who": "vasco",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        }
+      ],
+      "shots": [
+        {
+          "on": "jace",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "vasco",
+            "daniel_new"
+          ],
+          "size": "wide",
+          "height": "chest",
+          "az": 0,
+          "at": "w5",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Then Doo and his friends rushed over.",
+      "set": "cafeteria",
+      "place": {
+        "daniel_new": [
+          1.4,
+          0.8,
+          10
+        ],
+        "jace": [
+          5.0,
+          0.2,
+          -15
+        ],
+        "doo": [
+          -9.4,
+          1.2,
+          50
+        ],
+        "friend": [
+          -9.8,
+          -2.9,
+          50
+        ],
+        "bully2": [
+          -13.4,
+          -0.4,
+          50
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "run",
+          "at": "w0",
+          "to": [
+            -2.4,
+            1.4
+          ],
+          "stop": true
+        },
+        {
+          "who": "friend",
+          "do": "run",
+          "at": "w0",
+          "to": [
+            -5.6,
+            -2.2
+          ],
+          "stop": true
+        },
+        {
+          "who": "bully2",
+          "do": "run",
+          "at": "w1",
+          "to": [
+            -8.6,
+            0.8
+          ],
+          "stop": true
+        },
+        {
+          "who": "doo",
+          "do": "turn",
+          "at": "w5",
+          "yaw": 15
+        },
+        {
+          "who": "friend",
+          "do": "turn",
+          "at": "w5",
+          "yaw": 10
+        },
+        {
+          "who": "bully2",
+          "do": "turn",
+          "at": "w5",
+          "yaw": 15
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "confused"
+        },
+        {
+          "who": "jace",
+          "do": "face",
+          "at": 0,
+          "face": "sus"
+        }
+      ],
+      "shots": [
+        {
+          "on": "doo",
+          "size": "medium",
+          "height": "chest",
+          "az": -45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "They had seen everything, and now they wanted to be Daniel's friends.",
+      "set": "cafeteria",
+      "place": {
+        "daniel_new": [
+          1.4,
+          0.8,
+          10
+        ],
+        "jace": [
+          5.0,
+          0.2,
+          -15
+        ],
+        "doo": [
+          -2.4,
+          1.4,
+          15
+        ],
+        "friend": [
+          -5.6,
+          -1.8,
+          10
+        ],
+        "bully2": [
+          -8.6,
+          0.8,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "doo",
+          "do": "pose",
+          "at": "w4",
+          "pose": {
+            "larm.swing": 40,
+            "rarm.swing": 40,
+            "torso.pitch": 8
+          },
+          "face": "joy"
+        },
+        {
+          "who": "friend",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "larm.swing": 45,
+            "rarm.swing": 45,
+            "torso.pitch": 6
+          },
+          "face": "joy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "confused"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w6",
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w9",
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "doo",
+            "friend",
+            "bully2"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": [
+            "daniel_new",
+            "doo"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w7",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Doo invited him to a party that night, and Daniel happily agreed.",
+      "set": "cafeteria",
+      "place": {
+        "daniel_new": [
+          2.2,
+          0.8,
+          10
+        ],
+        "jace": [
+          5.8,
+          0.2,
+          -15
+        ],
+        "doo": [
+          -2.4,
+          1.4,
+          15
+        ],
+        "friend": [
+          -5.6,
+          -1.8,
+          10
+        ],
+        "bully2": [
+          -8.6,
+          0.8,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "doo",
+          "do": "point",
+          "at": "w1",
+          "xy": [
+            2.2,
+            3.6
+          ],
+          "face": "joy"
+        },
+        {
+          "who": "doo",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "larm.swing": 45,
+            "rarm.swing": 45,
+            "torso.pitch": 6
+          },
+          "face": "joy"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "jace",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w9",
+          "pose": {
+            "head.nod": 8,
+            "rarm.swing": 25
+          },
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "doo",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "doo",
+            "daniel_new"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w5",
+          "world_az": true
+        },
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w9"
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "But someone else was listening.",
+      "set": "cafeteria",
+      "place": {
+        "zoe": [
+          6.4,
+          -1.8,
+          -25
+        ],
+        "daniel_new": [
+          0.6,
+          0.8,
+          10
+        ],
+        "doo": [
+          -3.0,
+          1.2,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "sus"
+        },
+        {
+          "who": "zoe",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "head.turn": 15,
+            "torso.twist": 8
+          },
+          "face": "sus"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "zoe",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Zoe smiled and decided to go too.",
+      "set": "cafeteria",
+      "place": {
+        "zoe": [
+          6.4,
+          -1.8,
+          -25
+        ],
+        "daniel_new": [
+          0.6,
+          0.8,
+          10
+        ],
+        "doo": [
+          -3.0,
+          1.2,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "sus"
+        },
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": "w1",
+          "face": "grin"
+        },
+        {
+          "who": "zoe",
+          "do": "pose",
+          "at": "w3",
+          "pose": {
+            "head.tilt": 10,
+            "rarm.swing": 30
+          },
+          "face": "grin"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "zoe",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "That night, Daniel walked into the party, and the whole place went quiet.",
+      "set": "bar",
+      "place": {
+        "daniel_new": [
+          8.8,
+          2.2,
+          -50
+        ],
+        "friend": [
+          0.4,
+          -1.8,
+          10
+        ],
+        "doo": [
+          3.8,
+          -0.2,
+          15
+        ],
+        "bully2": [
+          8.0,
+          -1.0,
+          15
+        ],
+        "zoe": [
+          -3.8,
+          -0.6,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            -1.2,
+            2.2
+          ],
+          "stop": true
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w8",
+          "face": "confused"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w10",
+          "face": "worried"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "grin"
+        },
+        {
+          "who": "doo",
+          "do": "shock",
+          "at": "w8"
+        },
+        {
+          "who": "friend",
+          "do": "shock",
+          "at": "w9"
+        },
+        {
+          "who": "bully2",
+          "do": "shock",
+          "at": "w10"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "medium",
+          "height": "chest",
+          "az": 45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": "daniel_new",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w3"
+        },
+        {
+          "on": [
+            "doo",
+            "friend",
+            "bully2"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w8",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "It was dark, loud, and full of smoke.",
+      "set": "bar",
+      "place": {
+        "daniel_new": [
+          0.4,
+          1.6,
+          10
+        ],
+        "doo": [
+          4.6,
+          0.2,
+          15
+        ],
+        "friend": [
+          -0.8,
+          -1.8,
+          10
+        ],
+        "bully2": [
+          8.2,
+          -1.0,
+          15
+        ],
+        "zoe": [
+          -4.8,
+          0.2,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "head.turn": 20,
+            "torso.twist": 6
+          },
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w4",
+          "pose": {
+            "head.turn": -20,
+            "torso.twist": -6
+          },
+          "face": "worried"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "doo",
+          "do": "pose",
+          "at": "w2",
+          "pose": {
+            "larm.swing": 60,
+            "rarm.swing": 60,
+            "torso.pitch": 6
+          },
+          "face": "joy"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": 0,
+          "face": "grin"
+        },
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "doo",
+            "bully2",
+            "zoe"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w3",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "And in the corner was Zack Lee, staring at Daniel in total shock.",
+      "set": "bar",
+      "place": {
+        "zack": [
+          7.6,
+          -1.6,
+          -25
+        ],
+        "daniel_new": [
+          0.4,
+          1.4,
+          10
+        ],
+        "zoe": [
+          -3.8,
+          0.4,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "zack",
+          "do": "hold",
+          "at": 0,
+          "item": "soda",
+          "face": "smug"
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "smug"
+        },
+        {
+          "who": "zack",
+          "do": "shock",
+          "at": "w11"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w7",
+          "face": "confused"
+        },
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "zack",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w5"
+        },
+        {
+          "on": "zack",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w11"
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -1,0 +1,1781 @@
+{
+  "cast": {
+    "daniel_new": "daniel_new",
+    "zoe": "zoe",
+    "zack": "zack",
+    "doo": "dex",
+    "friend": "kai",
+    "bully2": "ben",
+    "yoo_bin": "mia",
+    "punk1": "red",
+    "punk2": "jax"
+  },
+  "beats": [
+    {
+      "text": "Zoe poured Daniel another cup, and this time he drank it.",
+      "set": "bar",
+      "place": {
+        "zoe": [
+          -9.6,
+          0.8,
+          -50
+        ],
+        "daniel_new": [
+          1.0,
+          0.8,
+          10
+        ],
+        "zack": [
+          5.4,
+          -0.6,
+          -15
+        ],
+        "doo": [
+          8.8,
+          0.8,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "zoe",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            -2.6,
+            0.8
+          ],
+          "stop": true
+        },
+        {
+          "who": "zoe",
+          "do": "turn",
+          "at": "w4",
+          "yaw": -15
+        },
+        {
+          "who": "zoe",
+          "do": "hold",
+          "at": "w4",
+          "item": "soda",
+          "face": "happy"
+        },
+        {
+          "who": "zoe",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "rarm.swing": 88,
+            "rarm.raise": -6,
+            "torso.pitch": 8
+          },
+          "face": "joy"
+        },
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w5",
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "hold",
+          "at": "w6",
+          "item": "soda"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w9",
+          "pose": {
+            "rarm.swing": 125,
+            "head.nod": -14
+          },
+          "face": "happy"
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "sleepy"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "zoe",
+          "size": "medium",
+          "height": "chest",
+          "az": -45,
+          "at": 0,
+          "world_az": true,
+          "follow": true
+        },
+        {
+          "on": [
+            "zoe",
+            "daniel_new"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w4",
+          "world_az": true
+        },
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w8"
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "That was his first mistake.",
+      "set": "bar",
+      "place": {
+        "zoe": [
+          -2.6,
+          0.8,
+          -15
+        ],
+        "daniel_new": [
+          1.0,
+          0.8,
+          10
+        ],
+        "zack": [
+          5.4,
+          -0.6,
+          -15
+        ],
+        "doo": [
+          8.8,
+          0.8,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w2",
+          "face": "smug"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w2",
+          "pose": {
+            "head.tilt": 8,
+            "rarm.swing": 60,
+            "larm.swing": 10
+          },
+          "face": "smug"
+        },
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "sleepy"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "All night, Zack had been getting sleepy and soft, but Daniel went the other way.",
+      "set": "bar",
+      "place": {
+        "zack": [
+          5.0,
+          0.4,
+          -15
+        ],
+        "daniel_new": [
+          0.4,
+          0.8,
+          10
+        ],
+        "zoe": [
+          -4.0,
+          0.6,
+          20
+        ],
+        "doo": [
+          9.2,
+          0.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "sleepy"
+        },
+        {
+          "who": "zack",
+          "do": "hold",
+          "at": 0,
+          "item": "soda"
+        },
+        {
+          "who": "zack",
+          "do": "pose",
+          "at": "w2",
+          "pose": {
+            "head.nod": 16,
+            "torso.pitch": -4,
+            "torso.roll": 5
+          },
+          "face": "sleepy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "smug"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w10",
+          "pose": {
+            "larm.swing": 70,
+            "rarm.swing": 30,
+            "torso.roll": -6,
+            "head.tilt": -8
+          },
+          "face": "smug"
+        },
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "zack",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": "daniel_new",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w9"
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "The alcohol made him bold.",
+      "set": "bar",
+      "place": {
+        "daniel_new": [
+          0.4,
+          0.8,
+          10
+        ],
+        "zoe": [
+          -4.0,
+          0.6,
+          20
+        ],
+        "zack": [
+          5.0,
+          0.4,
+          -15
+        ],
+        "doo": [
+          9.2,
+          0.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "smug"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "torso.pitch": -4,
+            "larm.swing": 45,
+            "rarm.swing": 45,
+            "head.tilt": 8
+          },
+          "face": "smug"
+        },
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "sleepy"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "He jumped up and started talking big.",
+      "set": "bar",
+      "place": {
+        "daniel_new": [
+          0.4,
+          0.8,
+          10
+        ],
+        "zoe": [
+          -4.0,
+          0.6,
+          20
+        ],
+        "zack": [
+          5.0,
+          0.4,
+          -15
+        ],
+        "doo": [
+          9.2,
+          0.6,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "smug"
+        },
+        {
+          "who": "daniel_new",
+          "do": "jump",
+          "at": "w1",
+          "dx": 0.0,
+          "dy": 0.0,
+          "height": 1.0
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w3",
+          "pose": {
+            "rarm.swing": 120,
+            "larm.swing": 40,
+            "torso.pitch": 6,
+            "head.tilt": 6
+          },
+          "face": "smug"
+        },
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "happy"
+        },
+        {
+          "who": "zack",
+          "do": "face",
+          "at": 0,
+          "face": "sleepy"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Then Zoe pointed at the girls from Gian High and called them cheap.",
+      "set": "bar",
+      "place": {
+        "zoe": [
+          1.8,
+          1.6,
+          -10
+        ],
+        "daniel_new": [
+          5.4,
+          1.2,
+          0
+        ],
+        "doo": [
+          9.0,
+          0.8,
+          15
+        ],
+        "yoo_bin": [
+          -9.8,
+          1.2,
+          25
+        ],
+        "punk1": [
+          -5.6,
+          -1.8,
+          20
+        ],
+        "punk2": [
+          -1.8,
+          0.8,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "smug"
+        },
+        {
+          "who": "zoe",
+          "do": "point",
+          "at": "w2",
+          "xy": [
+            -9.8,
+            1.2
+          ],
+          "face": "smug"
+        },
+        {
+          "who": "zoe",
+          "do": "pose",
+          "at": "w10",
+          "pose": {
+            "larm.swing": 20,
+            "rarm.swing": 60,
+            "head.tilt": 10
+          },
+          "face": "joy"
+        },
+        {
+          "who": "yoo_bin",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "yoo_bin",
+          "do": "face",
+          "at": "w11",
+          "face": "shock"
+        },
+        {
+          "who": "punk1",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "punk2",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "punk2",
+          "do": "face",
+          "at": "w11",
+          "face": "furious"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "smug"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "zoe",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "yoo_bin",
+            "punk1",
+            "punk2"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w7",
+          "world_az": true
+        },
+        {
+          "on": "zoe",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w11"
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "One of the girls stood up, furious, and her friends rose with her.",
+      "set": "bar",
+      "place": {
+        "yoo_bin": [
+          -10.8,
+          1.4,
+          25
+        ],
+        "punk1": [
+          -6.6,
+          -2.4,
+          20
+        ],
+        "punk2": [
+          -1.4,
+          0.6,
+          15
+        ],
+        "zoe": [
+          2.6,
+          1.6,
+          -10
+        ],
+        "daniel_new": [
+          6.2,
+          1.2,
+          0
+        ],
+        "doo": [
+          9.8,
+          0.8,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "yoo_bin",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "yoo_bin",
+          "do": "face",
+          "at": "w2",
+          "face": "furious"
+        },
+        {
+          "who": "yoo_bin",
+          "do": "jump",
+          "at": "w4",
+          "dx": 0.0,
+          "dy": 0.6,
+          "height": 0.5
+        },
+        {
+          "who": "punk1",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "punk1",
+          "do": "face",
+          "at": "w10",
+          "face": "furious"
+        },
+        {
+          "who": "punk1",
+          "do": "jump",
+          "at": "w10",
+          "dx": 0.0,
+          "dy": 0.6,
+          "height": 0.4
+        },
+        {
+          "who": "punk2",
+          "do": "face",
+          "at": 0,
+          "face": "furious"
+        },
+        {
+          "who": "punk2",
+          "do": "jump",
+          "at": "w11",
+          "dx": 0.0,
+          "dy": 0.6,
+          "height": 0.4
+        },
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": "w11",
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": "yoo_bin",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "yoo_bin",
+            "punk1",
+            "punk2"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w6",
+          "world_az": true
+        },
+        {
+          "on": [
+            "punk1",
+            "punk2"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w10",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Doo and the others went pale.",
+      "set": "bar",
+      "place": {
+        "doo": [
+          0.8,
+          0.8,
+          10
+        ],
+        "friend": [
+          4.4,
+          0.4,
+          10
+        ],
+        "bully2": [
+          8.0,
+          0.6,
+          15
+        ],
+        "daniel_new": [
+          -3.0,
+          1.2,
+          0
+        ],
+        "zoe": [
+          -6.6,
+          0.8,
+          15
+        ]
+      },
+      "do": [
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": "w2",
+          "face": "worried"
+        },
+        {
+          "who": "doo",
+          "do": "pose",
+          "at": "w2",
+          "pose": {
+            "torso.pitch": -3,
+            "larm.swing": 15,
+            "rarm.swing": 15
+          },
+          "face": "worried"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": "w3",
+          "face": "worried"
+        },
+        {
+          "who": "friend",
+          "do": "pose",
+          "at": "w3",
+          "pose": {
+            "torso.pitch": -3
+          },
+          "face": "worried"
+        },
+        {
+          "who": "bully2",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "smug"
+        },
+        {
+          "who": "zoe",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "doo",
+            "friend",
+            "bully2"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "These were the Gian High punks, and they were ready to fight.",
+      "set": "bar",
+      "place": {
+        "yoo_bin": [
+          -9.8,
+          1.2,
+          25
+        ],
+        "punk1": [
+          -5.6,
+          -1.8,
+          20
+        ],
+        "punk2": [
+          -1.8,
+          0.8,
+          15
+        ],
+        "doo": [
+          2.4,
+          1.0,
+          10
+        ],
+        "friend": [
+          6.0,
+          0.8,
+          10
+        ],
+        "daniel_new": [
+          9.6,
+          1.0,
+          0
+        ]
+      },
+      "do": [
+        {
+          "who": "yoo_bin",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "yoo_bin",
+          "do": "pose",
+          "at": "w1",
+          "pose": {
+            "torso.pitch": 5,
+            "larm.swing": 25,
+            "rarm.swing": 25
+          },
+          "face": "angry"
+        },
+        {
+          "who": "punk1",
+          "do": "face",
+          "at": 0,
+          "face": "furious"
+        },
+        {
+          "who": "punk1",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "rarm.swing": 70,
+            "torso.pitch": 8
+          },
+          "face": "furious"
+        },
+        {
+          "who": "punk2",
+          "do": "face",
+          "at": 0,
+          "face": "furious"
+        },
+        {
+          "who": "punk2",
+          "do": "pose",
+          "at": "w7",
+          "pose": {
+            "larm.swing": 65,
+            "torso.pitch": 8
+          },
+          "face": "furious"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "smug"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w11",
+          "face": "angry"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "yoo_bin",
+            "punk1",
+            "punk2"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": [
+            "punk2",
+            "punk1"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w6",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "But Daniel stepped in front of them and demanded an apology.",
+      "set": "bar",
+      "place": {
+        "yoo_bin": [
+          -9.8,
+          1.2,
+          25
+        ],
+        "punk1": [
+          -5.6,
+          -1.8,
+          20
+        ],
+        "punk2": [
+          -1.8,
+          0.8,
+          15
+        ],
+        "daniel_new": [
+          5.2,
+          4.4,
+          -50
+        ],
+        "doo": [
+          6.8,
+          0.6,
+          10
+        ],
+        "friend": [
+          11.0,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "daniel_new",
+          "do": "walk",
+          "at": 0,
+          "to": [
+            2.4,
+            2.0
+          ],
+          "stop": true
+        },
+        {
+          "who": "daniel_new",
+          "do": "turn",
+          "at": "w5",
+          "yaw": 20
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w8",
+          "pose": {
+            "larm.swing": 50,
+            "rarm.swing": 50,
+            "torso.pitch": 6
+          },
+          "face": "angry"
+        },
+        {
+          "who": "yoo_bin",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "yoo_bin",
+          "do": "shock",
+          "at": "w8"
+        },
+        {
+          "who": "punk1",
+          "do": "face",
+          "at": 0,
+          "face": "furious"
+        },
+        {
+          "who": "punk1",
+          "do": "shock",
+          "at": "w7"
+        },
+        {
+          "who": "punk2",
+          "do": "face",
+          "at": 0,
+          "face": "furious"
+        },
+        {
+          "who": "punk2",
+          "do": "shock",
+          "at": "w7"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "doo",
+          "do": "shock",
+          "at": "w3"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "yoo_bin",
+            "punk2",
+            "punk1"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": [
+            "daniel_new",
+            "punk2"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w6",
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "When one of the punks laughed, Daniel snatched Doo's phone and crushed it in his hand.",
+      "set": "bar",
+      "place": {
+        "daniel_new": [
+          1.4,
+          1.4,
+          15
+        ],
+        "doo": [
+          5.6,
+          0.6,
+          -15
+        ],
+        "punk2": [
+          -2.8,
+          0.8,
+          15
+        ],
+        "punk1": [
+          -6.2,
+          -1.0,
+          15
+        ],
+        "yoo_bin": [
+          -9.6,
+          1.0,
+          20
+        ],
+        "friend": [
+          9.8,
+          0.8,
+          10
+        ]
+      },
+      "do": [
+        {
+          "who": "punk2",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        },
+        {
+          "who": "punk2",
+          "do": "pose",
+          "at": "w5",
+          "pose": {
+            "torso.pitch": -5,
+            "head.tilt": 8
+          },
+          "face": "joy"
+        },
+        {
+          "who": "doo",
+          "do": "hold",
+          "at": 0,
+          "item": "phone",
+          "until": "w9"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "daniel_new",
+          "do": "turn",
+          "at": "w6",
+          "yaw": -15
+        },
+        {
+          "who": "daniel_new",
+          "do": "point",
+          "at": "w7",
+          "xy": [
+            5.6,
+            2.2
+          ],
+          "face": "angry"
+        },
+        {
+          "who": "doo",
+          "do": "shock",
+          "at": "w7"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": "w7",
+          "face": "shock"
+        },
+        {
+          "who": "daniel_new",
+          "do": "hold",
+          "at": "w9",
+          "item": "phone",
+          "until": "w15"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w11",
+          "pose": {
+            "rarm.swing": 85,
+            "larm.swing": 40,
+            "torso.pitch": 6,
+            "head.nod": 8
+          },
+          "face": "angry"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": "w11",
+          "face": "shock"
+        },
+        {
+          "who": "punk2",
+          "do": "face",
+          "at": "w10",
+          "face": "shock"
+        },
+        {
+          "who": "punk1",
+          "do": "face",
+          "at": "w11",
+          "face": "shock"
+        },
+        {
+          "who": "yoo_bin",
+          "do": "face",
+          "at": "w12",
+          "face": "shock"
+        },
+        {
+          "who": "friend",
+          "do": "face",
+          "at": 0,
+          "face": "joy"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "punk2",
+            "punk1"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        },
+        {
+          "on": [
+            "daniel_new",
+            "doo"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w5",
+          "world_az": true
+        },
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w10"
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "Then he grabbed a bottle to raise a toast, and it shattered in his grip.",
+      "set": "bar",
+      "place": {
+        "daniel_new": [
+          1.4,
+          1.4,
+          10
+        ],
+        "doo": [
+          5.8,
+          0.8,
+          -15
+        ],
+        "punk2": [
+          -2.8,
+          0.8,
+          15
+        ],
+        "punk1": [
+          -6.2,
+          -1.0,
+          15
+        ],
+        "yoo_bin": [
+          -9.6,
+          1.0,
+          20
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "smug"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w2",
+          "pose": {
+            "larm.swing": 80,
+            "rarm.swing": 40,
+            "torso.pitch": 8
+          },
+          "face": "smug"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w6",
+          "pose": {
+            "rarm.swing": 120,
+            "larm.swing": 30,
+            "torso.pitch": -2,
+            "head.nod": -6
+          },
+          "face": "happy"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w11",
+          "pose": {
+            "rarm.swing": 95,
+            "larm.swing": 95,
+            "torso.pitch": 4
+          },
+          "face": "shock"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": "w14",
+          "face": "angry"
+        },
+        {
+          "who": "punk2",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "punk1",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "yoo_bin",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "doo",
+          "do": "shock",
+          "at": "w11"
+        }
+      ],
+      "shots": [
+        {
+          "on": "daniel_new",
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0
+        },
+        {
+          "on": [
+            "daniel_new",
+            "doo"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": "w4",
+          "world_az": true
+        },
+        {
+          "on": "daniel_new",
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": "w11"
+        }
+      ],
+      "life": [
+        0,
+        1
+      ]
+    },
+    {
+      "text": "The punks stared at the broken glass.",
+      "set": "bar",
+      "place": {
+        "yoo_bin": [
+          -9.6,
+          1.0,
+          20
+        ],
+        "punk1": [
+          -6.2,
+          -1.0,
+          15
+        ],
+        "punk2": [
+          -2.8,
+          0.8,
+          15
+        ],
+        "daniel_new": [
+          1.6,
+          1.4,
+          10
+        ],
+        "doo": [
+          5.8,
+          0.8,
+          -15
+        ]
+      },
+      "do": [
+        {
+          "who": "punk2",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "punk2",
+          "do": "pose",
+          "at": "w2",
+          "pose": {
+            "torso.pitch": -4,
+            "head.nod": 6
+          },
+          "face": "shock"
+        },
+        {
+          "who": "punk1",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "punk1",
+          "do": "face",
+          "at": "w4",
+          "face": "terror"
+        },
+        {
+          "who": "yoo_bin",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "yoo_bin",
+            "punk1",
+            "punk2"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "They didn't see an apology.",
+      "set": "bar",
+      "place": {
+        "yoo_bin": [
+          -9.6,
+          1.0,
+          20
+        ],
+        "punk1": [
+          -6.2,
+          -1.0,
+          15
+        ],
+        "punk2": [
+          -2.8,
+          0.8,
+          15
+        ],
+        "daniel_new": [
+          1.6,
+          1.4,
+          10
+        ],
+        "doo": [
+          5.8,
+          0.8,
+          -15
+        ]
+      },
+      "do": [
+        {
+          "who": "punk2",
+          "do": "face",
+          "at": 0,
+          "face": "terror"
+        },
+        {
+          "who": "punk1",
+          "do": "face",
+          "at": 0,
+          "face": "terror"
+        },
+        {
+          "who": "yoo_bin",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "yoo_bin",
+            "punk1",
+            "punk2"
+          ],
+          "size": "close",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    },
+    {
+      "text": "They saw a weapon.",
+      "set": "bar",
+      "place": {
+        "yoo_bin": [
+          -9.6,
+          1.0,
+          20
+        ],
+        "punk1": [
+          -6.2,
+          -1.0,
+          15
+        ],
+        "punk2": [
+          -2.8,
+          0.8,
+          15
+        ],
+        "daniel_new": [
+          1.6,
+          1.4,
+          10
+        ],
+        "doo": [
+          5.8,
+          0.8,
+          -15
+        ]
+      },
+      "do": [
+        {
+          "who": "daniel_new",
+          "do": "face",
+          "at": 0,
+          "face": "angry"
+        },
+        {
+          "who": "daniel_new",
+          "do": "pose",
+          "at": "w0",
+          "pose": {
+            "rarm.swing": 75,
+            "larm.swing": 30,
+            "torso.pitch": 6
+          },
+          "face": "angry"
+        },
+        {
+          "who": "punk2",
+          "do": "face",
+          "at": 0,
+          "face": "terror"
+        },
+        {
+          "who": "punk1",
+          "do": "face",
+          "at": 0,
+          "face": "terror"
+        },
+        {
+          "who": "yoo_bin",
+          "do": "face",
+          "at": 0,
+          "face": "worried"
+        },
+        {
+          "who": "doo",
+          "do": "face",
+          "at": 0,
+          "face": "shock"
+        }
+      ],
+      "shots": [
+        {
+          "on": [
+            "daniel_new",
+            "punk2"
+          ],
+          "size": "medium",
+          "height": "chest",
+          "az": 0,
+          "at": 0,
+          "world_az": true
+        }
+      ],
+      "life": [
+        0,
+        0
+      ]
+    }
+  ]
+}
