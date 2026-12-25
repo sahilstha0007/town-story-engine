@@ -25,14 +25,15 @@
       "talking_o": "Character_speaking_with_mouth_open_142cf022.jpg"
     },
     "skin": "#FDBA94",
-    "shoes": "#171317",
-    "hair_style": "messy_bun",
+    "shoes": "#1A1519",
+    "hair_style": "matina_hair_braid",
     "hair_color": "#141218",
-    "outfit": "tools/matina_paint.py painted 916x568 atlas: fitted black Newar bodice with red woven neckline and waist trim, short black cap sleeves with red woven hems, opaque black tights, black flats with thin red trim; plus 3D knee-length pleated skirt matina_skirt3d with red woven hem border and waistband",
-    "hair_detail": "procedural black messy bun (r15_hair_styles messy_bun, #141218): bangs, side locks, bun and matte scalp core; matina_hair_manhwa (910100) + matina_hair_scalp_core (910101)",
+    "outfit": "Newari matte look on 916x568 painted atlas (tools/matina_paint.py): red woven long-sleeve choli with gold trim and dark diagonal chest wrap, bare skin legs, black flats with red geometric woven trim; 3D ankle-length black Haku Patasi wrap skirt matina_skirt3d (drop 2.03, flare 0.40) with red woven geometric diamond hem and diagonal wrap borders; crimson woven patuka sash matina_patuka; ivory shawl matina_shawl with red borders (front diagonal drape + long viewer-right side/back tail); gold choker, gold/red beaded necklaces with oval medallion pendant, gold jhumka earrings, three gold bangles per wrist, red flower at the viewer-right ear; matte finish (roughness 0.95 / specular 0.05 / metallic 0.0) on cloth/hair/skin and gold satin (roughness 0.50 / metallic 1.0) on gold",
+    "hair_detail": "supplied Braid2 hair mesh at its native 1.0 size (no scale-up; acc_hair_matina_braid.png, #141218, mirrored, offset 0,-0.13,+0.06), geometry untouched: matte-black near-centre-parted crown with volume, side-swept curtain bangs, long face-framing locks both sides, and one thick side braid on the viewer-right side (no bun), unchanged 6009-tri supplied mesh; the exposed nape/lower-back skin is covered by a separate 620-tri matina_hair_scalp_core patch in the same hair texture that hugs the Head mesh (hair mesh not resized or enlarged); matina_hair_braid (910100) + matina_hair_scalp_core (910101)",
+    "tika": "red tika baked into all nine face PNGs at forehead centre (512,338), radius 26",
     "skirt": {
       "skirt_color": "#141115",
-      "skirt_drop": 1.1,
+      "skirt_drop": 2.03,
       "skirt_flare": 0.4
     },
     "layers": {
@@ -68,8 +69,8 @@
             "limb_body.png"
           ],
           "pieces": [
-            "delivered matina face pack: nine expressions converted to 1024x1024 RGB PNGs (neutral, blink, happy, smirk, angry, shocked, sad, talking_a, talking_o)",
-            "flat #FDBA94 skin on arms, hands, synthesized lower arms, neck and upper chest"
+            "delivered matina face pack: nine expressions converted to 1024x1024 RGB PNGs (neutral, blink, happy, smirk, angry, shocked, sad, talking_a, talking_o), each with the red tika baked at forehead centre",
+            "skin #FDBA94 on face, neck, upper chest, forearms/hands, bare legs and ankles/feet tops"
           ],
           "accessories": []
         },
@@ -88,18 +89,62 @@
           ],
           "textures": [
             "limb_body.png",
+            "acc_matina_patuka.png",
+            "acc_matina_shawl.png",
             "acc_matina_skirt.png"
           ],
           "pieces": [
-            "fitted black Newar bodice with red woven neckline and waist trim; short black cap sleeves with red woven hems",
-            "3D knee-length pleated skirt matina_skirt3d (drop 1.10, flare 0.40, 3072 tris) with red woven hem border and waistband",
-            "opaque black tights; black flats with thin red trim and deep-black soles"
+            "fitted red woven long-sleeve choli with gold trim, dark diagonal chest wrap and V-neck skin",
+            "3D ankle-length black Haku Patasi wrap skirt matina_skirt3d (drop 2.03, flare 0.40, 3072 tris) with red geometric diamond borders painted in acc_matina_skirt.png and diagonal front wrap borders",
+            "crimson woven patuka sash (two overlapping wraps around the waist, matina_patuka) textured from acc_matina_patuka.png",
+            "ivory shawl with red woven borders (matina_shawl): front diagonal drape + long viewer-right side/back tail, textured from acc_matina_shawl.png",
+            "black flats with red geometric woven trim and deep-black soles"
           ],
           "accessories": [
             {
               "id": 920301,
               "name": "matina_skirt3d",
               "part": "LowerTorso"
+            },
+            {
+              "id": 920410,
+              "name": "matina_patuka",
+              "part": "UpperTorso"
+            },
+            {
+              "id": 920411,
+              "name": "matina_shawl",
+              "part": "UpperTorso"
+            },
+            {
+              "id": 920401,
+              "name": "matina_choker_gold",
+              "part": "UpperTorso"
+            },
+            {
+              "id": 920402,
+              "name": "matina_necklace_gold",
+              "part": "UpperTorso"
+            },
+            {
+              "id": 920403,
+              "name": "matina_necklace_red",
+              "part": "UpperTorso"
+            },
+            {
+              "id": 920404,
+              "name": "matina_earrings_gold",
+              "part": "Head"
+            },
+            {
+              "id": 920405,
+              "name": "matina_bangle_left",
+              "part": "LeftLowerArm"
+            },
+            {
+              "id": 920406,
+              "name": "matina_bangle_right",
+              "part": "RightLowerArm"
             }
           ]
         },
@@ -107,20 +152,26 @@
           "layer": 3,
           "name": "hair",
           "textures": [
-            "acc_hair_matina.png"
+            "acc_hair_matina_braid.png"
           ],
           "pieces": [
-            "procedural black messy bun (r15_hair_styles messy_bun, #141218): bangs, side locks, bun, matte scalp core"
+            "supplied Braid2 hair mesh at its native 1.0 size (acc_hair_matina_braid.png, matte black), geometry untouched: near-centre-parted crown with volume, side-swept curtain bangs, long face-framing locks both sides, and one thick side braid on the viewer-right side; no bun",
+            "separate matina_hair_scalp_core cover patch (620 tris) in the same hair texture fully covering the nape/back/sides of the lower head so no skin shows beneath the hair cap, without resizing the 6009-tri hair mesh, plus the red flower near the viewer-right ear"
           ],
           "accessories": [
             {
               "id": 910100,
-              "name": "matina_hair_manhwa",
+              "name": "matina_hair_braid",
               "part": "Head"
             },
             {
               "id": 910101,
               "name": "matina_hair_scalp_core",
+              "part": "Head"
+            },
+            {
+              "id": 920409,
+              "name": "matina_flower",
               "part": "Head"
             }
           ]

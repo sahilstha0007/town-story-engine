@@ -137,23 +137,29 @@ class AtlasTests(unittest.TestCase):
             self.assertTrue((px >= x0 + 12).all() and (px <= x1 - 12).all(), side)
             self.assertTrue((py >= y0 + 12).all() and (py <= y1 - 12).all(), side)
 
-    def test_painted_atlas_palette_and_flat_skin_patch(self):
+    def test_painted_atlas_palette_and_reserved_sleeve_patch(self):
         im = mp.paint_body_atlas(self.parts)
         self.assertEqual((im.size, im.mode), ((mp.ATLAS_W, mp.ATLAS_H), "RGB"))
         a = np.asarray(im)
         self.assertGreater(near(a, mp.SKIN, 2).mean(), 0.55)
-        self.assertGreater(near(a, mp.BLACK, 24).mean(), 0.18)
-        self.assertGreater(near(a, mp.RED, 45).mean(), 0.01)
+        self.assertGreater(near(a, mp.RED, 50).mean(), 0.15)
+        self.assertGreater(near(a, mp.BLACK, 30).mean(), 0.03)
+        self.assertGreater(near(a, mp.GOLD_THREAD, 40).mean(), 0.005)
         x0, y0, x1, y1 = mp.LOWER_ARM_PATCH_RECT
-        self.assertTrue(near(a[y0:y1, x0:x1], mp.SKIN, 1).all())
+        p = a[y0:y1, x0:x1]
+        self.assertFalse(near(p, mp.SKIN, 2).any(), "reserved lower-arm patch must not be flat skin")
+        self.assertGreater(near(p[:53], mp.RED, 50).mean(), 0.60)
+        self.assertGreater(near(p[53:58], mp.GOLD_THREAD, 40).mean(), 0.30)
+        self.assertGreater(near(p[58:], mp.RED_DEEP, 50).mean(), 0.95)
 
     def test_skirt_texture_red_borders_black_field_and_wrap(self):
         im = mp.paint_skirt_texture()
         self.assertEqual((im.size, im.mode), ((512, 512), "RGB"))
         a = np.asarray(im)
-        self.assertGreater(near(a[:96], mp.RED, 50).mean(), 0.35)
-        self.assertGreater(near(a[430:], mp.RED, 50).mean(), 0.30)
-        self.assertGreater(near(a[110:420], mp.BLACK, 26).mean(), 0.60)
+        self.assertGreater(near(a[:96], mp.RED, 50).mean(), 0.25)
+        self.assertGreater(near(a[96:128], mp.BLACK_DEEP, 30).mean(), 0.85)
+        self.assertGreater(near(a[128:420], mp.BLACK_DEEP, 30).mean(), 0.75)
+        self.assertGreater(near(a[420:], mp.RED, 50).mean() + near(a[420:], mp.RED_DEEP, 50).mean(), 0.25)
         # _finalize_acc samples u in 0.05..0.95: back seam columns at 0.05*512 and 0.95*512 must match.
         self.assertLess(np.abs(a[:, 25].astype(int) - a[:, 486].astype(int)).mean(), 20.0)
 
@@ -167,6 +173,22 @@ class AtlasTests(unittest.TestCase):
 
 
 class BuildTests(unittest.TestCase):
+    ACC = {
+        # name: (id, part, layer, texture, roughness, specular, metallic, tris)
+        "matina_hair_braid": (910100, "Head", "hair", "acc_hair_matina_braid.png", 0.95, 0.05, 0.0, 6009),
+        "matina_hair_scalp_core": (910101, "Head", "hair", "acc_hair_matina_braid.png", 0.95, 0.05, 0.0, 620),
+        "matina_skirt3d": (920301, "LowerTorso", "dress", "acc_matina_skirt.png", 0.95, 0.05, 0.0, 3072),
+        "matina_patuka": (920410, "UpperTorso", "dress", "acc_matina_patuka.png", 0.95, 0.05, 0.0, 1152),
+        "matina_shawl": (920411, "UpperTorso", "dress", "acc_matina_shawl.png", 0.95, 0.05, 0.0, 840),
+        "matina_choker_gold": (920401, "UpperTorso", "dress", "", 0.50, 0.35, 1.0, 248),
+        "matina_necklace_gold": (920402, "UpperTorso", "dress", "", 0.50, 0.35, 1.0, 1020),
+        "matina_necklace_red": (920403, "UpperTorso", "dress", "", 0.95, 0.05, 0.0, 608),
+        "matina_earrings_gold": (920404, "Head", "dress", "", 0.50, 0.35, 1.0, 336),
+        "matina_bangle_left": (920405, "LeftLowerArm", "dress", "", 0.50, 0.35, 1.0, 540),
+        "matina_bangle_right": (920406, "RightLowerArm", "dress", "", 0.50, 0.35, 1.0, 540),
+        "matina_flower": (920409, "Head", "hair", "", 0.95, 0.05, 0.0, 336),
+    }
+
     @classmethod
     def setUpClass(cls):
         cls.out = matina_build.build_matina()
@@ -179,6 +201,7 @@ class BuildTests(unittest.TestCase):
         with open(os.path.join(ROOT, "avatars_r15", "matina.json")) as f:
             cls.spec = json.load(f)
         cls.report = scan_avatar(cls.out, "R15")
+        cls.accs = {a["name"]: a for a in cls.av["accessories"]}
 
     def test_scan_avatar_passes_and_budget(self):
         self.assertEqual(self.report["status"], "PASS", self.report["flags"])
@@ -189,28 +212,37 @@ class BuildTests(unittest.TestCase):
         self.assertTrue(self.report["3d_clothes"])
         self.assertLess(abs(self.report["foot_min_z"]), 0.005)
         self.assertEqual(len(self.av["parts"]), 15)
-        self.assertEqual(len(self.av["accessories"]), 3)
+        self.assertEqual(len(self.av["accessories"]), len(self.ACC))
+        body_tris = sum(len(p["faces"]) for p in self.av["parts"].values())
+        self.assertEqual(body_tris, 3657)
+        self.assertEqual(self.report["poly_count"], body_tris + sum(v[7] for v in self.ACC.values()))
 
-    def test_accessories_names_ids_layers_and_no_borrowed_assets(self):
-        accs = {a["name"]: a for a in self.av["accessories"]}
-        self.assertEqual(set(accs), {"matina_skirt3d", "matina_hair_manhwa", "matina_hair_scalp_core"})
-        sk = accs["matina_skirt3d"]
-        self.assertEqual((sk["part"], sk["layer"], sk["layer_order"], sk["texture"], sk["id"]),
-                         ("LowerTorso", "dress", 1, "acc_matina_skirt.png", 920301))
+    def test_accessories_names_ids_layers_materials_and_no_borrowed_assets(self):
+        self.assertEqual(set(self.accs), set(self.ACC))
+        for name, (aid, part, layer, tex, rough, spec, metal, tris) in self.ACC.items():
+            a = self.accs[name]
+            self.assertEqual((a["id"], a["part"], a["layer"], a["layer_order"], a["texture"]),
+                             (aid, part, layer, 1, tex), name)
+            self.assertEqual((a["roughness"], a["specular"], a["metallic"]), (rough, spec, metal), name)
+            self.assertEqual(len(a["faces"]), tris, name)
+            self.assertEqual(len(a["verts"]), len(a["normals"]), name)
+            self.assertEqual(len(a["verts"]), len(a["uvs"]), name)
+        sk = self.accs["matina_skirt3d"]
         sk_uv = np.asarray(sk["uvs"], dtype=np.float64)
         sk_f = np.asarray(sk["faces"], dtype=np.int64)
         self.assertGreaterEqual(sk_uv[:, 0].min(), 0.05 - 1e-6)
         self.assertLessEqual(sk_uv[:, 0].max(), 0.95 + 1e-6)
         self.assertLess((sk_uv[sk_f, 0].max(axis=1) - sk_uv[sk_f, 0].min(axis=1)).max(), 0.05)
-        self.assertEqual(len(sk["faces"]), 3072)
-        for n, aid in (("matina_hair_manhwa", 910100), ("matina_hair_scalp_core", 910101)):
-            a = accs[n]
-            self.assertEqual((a["part"], a["layer"], a["layer_order"], a["texture"], a["id"]),
-                             ("Head", "hair", 1, "acc_hair_matina.png", aid))
+        # gold satin = the five metallic accessories; everything else is authored matte
+        gold = {n for n, v in self.ACC.items() if v[6] == 1.0}
+        self.assertEqual(gold, {"matina_choker_gold", "matina_necklace_gold", "matina_earrings_gold",
+                                "matina_bangle_left", "matina_bangle_right"})
+        for n in gold:
+            self.assertEqual(self.accs[n]["texture"], "", n)
         bad = ("coco", "srijana", "muna", "white_")
-        for n in accs:
+        for n in self.accs:
             self.assertFalse(any(b in n.lower() for b in bad), n)
-        for fn in ("acc_dress.png", "acc_cat_hair.png", "acc_arm_warmers.png", "acc_shy_face.png"):
+        for fn in ("acc_hair_matina.png", "acc_dress.png", "acc_cat_hair.png", "acc_arm_warmers.png", "acc_shy_face.png"):
             self.assertFalse(os.path.exists(os.path.join(self.out, fn)), fn)
 
         def sha(path):
@@ -220,6 +252,56 @@ class BuildTests(unittest.TestCase):
         for fn in ("limb_body.png", "limb_head.png"):
             self.assertNotEqual(sha(os.path.join(self.out, fn)),
                                 sha(os.path.join(ROOT, "assets/avatars_r15/coco_r15", fn)), fn)
+
+    def test_hair_is_supplied_braid2_native_size_with_separate_nape_patch(self):
+        h = self.accs["matina_hair_braid"]
+        V = np.asarray(h["verts"], dtype=np.float64)
+        UV = np.asarray(h["uvs"], dtype=np.float64)
+        # supplied Braid2 at native 1.0 scale (no 1.2 scale-up): bounds around the head
+        self.assertEqual(matina_build.HAIR_S, 1.0)
+        self.assertTrue(np.allclose([V[:, 0].min(), V[:, 0].max(), V[:, 1].min(), V[:, 1].max(),
+                                     V[:, 2].min(), V[:, 2].max()],
+                                    [-1.045, 0.845, -2.43, 0.838, -0.996, 0.960], atol=0.01))
+        self.assertGreaterEqual(UV.min(), 0.002 - 1e-9)
+        self.assertLessEqual(UV.max(), 0.998 + 1e-9)
+        # Braid2 transform only, side braid on viewer-right (-x)
+        mid = (V[:, 1] >= -2.2) & (V[:, 1] <= -1.7) & (V[:, 0] < -0.35)
+        self.assertGreater(int(mid.sum()), 500)
+        self.assertAlmostEqual(float(np.median(V[mid, 0])), -0.805, delta=0.05)
+        self.assertAlmostEqual(float(np.median(V[mid, 2])), -0.535, delta=0.06)
+        # braided tail (y < -2.1) hangs at the viewer-right side/front, not straight down the back
+        tail = V[:, 1] < -2.1
+        self.assertGreater(int(tail.sum()), 200)
+        self.assertLess(V[tail, 0].max(), -0.60)
+        self.assertLess(V[tail, 2].max(), -0.50)
+        # face-framing locks still fall on both sides at the front
+        locks = (V[:, 1] < -1.3) & (V[:, 2] < -0.2)
+        self.assertLess(V[locks, 0].min(), -0.65)
+        self.assertGreater(V[locks, 0].max(), 0.55)
+
+        # the supplied hair mesh stays unmodified in size; the nape cover is a small separate patch
+        self.assertEqual((len(V), len(h["faces"])), (17620, 6009))
+        s = self.accs["matina_hair_scalp_core"]
+        SV = np.asarray(s["verts"], dtype=np.float64)
+        SF = np.asarray(s["faces"], dtype=np.int64)
+        SN = np.asarray(s["normals"], dtype=np.float64)
+        self.assertEqual((len(SV), len(SF)), (399, 620))
+        self.assertEqual(s["texture"], h["texture"])
+        self.assertTrue(np.allclose(SV.min(0), [-0.624, -0.631, -0.599], atol=0.01))
+        self.assertTrue(np.allclose(SV.max(0), [0.624, 0.631, 0.624], atol=0.01))
+        cen = SV[SF].mean(1)
+        self.assertFalse(((cen[:, 2] < -0.02) & (np.abs(cen[:, 0]) < 0.46) & (cen[:, 1] < 0.47)).any(),
+                         "scalp cover intrudes into the face window")
+        self.assertGreater(float((SN * SV).sum(1).min()), 0.5, "scalp cover normals face inward")
+        self.assertGreater(SV[:, 2].max(), 0.55)
+        self.assertLess(SV[:, 1].min(), -0.55)
+
+        with Image.open(os.path.join(self.out, "acc_hair_matina_braid.png")) as im:
+            self.assertEqual((im.size, im.mode), ((512, 512), "RGB"))
+            a = np.asarray(im)
+        self.assertLess(a.mean(), 40.0)
+        self.assertLess(int(a.max()), 110)
+        self.assertGreater(a.std(), 8.0)
 
     def test_layers_manifest_spec_and_face_source(self):
         self.assertEqual(self.av["layers"], self.manifest)
@@ -231,10 +313,13 @@ class BuildTests(unittest.TestCase):
         for layer in self.manifest["layers"]:
             for tex in layer.get("textures", []):
                 self.assertTrue(os.path.isfile(os.path.join(self.out, tex)), tex)
-        self.assertEqual(self.manifest["layers"][1]["accessories"],
-                         [{"id": 920301, "name": "matina_skirt3d", "part": "LowerTorso"}])
-        self.assertEqual([a["name"] for a in self.manifest["layers"][2]["accessories"]],
-                         ["matina_hair_manhwa", "matina_hair_scalp_core"])
+        dress = [n for n, v in self.ACC.items() if v[2] == "dress"]
+        hair = [n for n, v in self.ACC.items() if v[2] == "hair"]
+        self.assertEqual([a["name"] for a in self.manifest["layers"][1]["accessories"]], dress)
+        self.assertEqual([a["name"] for a in self.manifest["layers"][2]["accessories"]], hair)
+        self.assertEqual(self.manifest["layers"][2]["textures"], ["acc_hair_matina_braid.png"])
+        self.assertEqual(self.manifest["layers"][1]["textures"],
+                         ["limb_body.png", "acc_matina_patuka.png", "acc_matina_shawl.png", "acc_matina_skirt.png"])
         eb = self.spec["engine_build"]
         self.assertEqual((self.spec["id"], self.spec["engine_name"], self.spec["display_name"]), ("matina", "matina_r15", "Matina"))
         self.assertEqual(self.spec["aliases"], ["Love"])
@@ -242,11 +327,27 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(eb["face_source"], self.av["face_source"])
         self.assertEqual(eb["catalog_items"], {})
         self.assertEqual(eb["face"], mp.FACE_FILES)
+        self.assertEqual((eb["hair_style"], eb["hair_color"]), ("matina_hair_braid", "#141218"))
+        self.assertIn("acc_hair_matina_braid.png", eb["hair_detail"])
+        self.assertIn("native 1.0 size", eb["hair_detail"])
+        self.assertIn("side braid on the viewer-right side", eb["hair_detail"])
+        self.assertIn("geometry untouched", eb["hair_detail"])
+        self.assertNotIn("scale 1.2", eb["hair_detail"])
+        self.assertNotIn("straight down the back", eb["hair_detail"])
+        spec_text = json.dumps(self.spec)
+        self.assertNotIn("acc_hair_matina.png", spec_text)
+        self.assertIn("matina_hair_scalp_core", spec_text)
+        self.assertIn("hair mesh not resized or enlarged", eb["hair_detail"])
+        self.assertIn("6009-tri supplied mesh", eb["hair_detail"])
+        self.assertNotIn("procedural", eb["hair_detail"])
+        self.assertIn("red flower", eb["outfit"])
+        self.assertNotIn("braid ties", eb["outfit"])
 
     def test_rig_meta_and_nine_distinct_face_outputs(self):
         self.assertEqual(self.meta["name"], "matina_r15")
         self.assertEqual(self.meta["rig_type"], "R15")
         self.assertEqual(self.meta["gender"], "female")
+        self.assertEqual(self.meta["hair_style"], "matina_hair_braid")
         self.assertEqual(self.meta["expressions"], mp.EXPRESSIONS)
         self.assertEqual(self.meta["joints"], matina_build.R15)
         self.assertEqual(self.meta["foot_min_z"], 0.0)
@@ -258,7 +359,6 @@ class BuildTests(unittest.TestCase):
         for fn in head_files:
             with Image.open(os.path.join(self.out, fn)) as im:
                 self.assertEqual((im.size, im.mode), ((1024, 1024), "RGB"), fn)
-                self.assertEqual(im.mode, "RGB", fn)
                 a = np.asarray(im)
             self.assertGreater(a.std(), 10.0, fn)
             self.assertGreater(a.std(axis=(0, 1)).max(), 10.0, fn)
@@ -268,7 +368,8 @@ class BuildTests(unittest.TestCase):
             hashes.add(a.tobytes())
         self.assertEqual(len(hashes), 9)
         self.assertEqual(sorted(os.listdir(self.out)),
-                         sorted(head_files + ["limb_body.png", "acc_matina_skirt.png", "acc_hair_matina.png",
+                         sorted(head_files + ["limb_body.png", "acc_matina_skirt.png", "acc_matina_patuka.png",
+                                              "acc_matina_shawl.png", "acc_hair_matina_braid.png",
                                               "avatar.json", "rig_meta.json", "layer_manifest.json"]))
 
 

@@ -272,15 +272,206 @@ def build_body_parts():
 
 
 # --------------------------------------------------------------------------- accessories & outputs
-SKIRT_SPEC = {"skirt_color": "#141115", "skirt_drop": 1.10, "skirt_flare": 0.40}
+SKIRT_SPEC = {"skirt_color": "#141115", "skirt_drop": 2.03, "skirt_flare": 0.40}
 SKIRT_TEX = "acc_matina_skirt.png"
-HAIR_STYLE = "messy_bun"
-HAIR_COLOR = "#141218"
-HAIR_SCALE = 1.0
+PATUKA_TEX = "acc_matina_patuka.png"
+SHAWL_TEX = "acc_matina_shawl.png"
+HAIR_TEX = "acc_hair_matina_braid.png"
+HAIR_HEX = "#141218"
+HAIR_SRC = "/mnt/c/Users/gauta/Downloads/Braid2"
+GOLD_HEX = "#D4A43C"
+CRIMSON_HEX = "#A81722"
 PREVIEW = "/mnt/c/Users/gauta/AppData/Local/Temp/opencode/matina_r15_preview"
 _BODY_LAYER_PARTS = ["Head", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightUpperArm", "RightLowerArm", "RightHand"]
 _DRESS_LAYER_PARTS = ["UpperTorso", "LowerTorso", "LeftUpperLeg", "LeftLowerLeg", "LeftFoot",
                       "RightUpperLeg", "RightLowerLeg", "RightFoot"]
+
+
+def _finish(name, part, tint_hex, V, F, uv=None, roughness=0.95, specular=0.05, metallic=0.0,
+            texture="", layer="dress", acc_id=920001):
+    """Wrap r15_clothes._finalize_acc with Matina's authored matte/metallic material fields."""
+    import r15_clothes
+
+    acc = r15_clothes._finalize_acc(name, part, tint_hex, V, F, uvs=uv, roughness=roughness, acc_id=acc_id)
+    acc.update(specular=specular, metallic=metallic, texture=texture, layer=layer, layer_order=1)
+    return acc
+
+
+def _add_ellipsoid(V, F, c, radii, seg=6, rings=3, frame=None):
+    """Low-poly ellipsoid (or oriented lens) appended to (V, F) with outward winding."""
+    c = np.asarray(c, dtype=np.float64)
+    radii = np.broadcast_to(np.asarray(radii, dtype=np.float64), (3,))
+    frame = np.eye(3) if frame is None else np.asarray(frame, dtype=np.float64)
+    base = len(V)
+    loc = [np.array([0.0, 0.0, 1.0])]
+    for phi in np.linspace(math.pi / 2.0, -math.pi / 2.0, rings + 1)[1:-1]:
+        for k in range(seg):
+            th = 2.0 * math.pi * k / seg
+            loc.append(np.array([math.cos(phi) * math.cos(th), math.cos(phi) * math.sin(th), math.sin(phi)]))
+    loc.append(np.array([0.0, 0.0, -1.0]))
+    W = c + (np.asarray(loc) * radii) @ frame
+    V.extend(W.tolist())
+    n_ring = rings - 1
+    top, bot = base, base + len(W) - 1
+
+    def ring(r, k):
+        return base + 1 + r * seg + (k % seg)
+
+    locF = []
+    for k in range(seg):
+        locF.append([top, ring(0, k), ring(0, k + 1)])
+        for r in range(n_ring - 1):
+            locF.append([ring(r, k), ring(r + 1, k), ring(r + 1, k + 1)])
+            locF.append([ring(r, k), ring(r + 1, k + 1), ring(r, k + 1)])
+        locF.append([bot, ring(n_ring - 1, k + 1), ring(n_ring - 1, k)])
+    locF = np.asarray(locF, dtype=np.int64)
+    tri = W[locF - base]
+    fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    flip = np.einsum("ij,ij->i", fn, tri.mean(axis=1) - c) < 0.0
+    locF[flip] = locF[flip][:, [0, 2, 1]]
+    F.extend(locF.tolist())
+
+
+def _add_torus(V, F, center, axis, major, minor, seg=16, sides=5):
+    """Torus ring (bangle, tie) centred at `center`, hole axis `axis`, outward winding."""
+    center = np.asarray(center, dtype=np.float64)
+    axis = np.asarray(axis, dtype=np.float64)
+    axis /= max(float(np.linalg.norm(axis)), 1e-9)
+    ref = np.array([0.0, 1.0, 0.0]) if abs(axis[1]) < 0.9 else np.array([1.0, 0.0, 0.0])
+    u = np.cross(axis, ref)
+    u /= max(float(np.linalg.norm(u)), 1e-9)
+    w = np.cross(axis, u)
+    base = len(V)
+    P = []
+    for i in range(seg):
+        a = 2.0 * math.pi * i / seg
+        radial = math.cos(a) * u + math.sin(a) * w
+        cc = center + major * radial
+        for j in range(sides):
+            b = 2.0 * math.pi * j / sides
+            P.append(cc + minor * (math.cos(b) * radial + math.sin(b) * axis))
+    P = np.asarray(P)
+    V.extend(P.tolist())
+    locF = []
+    for i in range(seg):
+        i1 = (i + 1) % seg
+        for j in range(sides):
+            j1 = (j + 1) % sides
+            a0, a1 = base + i * sides + j, base + i1 * sides + j
+            b0, b1 = base + i * sides + j1, base + i1 * sides + j1
+            locF.append([a0, a1, b1])
+            locF.append([a0, b1, b0])
+    locF = np.asarray(locF, dtype=np.int64)
+    tri = P[locF - base]
+    fn = np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0])
+    rel = tri.mean(axis=1) - center
+    rp = rel - np.outer(rel @ axis, axis)
+    rp /= np.maximum(np.linalg.norm(rp, axis=1, keepdims=True), 1e-9)
+    outward = tri.mean(axis=1) - (center + major * rp)
+    flip = np.einsum("ij,ij->i", fn, outward) < 0.0
+    locF[flip] = locF[flip][:, [0, 2, 1]]
+    F.extend(locF.tolist())
+
+
+def _add_loft(V, F, UV, stations, uvs, centers, cap=True):
+    """Closed-section loft through `stations` (ns, nr, 3) with UVs (ns, nr, 2); caps at both ends."""
+    S = np.asarray(stations, dtype=np.float64)
+    UVs = np.asarray(uvs, dtype=np.float64)
+    C = np.asarray(centers, dtype=np.float64)
+    ns, nr = S.shape[0], S.shape[1]
+    base = len(V)
+    V.extend(S.reshape(-1, 3).tolist())
+    UV.extend(UVs.reshape(-1, 2).tolist())
+
+    def vid(i, k):
+        return base + i * nr + (k % nr)
+
+    def emit(a, b, c, ref, fixed=False):
+        pa, pb, pc = np.asarray(V[a]), np.asarray(V[b]), np.asarray(V[c])
+        fn = np.cross(pb - pa, pc - pa)
+        if fixed:
+            ok = float(fn @ ref) >= 0.0
+        else:
+            ok = float(fn @ ((pa + pb + pc) / 3.0 - ref)) >= 0.0
+        F.append([a, b, c] if ok else [a, c, b])
+
+    for i in range(ns - 1):
+        mid = 0.5 * (C[i] + C[i + 1])
+        for k in range(nr):
+            a, b, c, d = vid(i, k), vid(i, k + 1), vid(i + 1, k + 1), vid(i + 1, k)
+            emit(a, b, c, mid)
+            emit(a, c, d, mid)
+    if cap:
+        for i, i_other, ring_row in ((0, 1, uvs[0]), (ns - 1, ns - 2, uvs[-1])):
+            ci = len(V)
+            V.append(C[i].tolist())
+            UV.append(np.mean(np.asarray(ring_row), axis=0).tolist())
+            dirn = C[i] - C[i_other]
+            for k in range(nr):
+                emit(ci, vid(i, k), vid(i, k + 1), dirn, fixed=True)
+
+
+def _add_ribbon(V, F, UV, pts, normals, half_w, thickness=0.02, nu=5, arch=0.028,
+                u_range=(0.0, 1.0), v_range=(0.015, 0.985)):
+    """Thick arched cloth ribbon lofted along a centreline with outward `normals`."""
+    P = np.asarray(pts, dtype=np.float64)
+    ns = len(P)
+    T = np.gradient(P, axis=0)
+    T /= np.maximum(np.linalg.norm(T, axis=1, keepdims=True), 1e-9)
+    Nn = np.asarray(normals, dtype=np.float64)
+    Nn = Nn - np.sum(Nn * T, axis=1, keepdims=True) * T
+    Nn /= np.maximum(np.linalg.norm(Nn, axis=1, keepdims=True), 1e-9)
+    B = np.cross(Nn, T)
+    B /= np.maximum(np.linalg.norm(B, axis=1, keepdims=True), 1e-9)
+    ss = np.linspace(-1.0, 1.0, nu)
+    stations, uvs = [], []
+    for i in range(ns):
+        v = v_range[0] + (v_range[1] - v_range[0]) * i / (ns - 1)
+        outer, inner, uv_ring = [], [], []
+        for s in ss:
+            u = u_range[0] + (u_range[1] - u_range[0]) * (s + 1.0) / 2.0
+            p = P[i] + B[i] * (s * half_w) + Nn[i] * (0.012 - arch * s * s)
+            outer.append(p)
+            uv_ring.append([u, v])
+        for s in ss[::-1]:
+            u = u_range[0] + (u_range[1] - u_range[0]) * (s + 1.0) / 2.0
+            p = P[i] + B[i] * (s * half_w) + Nn[i] * (0.012 - arch * s * s - thickness)
+            inner.append(p)
+        stations.append(outer + inner)
+        uvs.append(uv_ring + uv_ring[::-1])
+    _add_loft(V, F, UV, np.asarray(stations), np.asarray(uvs), P)
+
+
+def _add_band(V, F, UV, rows_outer, rows_inner, us, vs):
+    """Closed wrap band (outer + inner shell, rims) with duplicated back-seam column for clean UVs."""
+    ro = np.asarray(rows_outer, dtype=np.float64)
+    ri = np.asarray(rows_inner, dtype=np.float64)
+    nr, nc = ro.shape[0], ro.shape[1]
+    base_o = len(V)
+    V.extend(ro.reshape(-1, 3).tolist())
+    UV.extend([[us[j], vs[i]] for i in range(nr) for j in range(nc)])
+    base_i = len(V)
+    V.extend(ri.reshape(-1, 3).tolist())
+    UV.extend([[us[j], vs[i]] for i in range(nr) for j in range(nc)])
+
+    def o(i, j):
+        return base_o + i * nc + j
+
+    def ii(i, j):
+        return base_i + i * nc + j
+
+    for i in range(nr - 1):
+        for j in range(nc - 1):
+            F.append([o(i, j), o(i + 1, j), o(i, j + 1)])
+            F.append([o(i + 1, j), o(i + 1, j + 1), o(i, j + 1)])
+            F.append([ii(i, j), ii(i, j + 1), ii(i + 1, j)])
+            F.append([ii(i + 1, j), ii(i, j + 1), ii(i + 1, j + 1)])
+    for j in range(nc - 1):
+        itop, ibot = nr - 1, 0
+        F.append([o(itop, j), ii(itop, j), ii(itop, j + 1)])
+        F.append([o(itop, j), ii(itop, j + 1), o(itop, j + 1)])
+        F.append([o(ibot, j), o(ibot, j + 1), ii(ibot, j + 1)])
+        F.append([o(ibot, j), ii(ibot, j + 1), ii(ibot, j)])
 
 
 def _wrap_skirt_uvs(sk):
@@ -319,27 +510,350 @@ def _wrap_skirt_uvs(sk):
     return sk
 
 
-def build_accessories(parts, outdir):
-    """Matina's hair (messy bun, two accessories) and 3D pleated skirt."""
+def _radial_fns(parts, skirt):
+    """World-y radial lookups: torso alone (verts+neck) and body+skirt envelope."""
     import r15_clothes
-    import r15_hair_styles
 
-    hair = r15_hair_styles.build_hair(HAIR_STYLE, HAIR_COLOR, HAIR_SCALE, outdir, name_prefix="matina")
-    assert [a["name"] for a in hair] == ["matina_hair_manhwa", "matina_hair_scalp_core"], [a["name"] for a in hair]
-    assert [a["id"] for a in hair] == [910100, 910101]
-    assert all(a["texture"] == "acc_hair_matina.png" for a in hair)
-    assert os.path.isfile(os.path.join(outdir, "acc_hair_matina.png"))
-    for a in hair:
-        a["layer"], a["layer_order"] = "hair", 1
+    ut = parts["UpperTorso"]
+    utw = np.asarray(ut["verts"], dtype=np.float64) + np.asarray(ut["center"], dtype=np.float64)
+    ft, _, _ = r15_clothes._part_radial_fn(utw, n_y=28, n_th=48)
+    lc = np.asarray(parts["LowerTorso"]["center"], dtype=np.float64)
+    skw = np.asarray(skirt["verts"], dtype=np.float64) + lc
+    fs, slo, shi = r15_clothes._part_radial_fn(skw, n_y=24, n_th=36)
+
+    def torso(y, th_deg):
+        return float(ft(y, math.radians(th_deg)))
+
+    def body(y, th_deg):
+        r = float(ft(y, math.radians(th_deg)))
+        if slo <= y <= shi:
+            r = max(r, float(fs(y, math.radians(th_deg))))
+        return r
+
+    return torso, body
+
+
+def _polar(y, th_deg, r):
+    th = math.radians(th_deg)
+    return np.array([r * math.sin(th), y, -r * math.cos(th)])
+
+
+def _catmull(ctrl, n=120):
+    P = np.asarray(ctrl, dtype=np.float64)
+    P = np.vstack([2.0 * P[0] - P[1], P, 2.0 * P[-1] - P[-2]])
+    segs = len(P) - 3
+    out = []
+    for k in range(n):
+        u = k / (n - 1.0) * segs
+        i = min(int(u), segs - 1)
+        t = u - i
+        p0, p1, p2, p3 = P[i], P[i + 1], P[i + 2], P[i + 3]
+        out.append(0.5 * ((2.0 * p1) + (-p0 + p3) * t + (2.0 * p0 - 5.0 * p1 + 4.0 * p2 - p3) * t * t
+                          + (-p0 + 3.0 * p1 - 3.0 * p2 + p3) * t * t * t))
+    return np.asarray(out)
+
+
+def _arc_param(P):
+    return np.concatenate([[0.0], np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))])
+
+
+HAIR_S, HAIR_C0, HAIR_OFF = 1.0, np.array([4.90, 2.30, -8.35]), np.array([0.0, -0.13, 0.06])
+HAIR_DEEP = np.array([9.0, 8.0, 11.0])
+
+
+def _sstep(x, e0, e1):
+    t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _hair_texture(outdir):
+    """Recolour the supplied Braid2 hair half-tone (top-left 256px quadrant) to matte black (#141218)."""
+    from PIL import Image
+
+    a = np.asarray(Image.open(os.path.join(HAIR_SRC, "meshpart_diff.png")).convert("RGBA"))[:256, :256]
+    lum = a[..., :3].astype(np.float64) @ np.array([0.299, 0.587, 0.114])
+    t = np.clip((lum - 26.0) / 139.0, 0.0, 1.0)
+    deep, mid = HAIR_DEEP, np.array([22.0, 20.0, 26.0])
+    light, sheen = np.array([58.0, 52.0, 64.0]), np.array([92.0, 84.0, 100.0])
+    col = deep + (mid - deep) * _sstep(t, 0.05, 0.5)[..., None]
+    col = col + (light - col) * _sstep(t, 0.5, 0.9)[..., None]
+    col = col + (sheen - col) * (_sstep(t, 0.9, 1.0) * 0.45)[..., None]
+    rgb = np.clip(col, 0, 255).round().astype(np.uint8)
+    rgb[a[..., 3] < 24] = deep.astype(np.uint8)
+    Image.fromarray(rgb, "RGB").resize((512, 512), Image.LANCZOS).save(os.path.join(outdir, HAIR_TEX), optimize=True)
+
+
+def _parse_obj(path, group):
+    V, VT, F, cur = [], [], [], None
+    for line in open(path):
+        p = line.split()
+        if not p:
+            continue
+        if p[0] == "v":
+            V.append([float(x) for x in p[1:4]])
+        elif p[0] == "vt":
+            VT.append([float(x) for x in p[1:3]])
+        elif p[0] == "g":
+            cur = p[1]
+        elif p[0] == "f" and cur == group:
+            F.append([[int(x) for x in tok.split("/")] for tok in p[1:]])
+    return np.array(V, dtype=np.float64), np.array(VT, dtype=np.float64), F
+
+
+def _weld_ids(V):
+    key, wid = {}, []
+    for p in V:
+        k = tuple(np.round(p, 4))
+        key.setdefault(k, len(key))
+        wid.append(key[k])
+    uw = np.zeros((len(key), 3))
+    uw[np.array(wid)] = V
+    return uw, np.array(wid)
+
+
+def _hair_scalp_cover(head):
+    """Head-hugging shell off the Head mesh itself (same hair texture) covering nape/back/sides, clear of the face."""
+    H = np.asarray(head["verts"], dtype=np.float64)
+    HF = np.asarray(head["faces"], dtype=np.int64)
+    H2 = H + vertex_normals(H, HF) * 0.036
+    cen = H2[HF].mean(1)
+    keep = HF[~((cen[:, 2] < -0.02) & (np.abs(cen[:, 0]) < 0.46) & (cen[:, 1] < 0.47))]
+    used = np.unique(keep)
+    remap = {int(v): i for i, v in enumerate(used)}
+    V = H2[used]
+    u = 0.04 + 0.92 * ((np.arctan2(V[:, 0], -V[:, 2]) / (2.0 * np.pi) + 0.5) % 1.0)
+    v = 0.04 + 0.92 * np.clip((V[:, 1] + 0.6) / 1.2, 0.0, 1.0)
+    return V, np.array([[remap[int(x)] for x in tri] for tri in keep], dtype=int), np.stack([u, v], 1)
+
+
+def _build_braid2_hair(parts, outdir):
+    """Supplied Braid2 hair at its native size (scale 1.0, mirrored to viewer-right, offset 0,-0.13,+0.06),
+    geometry untouched; the nape cover is a separate 620-tri patch so the 6009-tri hair mesh is not resized."""
+    _hair_texture(outdir)
+    V, VT, F = _parse_obj(os.path.join(HAIR_SRC, "Braid2.obj"), "meshpart")
+    uw, wid = _weld_ids(V)
+    Q = (uw - HAIR_C0) * HAIR_S
+    Q[:, 0] *= -1.0
+    Q += HAIR_OFF
+    keymap, verts, uvs, tris = {}, [], [], []
+    for f in F:
+        for tri in ([f[0], f[1], f[2]], [f[0], f[2], f[3]]) if len(f) == 4 else [f]:
+            idx = []
+            for a in tri:
+                key = (a[0] - 1, a[1] - 1)
+                if key not in keymap:
+                    keymap[key] = len(verts)
+                    verts.append(Q[int(wid[a[0] - 1])])
+                    uvs.append([float(np.clip(VT[a[1] - 1, 0] * 2.0, 0.002, 0.998)),
+                                float(np.clip((1.0 - VT[a[1] - 1, 1]) * 4.0, 0.002, 0.998))])
+                idx.append(keymap[key])
+            tris.append(idx)
+    hair = _finish("matina_hair_braid", "Head", "#FFFFFF", np.array(verts), np.array(tris), uv=np.array(uvs),
+                   texture=HAIR_TEX, layer="hair", acc_id=910100)
+    assert len(hair["faces"]) == 6009 and len(hair["verts"]) == 17620  # supplied hair mesh stays unmodified in size
+    sv, sf, suv = _hair_scalp_cover(parts["Head"])
+    patch = _finish("matina_hair_scalp_core", "Head", "#FFFFFF", sv, sf, uv=suv,
+                    texture=HAIR_TEX, layer="hair", acc_id=910101)
+    return [hair, patch]
+
+
+def _build_patuka(parts, torso_fn):
+    V, F, UV = [], [], []
+    n_t, n_y = 36, 4
+    us = 0.05 + 0.90 * np.linspace(0.0, 1.0, n_t + 1)
+    vs = 0.04 + 0.92 * np.linspace(0.0, 1.0, n_y)
+    for y0, y1, off, thick, phase in ((0.80, 1.12, 0.060, 0.024, 0.0), (0.755, 0.99, 0.082, 0.022, 2.1)):
+        ro, ri = [], []
+        for y in np.linspace(y0, y1, n_y):
+            rows_o, rows_i = [], []
+            for j in range(n_t + 1):
+                t = -math.pi + 2.0 * math.pi * j / n_t
+                yy = y + 0.030 * math.sin(t + phase)
+                r = torso_fn(yy, math.degrees(t)) + off
+                rows_o.append([r * math.sin(t), yy, -r * math.cos(t)])
+                rows_i.append([(r - thick) * math.sin(t), yy, -(r - thick) * math.cos(t)])
+            ro.append(rows_o)
+            ri.append(rows_i)
+        _add_band(V, F, UV, ro, ri, us, vs)
+    c = np.asarray(parts["UpperTorso"]["center"], dtype=np.float64)
+    return _finish("matina_patuka", "UpperTorso", "#FFFFFF", np.asarray(V) - c, F, uv=UV, texture=PATUKA_TEX,
+                   layer="dress", acc_id=920410)
+
+
+def _build_shawl(parts, torso_fn, body_fn):
+    V, F, UV = [], [], []
+    pts, nrms = [], []
+    for t in np.linspace(0.0, 1.0, 18):
+        th = -80.0 + 138.0 * t
+        y = 2.03 - 1.00 * t
+        pts.append(_polar(y, th, torso_fn(y, th) + 0.050))
+        a = math.radians(th)
+        nrms.append([math.sin(a), 0.06, -math.cos(a)])
+    _add_ribbon(V, F, UV, np.array(pts), np.array(nrms), half_w=0.19, thickness=0.020, nu=5, arch=0.018)
+
+    spec = [(2.03, -102, 0.075), (1.96, -112, 0.085), (1.86, -118, 0.090), (1.70, -118, 0.090),
+            (1.50, -114, 0.090), (1.28, -108, 0.090), (1.06, -102, 0.090), (0.86, -97, 0.095),
+            (0.62, -94, 0.100), (0.38, -92, 0.100), (0.16, -91, 0.100)]
+    tail = _catmull([_polar(y, th, body_fn(y, th) + cl) for y, th, cl in spec], n=24)
+    tail_n = np.stack([tail[:, 0], np.zeros(len(tail)), tail[:, 2]], axis=1)
+    _add_ribbon(V, F, UV, tail, tail_n, half_w=0.15, thickness=0.018, nu=5, arch=0.020)
+
+    c = np.asarray(parts["UpperTorso"]["center"], dtype=np.float64)
+    return _finish("matina_shawl", "UpperTorso", "#FFFFFF", np.asarray(V) - c, F, uv=UV, texture=SHAWL_TEX,
+                   layer="dress", acc_id=920411)
+
+
+def _bead_chain(V, F, body_fn, specs, offset, bead_r, step):
+    def resample(path, spacing):
+        S = _arc_param(path)
+        n = max(2, int(round(S[-1] / spacing)) + 1)
+        out = []
+        for s in np.linspace(0.0, S[-1], n):
+            i = int(np.clip(np.searchsorted(S, s), 1, len(S) - 1))
+            f = (s - S[i - 1]) / max(S[i] - S[i - 1], 1e-9)
+            out.append(path[i - 1] * (1.0 - f) + path[i] * f)
+        return np.asarray(out)
+
+    for side in (-1.0, 1.0):
+        raw = [_polar(y, side * th, body_fn(y, side * th) + offset) for y, th in specs]
+        for c in resample(_catmull(raw, n=40), step)[:-1]:
+            _add_ellipsoid(V, F, c, bead_r, seg=6, rings=3)
+
+
+def _build_neckwear(parts, torso_fn, body_fn):
+    utc = np.asarray(parts["UpperTorso"]["center"], dtype=np.float64)
+    out = []
+    # gold choker + centre drop
+    V, F, UV = [], [], []
+    n_t, n_y = 28, 2
+    us = 0.05 + 0.90 * np.linspace(0.0, 1.0, n_t + 1)
+    vs = np.linspace(0.0, 1.0, n_y)
+    ro, ri = [], []
+    for y in np.linspace(2.040, 2.105, n_y):
+        rows_o, rows_i = [], []
+        for j in range(n_t + 1):
+            t = -math.pi + 2.0 * math.pi * j / n_t
+            r = torso_fn(y, math.degrees(t)) + 0.030
+            rows_o.append([r * math.sin(t), y, -r * math.cos(t)])
+            rows_i.append([(r - 0.020) * math.sin(t), y, -(r - 0.020) * math.cos(t)])
+        ro.append(rows_o)
+        ri.append(rows_i)
+    _add_band(V, F, UV, ro, ri, us, vs)
+    _add_ellipsoid(V, F, [0.0, 2.022, -(torso_fn(2.04, 0.0) + 0.040)], 0.032, seg=6, rings=3)
+    out.append(_finish("matina_choker_gold", "UpperTorso", GOLD_HEX, np.asarray(V) - utc, F,
+                       roughness=0.50, specular=0.35, metallic=1.0, layer="dress", acc_id=920401))
+
+    # gold beaded chain + oval medallion with dangling beads
+    gold_specs = [(2.035, 46), (1.955, 39), (1.86, 31), (1.765, 22), (1.68, 13), (1.615, 5), (1.585, 0)]
+    GV, GF = [], []
+    _bead_chain(GV, GF, body_fn, gold_specs, 0.095, 0.033, 0.10)
+    gy = 1.47
+    gc = np.array([0.0, gy, -(body_fn(gy, 0.0) + 0.120)])
+    _add_ellipsoid(GV, GF, gc, (0.105, 0.135, 0.032), seg=10, rings=4)
+    _add_ellipsoid(GV, GF, gc + np.array([0.0, 0.150, 0.004]), (0.030, 0.040, 0.026), seg=6, rings=3)
+    for dx, dy, r in ((0.0, -0.185, 0.036), (-0.062, -0.158, 0.026), (0.062, -0.158, 0.026)):
+        _add_ellipsoid(GV, GF, gc + np.array([dx, dy, 0.004]), r, seg=6, rings=3)
+    out.append(_finish("matina_necklace_gold", "UpperTorso", GOLD_HEX, np.asarray(GV) - utc, GF,
+                       roughness=0.50, specular=0.35, metallic=1.0, layer="dress", acc_id=920402))
+
+    # red beaded chain + red pendant stone
+    red_specs = [(1.995, 58), (1.90, 48), (1.795, 37), (1.69, 26), (1.59, 15), (1.515, 6), (1.48, 0)]
+    RV, RF = [], []
+    _bead_chain(RV, RF, body_fn, red_specs, 0.115, 0.035, 0.115)
+    _add_ellipsoid(RV, RF, gc + np.array([0.0, 0.0, -0.034]), (0.060, 0.082, 0.022), seg=8, rings=3)
+    out.append(_finish("matina_necklace_red", "UpperTorso", CRIMSON_HEX, np.asarray(RV) - utc, RF,
+                       roughness=0.95, specular=0.05, layer="dress", acc_id=920403))
+    return out
+
+
+def _build_earrings():
+    V, F = [], []
+    for s in (-1.0, 1.0):
+        _add_ellipsoid(V, F, [s * 0.635, -0.150, -0.005], 0.030, seg=6, rings=3)
+        _add_ellipsoid(V, F, [s * 0.640, -0.200, -0.005], (0.022, 0.038, 0.022), seg=6, rings=3)
+        _add_ellipsoid(V, F, [s * 0.645, -0.285, -0.005], (0.072, 0.085, 0.072), seg=8, rings=4)
+        _add_ellipsoid(V, F, [s * 0.645, -0.390, -0.005], 0.034, seg=6, rings=3)
+        for dx in (-0.050, 0.050):
+            _add_ellipsoid(V, F, [s * 0.645 + dx, -0.368, -0.005], 0.022, seg=6, rings=3)
+    return _finish("matina_earrings_gold", "Head", GOLD_HEX, V, F,
+                   roughness=0.50, specular=0.35, metallic=1.0, layer="dress", acc_id=920404)
+
+
+def _wrist_frames(parts, side):
+    la = parts[side + "LowerArm"]
+    lc = np.asarray(la["center"], dtype=np.float64)
+    W = np.asarray(la["verts"], dtype=np.float64) + lc
+    wrist = np.asarray(parts[side + "Hand"]["pivot"], dtype=np.float64)
+    elbow = np.asarray(la["pivot"], dtype=np.float64)
+    axis = elbow - wrist
+    axis /= np.linalg.norm(axis)
+    frames = []
+    for d in (0.045, 0.092, 0.140):
+        s = (W - wrist) @ axis
+        P = W[np.abs(s - d) < 0.06]
+        base = wrist + axis * d
+        rel = P - base
+        rel = rel - np.outer(rel @ axis, axis)
+        c_off = np.median(rel, axis=0)
+        rad = float(np.percentile(np.linalg.norm(rel - c_off, axis=1), 98)) + 0.022
+        frames.append((base + c_off, axis, rad))
+    return frames, lc
+
+
+def _build_bangles(parts):
+    out = []
+    for side, aid, nm in (("Left", 920405, "matina_bangle_left"), ("Right", 920406, "matina_bangle_right")):
+        frames, lc = _wrist_frames(parts, side)
+        V, F = [], []
+        for c, axis, rad in frames:
+            _add_torus(V, F, c, axis, rad, 0.016, seg=18, sides=5)
+        out.append(_finish(nm, side + "LowerArm", GOLD_HEX, np.asarray(V) - lc, F,
+                           roughness=0.50, specular=0.35, metallic=1.0, layer="dress", acc_id=aid))
+    return out
+
+
+def _build_flower():
+    c = np.array([-0.640, 0.050, -0.430])
+    n = np.array([-0.817, 0.03, -0.575])
+    n /= np.linalg.norm(n)
+    u = np.cross(np.array([0.0, 1.0, 0.0]), n)
+    u /= np.linalg.norm(u)
+    v = np.cross(n, u)
+    V, F = [], []
+    for count, dist, radii, lift in ((8, 0.072, (0.074, 0.040, 0.022), 0.012),
+                                     (6, 0.048, (0.048, 0.028, 0.020), 0.030)):
+        for k in range(count):
+            a = 2.0 * math.pi * (k + 0.5 * (count == 6)) / count
+            dirv = math.cos(a) * u + math.sin(a) * v
+            perp = np.cross(n, dirv)
+            _add_ellipsoid(V, F, c + dirv * dist + n * lift, radii, seg=6, rings=3,
+                           frame=np.stack([dirv, perp, n], axis=0))
+    return _finish("matina_flower", "Head", CRIMSON_HEX, V, F, roughness=0.95, specular=0.05, layer="hair",
+                   acc_id=920409)
+
+
+def build_accessories(parts, outdir):
+    """Matina's braided matte hair, long Haku Patasi skirt, patuka, shawl, flower, and gold/red jewellery."""
+    import r15_clothes
 
     sk = r15_clothes._build_pleated_skirt(parts, SKIRT_SPEC, "matina")[0]
     assert len(sk["faces"]) == 3072, len(sk["faces"])
     _wrap_skirt_uvs(sk)
     sk.update(name="matina_skirt3d", texture=SKIRT_TEX, tint=[1.0, 1.0, 1.0],
-              roughness=0.80, specular=0.25, layer="dress", layer_order=1)
+              roughness=0.95, specular=0.05, metallic=0.0, layer="dress", layer_order=1)
     assert sk["id"] == 920301
-    accs = hair + [sk]
-    assert len({a["name"] for a in accs}) == 3
+
+    torso_fn, body_fn = _radial_fns(parts, sk)
+    patuka = _build_patuka(parts, torso_fn)
+    shawl = _build_shawl(parts, torso_fn, body_fn)
+    hair = _build_braid2_hair(parts, outdir)
+    neckwear = _build_neckwear(parts, torso_fn, body_fn)
+    earrings = _build_earrings()
+    bangles = _build_bangles(parts)
+    flower = _build_flower()
+    accs = hair + [sk, patuka, shawl] + neckwear + [earrings] + bangles + [flower]
+    assert len({a["name"] for a in accs}) == len(accs), [a["name"] for a in accs]
+    assert len({a["id"] for a in accs}) == len(accs), [a["id"] for a in accs]
     return accs
 
 
@@ -348,8 +862,12 @@ def layer_manifest(accessories, face_source):
     import matina_paint as mp
 
     head_files = ["limb_head.png"] + [f"limb_head_{e}.png" for e in mp.EXPRESSIONS[1:]]
-    skirt = next(a for a in accessories if a["name"] == "matina_skirt3d")
-    hair = [a for a in accessories if a.get("layer") == "hair"]
+    dress_accs = [a for a in accessories if a.get("layer") == "dress"]
+    hair_accs = [a for a in accessories if a.get("layer") == "hair"]
+    dress_tex = []
+    for a in dress_accs:
+        if a.get("texture") and a["texture"] not in dress_tex:
+            dress_tex.append(a["texture"])
     layers = [
         {
             "layer": 1, "name": "body",
@@ -357,29 +875,35 @@ def layer_manifest(accessories, face_source):
             "textures": head_files + ["limb_body.png"],
             "pieces": [
                 "delivered matina face pack: nine expressions converted to 1024x1024 RGB PNGs "
-                "(neutral, blink, happy, smirk, angry, shocked, sad, talking_a, talking_o)",
-                "flat #FDBA94 skin on arms, hands, synthesized lower arms, neck and upper chest",
+                "(neutral, blink, happy, smirk, angry, shocked, sad, talking_a, talking_o), each with the red tika baked at forehead centre",
+                "skin #FDBA94 on face, neck, upper chest, forearms/hands, bare legs and ankles/feet tops",
             ],
             "accessories": [],
         },
         {
             "layer": 2, "name": "dress",
             "parts": list(_DRESS_LAYER_PARTS),
-            "textures": ["limb_body.png", SKIRT_TEX],
+            "textures": ["limb_body.png"] + [t for t in dress_tex if t != SKIRT_TEX] + [SKIRT_TEX],
             "pieces": [
-                "fitted black Newar bodice with red woven neckline and waist trim; short black cap sleeves with red woven hems",
-                "3D knee-length pleated skirt matina_skirt3d (drop 1.10, flare 0.40, 3072 tris) with red woven hem border and waistband",
-                "opaque black tights; black flats with thin red trim and deep-black soles",
+                "fitted red woven long-sleeve choli with gold trim, dark diagonal chest wrap and V-neck skin",
+                "3D ankle-length black Haku Patasi wrap skirt matina_skirt3d (drop 2.03, flare 0.40, 3072 tris) with red geometric diamond borders "
+                "painted in acc_matina_skirt.png and diagonal front wrap borders",
+                "crimson woven patuka sash (two overlapping wraps around the waist, matina_patuka) textured from acc_matina_patuka.png",
+                "ivory shawl with red woven borders (matina_shawl): front diagonal drape + long viewer-right side/back tail, textured from acc_matina_shawl.png",
+                "black flats with red geometric woven trim and deep-black soles",
             ],
-            "accessories": [{"id": skirt["id"], "name": skirt["name"], "part": skirt["part"]}],
+            "accessories": [{"id": a["id"], "name": a["name"], "part": a["part"]} for a in dress_accs],
         },
         {
             "layer": 3, "name": "hair",
-            "textures": ["acc_hair_matina.png"],
+            "textures": [HAIR_TEX],
             "pieces": [
-                "procedural black messy bun (r15_hair_styles messy_bun, #141218): bangs, side locks, bun, matte scalp core",
+                "supplied Braid2 hair mesh at its native 1.0 size (acc_hair_matina_braid.png, matte black), geometry untouched: near-centre-parted "
+                "crown with volume, side-swept curtain bangs, long face-framing locks both sides, and one thick side braid on the viewer-right side; no bun",
+                "separate matina_hair_scalp_core cover patch (620 tris) in the same hair texture fully covering the nape/back/sides of the lower head "
+                "so no skin shows beneath the hair cap, without resizing the 6009-tri hair mesh, plus the red flower near the viewer-right ear",
             ],
-            "accessories": [{"id": a["id"], "name": a["name"], "part": a["part"]} for a in hair],
+            "accessories": [{"id": a["id"], "name": a["name"], "part": a["part"]} for a in hair_accs],
         },
     ]
     return {"order": [l["name"] for l in layers], "face_source": face_source, "layers": layers}
@@ -408,13 +932,22 @@ def write_spec(av, face_source):
             "face": dict(mp.FACE_FILES),
             "skin": mp.SKIN_HEX,
             "shoes": mp.SHOES_HEX,
-            "hair_style": HAIR_STYLE,
-            "hair_color": HAIR_COLOR,
-            "outfit": "tools/matina_paint.py painted 916x568 atlas: fitted black Newar bodice with red woven neckline and waist trim, "
-                      "short black cap sleeves with red woven hems, opaque black tights, black flats with thin red trim; "
-                      "plus 3D knee-length pleated skirt matina_skirt3d with red woven hem border and waistband",
-            "hair_detail": "procedural black messy bun (r15_hair_styles messy_bun, #141218): bangs, side locks, bun and matte scalp core; "
-                           "matina_hair_manhwa (910100) + matina_hair_scalp_core (910101)",
+            "hair_style": "matina_hair_braid",
+            "hair_color": HAIR_HEX,
+            "outfit": "Newari matte look on 916x568 painted atlas (tools/matina_paint.py): red woven long-sleeve choli with gold trim "
+                      "and dark diagonal chest wrap, bare skin legs, black flats with red geometric woven trim; 3D ankle-length black "
+                      "Haku Patasi wrap skirt matina_skirt3d (drop 2.03, flare 0.40) with red woven geometric diamond hem and diagonal wrap borders; "
+                      "crimson woven patuka sash matina_patuka; ivory shawl matina_shawl with red borders (front diagonal drape + long "
+                      "viewer-right side/back tail); gold choker, gold/red beaded necklaces with oval medallion pendant, gold jhumka earrings, "
+                      "three gold bangles per wrist, red flower at the viewer-right ear; matte finish (roughness 0.95 / "
+                      "specular 0.05 / metallic 0.0) on cloth/hair/skin and gold satin (roughness 0.50 / metallic 1.0) on gold",
+            "hair_detail": "supplied Braid2 hair mesh at its native 1.0 size (no scale-up; acc_hair_matina_braid.png, #141218, mirrored, "
+                           "offset 0,-0.13,+0.06), geometry untouched: matte-black near-centre-parted crown with volume, side-swept curtain bangs, "
+                           "long face-framing locks both sides, and one thick side braid on the viewer-right side (no bun), unchanged 6009-tri "
+                           "supplied mesh; the exposed nape/lower-back skin is covered by a separate 620-tri matina_hair_scalp_core patch in the "
+                           "same hair texture that hugs the Head mesh (hair mesh not resized or enlarged); "
+                           "matina_hair_braid (910100) + matina_hair_scalp_core (910101)",
+            "tika": "red tika baked into all nine face PNGs at forehead centre (512,338), radius 26",
             "skirt": dict(SKIRT_SPEC),
             "layers": av["layers"],
             "catalog_items": {},
@@ -446,6 +979,8 @@ def build_matina(face_dir=None):
     mp.paint_face_set(OUT, faces)
 
     mp.paint_skirt_texture().save(os.path.join(OUT, SKIRT_TEX), optimize=True)
+    mp.paint_patuka_texture().save(os.path.join(OUT, PATUKA_TEX), optimize=True)
+    mp.paint_shawl_texture().save(os.path.join(OUT, SHAWL_TEX), optimize=True)
 
     accessories = build_accessories(parts, OUT)
 
@@ -461,7 +996,7 @@ def build_matina(face_dir=None):
         "gender": "female",
         "preset": "custom",
         "jaw_style": "soft_fem",
-        "hair_style": "matina_hair_manhwa",
+        "hair_style": "matina_hair_braid",
         "total_height": round(head_top - fmin, 4),
         "eye_height": round(head_c[1] - fmin, 4),
         "hip_height": round(-fmin, 4),

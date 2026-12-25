@@ -31,8 +31,8 @@
         "limb_body.png"
       ],
       "pieces": [
-        "delivered matina face pack: nine expressions converted to 1024x1024 RGB PNGs (neutral, blink, happy, smirk, angry, shocked, sad, talking_a, talking_o)",
-        "flat #FDBA94 skin on arms, hands, synthesized lower arms, neck and upper chest"
+        "delivered matina face pack: nine expressions converted to 1024x1024 RGB PNGs (neutral, blink, happy, smirk, angry, shocked, sad, talking_a, talking_o), each with the red tika baked at forehead centre",
+        "skin #FDBA94 on face, neck, upper chest, forearms/hands, bare legs and ankles/feet tops"
       ],
       "accessories": []
     },
@@ -51,18 +51,62 @@
       ],
       "textures": [
         "limb_body.png",
+        "acc_matina_patuka.png",
+        "acc_matina_shawl.png",
         "acc_matina_skirt.png"
       ],
       "pieces": [
-        "fitted black Newar bodice with red woven neckline and waist trim; short black cap sleeves with red woven hems",
-        "3D knee-length pleated skirt matina_skirt3d (drop 1.10, flare 0.40, 3072 tris) with red woven hem border and waistband",
-        "opaque black tights; black flats with thin red trim and deep-black soles"
+        "fitted red woven long-sleeve choli with gold trim, dark diagonal chest wrap and V-neck skin",
+        "3D ankle-length black Haku Patasi wrap skirt matina_skirt3d (drop 2.03, flare 0.40, 3072 tris) with red geometric diamond borders painted in acc_matina_skirt.png and diagonal front wrap borders",
+        "crimson woven patuka sash (two overlapping wraps around the waist, matina_patuka) textured from acc_matina_patuka.png",
+        "ivory shawl with red woven borders (matina_shawl): front diagonal drape + long viewer-right side/back tail, textured from acc_matina_shawl.png",
+        "black flats with red geometric woven trim and deep-black soles"
       ],
       "accessories": [
         {
           "id": 920301,
           "name": "matina_skirt3d",
           "part": "LowerTorso"
+        },
+        {
+          "id": 920410,
+          "name": "matina_patuka",
+          "part": "UpperTorso"
+        },
+        {
+          "id": 920411,
+          "name": "matina_shawl",
+          "part": "UpperTorso"
+        },
+        {
+          "id": 920401,
+          "name": "matina_choker_gold",
+          "part": "UpperTorso"
+        },
+        {
+          "id": 920402,
+          "name": "matina_necklace_gold",
+          "part": "UpperTorso"
+        },
+        {
+          "id": 920403,
+          "name": "matina_necklace_red",
+          "part": "UpperTorso"
+        },
+        {
+          "id": 920404,
+          "name": "matina_earrings_gold",
+          "part": "Head"
+        },
+        {
+          "id": 920405,
+          "name": "matina_bangle_left",
+          "part": "LeftLowerArm"
+        },
+        {
+          "id": 920406,
+          "name": "matina_bangle_right",
+          "part": "RightLowerArm"
         }
       ]
     },
@@ -70,20 +114,26 @@
       "layer": 3,
       "name": "hair",
       "textures": [
-        "acc_hair_matina.png"
+        "acc_hair_matina_braid.png"
       ],
       "pieces": [
-        "procedural black messy bun (r15_hair_styles messy_bun, #141218): bangs, side locks, bun, matte scalp core"
+        "supplied Braid2 hair mesh at its native 1.0 size (acc_hair_matina_braid.png, matte black), geometry untouched: near-centre-parted crown with volume, side-swept curtain bangs, long face-framing locks both sides, and one thick side braid on the viewer-right side; no bun",
+        "separate matina_hair_scalp_core cover patch (620 tris) in the same hair texture fully covering the nape/back/sides of the lower head so no skin shows beneath the hair cap, without resizing the 6009-tri hair mesh, plus the red flower near the viewer-right ear"
       ],
       "accessories": [
         {
           "id": 910100,
-          "name": "matina_hair_manhwa",
+          "name": "matina_hair_braid",
           "part": "Head"
         },
         {
           "id": 910101,
           "name": "matina_hair_scalp_core",
+          "part": "Head"
+        },
+        {
+          "id": 920409,
+          "name": "matina_flower",
           "part": "Head"
         }
       ]
