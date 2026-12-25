@@ -112,5 +112,55 @@ class BodyRecipeTests(unittest.TestCase):
             self.assertTrue(((py > y0) & (py < y1)).all(), side)
 
 
+def near(arr, rgb, tol):
+    return np.abs(arr.astype(int) - np.array(rgb)).max(axis=-1) <= tol
+
+
+class AtlasTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.parts, _ = matina_build.build_body_parts()
+        cls.uv = mp.rasterize_body_uv(cls.parts)
+
+    def test_body_group_masks_disjoint_and_lower_arm_patch_free(self):
+        g = self.uv["group"]
+        self.assertEqual(g.shape, (mp.ATLAS_H, mp.ATLAS_W))
+        x0, y0, x1, y1 = mp.LOWER_ARM_PATCH_RECT
+        self.assertFalse((g[y0:y1, x0:x1] != 0).any(), "reserved lower-arm rect is covered")
+        for side in ("Left", "Right"):
+            p = self.parts[side + "LowerArm"]
+            uv = np.asarray(p["uvs"])
+            px, py = uv[:, 0] * mp.ATLAS_W, uv[:, 1] * mp.ATLAS_H
+            self.assertTrue((px >= x0 + 12).all() and (px <= x1 - 12).all(), side)
+            self.assertTrue((py >= y0 + 12).all() and (py <= y1 - 12).all(), side)
+
+    def test_painted_atlas_palette_and_flat_skin_patch(self):
+        im = mp.paint_body_atlas(self.parts)
+        self.assertEqual((im.size, im.mode), ((mp.ATLAS_W, mp.ATLAS_H), "RGB"))
+        a = np.asarray(im)
+        self.assertGreater(near(a, mp.SKIN, 2).mean(), 0.55)
+        self.assertGreater(near(a, mp.BLACK, 24).mean(), 0.18)
+        self.assertGreater(near(a, mp.RED, 45).mean(), 0.01)
+        x0, y0, x1, y1 = mp.LOWER_ARM_PATCH_RECT
+        self.assertTrue(near(a[y0:y1, x0:x1], mp.SKIN, 1).all())
+
+    def test_skirt_texture_red_borders_black_field_and_wrap(self):
+        im = mp.paint_skirt_texture()
+        self.assertEqual((im.size, im.mode), ((512, 512), "RGB"))
+        a = np.asarray(im)
+        self.assertGreater(near(a[:96], mp.RED, 50).mean(), 0.35)
+        self.assertGreater(near(a[430:], mp.RED, 50).mean(), 0.30)
+        self.assertGreater(near(a[110:420], mp.BLACK, 26).mean(), 0.60)
+        self.assertLess(np.abs(a[:, 0].astype(int) - a[:, -1].astype(int)).mean(), 30.0)
+
+    def test_face_files_written_with_engine_names(self):
+        with tempfile.TemporaryDirectory() as td:
+            faces = mp.load_face_textures()
+            names = mp.paint_face_set(td, faces)
+            self.assertEqual(set(names), {"limb_head.png"} | {f"limb_head_{e}.png" for e in mp.EXPRESSIONS[1:]})
+            for n in names:
+                self.assertEqual(Image.open(os.path.join(td, n)).size, (1024, 1024))
+
+
 if __name__ == "__main__":
     unittest.main()
