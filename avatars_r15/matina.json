@@ -1,0 +1,135 @@
+{
+  "id": "matina",
+  "engine_name": "matina_r15",
+  "display_name": "Matina",
+  "aliases": [
+    "Love"
+  ],
+  "meaning": "Matina = Love (Prem); channel Matina Katha = Prem Katha",
+  "rig": "R15",
+  "age": 18,
+  "role_r6": "Matina - original",
+  "engine_build": {
+    "body_recipe": "real avatar-cookbook R15 recipe: Studio-export animegirl.gltf + animegirl1 OBJ -> 15 parts, Prashna-template lower arms, hourglass bust/waist pass, inward leg slide; test-proven equal to the Coco body geometry",
+    "body_reference": "coco_r15/avatar.json is the read-only geometry test oracle only; no Coco texture, accessory, face, hair or colour is reused",
+    "face_source": "user:/mnt/c/Users/gauta/Downloads/matina",
+    "face": {
+      "neutral": "Retain_character_and_style_cc8622e0.jpg",
+      "blink": "Character_blinking_with_eyes_closed_4deb519e.jpg",
+      "happy": "Character_smiling_with_happy_exp…_211e2215.jpg",
+      "smirk": "Character_maintaining_style_with…_3f850c52.jpg",
+      "angry": "Character_with_angry_facial_expr…_fe06f228.jpg",
+      "shocked": "Character_showing_shocked_facial…_7a3605b7.jpg",
+      "sad": "Character_with_sad_facial_expres…_f1251260.jpg",
+      "talking_a": "Character_speaking_with_mouth_open_d0399b3a.jpg",
+      "talking_o": "Character_speaking_with_mouth_open_142cf022.jpg"
+    },
+    "skin": "#FDBA94",
+    "shoes": "#171317",
+    "hair_style": "messy_bun",
+    "hair_color": "#141218",
+    "outfit": "tools/matina_paint.py painted 916x568 atlas: fitted black Newar bodice with red woven neckline and waist trim, short black cap sleeves with red woven hems, opaque black tights, black flats with thin red trim; plus 3D knee-length pleated skirt matina_skirt3d with red woven hem border and waistband",
+    "hair_detail": "procedural black messy bun (r15_hair_styles messy_bun, #141218): bangs, side locks, bun and matte scalp core; matina_hair_manhwa (910100) + matina_hair_scalp_core (910101)",
+    "skirt": {
+      "skirt_color": "#141115",
+      "skirt_drop": 1.1,
+      "skirt_flare": 0.4
+    },
+    "layers": {
+      "order": [
+        "body",
+        "dress",
+        "hair"
+      ],
+      "face_source": "user:/mnt/c/Users/gauta/Downloads/matina",
+      "layers": [
+        {
+          "layer": 1,
+          "name": "body",
+          "parts": [
+            "Head",
+            "LeftUpperArm",
+            "LeftLowerArm",
+            "LeftHand",
+            "RightUpperArm",
+            "RightLowerArm",
+            "RightHand"
+          ],
+          "textures": [
+            "limb_head.png",
+            "limb_head_blink.png",
+            "limb_head_happy.png",
+            "limb_head_smirk.png",
+            "limb_head_angry.png",
+            "limb_head_shocked.png",
+            "limb_head_sad.png",
+            "limb_head_talking_a.png",
+            "limb_head_talking_o.png",
+            "limb_body.png"
+          ],
+          "pieces": [
+            "delivered matina face pack: nine expressions converted to 1024x1024 RGB PNGs (neutral, blink, happy, smirk, angry, shocked, sad, talking_a, talking_o)",
+            "flat #FDBA94 skin on arms, hands, synthesized lower arms, neck and upper chest"
+          ],
+          "accessories": []
+        },
+        {
+          "layer": 2,
+          "name": "dress",
+          "parts": [
+            "UpperTorso",
+            "LowerTorso",
+            "LeftUpperLeg",
+            "LeftLowerLeg",
+            "LeftFoot",
+            "RightUpperLeg",
+            "RightLowerLeg",
+            "RightFoot"
+          ],
+          "textures": [
+            "limb_body.png",
+            "acc_matina_skirt.png"
+          ],
+          "pieces": [
+            "fitted black Newar bodice with red woven neckline and waist trim; short black cap sleeves with red woven hems",
+            "3D knee-length pleated skirt matina_skirt3d (drop 1.10, flare 0.40, 3072 tris) with red woven hem border and waistband",
+            "opaque black tights; black flats with thin red trim and deep-black soles"
+          ],
+          "accessories": [
+            {
+              "id": 920301,
+              "name": "matina_skirt3d",
+              "part": "LowerTorso"
+            }
+          ]
+        },
+        {
+          "layer": 3,
+          "name": "hair",
+          "textures": [
+            "acc_hair_matina.png"
+          ],
+          "pieces": [
+            "procedural black messy bun (r15_hair_styles messy_bun, #141218): bangs, side locks, bun, matte scalp core"
+          ],
+          "accessories": [
+            {
+              "id": 910100,
+              "name": "matina_hair_manhwa",
+              "part": "Head"
+            },
+            {
+              "id": 910101,
+              "name": "matina_hair_scalp_core",
+              "part": "Head"
+            }
+          ]
+        }
+      ]
+    },
+    "catalog_items": {},
+    "build": "python3 tools/matina_build.py",
+    "preview": "python3 tools/matina_build.py --render /mnt/c/Users/gauta/AppData/Local/Temp/opencode/matina_r15_preview --res 900 --samples 12",
+    "note": "body parts are grouped by layer in avatar.json['layers'] and assets/avatars_r15/matina_r15/layer_manifest.json; layers apply bottom -> top: body, dress, hair"
+  }
+}

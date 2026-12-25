@@ -1,0 +1,92 @@
+{
+  "order": [
+    "body",
+    "dress",
+    "hair"
+  ],
+  "face_source": "user:/mnt/c/Users/gauta/Downloads/matina",
+  "layers": [
+    {
+      "layer": 1,
+      "name": "body",
+      "parts": [
+        "Head",
+        "LeftUpperArm",
+        "LeftLowerArm",
+        "LeftHand",
+        "RightUpperArm",
+        "RightLowerArm",
+        "RightHand"
+      ],
+      "textures": [
+        "limb_head.png",
+        "limb_head_blink.png",
+        "limb_head_happy.png",
+        "limb_head_smirk.png",
+        "limb_head_angry.png",
+        "limb_head_shocked.png",
+        "limb_head_sad.png",
+        "limb_head_talking_a.png",
+        "limb_head_talking_o.png",
+        "limb_body.png"
+      ],
+      "pieces": [
+        "delivered matina face pack: nine expressions converted to 1024x1024 RGB PNGs (neutral, blink, happy, smirk, angry, shocked, sad, talking_a, talking_o)",
+        "flat #FDBA94 skin on arms, hands, synthesized lower arms, neck and upper chest"
+      ],
+      "accessories": []
+    },
+    {
+      "layer": 2,
+      "name": "dress",
+      "parts": [
+        "UpperTorso",
+        "LowerTorso",
+        "LeftUpperLeg",
+        "LeftLowerLeg",
+        "LeftFoot",
+        "RightUpperLeg",
+        "RightLowerLeg",
+        "RightFoot"
+      ],
+      "textures": [
+        "limb_body.png",
+        "acc_matina_skirt.png"
+      ],
+      "pieces": [
+        "fitted black Newar bodice with red woven neckline and waist trim; short black cap sleeves with red woven hems",
+        "3D knee-length pleated skirt matina_skirt3d (drop 1.10, flare 0.40, 3072 tris) with red woven hem border and waistband",
+        "opaque black tights; black flats with thin red trim and deep-black soles"
+      ],
+      "accessories": [
+        {
+          "id": 920301,
+          "name": "matina_skirt3d",
+          "part": "LowerTorso"
+        }
+      ]
+    },
+    {
+      "layer": 3,
+      "name": "hair",
+      "textures": [
+        "acc_hair_matina.png"
+      ],
+      "pieces": [
+        "procedural black messy bun (r15_hair_styles messy_bun, #141218): bangs, side locks, bun, matte scalp core"
+      ],
+      "accessories": [
+        {
+          "id": 910100,
+          "name": "matina_hair_manhwa",
+          "part": "Head"
+        },
+        {
+          "id": 910101,
+          "name": "matina_hair_scalp_core",
+          "part": "Head"
+        }
+      ]
+    }
+  ]
+}

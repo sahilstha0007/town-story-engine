@@ -1,3 +1,4 @@
+import hashlib
 import json
 import os
 import sys
@@ -13,6 +14,8 @@ ROOT = os.path.dirname(HERE)
 
 import matina_build
 import matina_paint as mp
+from engine_report import scan_avatar
+from matina_paint import resolve_face_dir
 
 
 def make_pack(folder, rgb=(253, 186, 148)):
@@ -151,7 +154,8 @@ class AtlasTests(unittest.TestCase):
         self.assertGreater(near(a[:96], mp.RED, 50).mean(), 0.35)
         self.assertGreater(near(a[430:], mp.RED, 50).mean(), 0.30)
         self.assertGreater(near(a[110:420], mp.BLACK, 26).mean(), 0.60)
-        self.assertLess(np.abs(a[:, 0].astype(int) - a[:, -1].astype(int)).mean(), 30.0)
+        # _finalize_acc samples u in 0.05..0.95: back seam columns at 0.05*512 and 0.95*512 must match.
+        self.assertLess(np.abs(a[:, 25].astype(int) - a[:, 486].astype(int)).mean(), 20.0)
 
     def test_face_files_written_with_engine_names(self):
         with tempfile.TemporaryDirectory() as td:
@@ -160,6 +164,112 @@ class AtlasTests(unittest.TestCase):
             self.assertEqual(set(names), {"limb_head.png"} | {f"limb_head_{e}.png" for e in mp.EXPRESSIONS[1:]})
             for n in names:
                 self.assertEqual(Image.open(os.path.join(td, n)).size, (1024, 1024))
+
+
+class BuildTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.out = matina_build.build_matina()
+        with open(os.path.join(cls.out, "avatar.json")) as f:
+            cls.av = json.load(f)
+        with open(os.path.join(cls.out, "rig_meta.json")) as f:
+            cls.meta = json.load(f)
+        with open(os.path.join(cls.out, "layer_manifest.json")) as f:
+            cls.manifest = json.load(f)
+        with open(os.path.join(ROOT, "avatars_r15", "matina.json")) as f:
+            cls.spec = json.load(f)
+        cls.report = scan_avatar(cls.out, "R15")
+
+    def test_scan_avatar_passes_and_budget(self):
+        self.assertEqual(self.report["status"], "PASS", self.report["flags"])
+        self.assertEqual(self.report["flags"], [])
+        self.assertLessEqual(self.report["poly_count"], 25000)
+        self.assertGreater(self.report["poly_count"], 8000)
+        self.assertEqual(self.report["expressions_count"], 9)
+        self.assertTrue(self.report["3d_clothes"])
+        self.assertLess(abs(self.report["foot_min_z"]), 0.005)
+        self.assertEqual(len(self.av["parts"]), 15)
+        self.assertEqual(len(self.av["accessories"]), 3)
+
+    def test_accessories_names_ids_layers_and_no_borrowed_assets(self):
+        accs = {a["name"]: a for a in self.av["accessories"]}
+        self.assertEqual(set(accs), {"matina_skirt3d", "matina_hair_manhwa", "matina_hair_scalp_core"})
+        sk = accs["matina_skirt3d"]
+        self.assertEqual((sk["part"], sk["layer"], sk["layer_order"], sk["texture"], sk["id"]),
+                         ("LowerTorso", "dress", 1, "acc_matina_skirt.png", 920301))
+        sk_uv = np.asarray(sk["uvs"], dtype=np.float64)
+        sk_f = np.asarray(sk["faces"], dtype=np.int64)
+        self.assertGreaterEqual(sk_uv[:, 0].min(), 0.05 - 1e-6)
+        self.assertLessEqual(sk_uv[:, 0].max(), 0.95 + 1e-6)
+        self.assertLess((sk_uv[sk_f, 0].max(axis=1) - sk_uv[sk_f, 0].min(axis=1)).max(), 0.05)
+        self.assertEqual(len(sk["faces"]), 3072)
+        for n, aid in (("matina_hair_manhwa", 910100), ("matina_hair_scalp_core", 910101)):
+            a = accs[n]
+            self.assertEqual((a["part"], a["layer"], a["layer_order"], a["texture"], a["id"]),
+                             ("Head", "hair", 1, "acc_hair_matina.png", aid))
+        bad = ("coco", "srijana", "muna", "white_")
+        for n in accs:
+            self.assertFalse(any(b in n.lower() for b in bad), n)
+        for fn in ("acc_dress.png", "acc_cat_hair.png", "acc_arm_warmers.png", "acc_shy_face.png"):
+            self.assertFalse(os.path.exists(os.path.join(self.out, fn)), fn)
+
+        def sha(path):
+            with open(path, "rb") as f:
+                return hashlib.sha256(f.read()).hexdigest()
+
+        for fn in ("limb_body.png", "limb_head.png"):
+            self.assertNotEqual(sha(os.path.join(self.out, fn)),
+                                sha(os.path.join(ROOT, "assets/avatars_r15/coco_r15", fn)), fn)
+
+    def test_layers_manifest_spec_and_face_source(self):
+        self.assertEqual(self.av["layers"], self.manifest)
+        self.assertEqual(self.manifest["order"], ["body", "dress", "hair"])
+        self.assertEqual(self.manifest["face_source"], self.av["face_source"])
+        self.assertEqual(self.av["face_source"], "user:" + os.path.abspath(mp.FACE_DIR_DEFAULT))
+        listed = [p for l in self.manifest["layers"] for p in l.get("parts", [])]
+        self.assertEqual(sorted(listed), sorted(self.av["parts"]))
+        for layer in self.manifest["layers"]:
+            for tex in layer.get("textures", []):
+                self.assertTrue(os.path.isfile(os.path.join(self.out, tex)), tex)
+        self.assertEqual(self.manifest["layers"][1]["accessories"],
+                         [{"id": 920301, "name": "matina_skirt3d", "part": "LowerTorso"}])
+        self.assertEqual([a["name"] for a in self.manifest["layers"][2]["accessories"]],
+                         ["matina_hair_manhwa", "matina_hair_scalp_core"])
+        eb = self.spec["engine_build"]
+        self.assertEqual((self.spec["id"], self.spec["engine_name"], self.spec["display_name"]), ("matina", "matina_r15", "Matina"))
+        self.assertEqual(self.spec["aliases"], ["Love"])
+        self.assertEqual(eb["layers"], self.av["layers"])
+        self.assertEqual(eb["face_source"], self.av["face_source"])
+        self.assertEqual(eb["catalog_items"], {})
+        self.assertEqual(eb["face"], mp.FACE_FILES)
+
+    def test_rig_meta_and_nine_distinct_face_outputs(self):
+        self.assertEqual(self.meta["name"], "matina_r15")
+        self.assertEqual(self.meta["rig_type"], "R15")
+        self.assertEqual(self.meta["gender"], "female")
+        self.assertEqual(self.meta["expressions"], mp.EXPRESSIONS)
+        self.assertEqual(self.meta["joints"], matina_build.R15)
+        self.assertEqual(self.meta["foot_min_z"], 0.0)
+        self.assertAlmostEqual(self.meta["total_height"], 5.2476, places=2)
+        self.assertAlmostEqual(self.meta["eye_height"], 4.6524, places=2)
+        self.assertAlmostEqual(self.meta["hip_height"], 2.1044, places=2)
+        head_files = ["limb_head.png"] + [f"limb_head_{e}.png" for e in mp.EXPRESSIONS[1:]]
+        hashes = set()
+        for fn in head_files:
+            with Image.open(os.path.join(self.out, fn)) as im:
+                self.assertEqual((im.size, im.mode), ((1024, 1024), "RGB"), fn)
+                self.assertEqual(im.mode, "RGB", fn)
+                a = np.asarray(im)
+            self.assertGreater(a.std(), 10.0, fn)
+            self.assertGreater(a.std(axis=(0, 1)).max(), 10.0, fn)
+            corner = np.concatenate([a[:24, :24].reshape(-1, 3), a[:24, -24:].reshape(-1, 3),
+                                     a[-24:, :24].reshape(-1, 3), a[-24:, -24:].reshape(-1, 3)])
+            self.assertLessEqual(np.abs(np.median(corner, 0) - mp.SKIN).max(), mp.BG_TOL + 2, fn)
+            hashes.add(a.tobytes())
+        self.assertEqual(len(hashes), 9)
+        self.assertEqual(sorted(os.listdir(self.out)),
+                         sorted(head_files + ["limb_body.png", "acc_matina_skirt.png", "acc_hair_matina.png",
+                                              "avatar.json", "rig_meta.json", "layer_manifest.json"]))
 
 
 if __name__ == "__main__":

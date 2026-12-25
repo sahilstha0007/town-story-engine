@@ -1,0 +1,41 @@
+{
+  "name": "matina_r15",
+  "rig_type": "R15",
+  "gender": "female",
+  "preset": "custom",
+  "jaw_style": "soft_fem",
+  "hair_style": "matina_hair_manhwa",
+  "total_height": 5.2476,
+  "eye_height": 4.6524,
+  "hip_height": 2.1044,
+  "foot_min_z": 0.0,
+  "root_offset_z": 2.10435,
+  "expressions": [
+    "neutral",
+    "blink",
+    "happy",
+    "smirk",
+    "angry",
+    "shocked",
+    "sad",
+    "talking_a",
+    "talking_o"
+  ],
+  "joints": [
+    "LowerTorso",
+    "UpperTorso",
+    "Head",
+    "LeftUpperArm",
+    "LeftLowerArm",
+    "LeftHand",
+    "RightUpperArm",
+    "RightLowerArm",
+    "RightHand",
+    "LeftUpperLeg",
+    "LeftLowerLeg",
+    "LeftFoot",
+    "RightUpperLeg",
+    "RightLowerLeg",
+    "RightFoot"
+  ]
+}

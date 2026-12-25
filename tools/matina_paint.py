@@ -49,6 +49,7 @@ HEAD_SIZE = 1024
 BG_TOL = 6
 
 ATLAS_W, ATLAS_H = 916, 568
+ATLAS_PAD_PX = 16
 # Free flat-skin rect in the export atlas (already verified uncovered by any body UV group).
 LOWER_ARM_PATCH_RECT = (200, 0, 264, 64)
 LOWER_ARM_PATCH_CENTER = (232, 32)
@@ -203,6 +204,32 @@ def _woven(x, y, y0, y1, period):
     return col
 
 
+def _pad_painted(img, painted, steps=ATLAS_PAD_PX):
+    """Bleed island edge colours into free atlas space so bilinear/mip filtering never pulls flat skin across UV seams."""
+    h, w = painted.shape
+    x0, y0, x1, y1 = LOWER_ARM_PATCH_RECT
+    protect = np.zeros((h, w), dtype=bool)
+    protect[y0:y1, x0:x1] = True
+    cur = painted.copy()
+    for _ in range(steps):
+        grew = np.zeros((h, w), dtype=bool)
+        for dy, dx in ((-1, 0), (1, 0), (0, -1), (0, 1), (-1, -1), (-1, 1), (1, -1), (1, 1)):
+            sp = np.pad(cur, 1, mode="constant", constant_values=False)
+            srcmask = sp[1 + dy:1 + dy + h, 1 + dx:1 + dx + w]
+            target = srcmask & ~cur & ~protect
+            if not target.any():
+                continue
+            cp = np.pad(img, ((1, 1), (1, 1), (0, 0)), mode="edge")
+            srccol = cp[1 + dy:1 + dy + h, 1 + dx:1 + dx + w]
+            sel = target & ~grew
+            img[sel] = srccol[sel]
+            grew |= target
+        if not grew.any():
+            break
+        cur |= grew
+    return img
+
+
 def paint_body_atlas(parts):
     """Paint Matina's 916x568 limb_body.png: flat #FDBA94 skin + black/red dress, tights, flats."""
     uv = rasterize_body_uv(parts)
@@ -265,27 +292,35 @@ def paint_body_atlas(parts):
         cols[trim] = _woven(x[trim], y[trim], -1.70, -1.64, 0.065)
         put(m, cols)
 
+    # Pad painted islands outward so UV seams do not sample flat skin; keep the reserved lower-arm patch untouched.
+    img = _pad_painted(img, group != 0)
+    x0, y0, x1, y1 = LOWER_ARM_PATCH_RECT
+    img[y0:y1, x0:x1] = _SKIN_A
+
     out = np.clip(img, 0.0, 255.0).round().astype(np.uint8)
     return Image.fromarray(out, "RGB")
 
 
 # --------------------------------------------------------------------------- 3D skirt texture
 def paint_skirt_texture(w=512, h=512):
-    """512x512 skirt texture for _build_pleated_skirt: hem rows 0..96, black pleats, waistband rows 430+."""
-    x = np.arange(w, dtype=np.float64)
+    """512x512 skirt texture: red woven hem rows 0..96, black pleats, red woven waistband rows 430+.
+
+    `_finalize_acc` wraps u over 0.05..0.95 (460.8 px at w=512), so the 16-diamond pattern and pleat shading use
+    period 460.8/16 = 28.8 px: the pattern is phase-locked at the back UV seam (columns 25 and 486 match).
+    """
+    u0, u1 = 0.05, 0.95
+    period = (u1 - u0) * w / 16.0
+    x = np.arange(w, dtype=np.float64) + 0.5
+    t = 0.5 + 0.5 * np.sin(2.0 * math.pi * (x - u0 * w) / period)
+    blend = 0.32 + 0.42 * t
     arr = np.empty((h, w, 3), dtype=np.float64)
-    phase = 2.0 * math.pi * ((x % 32.0) / 32.0)
-    t = 0.5 + 0.5 * np.sin(phase)
-    blend = 0.35 + 0.45 * t
     field = _BLACK_DEEP_A[None, :] + (_BLACK_LIGHT_A - _BLACK_DEEP_A)[None, :] * blend[:, None]
     arr[:] = field[None, :, :]
-    # hem: padding rows 0..23, woven border rows 24..95 (visible v starts at 0.05 = row 25.6)
     arr[:24, :, :] = _RED_DEEP_A
     yy, xx = np.meshgrid(np.arange(24, 96, dtype=np.float64), x, indexing="ij")
-    arr[24:96] = _woven(xx.ravel(), yy.ravel(), 24.0, 96.0, 32.0).reshape(72, w, 3)
-    # waist: woven border rows 430..485, deep padding rows 486..511 (visible v ends at 0.95 = row 486.4)
+    arr[24:96] = _woven(xx.ravel(), yy.ravel(), 24.0, 96.0, period).reshape(72, w, 3)
     yy, xx = np.meshgrid(np.arange(430, 486, dtype=np.float64), x, indexing="ij")
-    arr[430:486] = _woven(xx.ravel(), yy.ravel(), 430.0, 486.0, 32.0).reshape(56, w, 3)
+    arr[430:486] = _woven(xx.ravel(), yy.ravel(), 430.0, 486.0, period).reshape(56, w, 3)
     arr[486:, :, :] = _RED_DEEP_A
     out = np.clip(arr, 0.0, 255.0).round().astype(np.uint8)
     return Image.fromarray(out, "RGB")
