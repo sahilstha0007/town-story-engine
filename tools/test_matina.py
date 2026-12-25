@@ -1,3 +1,4 @@
+import json
 import os
 import sys
 import tempfile
@@ -10,6 +11,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 ROOT = os.path.dirname(HERE)
 
+import matina_build
 import matina_paint as mp
 
 
@@ -64,6 +66,50 @@ class FaceTextureTests(unittest.TestCase):
             Image.new("RGB", (64, 64), (10, 200, 10)).save(os.path.join(td, bad), quality=95)
             with self.assertRaisesRegex(ValueError, "fe06f228|angry"):
                 mp.load_face_textures(td)
+
+
+class BodyRecipeTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.parts, cls.fmin = matina_build.build_body_parts()
+
+    def test_fifteen_parts_in_r15_order_and_parent_map(self):
+        self.assertEqual(list(self.parts), matina_build.R15)
+        for n, p in self.parts.items():
+            self.assertEqual(p["parent"], matina_build.PARENT[n], n)
+            self.assertEqual(p["texture"], "limb_head.png" if n == "Head" else "limb_body.png", n)
+        self.assertEqual(len(self.parts), 15)
+
+    def test_body_matches_cookbook_coco_geometry(self):
+        with open(os.path.join(ROOT, "assets", "avatars_r15", "coco_r15", "avatar.json")) as f:
+            ref_av = json.load(f)
+        ref = ref_av["parts"]
+        self.assertEqual(list(self.parts), list(ref))
+        for n in matina_build.R15:
+            a, b = self.parts[n], ref[n]
+            for k in ("center", "pivot"):
+                self.assertTrue(np.allclose(a[k], b[k], atol=1e-4), (n, k))
+            for k, atol in (("verts", 1e-4), ("normals", 1e-3), ("uvs", 2e-5)):
+                if k == "uvs" and n.endswith("LowerArm"):
+                    # Matina intentionally re-maps the synthesized lower arms to her own reserved flat-skin patch.
+                    continue
+                self.assertTrue(np.allclose(np.asarray(a[k]), np.asarray(b[k]), atol=atol), (n, k))
+            self.assertEqual(a["faces"], b["faces"], n)
+            self.assertEqual(a["parent"], b["parent"], n)
+            self.assertEqual(a["texture"], b["texture"], n)
+        self.assertAlmostEqual(self.fmin, ref_av["foot_min_y"], places=4)
+
+    def test_legs_meet_at_centerline(self):
+        self.assertEqual(matina_build.centerline_gap_scanlines(self.parts), [])
+
+    def test_lower_arm_uvs_sit_in_reserved_patch(self):
+        x0, y0, x1, y1 = mp.LOWER_ARM_PATCH_RECT
+        for side in ("Left", "Right"):
+            p = self.parts[side + "LowerArm"]
+            uv = np.asarray(p["uvs"])
+            px, py = uv[:, 0] * mp.ATLAS_W, uv[:, 1] * mp.ATLAS_H
+            self.assertTrue(((px > x0) & (px < x1)).all(), side)
+            self.assertTrue(((py > y0) & (py < y1)).all(), side)
 
 
 if __name__ == "__main__":
