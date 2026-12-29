@@ -12,7 +12,8 @@ import os
 
 import bpy
 from sets import (Batch, mat, emit_mat, plane, point, grass_mat, concrete_mat, asphalt_mat,
-                  lowpoly_pine, tex_mat, pic_mat, pic_plane, backdrop_mat, box_tex_mat, lake_mat, tex_pick)
+                  lowpoly_pine, tex_mat, pic_mat, pic_plane, backdrop_mat, box_tex_mat, lake_mat, tex_pick,
+                  hexcol, _drive_socket)
 from nepalikit import materials as nep_mats, ghar, hamlet
 import proplib
 
@@ -85,13 +86,161 @@ def _paraglider(B, x, y, z, sc, yaw, cols, harness):
     B.box((cx, cy, z - 1.42 * sc), (0.7 * sc, 0.24 * sc, 0.07 * sc), harness, yaw)
 
 
+def _glint_material(name, rel="flow/15_glint_strip.jpg", strength=1.0, alpha=0.30):
+    """S04 sun-glitter card: keeps only the bright gold glint pixels of the Flow strip, fades all four
+    UV edges so the card never reads as a decal, and shimmers with a frame-driven noise. Never hazed."""
+    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
+    path = os.path.join(root, "assets", "textures", rel)
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    L = nt.links.new
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = hexcol("#ffd79a")
+    em.inputs["Strength"].default_value = strength * 1.4
+    _drive_socket(em.inputs["Strength"], None, "%g*(1+0.10*sin(frame*0.10))" % (strength * 1.4))
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(path, check_existing=True)
+    L(tc.outputs["UV"], tex.inputs["Vector"])
+    bw = nt.nodes.new("ShaderNodeRGBToBW")
+    L(tex.outputs["Color"], bw.inputs[0])
+    mask = nt.nodes.new("ShaderNodeMapRange")
+    mask.interpolation_type = "SMOOTHSTEP"
+    L(bw.outputs["Val"], mask.inputs["Value"])
+    mask.inputs["From Min"].default_value = 0.16
+    mask.inputs["From Max"].default_value = 0.55
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    L(tc.outputs["UV"], sep.inputs[0])
+
+    def fade(val_sock, a, b, flip=False):
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.interpolation_type = "SMOOTHSTEP"
+        L(val_sock, mr.inputs["Value"])
+        mr.inputs["From Min"].default_value = a
+        mr.inputs["From Max"].default_value = b
+        if flip:
+            mr.inputs["To Min"].default_value = 1.0
+            mr.inputs["To Max"].default_value = 0.0
+        return mr
+
+    f = mask.outputs["Result"]
+    for mr in (fade(sep.outputs[0], 0.0, 0.14), fade(sep.outputs[0], 0.86, 1.0, True),
+               fade(sep.outputs[1], 0.0, 0.18), fade(sep.outputs[1], 0.82, 1.0, True)):
+        mul = nt.nodes.new("ShaderNodeMath")
+        mul.operation = "MULTIPLY"
+        L(f, mul.inputs[0])
+        L(mr.outputs["Result"], mul.inputs[1])
+        f = mul.outputs[0]
+    mp = nt.nodes.new("ShaderNodeMapping")
+    L(tc.outputs["UV"], mp.inputs["Vector"])
+    _drive_socket(mp.inputs["Location"], 0, "frame*0.012")
+    _drive_socket(mp.inputs["Location"], 1, "-frame*0.005")
+    shim = nt.nodes.new("ShaderNodeTexNoise")
+    shim.inputs["Scale"].default_value = 5.0
+    shim.inputs["Detail"].default_value = 2.0
+    L(mp.outputs["Vector"], shim.inputs["Vector"])
+    smr = nt.nodes.new("ShaderNodeMapRange")
+    L(shim.outputs["Fac"], smr.inputs["Value"])
+    smr.inputs["From Min"].default_value = 0.35
+    smr.inputs["From Max"].default_value = 0.65
+    smr.inputs["To Min"].default_value = 0.55
+    smr.inputs["To Max"].default_value = 1.0
+    mul = nt.nodes.new("ShaderNodeMath")
+    mul.operation = "MULTIPLY"
+    L(f, mul.inputs[0])
+    L(smr.outputs["Result"], mul.inputs[1])
+    mul2 = nt.nodes.new("ShaderNodeMath")
+    mul2.operation = "MULTIPLY"
+    L(mul.outputs[0], mul2.inputs[0])
+    mul2.inputs[1].default_value = alpha
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    L(mul2.outputs[0], mix.inputs[0])
+    L(tr.outputs[0], mix.inputs[1])
+    L(em.outputs[0], mix.inputs[2])
+    L(mix.outputs[0], out.inputs["Surface"])
+    try:
+        m.surface_render_method = "BLENDED"
+    except Exception:
+        pass
+    m["no_haze"] = True
+    return m
+
+
+def _foam_material(name="amb_shore_foam", strength=0.42, alpha=0.34):
+    """Thin noise-alpha waterline shimmer band along the shore (never hazed)."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    L = nt.links.new
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Color"].default_value = hexcol("#d5e6e2")
+    em.inputs["Strength"].default_value = strength
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    L(geo.outputs["Position"], mp.inputs["Vector"])
+    _drive_socket(mp.inputs["Location"], 0, "frame*0.008")
+    n = nt.nodes.new("ShaderNodeTexNoise")
+    n.inputs["Scale"].default_value = 3.2
+    n.inputs["Detail"].default_value = 3.0
+    n.inputs["Roughness"].default_value = 0.6
+    L(mp.outputs["Vector"], n.inputs["Vector"])
+    mr = nt.nodes.new("ShaderNodeMapRange")
+    mr.interpolation_type = "SMOOTHSTEP"
+    L(n.outputs["Fac"], mr.inputs["Value"])
+    mr.inputs["From Min"].default_value = 0.42
+    mr.inputs["From Max"].default_value = 0.64
+    mr.inputs["To Max"].default_value = alpha
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    tr = nt.nodes.new("ShaderNodeBsdfTransparent")
+    L(mr.outputs["Result"], mix.inputs[0])
+    L(tr.outputs[0], mix.inputs[1])
+    L(em.outputs[0], mix.inputs[2])
+    L(mix.outputs[0], out.inputs["Surface"])
+    try:
+        m.surface_render_method = "BLENDED"
+    except Exception:
+        pass
+    m["no_haze"] = True
+    return m
+
+
+def _water_card(name, cx, cy, hw, hl, yaw_deg, material, z=0.045):
+    """Flat card on the water surface (half-extents hw x hl, rotated about z). Never shadows or reflects."""
+    bpy.ops.mesh.primitive_plane_add(size=2, location=(cx, cy, z))
+    ob = bpy.context.object
+    ob.name = name
+    ob.data.materials.append(material)
+    ob.scale = (hw, hl, 1)
+    ob.rotation_euler = (0, 0, math.radians(yaw_deg))
+    for a in ("visible_shadow", "visible_diffuse", "visible_glossy"):
+        try:
+            setattr(ob, a, False)
+        except Exception:
+            pass
+    return ob
+
+
 def build(rng, lk):
     lit = lk.get("name") in ("dusk", "night")
     NM = nep_mats("amb", real=True)
     grass = tex_mat("amb_grass", "grass", tile=8.0, tint="#7c8f5e", tint_mix=0.38, bright=1.0, rough=0.95, normal=0.5)
     sand = box_tex_mat("amb_sand", "pebbles", tile=4.5, tint="#d6bf96", tint_mix=0.38, bright=1.08, rough=0.9,
                        normal=0.35, rough_tex=True)
-    water = lake_mat("amb_lake", shore_y=SHORE_Y)
+    wetsand = box_tex_mat("amb_wetsand", "pebbles", tile=4.5, tint="#7b6a55", tint_mix=0.50, bright=0.82, rough=0.32,
+                          normal=0.22, rough_tex=True)
+    # S14 day/night can override any of these via look["water"] = {...}
+    w = lk.get("water", {})
+    water = lake_mat("amb_lake", deep=w.get("deep", "#0c2f3c"), shallow=w.get("shallow", "#1f5c66"),
+                     rough_far=w.get("rough_far", 0.05), rough_near=w.get("rough_near", 0.24),
+                     shore_y=SHORE_Y, bump=w.get("bump", 0.10), wind=w.get("wind", 1.0),
+                     breeze=w.get("breeze", "#3f838a"), breeze_rough=w.get("breeze_rough", (0.16, 0.30)),
+                     fine=w.get("fine", 0.30), animate=w.get("animate", True))
     st_k, st_m = tex_pick("flow/65_stonepave", "stone", 0.12, 0.22)
     stone = box_tex_mat("amb_stone", st_k, tile=3.6, tint="#a39c90", tint_mix=st_m, rough=0.88, normal=0.6,
                         grime=0.35, grime_height=1.2, rough_tex=True)
@@ -124,6 +273,14 @@ def build(rng, lk):
     # ---- lake + shores
     plane("amb_lake", -140, -170, 140, SHORE_Y, 0.02, water)
     plane("amb_sand", -90, SHORE_Y, 90, -8.6, 0.03, sand)
+    plane("amb_wetsand", -90, SHORE_Y - 0.3, 90, SHORE_Y + 0.9, 0.032, wetsand)
+    _water_card("amb_shore_foam", 0, SHORE_Y + 0.12, 88, 0.45, 0, _foam_material(), z=0.05)
+    # S04 sun-glitter path: 3 soft cards narrow with distance, toward the bright left horizon
+    glint = _glint_material("amb_glint", strength=1.15, alpha=0.34)
+    for gi, (gx, gy, hw, hl, gyaw) in enumerate(((3.0, -27.0, 7.5, 10.0, 5.0),
+                                                 (5.0, -50.0, 5.5, 12.0, 4.0),
+                                                 (6.5, -82.0, 4.0, 19.0, 3.0))):
+        _water_card("amb_glint_%d" % gi, gx, gy, hw, hl, gyaw, glint, z=0.045 + 0.002 * gi)
     plane("amb_prom", -75, -8.6, 75, -4.3, 0.035, pave)
     plane("amb_road", -75, ROAD_Y0, 75, ROAD_Y1, 0.04, road)
     plane("amb_foot", -75, ROAD_Y1 + 0.4, 75, 5.8, 0.035, pave)

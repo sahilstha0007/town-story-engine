@@ -740,10 +740,23 @@ def box_tex_mat(name, kind, tile=3.0, tint="#ffffff", tint_mix=0.0, bright=1.0, 
     return m
 
 
+def _drive_socket(sock, idx, expr):
+    """Frame-driven socket (pure function of `frame`, deterministic per frame)."""
+    fc = sock.driver_add("default_value") if idx is None else sock.driver_add("default_value", idx)
+    fc.driver.type = "SCRIPTED"
+    fc.driver.expression = expr
+    return fc
+
+
 def lake_mat(name="lake", deep="#123a47", shallow="#2b6268", rough_far=0.07, rough_near=0.30,
-             shore_y=-11.5, falloff=22.0, bump=0.16):
+             shore_y=-11.5, falloff=22.0, bump=0.16,
+             wind=0.0, breeze="#3f7f86", breeze_rough=(0.16, 0.30),
+             fine=0.0, animate=False):
     """Dark teal lake: glassy open water, wind-roughened band near the shore (world-y gradient + noise),
-    faint colour patches and a small ripple bump. Specular 0.5."""
+    faint colour patches and a small ripple bump. Specular 0.5.
+    Opt-in S04 v2 params (all default off -> identical S00 graph): wind (0..1 wind-patch mix: darker calm /
+    lighter breeze patches, roughness breeze_rough lo/hi), fine (high-frequency ripple bump strength),
+    animate (frame drivers: patches drift, two ripple layers scroll in different directions)."""
     m = bpy.data.materials.new(name)
     m.use_nodes = True
     nt = m.node_tree
@@ -800,6 +813,7 @@ def lake_mat(name="lake", deep="#123a47", shallow="#2b6268", rough_far=0.07, rou
     L(radd.outputs[0], rcl.inputs["Value"])
     L(rcl.outputs[0], b.inputs["Roughness"])
 
+    bp = None
     if bump:
         n2 = nt.nodes.new("ShaderNodeTexNoise")
         n2.inputs["Scale"].default_value = 1.6
@@ -811,6 +825,105 @@ def lake_mat(name="lake", deep="#123a47", shallow="#2b6268", rough_far=0.07, rou
         bp.inputs["Distance"].default_value = 0.25
         L(n2.outputs["Fac"], bp.inputs["Height"])
         L(bp.outputs["Normal"], b.inputs["Normal"])
+
+    windmask = None
+    if wind:
+        # two wind-noise fields at different scales/speeds: big slow calm/breeze cells + smaller faster streaks
+        def _wind(scale, detail, dx, dy, lo, hi, top):
+            mp = nt.nodes.new("ShaderNodeMapping")
+            L(geo.outputs["Position"], mp.inputs["Vector"])
+            if animate:
+                _drive_socket(mp.inputs["Location"], 0, "frame*%g" % dx)
+                _drive_socket(mp.inputs["Location"], 1, "frame*%g" % dy)
+            nn = nt.nodes.new("ShaderNodeTexNoise")
+            nn.inputs["Scale"].default_value = scale
+            nn.inputs["Detail"].default_value = detail
+            nn.inputs["Roughness"].default_value = 0.5
+            L(mp.outputs["Vector"], nn.inputs["Vector"])
+            mr = nt.nodes.new("ShaderNodeMapRange")
+            mr.interpolation_type = "SMOOTHSTEP"
+            L(nn.outputs["Fac"], mr.inputs["Value"])
+            mr.inputs["From Min"].default_value = lo
+            mr.inputs["From Max"].default_value = hi
+            mr.inputs["To Max"].default_value = top
+            return mr
+        w1 = _wind(0.04, 2.0, 0.004, 0.0018, 0.44, 0.62, 0.75)
+        w2 = _wind(0.11, 2.0, -0.008, 0.003, 0.48, 0.66, 0.50)
+        bm = nt.nodes.new("ShaderNodeMath")
+        bm.operation = "ADD"
+        bm.use_clamp = True
+        L(w1.outputs["Result"], bm.inputs[0])
+        L(w2.outputs["Result"], bm.inputs[1])
+        windmask = bm.outputs[0]
+        bm = bm.outputs[0]
+        wo = nt.nodes.new("ShaderNodeMath")
+        wo.operation = "MULTIPLY"
+        L(bm, wo.inputs[0])
+        wo.inputs[1].default_value = min(1.0, wind)
+        bcm = nt.nodes.new("ShaderNodeMix")
+        bcm.data_type = "RGBA"
+        L(cmix.outputs[2], bcm.inputs[6])
+        bcm.inputs[7].default_value = hexcol(breeze)
+        L(wo.outputs[0], bcm.inputs[0])
+        L(bcm.outputs[2], b.inputs["Base Color"])
+        rw = nt.nodes.new("ShaderNodeMix")
+        rw.data_type = "FLOAT"
+        rw.inputs[2].default_value = breeze_rough[0]
+        rw.inputs[3].default_value = breeze_rough[1]
+        L(bm, rw.inputs[0])
+        rf = nt.nodes.new("ShaderNodeMix")
+        rf.data_type = "FLOAT"
+        L(rcl.outputs[0], rf.inputs[2])
+        L(rw.outputs[0], rf.inputs[3])
+        rf.inputs[0].default_value = min(1.0, wind)
+        L(rf.outputs[0], b.inputs["Roughness"])
+
+    if fine:
+        # fine ripple bump: two high-frequency noise layers scrolling in different directions;
+        # stronger in breeze patches, with a subtle breathing amplitude
+        def _ripple(scale, detail, dx, dy):
+            mp = nt.nodes.new("ShaderNodeMapping")
+            L(geo.outputs["Position"], mp.inputs["Vector"])
+            if animate:
+                _drive_socket(mp.inputs["Location"], 0, "frame*%g" % dx)
+                _drive_socket(mp.inputs["Location"], 1, "frame*%g" % dy)
+            nn = nt.nodes.new("ShaderNodeTexNoise")
+            nn.inputs["Scale"].default_value = scale
+            nn.inputs["Detail"].default_value = detail
+            nn.inputs["Roughness"].default_value = 0.6
+            L(mp.outputs["Vector"], nn.inputs["Vector"])
+            return nn
+        ra = _ripple(7.0, 3.0, 0.0125, 0.004)
+        rb = _ripple(11.0, 2.0, -0.006, 0.009)
+        mixh = nt.nodes.new("ShaderNodeMath")
+        mixh.operation = "ADD"
+        L(ra.outputs["Fac"], mixh.inputs[0])
+        L(rb.outputs["Fac"], mixh.inputs[1])
+        bp2 = nt.nodes.new("ShaderNodeBump")
+        bp2.inputs["Distance"].default_value = 0.08
+        L(mixh.outputs[0], bp2.inputs["Height"])
+        fstr = nt.nodes.new("ShaderNodeMath")
+        fstr.operation = "MULTIPLY"
+        fstr.inputs[0].default_value = fine
+        if windmask is not None:
+            fw = nt.nodes.new("ShaderNodeMapRange")      # calm 0.70x -> breeze 1.25x micro-bump
+            L(windmask, fw.inputs["Value"])
+            fw.inputs["To Min"].default_value = 0.70
+            fw.inputs["To Max"].default_value = 1.25
+            L(fw.outputs["Result"], fstr.inputs[1])
+        else:
+            fstr.inputs[1].default_value = 1.0
+        if animate:
+            breathe = nt.nodes.new("ShaderNodeMath")
+            breathe.operation = "MULTIPLY"
+            L(fstr.outputs[0], breathe.inputs[0])
+            _drive_socket(breathe.inputs[1], None, "1+0.08*sin(frame*0.06)")
+            L(breathe.outputs[0], bp2.inputs["Strength"])
+        else:
+            L(fstr.outputs[0], bp2.inputs["Strength"])
+        if bp is not None:
+            L(bp.outputs["Normal"], bp2.inputs["Normal"])
+        L(bp2.outputs["Normal"], b.inputs["Normal"])
     return m
 
 
