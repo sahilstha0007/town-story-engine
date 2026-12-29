@@ -17,6 +17,14 @@ import math
 import os
 import sys
 import time
+import zlib
+
+
+def _stable_hash(s):
+    """Deterministic string hash (20 Dec fix: builtin hash() is randomised per
+    Python run via PYTHONHASHSEED, which made blink/breath/hole placement vary
+    between otherwise-identical renders)."""
+    return zlib.crc32(str(s).encode("utf-8")) & 0x7FFFFFFF
 
 import bpy
 from mathutils import Euler, Vector
@@ -66,6 +74,7 @@ STYLE = opt("--style", data.get("style", "roblox_clean"))
 OUTLINES_ARG = opt("--outlines", "auto")
 LOOK = bsets.look_for(SET_NAME, opt("--look", None) or data.get("look"))
 LOOK = bsets.apply_tod_style(LOOK, tod=TOD, style=STYLE)
+bsets.EMIT_GAIN = float(LOOK.get("emit_gain", 1.0))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
 scene = bpy.context.scene
@@ -115,22 +124,33 @@ else:
     ee = scene.eevee
     ee.taa_render_samples = SAMPLES
     final = QUALITY == "final"
-    # Disable raytracing entirely - major speedup
-    for attr, val in (("use_shadows", True), ("use_raytracing", False), ("shadow_ray_count", 1),
-                      ("shadow_step_count", 4), ("use_fast_gi", False),
-                      ("shadow_resolution_scale", 0.5),
-                      ("bokeh_max_size", 60.0), ("gi_diffuse_bounces", 0)):
+    # Raytracing stays off by default (major speedup); a look opts in with rt=True (photo looks)
+    REAL = bool(LOOK.get("rt"))
+    for attr, val in (("use_shadows", True), ("use_raytracing", REAL), ("shadow_ray_count", 2 if REAL else 1),
+                      ("shadow_step_count", 6 if REAL else 4), ("use_fast_gi", REAL),
+                      ("shadow_resolution_scale", 1.0 if REAL else 0.5),
+                      ("bokeh_max_size", 60.0), ("gi_diffuse_bounces", 1 if REAL else 0)):
         try:
             setattr(ee, attr, val)
         except Exception:
             pass
     try:
-        ee.ray_tracing_options.resolution_scale = "0.5"
+        ee.ray_tracing_options.resolution_scale = str(LOOK.get("rt_resolution", "2")) if REAL else "0.5"
     except Exception:
         pass
-    scene.view_settings.view_transform = "Standard"
-    scene.view_settings.look = "None"
-    scene.view_settings.exposure = 0.0
+    # View transform comes from the look; old looks keep Standard/None
+    try:
+        scene.view_settings.view_transform = LOOK.get("view", "Standard")
+    except Exception:
+        scene.view_settings.view_transform = "Standard"
+    try:
+        scene.view_settings.look = (LOOK.get("agx_look", "None")
+                                    if scene.view_settings.view_transform == "AgX" else "None")
+    except Exception:
+        scene.view_settings.look = "None"
+    # AgX looks expose + tone-map in the view transform; Standard looks expose in the compositor
+    scene.view_settings.exposure = (float(LOOK.get("exposure", 0.0))
+                                    if scene.view_settings.view_transform != "Standard" else 0.0)
     scene.render.use_motion_blur = BLUR > 0
     if BLUR > 0:
         scene.render.motion_blur_shutter = BLUR
@@ -180,7 +200,9 @@ for name, avatar in data["actors"].items():
     rigs[name] = rig
     for ob in rig["collection"].objects:
         if ob.type == "MESH":
-            ob.visible_shadow = True
+            # Hair ribbons cast a smeared shadow blob across the face in closeups; disable theirs
+            # (20 Dec v7). Ground contact shadow loss is negligible at hair scale.
+            ob.visible_shadow = "hair" not in ob.name.lower() and "scalp" not in ob.name.lower()
 
 # character auras (data["aura"]: role -> colour; a no-op when the bake has no aura key)
 baura.build(rigs, data)
@@ -487,7 +509,7 @@ HOLES = {}
 
 def _make_hole(aname):
     import random as _r
-    rng = _r.Random(hash(aname) & 0xffff)
+    rng = _r.Random(_stable_hash(aname) & 0xffff)
     root = bpy.data.objects.new(aname + "_hole", None)
     scene.collection.objects.link(root)
     pit = bpy.data.meshes.new("pit")
@@ -567,8 +589,9 @@ def face_image(fname):
 
 
 def build_compositor(lk):
-    """Exposure -> bloom (glare) -> to sRGB -> saturation, contrast, lift -> back to linear.
-    Grading in display space matches Roblox ColorCorrection (contrast pivots on mid grey)."""
+    """Standard looks: Exposure -> bloom (glare) -> to sRGB -> saturation, contrast, lift -> back to linear.
+    Grading in display space matches Roblox ColorCorrection (contrast pivots on mid grey).
+    AgX looks (lk["view"] != "Standard"): bloom -> linear saturation only; the view transform grades."""
     if DRAFT:
         return
     # Blender 5+ uses a scene compositing node group; Blender 4.x uses scene.node_tree.
@@ -589,7 +612,8 @@ def build_compositor(lk):
         out_type = "CompositorNodeComposite"
     rl = N.new("CompositorNodeRLayers")
     cur = rl.outputs["Image"]
-    if lk.get("exposure"):
+    linear_view = lk.get("view", "Standard") != "Standard"   # AgX: view transform grades, compo stays linear
+    if lk.get("exposure") and not linear_view:
         ex = N.new("CompositorNodeExposure")
         ex.inputs["Exposure"].default_value = lk["exposure"]
         L(cur, ex.inputs["Image"])
@@ -616,34 +640,52 @@ def build_compositor(lk):
             g.size = max(1, min(9, round(9 - bs * 8)))
         L(cur, g.inputs["Image"])
         cur = g.outputs["Image"]
-    to = N.new("CompositorNodeConvertColorSpace")
-    to.from_color_space, to.to_color_space = "Linear Rec.709", "sRGB"
-    L(cur, to.inputs["Image"])
-    cur = to.outputs["Image"]
-    if abs(lk.get("sat", 1.0) - 1.0) > 1e-3:
-        hs = N.new("CompositorNodeHueSat")
-        hs.inputs["Saturation"].default_value = lk["sat"]
-        L(cur, hs.inputs["Image"])
-        cur = hs.outputs["Image"]
-    if abs(lk.get("contrast", 0.0)) > 1e-3:
-        bc = N.new("CompositorNodeBrightContrast")
-        bc.inputs["Contrast"].default_value = 100.0 * lk["contrast"]
-        L(cur, bc.inputs["Image"])
-        cur = bc.outputs["Image"]
-    lift = lk.get("lift") or (0, 0, 0)
-    if any(abs(v) > 1e-4 for v in lift):
-        mx = N.new("ShaderNodeMix")
-        mx.data_type = "RGBA"
-        mx.blend_type = "ADD"
-        mx.inputs[0].default_value = 1.0
-        L(cur, mx.inputs[6])
-        mx.inputs[7].default_value = (lift[0], lift[1], lift[2], 1.0)
-        cur = mx.outputs[2]
-    back = N.new("CompositorNodeConvertColorSpace")
-    back.from_color_space, back.to_color_space = "sRGB", "Linear Rec.709"
-    L(cur, back.inputs["Image"])
-    out = N.new(out_type)
-    L(back.outputs["Image"], out.inputs[0])
+    if linear_view:
+        if abs(lk.get("sat", 1.0) - 1.0) > 1e-3:   # chroma before AgX (display-space grade is skipped)
+            hs = N.new("CompositorNodeHueSat")
+            hs.inputs["Saturation"].default_value = lk["sat"]
+            L(cur, hs.inputs["Image"])
+            cur = hs.outputs["Image"]
+        out = N.new(out_type)
+        L(cur, out.inputs[0])
+    else:
+        to = N.new("CompositorNodeConvertColorSpace")
+        to.from_color_space, to.to_color_space = "Linear Rec.709", "sRGB"
+        L(cur, to.inputs["Image"])
+        cur = to.outputs["Image"]
+        if abs(lk.get("sat", 1.0) - 1.0) > 1e-3:
+            hs = N.new("CompositorNodeHueSat")
+            hs.inputs["Saturation"].default_value = lk["sat"]
+            L(cur, hs.inputs["Image"])
+            cur = hs.outputs["Image"]
+        if abs(lk.get("contrast", 0.0)) > 1e-3:
+            bc = N.new("CompositorNodeBrightContrast")
+            bc.inputs["Contrast"].default_value = 100.0 * lk["contrast"]
+            L(cur, bc.inputs["Image"])
+            cur = bc.outputs["Image"]
+        lift = lk.get("lift") or (0, 0, 0)
+        if any(abs(v) > 1e-4 for v in lift):
+            try:
+                mx = N.new("ShaderNodeMix")  # Blender 5.x compositor
+                mx.data_type = "RGBA"
+                mx.blend_type = "ADD"
+                mx.inputs[0].default_value = 1.0
+                L(cur, mx.inputs[6])
+                mx.inputs[7].default_value = (lift[0], lift[1], lift[2], 1.0)
+                cur = mx.outputs[2]
+            except RuntimeError:
+                # Blender 4.x: ShaderNodeMix cannot be added to a compositor tree
+                mx = N.new("CompositorNodeMixRGB")
+                mx.blend_type = "ADD"
+                mx.inputs[0].default_value = 1.0
+                L(cur, mx.inputs[1])
+                mx.inputs[2].default_value = (lift[0], lift[1], lift[2], 1.0)
+                cur = mx.outputs[0]
+        back = N.new("CompositorNodeConvertColorSpace")
+        back.from_color_space, back.to_color_space = "sRGB", "Linear Rec.709"
+        L(cur, back.inputs["Image"])
+        out = N.new(out_type)
+        L(back.outputs["Image"], out.inputs[0])
     if use_group:
         scene.compositing_node_group = ng
     try:
@@ -749,7 +791,7 @@ for i, fr in enumerate(frames):
 
         # Alive breathing micro-motion when idle
         idle_w = max(0.0, 1.0 - stride * 2.5)
-        breath = 0.024 * math.sin(2.0 * math.pi * 0.36 * t_sec + (hash(name) % 7)) * idle_w
+        breath = 0.024 * math.sin(2.0 * math.pi * 0.36 * t_sec + (_stable_hash(name) % 7)) * idle_w
 
         # Ground-pinning adjustment when R15 knees flex during stance
         z_pin = 0.0
@@ -916,18 +958,22 @@ def _apply_frame(scn, *_):
             if rigs[name].get("type") == "R15" and orig is not None and orig.filepath:
                 orig_dir = os.path.dirname(bpy.path.abspath(orig.filepath))
                 exp_name = fn
-                if exp_name is None:
-                    # Deterministic per-actor blink every ~2.8-3.8s, suppressed if shocked/blink
-                    period = 84 + (abs(hash(name)) % 36)
-                    phase = (scn.frame_current + (abs(hash(name + "_b")) % period)) % period
+                if exp_name in (None, "neutral") and not st.get("face_lock"):
+                    # No explicit dramatic face: auto blink cycle + talking mouth-flap may apply.
+                    # (An explicit "neutral" face key must not block blink/talking cycles --
+                    # unless face_lock is set, e.g. QA portrait grids that need open eyes.)
+                    # Deterministic per-actor blink every ~2.8-3.8s, suppressed for explicit faces above.
+                    period = 84 + (_stable_hash(name) % 36)
+                    phase = (scn.frame_current + (_stable_hash(name + "_b") % period)) % period
                     if phase in (0, 1, 2):
                         exp_name = "blink"
                     elif st.get("talking"):
                         exp_name = ("talking_a", "talking_o", "neutral")[(scn.frame_current // 3) % 3]
                 if exp_name:
-                    cand = exp_name
-                    if cand == "shock":
-                        cand = "shocked"
+                    # Normalise every alias used by moves/episodes onto a real limb_head_*.png
+                    cand = {"shock": "shocked", "smug": "smirk", "anger": "angry", "joy": "happy",
+                            "cry": "sad", "surprise": "shocked", "pain": "angry", "scream": "shocked",
+                            "dizzy": "shocked", "blank": "neutral"}.get(exp_name, exp_name)
                     exp_p = os.path.join(orig_dir, f"limb_head_{cand}.png")
                     if not os.path.exists(exp_p) and "_" in cand:
                         tail = cand.split("_")[-1]

@@ -50,8 +50,9 @@ LOOKS = {
         bloom=0.6, bloom_threshold=0.9, bloom_size=0.6,
         haze=dict(color="#0f2029", start=30.0, scale=50.0, max=0.85),
         dof=((18.0, 1.5), (10.0, 6.5), (5.5, 10.0)),
-        sun=dict(energy=4.5, elev=50.0, az=35.0, color="#eef0ff", angle=2.0),
-        ambient=dict(color="#565cb0", strength=0.36),
+        sun=dict(energy=6.6, elev=50.0, az=35.0, color="#eef0ff", angle=2.0),
+        ambient=dict(color="#5b68b8", strength=0.48),
+        style_patch=dict(sat=1.26, contrast=0.11, bloom=0.30, bloom_threshold=1.25, bloom_size=0.7),
     ),
     "interior": dict(
         exposure=0.7, sat=0.85, contrast=-0.06, lift=(0.035, 0.012, 0.02),
@@ -80,15 +81,31 @@ LOOKS["room"] = dict(          # bedroom: warm lamp + window daylight
     dof=((16.0, 0.0), (10.0, 3.0), (5.5, 5.5)),
     sun=dict(energy=0.0, elev=40.0, az=-30.0, color="#fff1dc", angle=4.0, shadow=False),
     ambient=dict(color="#f6ecf0", strength=0.6), lights=1.0)
-LOOKS["dusk"] = dict(          # sunset: orange-pink sky, low warm sun, long shadows (the maze gates closing)
-    exposure=0.05, sat=1.15, contrast=0.06, lift=(0.01, 0.0, 0.0),
-    bloom=0.45, bloom_threshold=0.85, bloom_size=0.6,
-    haze=dict(color="#f2a37a", start=50.0, scale=140.0, max=0.7),
+LOOKS["dusk"] = dict(          # sunset: blue-teal top sky, warm gold horizon, low warm sun, long shadows
+    exposure=0.05, sat=1.18, contrast=0.10, lift=(0.0, 0.0, 0.0),
+    bloom=0.2, bloom_threshold=1.4, bloom_size=0.65,
+    haze=dict(color="#e8b592", start=45.0, scale=130.0, max=0.45),
     dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
-    sun=dict(energy=3.2, elev=14.0, az=-70.0, color="#ffb070", angle=2.5),
-    ambient=dict(color="#b48ad8", strength=0.55),
+    sun=dict(energy=4.1, elev=20.0, az=-55.0, color="#ffc48b", angle=2.5),
+    ambient=dict(color="#8f97d8", strength=0.66),
     sky=[(0.0, "#ffcf8a"), (0.05, "#ff9a62"), (0.2, "#e2607a"), (0.55, "#6a4aa8"), (1.0, "#2d2a6e")],
-    clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")])
+    clouds=[(0.5, "#d9879a"), (0.75, "#ffd2a8")],
+    style_patch=dict(sat=1.16, contrast=0.10, bloom=0.18, bloom_threshold=1.42, bloom_size=0.65))
+LOOKS["dusk_real"] = dict(     # opt-in photoreal dusk: AgX, raytraced EEVEE, HDRI fill, plate-sampled sky/haze
+    name="dusk",               # sets read the look name to pick lit windows / dusk extras; keep 'dusk' behaviour
+    exposure=0.68, sat=1.17, contrast=0.055, lift=(0.0, 0.0, 0.0),
+    bloom=0.24, bloom_threshold=1.25, bloom_size=0.65, emit_gain=1.6,
+    haze=dict(color="#dba98c", start=45.0, scale=150.0, max=0.40),
+    dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
+    sun=dict(energy=5.60, elev=6.0, az=-52.0, color="#ffb36e", angle=2.4),
+    ambient=dict(color="#8f97d8", strength=0.55),
+    sky=[(0.00, "#f6b184"), (0.05, "#f2a07f"), (0.12, "#d38d8f"), (0.22, "#a7809d"), (0.36, "#5e7698"), (1.00, "#33598a")],
+    clouds=[(0.50, "#ec9f92"), (0.75, "#ffd9b2")],
+    view="AgX", agx_look="AgX - Punchy",
+    rt=True, rt_resolution="2",
+    sky_hdri="skies/kloofendal_48d_partly_cloudy_puresky_2k.hdr", sky_hdri_strength=1.15,
+    sky_hdri_rot=-52.0, sky_hdri_tint="#d6d8ec",
+    style_patch=dict(sat=1.17, contrast=0.055, bloom=0.24, bloom_threshold=1.25, bloom_size=0.65))
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",
@@ -106,7 +123,7 @@ def look_for(set_name, override=None):
     if isinstance(override, str):
         base, override = override, None
     lk = {k: (dict(v) if isinstance(v, dict) else v) for k, v in LOOKS[base].items()}
-    lk["name"] = base
+    lk["name"] = LOOKS[base].get("name", base)      # variant looks can alias a base look's set behaviour
     for k, v in (override or {}).items():
         if isinstance(v, dict) and isinstance(lk.get(k), dict):
             lk[k].update(v)
@@ -137,6 +154,7 @@ STYLE_PRESETS = {
     "lookism_dramatic": dict(contrast=0.10, sat=1.14, bloom=0.16, bloom_threshold=1.60, rim=0.10, cel=True,  outlines=True),
     "manhwa_cel":       dict(contrast=0.10, sat=1.15, bloom=0.14, bloom_threshold=1.65, rim=0.12, cel=True,  outlines=True),
     "cinematic_warm":   dict(contrast=0.07, sat=1.10, bloom=0.15, bloom_threshold=1.55, rim=0.08, cel=False, outlines=False),
+    "cinematic_real":   dict(contrast=0.05, sat=1.07, bloom=0.17, bloom_threshold=1.50, rim=0.10, cel=False, outlines=False),
 }
 
 
@@ -159,6 +177,8 @@ def apply_tod_style(lk, tod=None, style=None):
     lk["rim_strength"] = sp["rim"]
     lk["cel"] = sp.get("cel", False)
     lk["outlines"] = sp.get("outlines", False)
+    for k, v in (lk.get("style_patch") or {}).items():   # look-specific absolute grade (night/dusk ref match)
+        lk[k] = v
     return lk
 
 # ------------------------------------------------------------------ basics
@@ -173,6 +193,9 @@ def hexcol(h, a=1.0):
     return (c[0], c[1], c[2], a)
 
 
+EMIT_GAIN = 1.0      # photo looks (AgX) raise this so lit windows / lamps still glow
+
+
 def mat(name, color, rough=0.6, emit=0.0, spec=0.35):
     m = bpy.data.materials.new(name)
     m.use_nodes = True
@@ -185,7 +208,7 @@ def mat(name, color, rough=0.6, emit=0.0, spec=0.35):
         pass
     if emit:
         b.inputs["Emission Color"].default_value = hexcol(color)
-        b.inputs["Emission Strength"].default_value = emit
+        b.inputs["Emission Strength"].default_value = emit * EMIT_GAIN
     return m
 
 
@@ -198,7 +221,7 @@ def emit_mat(name, color, strength=1.0, alpha=1.0):
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     em = nt.nodes.new("ShaderNodeEmission")
     em.inputs["Color"].default_value = hexcol(color)
-    em.inputs["Strength"].default_value = strength
+    em.inputs["Strength"].default_value = strength * EMIT_GAIN
     if alpha < 1.0:
         tr = nt.nodes.new("ShaderNodeBsdfTransparent")
         mix = nt.nodes.new("ShaderNodeMixShader")
@@ -482,7 +505,8 @@ def tex_mat(name, kind, tile=10.0, tint="#ffffff", tint_mix=0.0, bright=1.0, rou
 
 
 def grass_mat(name="grass"):
-    return tex_mat(name, "grass", tile=9.0, tint="#7fd13b", tint_mix=0.5, bright=1.28, rough=0.95, normal=0.8)
+    # stylized limits (user 23 Dec): photo texture kept subtle under Roblox-green tint, soft normal
+    return tex_mat(name, "grass", tile=8.0, tint="#7fd13b", tint_mix=0.48, bright=1.18, rough=0.95, normal=0.45)
 
 
 def concrete_mat(name="concrete", tint="#c9c5cf"):
@@ -491,6 +515,134 @@ def concrete_mat(name="concrete", tint="#c9c5cf"):
 
 def asphalt_mat(name="asphalt"):
     return tex_mat(name, "asphalt", tile=10.0, tint="#44444c", tint_mix=0.2, bright=1.0, rough=0.85, normal=0.5)
+
+
+def pic_mat(name, rel, strength=1.15, tint=None):
+    """Emission picture card with alpha (Flow plates/sprites under assets/textures/<rel>).
+    tint=(r,g,b) multiplies the texture in linear. Never hazed: haze over cards lifts the night
+    sky/moon and flattens the Milky Way (24 Dec ref comparison)."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    mix = nt.nodes.new("ShaderNodeMixShader")
+    transp = nt.nodes.new("ShaderNodeBsdfTransparent")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = strength
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(os.path.join(TEX, rel), check_existing=True)
+    col = tex.outputs["Color"]
+    if tint:
+        mx = nt.nodes.new("ShaderNodeMix")
+        mx.data_type, mx.blend_type = "RGBA", "MULTIPLY"
+        mx.inputs[0].default_value = 1.0
+        nt.links.new(col, mx.inputs[6])
+        mx.inputs[7].default_value = (tint[0], tint[1], tint[2], 1.0)
+        col = mx.outputs[2]
+    nt.links.new(col, em.inputs["Color"])
+    nt.links.new(tex.outputs["Alpha"], mix.inputs[0])
+    nt.links.new(transp.outputs[0], mix.inputs[1])
+    nt.links.new(em.outputs[0], mix.inputs[2])
+    nt.links.new(mix.outputs[0], out.inputs["Surface"])
+    try:
+        m.surface_render_method = "BLENDED"     # smooth alpha (dithered alpha grains large halos)
+    except Exception:
+        pass
+    m["no_haze"] = True
+    return m
+
+
+def backdrop_mat(name, img_path, strength=1.15, tint=(1.0, 1.0, 1.0), sky_tint=None, sky_key=(0.16, 0.36)):
+    """Photo backdrop emission plate (never hazed). tint multiplies the whole plate in linear.
+    sky_tint = [(v, (r,g,b)), ...] with v=0 plane bottom .. 1 top: a vertical multiply gradient
+    applied only to pixels darker than sky_key (linear lum hi..lo) so bright clouds and snow keep
+    their colour while the sky itself is re-graded (dusk mauve -> teal-blue)."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    nt.nodes.clear()
+    L = nt.links.new
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    em = nt.nodes.new("ShaderNodeEmission")
+    em.inputs["Strength"].default_value = strength
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(img_path, check_existing=True)
+    tex.image.colorspace_settings.name = "sRGB"
+    col = tex.outputs["Color"]
+    if tuple(tint) != (1.0, 1.0, 1.0):
+        mx = nt.nodes.new("ShaderNodeMix")
+        mx.data_type, mx.blend_type = "RGBA", "MULTIPLY"
+        mx.inputs[0].default_value = 1.0
+        L(col, mx.inputs[6])
+        mx.inputs[7].default_value = (tint[0], tint[1], tint[2], 1.0)
+        col = mx.outputs[2]
+    if sky_tint:
+        tc = nt.nodes.new("ShaderNodeTexCoord")
+        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        L(tc.outputs["Generated"], sep.inputs[0])
+        ramp = nt.nodes.new("ShaderNodeValToRGB")
+        els = ramp.color_ramp.elements
+        while len(els) < len(sky_tint):
+            els.new(0.5)
+        for e, (pos, c) in zip(els, sky_tint):
+            e.position = pos
+            e.color = (c[0], c[1], c[2], 1.0)
+        L(sep.outputs["Y"], ramp.inputs[0])
+        mult = nt.nodes.new("ShaderNodeMix")
+        mult.data_type, mult.blend_type = "RGBA", "MULTIPLY"
+        mult.inputs[0].default_value = 1.0
+        L(col, mult.inputs[6])
+        L(ramp.outputs["Color"], mult.inputs[7])
+        bw = nt.nodes.new("ShaderNodeRGBToBW")
+        L(col, bw.inputs[0])
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        mr.inputs["From Min"].default_value = sky_key[0]
+        mr.inputs["From Max"].default_value = sky_key[1]
+        mr.inputs["To Min"].default_value = 1.0
+        mr.inputs["To Max"].default_value = 0.0
+        L(bw.outputs["Val"], mr.inputs["Value"])
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type, mix.blend_type = "RGBA", "MIX"
+        L(mr.outputs["Result"], mix.inputs[0])
+        L(col, mix.inputs[6])
+        L(mult.outputs[2], mix.inputs[7])
+        col = mix.outputs[2]
+    L(col, em.inputs["Color"])
+    L(em.outputs["Emission"], out.inputs["Surface"])
+    m["no_haze"] = True
+    return m
+
+
+def pic_disc(name, loc, radius, material, flip=False):
+    """Circular picture card (moons etc.) — no square plane edges to catch denoiser artifacts."""
+    bpy.ops.mesh.primitive_circle_add(vertices=32, radius=radius, fill_type="NGON", location=loc)
+    pl = bpy.context.object
+    pl.name = name
+    pl.data.materials.append(material)
+    pl.rotation_euler = (math.radians(-90 if flip else 90), 0, 0)
+    for a in ("visible_shadow", "visible_diffuse", "visible_glossy"):
+        try:
+            setattr(pl, a, False)
+        except Exception:
+            pass
+    return pl
+
+
+def pic_plane(name, loc, sx, sy, material, flip=False):
+    """Vertical picture card. flip=False faces -y (az180 cameras); flip=True faces +y (az0 cameras)."""
+    bpy.ops.mesh.primitive_plane_add(size=2, location=loc)
+    pl = bpy.context.object
+    pl.name = name
+    pl.data.materials.append(material)
+    pl.scale = (sx, -sy if flip else sy, 1)
+    pl.rotation_euler = (math.radians(-90 if flip else 90), 0, 0)
+    for a in ("visible_shadow", "visible_diffuse", "visible_glossy"):
+        try:
+            setattr(pl, a, False)
+        except Exception:
+            pass
+    return pl
 
 
 def _brick_mat(name="brick", c1="#a66a5c", c2="#97604f", mortar="#d4c6c0", scale=1.7):
@@ -665,8 +817,33 @@ def sky(scene, kind, lk):
     L(col, cam_bg.inputs["Color"])
     amb = lk["ambient"]
     light_bg = nt.nodes.new("ShaderNodeBackground")
-    light_bg.inputs["Color"].default_value = hexcol(amb["color"])
-    light_bg.inputs["Strength"].default_value = amb["strength"]
+    hdri_rel = lk.get("sky_hdri")
+    hdri_path = os.path.join(ROOT, "assets", hdri_rel) if hdri_rel else ""
+    hdri_img = None
+    if hdri_path and os.path.exists(hdri_path):
+        try:
+            hdri_img = bpy.data.images.load(hdri_path, check_existing=True)
+        except Exception:
+            hdri_img = None
+    if hdri_img is not None:      # opt-in: HDRI lights and reflects, painted sky stays for camera rays
+        env = nt.nodes.new("ShaderNodeTexEnvironment")
+        env.image = hdri_img
+        htc = nt.nodes.new("ShaderNodeTexCoord")
+        hmap = nt.nodes.new("ShaderNodeMapping")
+        hmap.vector_type = "POINT"
+        hmap.inputs["Rotation"].default_value = (0.0, math_rad(lk.get("sky_hdri_tilt", 0.0)),
+                                                 math_rad(lk.get("sky_hdri_rot", 0.0)))
+        L(htc.outputs["Generated"], hmap.inputs["Vector"])
+        L(hmap.outputs["Vector"], env.inputs["Vector"])
+        hmul = nt.nodes.new("ShaderNodeVectorMath")
+        hmul.operation = "MULTIPLY"
+        L(env.outputs["Color"], hmul.inputs[0])
+        hmul.inputs[1].default_value = hexcol(lk.get("sky_hdri_tint", "#ffffff"))[:3]
+        L(hmul.outputs[0], light_bg.inputs["Color"])
+        light_bg.inputs["Strength"].default_value = lk.get("sky_hdri_strength", 0.6)
+    else:
+        light_bg.inputs["Color"].default_value = hexcol(amb["color"])
+        light_bg.inputs["Strength"].default_value = amb["strength"]
     lp = nt.nodes.new("ShaderNodeLightPath")
     mix = nt.nodes.new("ShaderNodeMixShader")
     L(lp.outputs["Is Camera Ray"], mix.inputs[0])
@@ -882,9 +1059,13 @@ def _midground(B, rng, night):
 
 
 def _models():
-    sys.path.insert(0, os.path.join(ROOT, "blender"))
-    import props as rbx_props   # blender/props.py: converted Roblox models (reused, not modified)
-    return rbx_props
+    # blender/props.py: converted Roblox models. Load by path: plain "import props"
+    # now resolves to bounce/render/props.py (R15 grip props), which has no place().
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("rbx_props", os.path.join(ROOT, "blender", "props.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
 
 
 # ------------------------------------------------------------------ sets
