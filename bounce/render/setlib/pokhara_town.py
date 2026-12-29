@@ -301,6 +301,7 @@ def build(rng, lk):
             if _ob is not None:
                 bpy.data.objects.remove(_ob, do_unlink=True)
         himalaya_hills.build()
+        _lake_reflection()
     elif os.path.exists(img_path):
         WL_V = 0.775                  # photo far-shore waterline (v from top)
         H = 1000.0
@@ -529,3 +530,58 @@ def build(rng, lk):
         r = proplib.build(nm)
         r.location = (bx, by, 0.06)
         r.rotation_euler = (0, 0, math.radians(byaw))
+
+
+def _lake_reflection():
+    """3D-path only: warm dusk-sky sheen on the calm far water so the lake reads as a reflecting pond."""
+    m = bpy.data.materials.get("town_lake")
+    if m is None or not m.use_nodes:
+        return
+    nt = m.node_tree
+    L = nt.links.new
+    b = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
+    if b is None:
+        return
+    # mirrors the sky ramp: rose/peach at the far shore fading into the deep lake colour
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    L(geo.outputs["Position"], sep.inputs[0])
+    px, py = sep.outputs["X"], sep.outputs["Y"]
+    # horizontal calm streaks: noise stretched along x, world y gradient fades it with distance
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (0.030, 0.55, 1.0)
+    L(geo.outputs["Position"], mp.inputs["Vector"])
+    nn = nt.nodes.new("ShaderNodeTexNoise")
+    nn.inputs["Scale"].default_value = 1.0
+    nn.inputs["Detail"].default_value = 2.0
+    nn.inputs["Roughness"].default_value = 0.55
+    L(mp.outputs["Vector"], nn.inputs["Vector"])
+    streak = nt.nodes.new("ShaderNodeMapRange")
+    L(nn.outputs["Fac"], streak.inputs["Value"])
+    streak.inputs["From Min"].default_value = 0.36
+    streak.inputs["From Max"].default_value = 0.70
+    streak.inputs["To Min"].default_value = 0.70
+    streak.inputs["To Max"].default_value = 1.0
+    fare = nt.nodes.new("ShaderNodeMapRange")
+    L(py, fare.inputs["Value"])
+    fare.inputs["From Min"].default_value = -52.0
+    fare.inputs["From Max"].default_value = -14.0
+    fare.inputs["To Min"].default_value = 0.0
+    fare.inputs["To Max"].default_value = 1.0
+    sheen = nt.nodes.new("ShaderNodeMath")
+    sheen.operation = "MULTIPLY"
+    L(fare.outputs["Result"], sheen.inputs[0])
+    L(streak.outputs["Result"], sheen.inputs[1])
+    strength = nt.nodes.new("ShaderNodeMath")
+    strength.operation = "MULTIPLY"
+    L(sheen.outputs[0], strength.inputs[0])
+    strength.inputs[1].default_value = 0.11
+    # rose-peach reflection colour, picked up from the dusk sky ramp
+    mix = nt.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    L(fare.outputs["Result"], mix.inputs[0])
+    mix.inputs[6].default_value = hexcol("#667391")
+    mix.inputs[7].default_value = hexcol("#e2b09e")
+    if "Emission Color" in b.inputs:
+        L(mix.outputs[2], b.inputs["Emission Color"])
+        L(strength.outputs[0], b.inputs["Emission Strength"])

@@ -112,6 +112,13 @@ _SHOULDER_PTS = [
     (-470, 246), (-350, 214), (-240, 232), (-130, 240), (-20, 206), (90, 218),
     (210, 190), (350, 200), (500, 168), (680, 150), (860, 128), (980, 112),
 ]
+# Far Annapurna skyline: peaks behind the main massif, tallest to the screen-right of Machhapuchhre
+_RANGE_PTS = [
+    (-1560, 330), (-1380, 372), (-1250, 420), (-1120, 392), (-1000, 452), (-890, 412),
+    (-780, 462), (-670, 402), (-560, 442), (-470, 372), (-380, 412), (-260, 352),
+    (-110, 310), (0, 336), (150, 298), (300, 326), (460, 296), (640, 316),
+    (820, 286), (980, 256),
+]
 
 
 def _row_xs(segs, y, front_y, back_y):
@@ -120,7 +127,7 @@ def _row_xs(segs, y, front_y, back_y):
 
 
 def _ridge_layer(name, xs, ys, crest_y, pts, matl, seed, noise_amp, crest_freq=0.02,
-                 wobble=28.0, front_half=None, back_half=None, sharp=1.22, taper=1.06):
+                 wobble=28.0, front_half=None, back_half=None, sharp=1.22, taper=1.06, crag=0.0, x_taper=0.0):
     nx, ny = len(xs), len(ys)
     y0, y1 = ys[0], ys[-1]
     verts = []
@@ -142,6 +149,9 @@ def _ridge_layer(name, xs, ys, crest_y, pts, matl, seed, noise_amp, crest_freq=0
             n1 = _ridged(x * crest_freq * 0.5, y * 0.004 + 7.3, seed, 3)
             n2 = _ridged(x * crest_freq * 1.35 + 11.1, y * 0.011, seed + 5, 2)
             h = base * (1.0 + noise_amp * (1.40 * (n1 - 0.44) + 0.38 * (n2 - 0.44)))
+            if crag:
+                # medium-scale buttresses/crags break straight cone facets into a jagged alpine face
+                h *= 1.0 + crag * (_ridged(x * 0.012 + 3.7, y * 0.014 + 1.3, seed + 23, 3) - 0.30)
             # spurs/gullies carved down the faces, warped so they branch instead of running straight
             env = prof ** 0.72
             sx = x + 52.0 * math.sin(y * 0.010 + seed * 0.9) + 24.0 * math.sin(y * 0.024 + x * 0.005)
@@ -149,6 +159,10 @@ def _ridge_layer(name, xs, ys, crest_y, pts, matl, seed, noise_amp, crest_freq=0
             gx = x + 16.0 * math.sin(y * 0.020 + seed * 0.3)
             gully = _ridged(gx * 0.026, y * 0.050, seed + 17, 3)
             z = h * prof * (1.0 + 0.36 * env * (spur - 0.46) + 0.13 * env * (gully - 0.46))
+            if x_taper:
+                e = max(0.0, min(1.0, min(x - xs[0], xs[-1] - x) / x_taper))
+                e = e * e * (3.0 - 2.0 * e)
+                z = z * e - 8.0 * (1.0 - e)
             if j == 0 or j == ny - 1:
                 z = -8.0
             verts.append((x, y, max(-8.0, z)))
@@ -304,6 +318,40 @@ def _finish_principled(nt, out, col, emission, base_mul=0.35):
     return b
 
 
+def _warped_uv(nt, vec, sx, sy, angle=0.30, wfreq=0.022, wamp=0.35):
+    """Tilted planar (X,Z) UV from a position vector, bent by low-frequency noise.
+
+    The tilt follows real Himalaya strata and the warp bends them, so rock023's horizontal
+    bedding never reads as repeating bricks on the 1500 m face."""
+    sep = nt.node("ShaderNodeSeparateXYZ")
+    nt.L(vec, sep.inputs[0])
+    ca, sa = math.cos(angle), math.sin(angle)
+    u = nt.math("ADD", nt.math("MULTIPLY", sep.outputs["X"], sx * ca),
+                nt.math("MULTIPLY", sep.outputs["Z"], sy * sa))
+    v = nt.math("ADD", nt.math("MULTIPLY", sep.outputs["X"], -sx * sa),
+                nt.math("MULTIPLY", sep.outputs["Z"], sy * ca))
+    mp = nt.node("ShaderNodeMapping", vector_type="POINT")
+    nt.L(vec, mp.inputs["Vector"])
+    mp.inputs["Scale"].default_value = (wfreq, wfreq, wfreq * 1.5)
+    wn = nt.node("ShaderNodeTexNoise", noise_dimensions="3D")
+    nt.L(mp.outputs[0], wn.inputs["Vector"])
+    wn.inputs["Scale"].default_value = 1.0
+    wn.inputs["Detail"].default_value = 3.0
+    wn.inputs["Roughness"].default_value = 0.55
+    wsub = nt.node("ShaderNodeVectorMath", operation="SUBTRACT")
+    nt.L(wn.outputs["Color"], wsub.inputs[0])
+    wsub.inputs[1].default_value = (0.5, 0.5, 0.5)
+    wsc = nt.node("ShaderNodeVectorMath", operation="SCALE")
+    nt.L(wsub.outputs[0], wsc.inputs[0])
+    wsc.inputs[3].default_value = wamp
+    wsep = nt.node("ShaderNodeSeparateXYZ")
+    nt.L(wsc.outputs[0], wsep.inputs[0])
+    comb = nt.node("ShaderNodeCombineXYZ")
+    nt.L(nt.math("ADD", u, wsep.outputs["X"]), comb.inputs["X"])
+    nt.L(nt.math("ADD", v, wsep.outputs["Y"]), comb.inputs["Y"])
+    return comb.outputs[0]
+
+
 def _materials():
     """Build (or reuse) the procedural layer materials. Returns dict."""
     out = {}
@@ -313,38 +361,64 @@ def _materials():
     if fresh:
         nt = _NT(m.node_tree)
         out_n = nt.node("ShaderNodeOutputMaterial")
-        geo, sp, sn, lam = _geo_inputs(nt)
+        geo, sp, sn, _lam_west = _geo_inputs(nt)
         pos, nx_z, nx_up = geo.outputs["Position"], sp.outputs["X"], sn.outputs["Z"]
         alt = sp.outputs["Z"]
         alt01 = nt.maprange(alt, 40.0, 430.0, 0.0, 1.0)
         n_big = nt.noise(pos, 0.011, 5.0, 0.62)
         _, n_streak = nt.streak(pos, 0.085, 0.010, 0.006, 5.0, 0.66)
         n_fine = nt.noise(pos, 0.065, 4.0, 0.65)
-        gentle = nt.maprange(nx_up, 0.26, 0.70, 0.0, 1.0)
-        sm = nt.math("ADD", nt.math("MULTIPLY", gentle, 0.58), nt.math("MULTIPLY", alt01, 0.52))
-        sm = nt.math("ADD", sm, nt.math("MULTIPLY", nt.math("SUBTRACT", n_streak, 0.5), 0.86))
-        sm = nt.math("ADD", sm, nt.math("MULTIPLY", nt.math("SUBTRACT", n_big, 0.5), 0.10))
-        sm = nt.math("ADD", sm, nt.math("MULTIPLY", nt.math("SUBTRACT", n_fine, 0.5), 0.34))
-        sm = nt.math("SUBTRACT", sm, 0.31)
-        snow = nt.maprange(sm, 0.29, 0.47, 0.0, 1.0)
+        # camera-left dusk sun (same vector as the DEM): lights the face we see, gullies fall blue-violet
+        dot = nt.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
+        nt.L(geo.outputs["Normal"], dot.inputs[0])
+        dot.inputs[1].default_value = _norm3((-0.50, 0.72, 0.38))
+        lam = dot.outputs["Value"]
+        rtex_img = _hm_tex("rock023_alb_ht")
+        rtex = rtex_h = None
+        if rtex_img is not None:
+            rtnode = nt.node("ShaderNodeTexImage")
+            rtnode.image = rtex_img
+            rtnode.extension = "REPEAT"
+            nt.L(_warped_uv(nt, pos, 0.020, 0.016, wfreq=0.012, wamp=0.25), rtnode.inputs["Vector"])
+            rbw = nt.node("ShaderNodeRGBToBW")
+            nt.L(rtnode.outputs["Color"], rbw.inputs["Color"])
+            rtex, rtex_h = rbw.outputs["Val"], rtnode.outputs["Alpha"]
+        gentle = nt.maprange(nx_up, 0.05, 0.55, 0.0, 1.0)
+        # distant Annapurna peaks are snow-dominant: altitude carries the snow, crags/rock break it into bands
+        sm = nt.math("ADD", nt.math("MULTIPLY", gentle, 0.20), nt.math("MULTIPLY", alt01, 0.62))
+        sm = nt.math("ADD", sm, nt.math("MULTIPLY", nt.math("SUBTRACT", n_streak, 0.5), 1.05))
+        if rtex is not None:
+            sm = nt.math("ADD", sm, nt.math("MULTIPLY", nt.math("SUBTRACT", rtex, 0.55), 0.85))
+            sm = nt.math("ADD", sm, nt.math("MULTIPLY", nt.math("SUBTRACT", rtex_h, 0.46), 0.65))
+        sm = nt.math("ADD", sm, nt.math("MULTIPLY", nt.math("SUBTRACT", n_big, 0.5), 0.34))
+        sm = nt.math("ADD", sm, nt.math("MULTIPLY", nt.math("SUBTRACT", n_fine, 0.5), 0.30))
+        sm = nt.math("SUBTRACT", sm, 0.36)
+        snow = nt.maprange(sm, 0.34, 0.50, 0.0, 1.0)
         snow = nt.math("MULTIPLY", snow, nt.maprange(alt, 28.0, 120.0, 0.0, 1.0))
-        # rock: dark cool shadow to warmer slate, lighter high up
-        rn = nt.math("ADD", nt.math("MULTIPLY", n_big, 0.45), nt.math("MULTIPLY", n_fine, 0.55))
-        rock = nt.mixc(nt.maprange(rn, 0.34, 0.66, 0.0, 1.0), hexcol("#1c2034"), hexcol("#3d3d55"))
-        rock = nt.mixc(nt.math("MULTIPLY", alt01, 0.26), rock, hexcol("#5b4750"))
+        # rock: dark cool shadow to warmer slate, lit strata turn amber; rtex adds crag grain from rock023
+        rn = nt.math("ADD", nt.math("MULTIPLY", n_big, 0.40), nt.math("MULTIPLY", n_fine, 0.45))
+        if rtex is not None:
+            rn = nt.math("ADD", rn, nt.math("MULTIPLY", nt.math("SUBTRACT", rtex, 0.55), 0.75))
+        rock = nt.mixc(nt.maprange(rn, 0.30, 0.72, 0.0, 1.0), hexcol("#1c2038"), hexcol("#46425c"))
+        rock = nt.mixc(nt.math("MULTIPLY", alt01, 0.16), rock, hexcol("#4f4358"))
         lam01 = nt.maprange(lam, -0.15, 0.60, 0.0, 1.0)
-        rock = nt.mixc(nt.math("MULTIPLY", nt.math("MULTIPLY", lam01, alt01), 0.46),
-                       rock, hexcol("#8f6455"))
-        # snow: cool blue-grey shadow -> warm cream alpenglow on sun-facing/high faces
+        rock = nt.mixc(nt.math("MULTIPLY", nt.math("MULTIPLY", lam01, alt01), 0.34),
+                       rock, hexcol("#8a5c48"))
+        # snow: blue-violet shadow -> warm cream alpenglow on sun-facing/high faces
         sg = nt.math("MULTIPLY", nt.math("POWER", lam01, 1.15),
-                     nt.math("ADD", 0.18, nt.math("MULTIPLY", alt01, 0.82)))
+                     nt.math("ADD", 0.22, nt.math("MULTIPLY", alt01, 0.78)))
         sg = nt.math("MINIMUM", nt.math("ADD", sg, 0.06), 1.0)
-        snow_col = nt.mixc(sg, hexcol("#8a97c4"), hexcol("#fff0dc"))
-        # fine streak + grain variation on snow (blue shadows inside gullies, crusty detail)
-        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(n_streak, 0.56, 0.30, 0.0, 1.0), 0.62),
-                           snow_col, hexcol("#7983b2"))
-        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(n_fine, 0.42, 0.72, 0.0, 1.0), 0.22),
-                           snow_col, hexcol("#a9b3d4"))
+        snow_col = nt.mixc(sg, hexcol("#868fc0"), hexcol("#fff1dd"))
+        # fine streak + grain variation on snow (blue-violet gullies, crusty crag detail, amber tint up high)
+        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(n_streak, 0.56, 0.30, 0.0, 1.0), 0.58),
+                           snow_col, hexcol("#6f79ad"))
+        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(n_fine, 0.42, 0.72, 0.0, 1.0), 0.24),
+                           snow_col, hexcol("#a3add2"))
+        if rtex_h is not None:
+            snow_col = nt.mixc(nt.math("MULTIPLY", nt.math("MULTIPLY", nt.maprange(rtex_h, 0.45, 0.72, 0.0, 1.0), lam01), 0.30),
+                               snow_col, hexcol("#f6d6b4"))
+            snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(rtex_h, 0.46, 0.22, 0.0, 1.0), 0.34),
+                               snow_col, hexcol("#8790bd"))
         base = nt.mixc(snow, rock, snow_col)
         haze = nt.maprange(alt, 0.0, 420.0, 0.42, 0.03)
         base = nt.mixc(haze, base, hexcol("#8e7f95"))
@@ -420,10 +494,27 @@ def _materials():
 # z x1.5, tile-edge skirt fade into the apron, fork saddle. Placement: summit (-360,-1380,730),
 # footprint 950 — apex ~21% down-frame in hero/pan/jetty, flanks inside the frame.
 
-_DEM_PEAK = (-360.0, -1380.0, 730.0)   # highest DEM vertex (world x, y, z): hero ~(232,413), pan ~(381,420)
-_DEM_WIDTH = 950.0                      # footprint width in world units (source tile is 100 wide)
+_DEM_PEAK = (-360.0, -1380.0, 820.0)   # highest DEM vertex (world x, y, z): fishtail apex ~26% x, ~11% y in hero
+_DEM_WIDTH = 1500.0                     # footprint width in world units (source tile is 100 wide)
 _DEM_ZEXAG = 1.5
+_DEM_YAW = 150.0                        # rotate mesh about the summit to show the Pokhara fishtail profile
 _DEM_CACHE = {}
+_HM_TEX_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "assets", "textures", "himalaya"))
+
+
+def _hm_tex(name):
+    """Load a CC0 ambientCG albedo+height texture bundled from the Terrain3D demo assets."""
+    key = "hm_tex_" + name
+    img = bpy.data.images.get(key)
+    if img is not None:
+        return img
+    p = os.path.join(_HM_TEX_DIR, name + ".png")
+    if not os.path.exists(p):
+        return None
+    img = bpy.data.images.load(p)
+    img.name = key
+    img.colorspace_settings.name = "Non-Color"
+    return img
 
 
 def _find_glb():
@@ -512,25 +603,71 @@ def _load_dem(glb):
     return _DEM_CACHE
 
 
+def _smooth_dem_spikes(z, tris, iters=10, tau=None, protect_top=25.0, protect_floor=20.0):
+    """Relief smoothing: remove small high-frequency DEM spikes but keep the main crest and valley floor.
+
+    z - blur(z) separates small spikes from the mountain-scale shape; soft-shrinking that residual by tau
+    rounds the spikes away while large residuals (main crest, big ribs) survive, and the blur term carries
+    the overall relief. Summit cap and valley floor are excluded so both stay exactly where they are.
+    """
+    tris = np.asarray(tris).reshape(-1, 3)
+    E = np.concatenate([tris[:, [0, 1]], tris[:, [1, 2]], tris[:, [2, 0]]], axis=0)
+    E = np.unique(np.sort(E, axis=1), axis=0)
+    a, b = E[:, 0], E[:, 1]
+    deg = np.bincount(a, minlength=len(z)).astype(np.float64) + np.bincount(b, minlength=len(z)).astype(np.float64)
+    deg = np.maximum(deg, 1.0)
+    if tau is None:
+        tau = max(0.6, float(np.ptp(z)) * 0.0035)  # ~2.7 units on the 1500 m massif: removes small spikes, keeps big crest ribs
+    z0 = z.astype(np.float64)
+    # low-frequency base = iterative neighbour average (Laplacian blur)
+    base = z0.copy()
+    for _ in range(iters):
+        acc = np.bincount(a, weights=base[b], minlength=len(z)) + np.bincount(b, weights=base[a], minlength=len(z))
+        base = base + 0.5 * (acc / deg - base)
+    r = z0 - base
+    # soft-shrink the spike residual: small bumps collapse, big crest residuals pass through
+    shrunk = np.sign(r) * np.maximum(np.abs(r) - tau, 0.0)
+    z1 = base + shrunk
+    # keep summit cap and valley floor untouched (smooth blend, no seam at the crest)
+    top = float(z0.max())
+    floor = float(z0.min())
+    keep_top = np.clip((z0 - (top - protect_top)) / protect_top, 0.0, 1.0)
+    keep_floor = 1.0 - np.clip((z0 - floor) / protect_floor, 0.0, 1.0)
+    keep = np.maximum(keep_top, keep_floor)
+    keep = keep * keep * (3.0 - 2.0 * keep)
+    return (z1 * (1.0 - keep) + z0 * keep).astype(z.dtype)
+
+
 def _dem_verts(d):
     V = d["V"]
     mn = V.min(axis=0)
     span_x = max(float(V[:, 0].max() - mn[0]), 1e-6)
     span_y = max(float(V[:, 1].max() - mn[1]), 1e-6)
     sx, sy = float(d["summit"][0]), float(d["summit"][1])
-    s = _DEM_WIDTH / span_x
+    width = float(os.environ.get("POKHARA_DEM_WIDTH", _DEM_WIDTH))
+    yaw = math.radians(float(os.environ.get("POKHARA_DEM_YAW", _DEM_YAW)))
+    peak = _DEM_PEAK
+    if os.environ.get("POKHARA_DEM_PEAK"):
+        peak = tuple(float(v) for v in os.environ["POKHARA_DEM_PEAK"].split(","))
+    s = width / span_x
     k = s / 62.0  # reference recipe was authored at footprint 6200
     x = (V[:, 0] - sx) * s
     y = -(V[:, 1] - sy) * s  # Y flip: import Y+ is south, flip so the south face looks at the lake
+    if yaw:
+        ca, sa = math.cos(yaw), math.sin(yaw)
+        x, y = x * ca - y * sa, x * sa + y * ca
     z = (V[:, 2] - d["zmax"]) * s * _DEM_ZEXAG
+    if os.environ.get("POKHARA_DEM_SMOOTH", "1") != "0":
+        z = _smooth_dem_spikes(z, d["L"])
     # fork enhancement v2 (scaled): deeper/wider saddle between twin prongs + lifted east prong
-    z -= 260.0 * k * np.exp(-(x / (300.0 * k)) ** 2) * np.exp(-(y / (550.0 * k)) ** 2)
-    z += 100.0 * k * np.exp(-((x - 330.0 * k) / (280.0 * k)) ** 2) * np.exp(-(y / (500.0 * k)) ** 2)
+    if os.environ.get("POKHARA_DEM_FORK", "1") != "0":
+        z -= 260.0 * k * np.exp(-(x / (300.0 * k)) ** 2) * np.exp(-(y / (550.0 * k)) ** 2)
+        z += 100.0 * k * np.exp(-((x - 330.0 * k) / (280.0 * k)) ** 2) * np.exp(-(y / (500.0 * k)) ** 2)
     # land the highest vertex exactly on _DEM_PEAK (independent of the fork tweak), then fade the skirt
     im = int(np.argmax(z))
-    x = x - x[im] + _DEM_PEAK[0]
-    y = y - y[im] + _DEM_PEAK[1]
-    z = z + (_DEM_PEAK[2] - z[im])
+    x = x - x[im] + peak[0]
+    y = y - y[im] + peak[1]
+    z = z + (peak[2] - z[im])
     u = (V[:, 0] - mn[0]) / span_x
     v = (V[:, 1] - mn[1]) / span_y
     edge = np.minimum(np.minimum(u, 1.0 - u), np.minimum(v, 1.0 - v)) * _DEM_WIDTH
@@ -556,43 +693,102 @@ def _dem_material(img):
     tex.interpolation = "Linear"
     nt.L(tc.outputs["UV"], tex.inputs["Vector"])
     hs = nt.node("ShaderNodeHueSaturation")
-    hs.inputs["Saturation"].default_value = 0.55  # tames the satellite cyan/green cast
+    hs.inputs["Saturation"].default_value = 0.80  # keeps some real satellite colour, tamed cyan/green
     hs.inputs["Value"].default_value = 1.0
     nt.L(tex.outputs["Color"], hs.inputs["Color"])
     graded = nt.mixc(1.0, hs.outputs["Color"], (1.03, 0.97, 0.88, 1.0), blend="MULTIPLY")  # warm grade
-    # luminance gradient map: dark rock -> warm sunlit rock -> cream snow (photo-like alpine palette)
+    # luminance gradient map: dark blue-grey rock -> amber sunlit rock -> cream/white snow (photo palette)
     bw = nt.node("ShaderNodeRGBToBW")
     nt.L(graded, bw.inputs["Color"])
     ramp = nt.node("ShaderNodeValToRGB")
     els = ramp.color_ramp.elements
-    stops = [(0.03, "#252942"), (0.10, "#4c4254"), (0.22, "#8a6752"), (0.34, "#cfa07c"),
-             (0.46, "#f4dfc4"), (0.64, "#fff6e8"), (1.0, "#ffffff")]
+    stops = [(0.02, "#12162e"), (0.08, "#282b4c"), (0.16, "#5a3f45"), (0.26, "#9a5c3d"),
+             (0.36, "#cf8955"), (0.46, "#e8b680"), (0.56, "#f8e4c6"), (0.68, "#fffaf0"),
+             (0.88, "#ffffff")]
     while len(els) < len(stops):
         els.new(0.5)
     for e, (p, c) in zip(els, stops):
         e.position = p
         e.color = hexcol(c)
     bwv = bw.outputs["Val"]
-    nt.L(bwv, ramp.inputs[0])
-    col = nt.mixc(0.18, ramp.outputs["Color"], graded)  # keep a little of the real surface tint
+    # Terrain3D-style rock / snow texture layers (CC0 ambientCG rock023 cliff, ground037 snow crust):
+    # tilted, noise-warped planar (X,Z) projection so the 1500 m massif gets craggy rock/snow variation
+    # without rock023's horizontal bedding tiling into brick bands; albedo grain dominates over height.
+    detail = bwv
+    for tname, tscale, wlum, whgt, wamp in (("rock023_alb_ht", (0.026, 0.021), 0.44, 0.26, 0.38),
+                                            ("ground037_alb_ht", (0.060, 0.048), 0.18, 0.10, 0.30)):
+        timg = _hm_tex(tname)
+        if timg is None:
+            continue
+        ttex = nt.node("ShaderNodeTexImage")
+        ttex.image = timg
+        ttex.extension = "REPEAT"
+        nt.L(_warped_uv(nt, tc.outputs["Object"], tscale[0], tscale[1], wamp=wamp), ttex.inputs["Vector"])
+        tbw = nt.node("ShaderNodeRGBToBW")
+        nt.L(ttex.outputs["Color"], tbw.inputs["Color"])
+        off = nt.math("MULTIPLY", nt.math("SUBTRACT", tbw.outputs["Val"], 0.52), wlum * 3.2)
+        hoff = nt.math("MULTIPLY", nt.math("SUBTRACT", ttex.outputs["Alpha"], 0.58), whgt * 2.4)
+        detail = nt.math("ADD", detail, nt.math("ADD", off, hoff), clamp=True)
+    # world-space crag ribs: two ridged noise scales carve rock ribs + couloirs into smooth snowfields
+    g0 = nt.node("ShaderNodeNewGeometry")
+    g1 = nt.node("ShaderNodeSeparateXYZ")
+    nt.L(g0.outputs["Position"], g1.inputs[0])
+    cu = nt.math("ADD", g1.outputs["X"], nt.math("MULTIPLY", g1.outputs["Z"], 0.42))
+    cvz = nt.math("MULTIPLY", g1.outputs["Z"], 0.80)
+
+    def _crag(scale, det, seed_off, amp):
+        cn = nt.node("ShaderNodeTexNoise", noise_dimensions="3D")
+        cvec = nt.node("ShaderNodeCombineXYZ")
+        nt.L(nt.math("MULTIPLY", cu, scale), cvec.inputs["X"])
+        nt.L(nt.math("MULTIPLY", cvz, scale), cvec.inputs["Y"])
+        cvec.inputs["Z"].default_value = seed_off
+        nt.L(cvec.outputs[0], cn.inputs["Vector"])
+        cn.inputs["Scale"].default_value = 1.0
+        cn.inputs["Detail"].default_value = det
+        cn.inputs["Roughness"].default_value = 0.62
+        ridge = nt.math("SUBTRACT", 1.0, nt.math("ABSOLUTE", nt.math("SUBTRACT", nt.math("MULTIPLY", cn.outputs["Fac"], 2.0), 1.0)))
+        ridge = nt.math("POWER", ridge, 2.2)
+        return nt.math("MULTIPLY", nt.math("SUBTRACT", ridge, 0.42), amp)
+
+    crag_d = nt.math("ADD", _crag(0.0042, 7.0, 3.1, -0.22), _crag(0.0125, 6.0, 7.7, -0.11))
+    detail = nt.math("ADD", detail, crag_d, clamp=True)
+    nt.L(detail, ramp.inputs[0])
+    col = nt.mixc(0.16, ramp.outputs["Color"], graded)  # keep a little of the real surface tint
     geo = nt.node("ShaderNodeNewGeometry")
     sp = nt.node("ShaderNodeSeparateXYZ")
     nt.L(geo.outputs["Position"], sp.inputs[0])
     alt = sp.outputs["Z"]
-    # altitude snow-lift: bright high faces read cream/white instead of beige rock
-    alt01 = nt.maprange(alt, 240.0, 660.0, 0.0, 1.0)
-    snowf = nt.math("MULTIPLY", nt.math("MULTIPLY", alt01, nt.maprange(bwv, 0.30, 0.62, 0.0, 1.0)), 0.85)
-    col = nt.mixc(snowf, col, hexcol("#ffeedd"))
-    lam = nt.maprange(_lambert(nt, geo), -0.20, 0.65, 0.0, 1.0)
-    gain = nt.mixc(lam, (0.62, 0.72, 1.18, 1.0), (1.22, 1.02, 0.78, 1.0))  # blue-violet shadow -> warm lit
+    # altitude snow-lift: only the highest bright faces get the last push toward white
+    alt01 = nt.maprange(alt, 500.0, 800.0, 0.0, 1.0)
+    snowf = nt.math("MULTIPLY", nt.math("MULTIPLY", alt01, nt.maprange(bwv, 0.50, 0.80, 0.0, 1.0)), 0.18)
+    col = nt.mixc(snowf, col, hexcol("#fff7ec"))
+    lam = nt.maprange(_lambert(nt, geo), -0.14, 0.62, 0.0, 1.0)
+    # slope-driven rock exposure: steep faces shed snow and show slate/amber rock (normal.z from the DEM)
+    nsep = nt.node("ShaderNodeSeparateXYZ")
+    nt.L(geo.outputs["Normal"], nsep.inputs[0])
+    slope_f = nt.maprange(nsep.outputs["Z"], 0.74, 0.42, 0.0, 1.0)
+    rn2 = nt.node("ShaderNodeTexNoise", noise_dimensions="3D")
+    rv2 = nt.node("ShaderNodeCombineXYZ")
+    nt.L(nt.math("MULTIPLY", cu, 0.0075), rv2.inputs["X"])
+    nt.L(nt.math("MULTIPLY", cvz, 0.0075), rv2.inputs["Y"])
+    rv2.inputs["Z"].default_value = 5.5
+    nt.L(rv2.outputs[0], rn2.inputs["Vector"])
+    rn2.inputs["Scale"].default_value = 1.0
+    rn2.inputs["Detail"].default_value = 6.0
+    rn2.inputs["Roughness"].default_value = 0.62
+    rmix = nt.maprange(rn2.outputs["Fac"], 0.42, 0.68, 0.20, 1.0)
+    rock_f = nt.math("MULTIPLY", slope_f, rmix, clamp=True)
+    rock_col = nt.mixc(lam, hexcol("#565a7c"), hexcol("#b47c50"))
+    col = nt.mixc(nt.math("MULTIPLY", rock_f, 0.50), col, rock_col)
+    gain = nt.mixc(lam, (0.34, 0.40, 0.86, 1.0), (1.36, 1.04, 0.78, 1.0))  # blue-violet shadow -> warm sunlit
     col = nt.mixc(1.0, col, gain, blend="MULTIPLY")
     # skirt fade: flatten the tile-edge apron into haze colour (hides stretched edge texture)
     attr = nt.node("ShaderNodeAttribute")
     attr.attribute_type = "GEOMETRY"
     attr.attribute_name = "skirt"
-    col = nt.mixc(nt.math("MULTIPLY", attr.outputs["Fac"], 0.88), col, hexcol("#8a82a3"))
-    haze = nt.maprange(alt, 15.0, 260.0, 0.20, 0.0)
-    col = nt.mixc(haze, col, hexcol("#8d84ab"))
+    col = nt.mixc(nt.math("MULTIPLY", attr.outputs["Fac"], 0.88), col, hexcol("#7f7692"))
+    haze = nt.maprange(alt, 20.0, 190.0, 0.16, 0.0)
+    col = nt.mixc(haze, col, hexcol("#8a8099"))
     em = nt.node("ShaderNodeEmission")
     nt.L(col, em.inputs["Color"])
     em.inputs["Strength"].default_value = 1.0
@@ -671,6 +867,14 @@ def build():
             "him_shoulders", xs_sh, ys_sh, -820.0, _SHOULDER_PTS, mats["shoulder"], seed=41,
             noise_amp=0.16, crest_freq=0.024, wobble=22.0, sharp=1.25, taper=1.05))
 
+    # surrounding Annapurna skyline behind/beside Machhapuchhre: Annapurna South + Hiunchuli (west, screen right
+    # from the lake), Annapurna III / Gangapurna / Annapurna II / Lamjung Himal stepping down east
+    xs_rg = _xs_grid([(-1560.0, -800.0, 12.0), (-800.0, 340.0, 7.0), (340.0, 980.0, 12.0)])
+    ys_rg = [-1780.0 + i * (600.0 / 34.0) for i in range(35)]
+    objs.append(_ridge_layer(
+        "him_range", xs_rg, ys_rg, -1480.0, _RANGE_PTS, mats["snow"], seed=59,
+        noise_amp=0.10, crest_freq=0.026, wobble=34.0, sharp=1.20, taper=1.05, crag=0.15, x_taper=180.0))
+
     # warm middle ridges
     xs_mid = _xs_grid([(-1560.0, -900.0, 15.0), (-900.0, 420.0, 8.5), (420.0, 980.0, 15.0)])
     ys_mid = [-860.0 + i * (400.0 / 34.0) for i in range(35)]
@@ -733,10 +937,10 @@ def build_sky(scene=None):
     # Vertical dusk gradient, compressed into the ray heights the cameras actually see
     # (frame-top rays sit at z~=0.6, so deep purple-blue must arrive by z~=0.5):
     # warm cream horizon -> dusty pink/rose -> mauve -> deep purple-blue zenith.
-    sky = h.ramp(zc, [(0.0, "#f9cf9f"), (0.05, "#f3b58e"), (0.11, "#e8a48e"),
-                      (0.18, "#dd9aa0"), (0.26, "#c98da3"), (0.34, "#b183a4"),
-                      (0.43, "#9483a8"), (0.52, "#7a76a6"), (0.63, "#5e639c"),
-                      (0.78, "#4a4e8c"), (1.0, "#3d427e")])
+    sky = h.ramp(zc, [(0.0, "#f3bf93"), (0.05, "#eab98f"), (0.11, "#dda58f"),
+                      (0.18, "#c59690"), (0.26, "#b08890"), (0.34, "#9a7d8b"),
+                      (0.43, "#887488"), (0.52, "#7a6c87"), (0.63, "#6c6684"),
+                      (0.78, "#5f5f80"), (1.0, "#56587b")])
     # Directional warm glow low on the sunset side: frame-right in hero/pan is SW (-x,-y),
     # in jetty it is NW (-x,+y); a tight core gives the cream-gold pool over the lake side.
     def _glow(direction, power, weight, z0, z1):
@@ -752,15 +956,18 @@ def build_sky(scene=None):
         return h.math("MULTIPLY", h.math("MULTIPLY", h.math("POWER", gl, power),
                                          h.maprange(zc, z0, z1, 1.0, 0.0)), weight)
 
-    warm = h.math("ADD", _glow((-0.70, -0.66, 0.05), 2.2, 0.80, 0.04, 0.42),
-                  _glow((-0.85, 0.50, 0.05), 2.2, 0.50, 0.04, 0.36))
-    warm = h.math("MINIMUM", warm, 0.88)
-    sky = h.mixc(warm, sky, hexcol("#ffc98f"))
-    core = h.math("ADD", _glow((-0.72, -0.62, 0.03), 7.0, 0.85, 0.0, 0.22),
-                  _glow((-0.88, 0.48, 0.03), 7.0, 0.55, 0.0, 0.20))
-    sky = h.mixc(h.math("MINIMUM", core, 0.85), sky, hexcol("#ffe7bd"))
+    warm = h.math("ADD", _glow((-0.70, -0.66, 0.05), 2.2, 0.72, 0.04, 0.42),
+                  _glow((-0.85, 0.50, 0.05), 2.2, 0.45, 0.04, 0.36))
+    warm = h.math("MINIMUM", warm, 0.80)
+    sky = h.mixc(warm, sky, hexcol("#ffc48c"))
+    core = h.math("ADD", _glow((-0.72, -0.62, 0.03), 7.0, 0.80, 0.0, 0.22),
+                  _glow((-0.88, 0.48, 0.03), 7.0, 0.50, 0.0, 0.20))
+    sky = h.mixc(h.math("MINIMUM", core, 0.80), sky, hexcol("#ffe3b6"))
     horizon = h.maprange(zc, 0.01, 0.20, 1.0, 0.0)
-    sky = h.mixc(h.math("MULTIPLY", horizon, 0.45), sky, hexcol("#f6bd8f"))
+    sky = h.mixc(h.math("MULTIPLY", horizon, 0.30), sky, hexcol("#f4b98c"))
+    # frame-left stays dusty rose/mauve at every height (photo top-left), right is cooler periwinkle
+    leftw = _glow((0.92, -0.40, 0.05), 1.4, 0.52, 0.0, 2.0)
+    sky = h.mixc(leftw, sky, hexcol("#c9928f"))
 
     # 3 soft painted cloud bands on a dome projection (stretched horizontally, warm-lit)
     zden = h.math("ADD", zc, 0.20)
@@ -784,6 +991,28 @@ def build_sky(scene=None):
         cn.inputs["Distortion"].default_value = dist
         c = h.maprange(cn.outputs["Fac"], lo, hi, 0.0, 1.0)
         return h.math("MULTIPLY", h.math("MULTIPLY", c, bandmask), alpha)
+
+    # crepuscular rays: soft sun-shaft fan streaming up from the low sun behind the right flank,
+    # broken into shafts by noise in the angle around the sun azimuth and faded with height.
+    def _rays(ax, ay, weight, seed_z=1.7):
+        s_ = h.math("ADD", h.math("MULTIPLY", px, ay), h.math("MULTIPLY", py, -ax))
+        t_ = h.math("ADD", h.math("ADD", h.math("MULTIPLY", px, ax), h.math("MULTIPLY", py, ay)), 1.0)
+        ang = h.math("ARCTAN2", s_, h.math("ADD", t_, 0.18))
+        rv = h.node("ShaderNodeCombineXYZ")
+        h.L(h.math("MULTIPLY", ang, 22.0), rv.inputs["X"])
+        h.L(h.math("MULTIPLY", t_, 0.30), rv.inputs["Y"])
+        rv.inputs["Z"].default_value = seed_z
+        rn = h.node("ShaderNodeTexNoise", noise_dimensions="3D")
+        h.L(rv.outputs[0], rn.inputs["Vector"])
+        rn.inputs["Scale"].default_value = 1.0
+        rn.inputs["Detail"].default_value = 0.6
+        shaft = h.maprange(rn.outputs["Fac"], 0.50, 0.62, 0.0, 1.0)
+        mask = h.math("MULTIPLY", h.maprange(zc, 0.02, 0.46, 1.0, 0.0),
+                      h.maprange(t_, 0.05, 0.85, 0.25, 1.0))
+        return h.math("MULTIPLY", h.math("MULTIPLY", shaft, mask), weight)
+
+    rays = h.math("MINIMUM", h.math("ADD", _rays(-0.70, -0.66, 0.60, 1.7), _rays(-0.85, 0.50, 0.40, 4.3)), 0.50)
+    sky = h.mixc(rays, sky, hexcol("#ffe0b4"))
 
     # low warm-lit band just above the horizon (right of the peak in the photo)
     cl = _cloud(0.40, 0.40, 2.6, 1.4, 6.0, 0.58, 0.4, 0.48, 0.66, _band(0.06, 0.20, 0.05), 0.72, off=1.7)

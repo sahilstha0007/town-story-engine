@@ -97,9 +97,18 @@ Update this file after every task. Mark `[x]` only when the step's check actuall
 - [ ] `bounce/clips/pokhara_town/out/final/walkthrough_1080p.mp4` — S-tier final
 - [ ] `pokhara/notes/POKHARA_TOWN_LOG.md` — everything measured and recorded
 
+## 3-D Himalaya realism pass 2 (2026-12-29)
+
+- [x] `himalaya.py`: DEM constants + env overrides, `_smooth_dem_spikes` relief smoothing, CC0 ambientCG `rock023`/`ground037` textures with `_warped_uv()`, dusk sky + `_rays()` crepuscular fan, `_RANGE_PTS`/`him_range` Annapurna skyline with `crag`/`x_taper` end taper
+- [x] `himalaya_hills.py`: tapered ridge crests + `_edge_taper`, old-growth jungle canopies, ground fog (`mist_span`), form shading, `#c2a4ae` aerial haze
+- [x] Pan/jetty stills with `POKHARA_HIMALAYA=1` inspected (grey slab gone); default hero pixel diff 0.0; `tests/test_himalaya.py` passes under Blender
+- [x] Mountain crag ribs + slope-driven rock exposure in `_dem_material`; `_lake_reflection()` warm dusk sheen at the far shore (3D path only)
+- [x] Final 3-view sheet + default hero pixel diff 0.0 + self-check re-verified
+- [x] Docs updated (`POKHARA_TOWN_LOG.md`, this checklist)
+
 ## Current status
 
-Last completed: **Phase 3 / 3B / 3C — `pokhara_town` set, Tal Barahi pagoda, full-height Himalaya backdrop (stills inspected + committed `9486e1a`)**
+Last completed: **3-D Himalaya realism pass 2 — DEM smoothing/textures, dusk sky + crepuscular rays, Annapurna skyline, tapered forested hills with fog/aerial haze (stills inspected, tests pass, docs updated)**
 In progress: **Phase 4 walkthrough camera + draft + stills** and controlled full-3D Himalaya experiment (`himalaya.py`, flag-gated, side-by-side vs photo backdrop)
 Next up: inspect Phase 4 stills/draft + Himalaya comparison, choose backdrop (photo vs 3D), then Phase 5 Actions render pipeline
 Notes: Phase 5 render target changed by user — GitHub Actions parallel rendering (no Colab T4; new workflow or adapted `render-split.yml` for no-voice walkthrough), render time 1–3 h+ acceptable; Poly Haven (CC0) textures optional; no local CUDA GPU (MapAnything/Hunyuan3D/UniRig out)

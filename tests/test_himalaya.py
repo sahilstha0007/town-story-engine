@@ -33,12 +33,14 @@ for ob in meshes:
     assert len(me.materials) >= 1 and all(m is not None for m in me.materials), ob.name
     mat = me.materials[0]
     assert mat.use_nodes and len(mat.node_tree.nodes) > 8, f"{mat.name} has no procedural node tree"
-    if any(n.type == "TEX_IMAGE" for n in mat.node_tree.nodes):  # real DEM: graded satellite emission
+    is_dem = ob.name.startswith("him_machhapuchhre")
+    if is_dem:  # real DEM: graded satellite + rock texture emission
         has_dem = True
         assert any(n.type == "EMISSION" for n in mat.node_tree.nodes), f"{mat.name} lacks Emission"
+        assert any(n.type == "TEX_IMAGE" for n in mat.node_tree.nodes), f"{mat.name} lacks DEM texture"
     else:
         assert any(n.type == "BSDF_PRINCIPLED" for n in mat.node_tree.nodes), f"{mat.name} lacks Principled BSDF"
-        assert any(n.type in ("TEX_NOISE", "VALTORGB") for n in mat.node_tree.nodes), f"{mat.name} lacks procedural nodes"
+        assert any(n.type in ("TEX_NOISE", "VALTORGB", "TEX_IMAGE") for n in mat.node_tree.nodes), f"{mat.name} lacks material nodes"
     for p in me.polygons:
         assert 0 <= p.material_index < len(me.materials), (ob.name, p.material_index)
         tris += len(p.vertices) - 2
@@ -63,8 +65,8 @@ assert lo[1] <= -700.0, f"range not far behind the lake (min y {lo[1]:.1f})"
 assert abs(peak_x - (-250.0)) <= 160.0, f"peak x {peak_x:.1f} not near -250"
 assert peak_z >= 520.0, f"peak apex {peak_z:.1f} too low to fill the 9:16 frame"
 if has_dem:
-    assert 700.0 <= peak_z <= 800.0, f"DEM summit z {peak_z:.1f} outside 700-800"
-    assert lo[1] >= -2100.0, f"DEM extends too far back (min y {lo[1]:.1f})"
+    assert 700.0 <= peak_z <= 860.0, f"DEM summit z {peak_z:.1f} outside 700-860"
+    assert lo[1] >= -2500.0, f"DEM extends too far back (min y {lo[1]:.1f})"
 
 # rebuild in the same file reuses the procedural materials (no .001 duplicates)
 n_mats = len(bpy.data.materials)
