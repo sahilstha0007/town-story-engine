@@ -14,6 +14,39 @@ Everything for the Pokhara realism program lives here from 2026-12-29 (moved out
 Code stays in `~/town-story-engine` (git, one section = one commit). Proofs live in the repo at
 `~/town-story-engine/proofs/realism/<section>/` and are mirrored to `~/town-story-engine/pokhara/proofs/`.
 
+## Full town + walkthrough (opt-in `pokhara_town` set)
+
+A full lakeside town set: huge Phewa lake, 210 complete instanced houses (6 templates), 220 hill houses, ghat, jetty, hand-built Tal Barahi pagoda island, bazaar, and the Machhapuchhre dusk photo backdrop. It only runs when you pick `pokhara_town`; old sets and looks are untouched.
+
+- Layout code: `bounce/render/townplan.py` · instancing helper: `bounce/render/townkit.py`
+- Set: `bounce/render/setlib/pokhara_town.py` (+ `.json`) · temple: `bounce/render/setlib/tal_barahi.py`
+- Saved scene: `bounce/clips/pokhara_town/pokhara_town.blend` · QA stills: `bounce/clips/pokhara_town/out/storyboard/`
+- Notes, numbers and limits: `notes/POKHARA_TOWN_LOG.md`
+
+Build the `.blend` and one 1080×1920 still (from the repo root):
+
+```
+blender -b --factory-startup --python-exit-code 1 --python bounce/tools/save_town_blend.py \
+  -- --out bounce/clips/pokhara_town/pokhara_town.blend \
+     --still bounce/clips/pokhara_town/out/storyboard/task3_check.png --view hero
+```
+
+`--view` picks the camera: `hero`, `pan` or `jetty` (add `--pitch <deg>` to tilt up/down).
+
+Run the layout and Blender self-checks:
+
+```
+python3 -m unittest tests.test_townplan
+blender -b --factory-startup --python-exit-code 1 --python tests/test_townkit.py
+blender -b --factory-startup --python-exit-code 1 --python tests/test_tal_barahi.py
+```
+
+Look at the QA stills in `bounce/clips/pokhara_town/out/storyboard/` (`task3_check.png`, `task3_pan.png`, `task3_jetty.png`, `temple_close.png`, `temple_hero.png`).
+
+To walk around: open `pokhara_town.blend` in the Blender GUI (needs a screen / WSLg), press `Shift + backtick` (key above Tab) for walk navigation, move with `WASD` + mouse.
+
+**Coming next:** the 86 s walkthrough video (draft, stills, GitHub Actions 1080p final). See `notes/POKHARA_TOWN_LOG.md` for status and results.
+
 ## Tool index (`tools/`)
 
 | script | what it does |

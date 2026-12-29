@@ -23,6 +23,9 @@ PRESETS = {
                   sat=1.05, warm=0.04, shadow_cool=0.0, green_damp=0.3, green_warm=0.10),
     "vivid_v1": dict(clarity=0.45, clarity_sigma=0.022, contrast=0.42, black=0.025, gamma=1.0, vibrance=0.75,
                      sat=1.12, warm=0.05, shadow_cool=0.0, green_damp=0.3, green_warm=0.10),
+    # opt-in finishing grade for AgX/EEVEE photoreal frames (pokhara_town walkthrough)
+    "cinematic": dict(clarity=0.12, clarity_sigma=0.030, contrast=0.10, black=0.006, gamma=0.98, vibrance=0.18,
+                      sat=0.98, warm=0.02, shadow_cool=0.04, green_damp=0.15, green_warm=0.05),
 }
 
 

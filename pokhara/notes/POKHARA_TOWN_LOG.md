@@ -1,0 +1,135 @@
+# Pokhara Full Town + Walkthrough — Build Log
+
+Plan: `C:\Users\gauta\.opencode\plan\2026-12-29-pokhara-town-walkthrough.md`
+Checklist: `pokhara/notes/POKHARA_TOWN_CHECKLIST.md`
+Status: Phase 1–3 done and committed (`07a376f`, `5687b62`, `9486e1a`). Phase 4–5 (walkthrough video) is being built now — see "Pending / next".
+
+## Goal
+
+The user asked for a **full city Pokhara Roblox town**: the old `pokhara_ambience` set felt cramped.
+
+- "full city pokhara roblox town"
+- "more space of lake"
+- "full house instancing" (whole houses, not flat boxes)
+- "so i can make a walk through"
+
+Later the user added: a full 3D procedural Himalaya is worth trying, best-quality rendering matters, and a 1–3 hour GitHub Actions render is fine. Python + Blender is the primary path (not Three.js). Everything here is **opt-in**: no existing set, look, style or `settings.json` is edited.
+
+## How the town is laid out
+
+All numbers come from `bounce/render/townplan.py` (pure Python, no Blender needed). Units are studs: x east, y north, z up; the lake is on the −y side.
+
+| item | value |
+|---|---|
+| Lake | `x -3000..3000, y -940..-12` (6,000 × 928) |
+| Town land | `x -240..240, y -12..260` |
+| House row templates | 6 (`newari_tall`, `newari_wide`, `ghar_hill`, `ghar_slate`, `shop_lakeside`, `shop_small`) |
+| House plots | 210 total, 6 rows at y = 10, 32, 54, 76, 98, 120 → 34 / 34 / 35 / 36 / 36 / 35 houses |
+| Hill houses | 220 tiny houses on terraced slabs, `x -230..230, y 132..250` |
+| Cross lanes | 5 lanes, 7 wide, y 4..140: `x = -110, -55, 0, 55, 110` (the walk uses −55 and 55) |
+| Promenade / road / footpath | `y -11.5..-6` / `-6..1` / `1..4`, x ±150 or ±180 |
+| Ghat | `x -22..22, y -12.5..-5.5` |
+| Bazaar street | `x -180..180, y 61..69` |
+| Jetty | `x = -75`, `y -12..-44` |
+| Temple island | centre `(-40, -95)`, radius 13 |
+| Walk route | 12 keys (`WALK`), 0 → 86 s, eye height 3.6, opens looking at the lake |
+| Walk speed | test cap 5.5 studs/s; actual max 4.7 studs/s (wave 12→22 s) |
+
+## What was built (file map)
+
+| file | what it does |
+|---|---|
+| `bounce/render/townplan.py` | Layout plan: constants, `house_plots()`, `hill_plots()`, `walk_route()`, `walkable_rects()`. Pure Python, deterministic for a fixed seed. |
+| `bounce/render/townkit.py` | `Template` helper: merges one house (boxes + cones) into one mesh with several materials, then `place()` reuses that mesh as linked instances. |
+| `bounce/render/setlib/pokhara_town.py` | Builds the set in Blender: lake + land, ghat, jetty, temples, boats, 6 house templates + 210 instances, 220 hill houses, lamps, stalls, benches, trees, bikes, headlands, photo backdrop. |
+| `bounce/render/setlib/tal_barahi.py` | Hand-built Tal Barahi island: stone drum, three-tier pagoda with upturned eaves, gold finial (14.4 m top), two side shrines, prayer flags, railing, lamp posts, trees, moored boats. 20 meshes / 11,810 verts / 16,946 tris, 4 procedural wear materials (weathered stone, aged slate, aged gold, damp moss). |
+| `bounce/render/setlib/pokhara_town.json` | Set metadata: `look: dusk`, surface, stage point, spots. |
+| `bounce/tools/save_town_blend.py` | Builds the set headless and saves `pokhara_town.blend`; optional `--still <png>` and `--view hero\|pan\|jetty` (plus `--pitch`). |
+| `tests/test_townplan.py` | 4 plan tests: vast lake, 210 non-overlapping plots clear of lanes, clear walkable route at ≤ 5.5 speed, deterministic output + 220 hill houses. |
+| `tests/test_townkit.py` | Blender self-check: shared mesh, independent transforms, 2 materials, 11 faces, 13 verts. |
+| `tests/test_tal_barahi.py` | Blender self-check: builds the temple, prints mesh/vert/tri counts and bounds. |
+| `bounce/clips/pokhara_town/out/storyboard/` | QA stills: `task3_check.png` (hero), `task3_pan.png`, `task3_jetty.png`, `temple_close.png`, `temple_hero.png` (all 1080×1920). |
+
+## Backdrop approach
+
+- **Photo is the sky.** The far Himalaya is full-height 16:9 panels of `assets/textures/flow/01_peak_dusk.jpg` at `y = -860` (`H = 1000`, panel width 1777.8). The photo's sky is the visible sky — no world-sky fade, so there is no top seam or teal band.
+- **Peak placed by hand.** The photo peak (`u 0.652`) is anchored at world `x = -250`, and the photo waterline (`v 0.775`) sits on the 3D lake plane (`z = 0.02`).
+- **Lake hides the photo reflection.** The 3D lake is enlarged to `y = -940` so it covers the photo's reflected water.
+- **3D ridges dropped.** The old far/mid 3D hill strips were removed (the photo's foothills replace them). Grassy headlands with pines are kept on both lake ends for side parallax.
+- Extra mirrored panels only sit outside the lake-view frames (used for the west turn).
+
+## Tests and checks
+
+Run from the repo root in WSL. Results re-run 2026-12-29:
+
+```
+python3 -m unittest tests.test_townplan
+# Ran 4 tests in 0.068s — OK
+
+blender -b --factory-startup --python-exit-code 1 --python tests/test_townkit.py
+# townkit self-check OK
+
+blender -b --factory-startup --python-exit-code 1 --python tests/test_tal_barahi.py
+# tal_barahi self-check OK | meshes 20 | verts 11810 | tris 16946 | bounds x[-53.3,-26.9] y[-107.0,-81.3] z[-1.60,14.42]
+```
+
+Build the `.blend` and one hero still:
+
+```
+blender -b --factory-startup --python-exit-code 1 --python bounce/tools/save_town_blend.py \
+  -- --out bounce/clips/pokhara_town/pokhara_town.blend \
+     --still bounce/clips/pokhara_town/out/storyboard/task3_check.png --view hero
+# saved -> bounce/clips/pokhara_town/pokhara_town.blend | objects 939 | house_meshes 8
+# still -> bounce/clips/pokhara_town/out/storyboard/task3_check.png
+```
+
+Verified with the same command writing to `/tmp`: exit 0, `objects 939 | house_meshes 8`, 1080×1920 PNG, about 1 min 23 s wall (35.7 s for the render itself).
+
+## Pending / next (Phase 4–5, being built now)
+
+- Walkthrough clip: `bounce/clips/pokhara_town/story.py` (one 86 s camera path), `make.py` (draft playblast, 7 beauty stills at 2/15/25/45/58/70/84 s, timing probe, final).
+- Full-3D Himalaya experiment, opt-in via `POKHARA_HIMALAYA=1`, to compare side by side with the photo backdrop.
+- GitHub Actions frame-chunk render workflow `.github/workflows/render-pokhara-town.yml` using `bounce/tools/render_town_walk.py` (no Colab, free Actions minutes, 1–3 h+ accepted).
+- 86 s ambience audio bed in `bounce/clips/pokhara_town/make_audio.py` (fade in/out, about −14 LUFS) and `finish.py` to grade + join frames + audio.
+- Opt-in `cinematic` grade preset in `bounce/tools/grade.py` (existing `vivid` presets untouched).
+- Final target: `bounce/clips/pokhara_town/out/final/walkthrough_1080p.mp4` (86 s, 1080×1920, 24 fps, audio, graded).
+
+> Results pending: fill in timings and final paths after Phase 4/5 land.
+
+## Himalaya hills / 3-D path (this session, 2026-12-29)
+
+- `bounce/render/setlib/himalaya_hills.py` (new): `build()` returns three displaced heightfield ridge bands (near/mid/far, y -430..-1080, x [-1700,1700]) of dark forested foothills + misty mid/hazy far ridges sitting in front of the Machhapuchhre peak base. Elevation ramp + world-space forest-patch noise + crown speckle, slope-driven rock on steep faces (normal.z), strong bump, aerial haze toward #8e7f95 with distance. ~30 k verts, no external assets.
+- `bounce/render/setlib/pokhara_town.py`: POKHARA_HIMALAYA=1 branch now calls `himalaya.build()`, `himalaya.build_sky()` then `himalaya_hills.build()` (old `him_foothills`/`him_mid` duplicates removed so the textured bands aren't doubled). Near hillside `town_hill_terrain` uses a meadow/scrub shader (contour bands + mottle + bump) instead of plain green; headland domes get the 3D forest shader + denser pines; ~130 pines scattered on the hillside clear of the hill houses. Default (photo) path untouched — pixel diff vs `task3_check.png` is 0.
+- `.github/workflows/render-pokhara-town.yml`: new conditional step `Fetch 3D Himalaya assets (himalaya=3d only)` downloads `pokhara-assets-v1.zip` from a repo release `pokhara-assets-v1` via `gh release download` (GH_TOKEN) into `${{ runner.temp }}/assets`, unzips, and `POKHARA_ASSETS` is exported to the render steps (job-level env). Skips gracefully (warning) when gh is absent or the release/ZIP is missing — the 3D render then uses the procedural Himalaya fallback.
+- `bounce/clips/pokhara_town/out/storyboard/hills_{hero,pan,jetty}.png`: QA stills rendered with `POKHARA_HIMALAYA=1` software EEVEE (about 30–40 s each).
+
+**Asset credits:** Machhapuchhre DEM mesh `machapuchare-secad.glb` — CMPLab/secad, CC-BY 4.0. TerraPrinter mesh `machhapuchhre-terraprinter.com.glb` — TerraPrinter (optional).
+
+**To make the Actions `himalaya=3d` render use the real DEM:** create a GitHub release `pokhara-assets-v1` in this repo and upload a ZIP `pokhara-assets-v1.zip` containing `machapuchare-secad.glb` (22.9 MB, required) and optionally `machhapuchhre-terraprinter.com.glb`. Or set the repo variable `POKHARA_ASSETS_URL` to a direct ZIP URL. The photo backdrop remains the default (`himalaya=photo`); `POKHARA_HIMALAYA=1` is opt-in.
+
+- **Peak polish (`himalaya.py`)**: DEM summit anchored at world `(-360, -1380, 730)` (footprint 950) so the apex frames ~21% down-frame with uncropped flanks in hero/pan/jetty; snow ramp + altitude snow-lift, sun direction tuned to the visible face, blue-violet shadows, reduced pink haze; `build_sky()` now a dusk gradient (violet-blue → rose → cream glow low frame-right) with cloud bands. Test: `himalaya self-check OK | meshes 3 | verts 382153 | tris 746872 | peak (-360,730)`. Stills re-rendered; compare sheets `himalaya_compare_{hero,pan,jetty}.jpg`.
+- **Backdrop grazing-turn fix (default photo path)**: wall chain widened to `k=-12..7`; each panel keeps its 140 m photo-sky strip plus a tall flat sky-colour strip (`town_backdrop_sky`, `no_haze`) matching the world fallback, so the lakefront turn (~29.5–30.5 s) shows clean sky instead of the plate edge or vertical streaks. Default hero still pixel diff vs `task3_check.png` = **0.0**.
+
+## How to explore the town
+
+**Walk around in Blender** (needs a screen, so WSLg on Windows):
+
+1. Open `bounce/clips/pokhara_town/pokhara_town.blend` in Blender.
+2. Press `Shift + backtick` (the key above Tab) to start walk navigation.
+3. Move with `W A S D`, look with the mouse, `Q`/`E` to go down/up, scroll to change speed.
+
+**Or render stills headless** (no screen needed):
+
+```
+blender -b --factory-startup --python-exit-code 1 --python bounce/tools/save_town_blend.py \
+  -- --out /tmp/pokhara_town.blend --still /tmp/still.png --view hero   # or pan, jetty
+```
+
+## Known limits
+
+- **No CUDA GPU here.** Renders use software EEVEE. A 1080×1920 still takes roughly 20–40 s once the scene is loaded (full build + save + still: ~1.5 min).
+- **Interactive walk needs the Blender GUI** (WSLg or a desktop). Headless Blender can only render stills/frames.
+- **House variety is 6 templates × linked instances** (plus 2 hill-house templates). No unique per-house geometry yet.
+- **The backdrop is a photo plate**, not 3D geometry (the `POKHARA_HIMALAYA=1` experiment is testing full 3D).
+- **Final video renders on GitHub Actions** (free minutes), not on this machine — local software EEVEE would take many hours.
+- **Metadata mismatch:** `pokhara_town.json` lists 3 lanes (`-55, 0, 55`) and says "9:16 backdrop"; the code uses 5 lanes and 16:9 panels.

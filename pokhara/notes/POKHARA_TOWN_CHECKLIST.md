@@ -54,7 +54,7 @@ Update this file after every task. Mark `[x]` only when the step's check actuall
 
 ## Phase 3C — 2.5D backdrop rework (agreed with user)
 
-- [x] Full 9:16 photo slice of `01_peak_dusk.jpg` (`u 0.494..0.81`, full height) as aspect-true panels; photo sky is the sky (no world-sky fade, no top seam, no teal band)
+- [x] Full-height 16:9 photo panels of `01_peak_dusk.jpg` (not 9:16 slices; `H=1000`, `Wp=1777.8`, `BACKDROP_Y=-860`, peak `u 0.652` anchored at `x=-250`, top strip clamps photo top sky); photo sky is the sky (no world-sky fade, no top seam, no teal band)
 - [x] Photo waterline (`v 0.775`) aligned to 3D lake horizon; 3D lake covers photo reflection; lake extended to y=-940; far/mid 3D ridges dropped (headlands kept)
 - [x] Lake-view cameras tilted up ~11 deg: horizon ~69% down frame (top 69% sky/peak/foothills, bottom 31% lake/temple/boats)
 - [x] Mirror seam removed from all lake views (16:9 full-width panels, peak anchored at x=-250, look targets updated; WALK[2] yaw -18.9°, WALK[3]/[4] yaw -16.0°)
@@ -75,8 +75,8 @@ Update this file after every task. Mark `[x]` only when the step's check actuall
 
 - [ ] Opt-in `cinematic` grade preset added to `bounce/tools/grade.py` (existing presets untouched)
 - [ ] `bounce/clips/pokhara_town/make_audio.py` written (86 s ambience bed, fade in/out, about −14 LUFS)
-- [ ] Timing probe done at 1080×1920 / 24 spp / final; sec/frame recorded
-- [ ] Colab T4 run via `blender-colab` (or local only if probe `<= 2 h` or user approves)
+- [ ] Timing probe done at 1080×1920 (EEVEE and Cycles); sec/frame recorded
+- [ ] GitHub Actions workflow renders 2064 frames as parallel frame-chunk matrix (no Colab T4; user accepts 1–3 h+ wall time)
 - [ ] 2064 frames rendered, graded with `cinematic`, audio added
 - [ ] `out/final/walkthrough_1080p.mp4` checked: 86 s, 1080×1920, 24 fps, audio present, no black frames, contact sheet inspected
 - [ ] Commit: `add cinematic grade preset and 1080p final walkthrough render path`
@@ -99,7 +99,8 @@ Update this file after every task. Mark `[x]` only when the step's check actuall
 
 ## Current status
 
-Last completed: **Phase 3 / 3B / 3C — `pokhara_town` set, Tal Barahi pagoda, full-height Himalaya backdrop (stills inspected)**
-Next up: decide full-3D Himalaya experiment (`himalaya.py`, flag-gated) vs keep photo-slice backdrop; then Phase 4 walkthrough camera + draft + stills
-Notes: Phase 5 render target changed by user — GitHub Actions parallel rendering (no Colab T4; adapt `render-split.yml` for no-voice walkthrough), render time 1–3 h+ acceptable; Poly Haven (CC0) textures optional; no local CUDA GPU (MapAnything/Hunyuan3D/UniRig out)
+Last completed: **Phase 3 / 3B / 3C — `pokhara_town` set, Tal Barahi pagoda, full-height Himalaya backdrop (stills inspected + committed `9486e1a`)**
+In progress: **Phase 4 walkthrough camera + draft + stills** and controlled full-3D Himalaya experiment (`himalaya.py`, flag-gated, side-by-side vs photo backdrop)
+Next up: inspect Phase 4 stills/draft + Himalaya comparison, choose backdrop (photo vs 3D), then Phase 5 Actions render pipeline
+Notes: Phase 5 render target changed by user — GitHub Actions parallel rendering (no Colab T4; new workflow or adapted `render-split.yml` for no-voice walkthrough), render time 1–3 h+ acceptable; Poly Haven (CC0) textures optional; no local CUDA GPU (MapAnything/Hunyuan3D/UniRig out)
 Blocked by: nothing

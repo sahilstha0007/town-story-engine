@@ -2,8 +2,9 @@
 
 Instanced Newari/ghar/shop houses along the street rows, 220 instanced hill
 houses on terraced slabs, lake + promenade + road + lanes + bazaar, ghat,
-jetty, pagoda temple island, 3D ridge layers + headlands, and the
-Machhapuchhre photo plate as the far Himalaya layer.
+jetty, Tal Barahi pagoda island, grassy headlands, and the Machhapuchhre
+photo plate as the far Himalaya layer. Set POKHARA_HIMALAYA=1 to swap the
+photo plate for the procedural 3D Himalaya + dusk sky (himalaya.py).
 
 Coords: x east, y north, z up; the lake is on the -y side.
 """
@@ -28,6 +29,8 @@ import proplib
 if _HERE not in sys.path:
     sys.path.insert(0, _HERE)
 import tal_barahi
+import himalaya
+import himalaya_hills
 
 SHORE_Y = townplan.SHORE_Y
 BACKDROP_Y = -860.0
@@ -86,6 +89,95 @@ def _ridge_mat(name, low, high, mottle, mottle_mix=0.45):
     mx.inputs[7].default_value = hexcol(mottle)
     L(mx.outputs[2], b.inputs["Base Color"])
     m["no_haze"] = True
+    return m
+
+
+def _slope_mat(name):
+    """Meadow/scrub hillside shader (3D path): grass + forest patches, contour terrace bands, mottle."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    L = nt.links.new
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    b.inputs["Roughness"].default_value = 0.96
+    try:
+        b.inputs["Specular IOR Level"].default_value = 0.15
+    except KeyError:
+        pass
+    pos = nt.nodes.new("ShaderNodeNewGeometry").outputs["Position"]
+    sy = nt.nodes.new("ShaderNodeSeparateXYZ")
+    L(pos, sy.inputs[0])
+
+    def noise(scale, detail=3.0):
+        n = nt.nodes.new("ShaderNodeTexNoise")
+        L(pos, n.inputs["Vector"])
+        n.inputs["Scale"].default_value = scale
+        n.inputs["Detail"].default_value = detail
+        return n.outputs["Fac"]
+
+    def ramp(fac, stops):
+        r = nt.nodes.new("ShaderNodeValToRGB")
+        els = r.color_ramp.elements
+        els[0].position, els[0].color = stops[0][0], hexcol(stops[0][1])
+        els[1].position, els[1].color = stops[-1][0], hexcol(stops[-1][1])
+        for p, c in stops[1:-1]:
+            e = els.new(p)
+            e.color = hexcol(c)
+        L(fac, r.inputs[0])
+        return r.outputs["Color"]
+
+    def mix(fac, a, c):
+        n = nt.nodes.new("ShaderNodeMix")
+        n.data_type = "RGBA"
+        if isinstance(fac, float):
+            n.inputs[0].default_value = fac
+        else:
+            L(fac, n.inputs[0])
+        n.inputs[6].default_value = hexcol(a) if isinstance(a, str) else (0, 0, 0, 1)
+        n.inputs[7].default_value = hexcol(c) if isinstance(c, str) else (0, 0, 0, 1)
+        if not isinstance(a, str):
+            L(a, n.inputs[6])
+        if not isinstance(c, str):
+            L(c, n.inputs[7])
+        return n.outputs[2]
+
+    big = noise(0.0105, 4.0)
+    col = ramp(big, [(0.36, "#465c38"), (0.50, "#6a7f4e"), (0.64, "#8a8c5a")])
+    scrub = nt.nodes.new("ShaderNodeMapRange")
+    L(noise(0.028, 3.0), scrub.inputs["Value"])
+    scrub.inputs["From Min"].default_value = 0.42
+    scrub.inputs["From Max"].default_value = 0.64
+    scrub.inputs["To Min"].default_value = 0.0
+    scrub.inputs["To Max"].default_value = 0.55
+    col = mix(scrub.outputs["Result"], col, "#2f4630")
+    # contour terrace bands every ~11 m in y
+    terr = nt.nodes.new("ShaderNodeMath")
+    terr.operation = "MULTIPLY"
+    L(sy.outputs["Y"], terr.inputs[0])
+    terr.inputs[1].default_value = 0.55
+    sn = nt.nodes.new("ShaderNodeMath")
+    sn.operation = "SINE"
+    L(terr.outputs[0], sn.inputs[0])
+    tr = nt.nodes.new("ShaderNodeMapRange")
+    L(sn.outputs[0], tr.inputs["Value"])
+    tr.inputs["From Min"].default_value = -0.6
+    tr.inputs["From Max"].default_value = 1.0
+    tr.inputs["To Min"].default_value = 0.0
+    tr.inputs["To Max"].default_value = 0.22
+    col = mix(tr.outputs["Result"], col, "#3d5236")
+    fine = nt.nodes.new("ShaderNodeMapRange")
+    L(noise(0.16, 3.0), fine.inputs["Value"])
+    fine.inputs["From Min"].default_value = 0.35
+    fine.inputs["From Max"].default_value = 0.65
+    fine.inputs["To Min"].default_value = 0.0
+    fine.inputs["To Max"].default_value = 0.40
+    col = mix(fine.outputs["Result"], col, "#a3a26a")
+    L(col, b.inputs["Base Color"])
+    bump = nt.nodes.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value = 0.45
+    bump.inputs["Distance"].default_value = 1.2
+    L(noise(0.55, 3.0), bump.inputs["Height"])
+    L(bump.outputs["Normal"], b.inputs["Normal"])
     return m
 
 
@@ -191,13 +283,25 @@ def build(rng, lk):
         h = townplan.LANE_WIDTH / 2.0
         plane("town_lane", cx - h, townplan.LANE_Y0, cx + h, townplan.LANE_Y1, 0.038, pave)
 
-    # ---- far Himalaya: full-height 9:16 slice of the dusk photo (sky + peak + foothills + waterline).
+    # ---- far Himalaya: full-height 16:9 panels of the dusk photo (sky + peak + foothills + waterline).
     # The photo IS the sky; world background is only a purple-grey fallback for edges.
+    # POKHARA_HIMALAYA=1 swaps this block for the procedural 3D Himalaya + dusk sky (experiment).
     root = os.path.abspath(os.path.join(_HERE, "..", "..", ".."))
     img_path = os.path.join(root, "assets", "textures", "flow", "01_peak_dusk.jpg")
     if not os.path.exists(img_path):
         img_path = os.path.join(root, "assets", "textures", "pokhara-backdrop.jpg")
-    if os.path.exists(img_path):
+    himalaya_on = os.environ.get("POKHARA_HIMALAYA", "").strip().lower() in ("1", "true", "yes", "on")
+    if himalaya_on:
+        himalaya.build()
+        himalaya.build_sky()
+        # the old flat procedural foothill/mid bands (if the peak module still emits them) are
+        # superseded by the textured himalaya_hills bands below
+        for _old in ("him_foothills", "him_mid"):
+            _ob = bpy.data.objects.get(_old)
+            if _ob is not None:
+                bpy.data.objects.remove(_ob, do_unlink=True)
+        himalaya_hills.build()
+    elif os.path.exists(img_path):
         WL_V = 0.775                  # photo far-shore waterline (v from top)
         H = 1000.0
         Wp = H * 16.0 / 9.0           # one aspect-true full 16:9 photo; wider than every lake-view frame
@@ -207,22 +311,36 @@ def build(rng, lk):
         CX = PEAK_X - (PEAK_U - 0.5) * Wp
         bm = backdrop_mat("town_backdrop", img_path, strength=1.15)
         _flat_cam_world("#6a6885", 1.15)
+        sky_m = bpy.data.materials.new("town_backdrop_sky")   # strip above the photo = world fallback colour
+        sky_m["no_haze"] = True                               # else baked haze turns it pink against the sky
+        sky_m.use_nodes = True
+        _snt = sky_m.node_tree
+        _snt.nodes.clear()
+        _so = _snt.nodes.new("ShaderNodeOutputMaterial")
+        _se = _snt.nodes.new("ShaderNodeEmission")
+        _se.inputs["Color"].default_value = hexcol("#6a6885")
+        _se.inputs["Strength"].default_value = 1.15
+        _snt.links.new(_se.outputs[0], _so.inputs["Surface"])
 
         def _panel(name, k, mirror):
             # Full 16:9 photo per panel; central panel k=0 has no seam inside any lake-view frame.
-            # Extra top strip clamps v=1 so the photo's top sky continues past the frame (no plate edge).
+            # A 140 m photo-sky strip continues past the plate top (lake-view frames crop into it), then a
+            # tall flat sky-colour strip above it matches the world fallback when grazing turns look up.
             hw = Wp / 2.0
             verts = [(-hw, Z0, 0.0), (hw, Z0, 0.0), (-hw, Z1, 0.0), (hw, Z1, 0.0),
-                     (-hw, Z1 + 140.0, 0.0), (hw, Z1 + 140.0, 0.0)]
-            vs = (0.0, 0.0, 0.9995, 0.9995, 0.995, 0.995)  # <1: top-strip samples photo sky, never wraps
+                     (-hw, Z1 + 140.0, 0.0), (hw, Z1 + 140.0, 0.0),
+                     (-hw, Z1 + 4000.0, 0.0), (hw, Z1 + 4000.0, 0.0)]
+            vs = (0.0, 0.0, 0.9995, 0.9995, 0.995, 0.995, 0.995, 0.995)  # <1: never wraps
             me = bpy.data.meshes.new(name)
-            me.from_pydata(verts, [], [(0, 1, 3, 2), (2, 3, 5, 4)])
+            me.from_pydata(verts, [], [(0, 1, 3, 2), (2, 3, 5, 4), (4, 5, 7, 6)])
             uvl = me.uv_layers.new(name="UVMap")
             for poly in me.polygons:
                 for li in poly.loop_indices:
                     vi = me.loops[li].vertex_index
                     uvl.data[li].uv = (1.0 if ((vi & 1) ^ mirror) else 0.0, vs[vi])
             me.materials.append(bm)
+            me.materials.append(sky_m)
+            me.polygons[2].material_index = 1
             me.update()
             ob = bpy.data.objects.new(name, me)
             ob.location = (CX + k * Wp, BACKDROP_Y, 0.0)
@@ -235,7 +353,9 @@ def build(rng, lk):
             bpy.context.scene.collection.objects.link(ob)
             return ob
 
-        for k in (-2, -1, 0, 1):       # mirrored neighbours only for the west turn, outside lake-view frames
+        # mirrored neighbours only for the side/grazing turns at the lakefront, outside lake-view frames;
+        # the long chain keeps the wall's far end near the horizon when the promenade camera turns west
+        for k in range(-12, 8):
             _panel("town_backdrop", k, k % 2 != 0)
 
     # ---- near layer: grassy headlands closing both ends of the lake, with dark pines
@@ -243,15 +363,19 @@ def build(rng, lk):
     hills = [(-298.0, -72.0, 118.0, 96.0, 34.0, 5, 22), (-252.0, -188.0, 74.0, 66.0, 27.0, 9, 16),
              (-336.0, -222.0, 84.0, 74.0, 32.0, 4, 16), (304.0, -84.0, 104.0, 92.0, 30.0, 7, 16),
              (256.0, -194.0, 68.0, 62.0, 24.0, 3, 14)]
+    if himalaya_on:   # 3D path: richer forest-green headland shader + denser pines, smoother dome
+        hillm = _ridge_mat("town_hill_3d", "#0e181c", "#2b3c36", "#38452f", 0.50)
     for cx, cy, rx, ry, h, seed, _ in hills:
-        _hill("town_hill", cx, cy, rx, ry, h, seed, hillm)
+        _hill("town_hill", cx, cy, rx, ry, h, seed, hillm,
+              rings=7 if himalaya_on else 5, seg=26 if himalaya_on else 20)
     Bhp = Batch("town_headland_pines")
     hr = random.Random(41)
     for cx, cy, rx, ry, h, seed, npines in hills:
-        for k in range(npines):
-            t, a = hr.uniform(0.22, 0.72), hr.uniform(0.0, 2 * math.pi)
+        for k in range(npines * 2 if himalaya_on else npines):
+            t, a = hr.uniform(0.22, 0.78 if himalaya_on else 0.72), hr.uniform(0.0, 2 * math.pi)
             x, y, z = _hill_pt(cx, cy, rx, ry, h, seed, t, a)
-            _pine_at(Bhp, x, y, z - 0.5, hr.uniform(1.3, 2.2), leaf if k % 3 else leaf2, trunkm, hr.uniform(0, 3.0))
+            sc = hr.uniform(1.3, 2.2)
+            _pine_at(Bhp, x, y, z - 0.5, sc, leaf if k % 3 else leaf2, trunkm, hr.uniform(0, 3.0))
     Bhp.build()
 
     # ---- ghat steps (x -22..22, promenade down to the water) + jetty + temple island
@@ -306,19 +430,52 @@ def build(rng, lk):
             if p["template"] == name:
                 tpl.place(p["x"], p["y"], p["yaw"], z=0.03, name=p["id"])
 
-    # ---- hill houses on terraced grass slabs
+    # ---- hill houses on a grassy slope that rises north behind the town rows
+    # (was 26 m grass pedestals per house: from the lanes they read as brown plank walls, looked wrong)
+    HY0, HY1, RISE = 128.0, 256.0, 0.22
+
+    def hill_z(y):
+        return max(0.0, (y - HY0) * RISE)
+
+    hxs = [-245.0 + i * 35.0 for i in range(15)]
+    hys = [HY0 + i * 12.8 for i in range(11)]
+    hverts = [(x, y, hill_z(y)) for y in hys for x in hxs]
+    hfaces = [(j * len(hxs) + i, j * len(hxs) + i + 1, (j + 1) * len(hxs) + i + 1, (j + 1) * len(hxs) + i)
+              for j in range(len(hys) - 1) for i in range(len(hxs) - 1)]
+    hme = bpy.data.meshes.new("town_hill_terrain")
+    hme.from_pydata(hverts, [], hfaces)
+    for hp in hme.polygons:
+        hp.use_smooth = True
+    if himalaya_on:
+        hme.materials.append(_slope_mat("town_hill_meadow"))
+    else:
+        hme.materials.append(grass)
+    hme.update()
+    bpy.context.scene.collection.objects.link(bpy.data.objects.new("town_hill_terrain", hme))
+
     ha = Template("town_hill_a")
     far_house(ha, NM["white"], NM["slate"], 0, 0, lit=NM["winlit"] if lit else None)
     hb = Template("town_hill_b")
     far_house(hb, NM["ochre"], NM["tile"], 0, 0, lit=NM["winlit"] if lit else None)
-    Bslab = Batch("town_hill_slabs")
-    for p in townplan.hill_plots():
-        z = max(0.0, (p["y"] - 130.0) * 0.22)
-        s = p["scale"]
-        h = max(z, 0.2)
-        Bslab.box((p["x"], p["y"], z - h / 2.0), (6.0 * s, 5.2 * s, h), grass)
-        (ha if p["template"] == "hill_a" else hb).place(p["x"], p["y"], p["yaw"], z=z, scale=s, name=p["id"])
-    Bslab.build()
+    hill_plots = townplan.hill_plots()
+    for p in hill_plots:
+        z = hill_z(p["y"]) - 0.3   # sink the 2 m boxes slightly into the slope so no edge floats
+        (ha if p["template"] == "hill_a" else hb).place(p["x"], p["y"], p["yaw"], z=z, scale=p["scale"], name=p["id"])
+
+    if himalaya_on:   # 3D path: scatter low-poly pines over the hillside (kept clear of the hill houses)
+        Bhi = Batch("town_hill_pines")
+        hpr = random.Random(59)
+        placed = 0
+        for _ in range(900):
+            if placed >= 130:
+                break
+            x, y = hpr.uniform(-236.0, 236.0), hpr.uniform(131.0, 254.0)
+            if any(abs(x - p["x"]) < 5.5 and abs(y - p["y"]) < 5.0 for p in hill_plots):
+                continue
+            _pine_at(Bhi, x, y, hill_z(y) - 0.15, hpr.uniform(1.2, 2.3),
+                     leaf if placed % 4 else leaf2, trunkm, hpr.uniform(0, 3.0))
+            placed += 1
+        Bhi.build()
 
     # ---- town dressing: kerbs, tactile strip, lamps, stalls, benches, pines, bikes
     B = Batch("town_dressing")

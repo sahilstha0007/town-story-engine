@@ -1,9 +1,9 @@
 {
-  "use": "Full Pokhara lakeside town: vast Phewa lake, complete instanced Newari/ghar/shop houses, ghat, jetty, hand-built Tal Barahi three-tier pagoda island, bazaar, hill houses, full-height 9:16 Machhapuchhre dusk backdrop",
+  "use": "Full Pokhara lakeside town: vast Phewa lake, complete instanced Newari/ghar/shop houses, ghat, jetty, hand-built Tal Barahi three-tier pagoda island, bazaar, hill houses, full-height 16:9 photo Machhapuchhre dusk backdrop",
   "look": "dusk",
   "surface": "concrete",
   "stage": [0, -9, 55, 92],
   "regions": [[[-180, 4, 180, 140], "grass"]],
-  "lanes": [[-55, 4, -55, 140], [0, 4, 0, 140], [55, 4, 55, 140]],
+  "lanes": [[-110, 4, -110, 140], [-55, 4, -55, 140], [0, 4, 0, 140], [55, 4, 55, 140], [110, 4, 110, 140]],
   "spots": [[0, -9, 0], [-75, -9, 0], [-55, 65, 0], [55, 92, 180]]
 }

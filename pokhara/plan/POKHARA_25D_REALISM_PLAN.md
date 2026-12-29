@@ -32,6 +32,9 @@ Baseline stills: `proofs/realism/baseline/`. S1 proofs: `proofs/realism/s1/`.
 
 ## Section map
 
+2026-12-29 addendum: opt-in `pokhara_town` set + walkthrough added for the user's "vast lake / full instanced town / walkthrough" goal. S00/S01/S03/S04 remain as-is for old sets.  
+See `pokhara/notes/POKHARA_TOWN_LOG.md` and `C:\Users\gauta\.opencode\plan\2026-12-29-pokhara-town-walkthrough.md`.
+
 | ID | Plan file | Outcome | Depends on | Status |
 |---|---|---|---|---|
 | S00 | `POKHARA_S00_MATERIALS.md` | Finish + commit the materials foundation (box projection, real palette, lake mat v1) | — | **done `08fee40`** |

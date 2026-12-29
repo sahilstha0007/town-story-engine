@@ -1,0 +1,232 @@
+name: Render pokhara town walkthrough
+on:
+  workflow_dispatch:
+    inputs:
+      engine:
+        description: "Render engine"
+        type: choice
+        options:
+          - eevee
+          - cycles
+        default: eevee
+      samples:
+        description: "Render samples per frame (eevee ~16-32, cycles ~4-16)"
+        required: false
+        default: "16"
+      res:
+        description: "Render resolution WxH (1080x1920 = full final quality)"
+        required: false
+        default: "1080x1920"
+      chunk_frames:
+        description: "Frames per matrix job (e.g. 24; 2064 frames = 86 chunks at 24)"
+        required: false
+        default: "24"
+      himalaya:
+        description: "Backdrop: photo (default) or 3d procedural Himalaya"
+        type: choice
+        options:
+          - photo
+          - 3d
+        default: photo
+      frames_total:
+        description: "Total frames to render (2064 = 86 s at 24 fps)"
+        required: false
+        default: "2064"
+      auto_join:
+        description: "Grade + add audio + encode final walkthrough_1080p.mp4 in GitHub"
+        type: boolean
+        required: false
+        default: true
+permissions:
+  contents: read
+jobs:
+  prep-blender:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Restore cached Blender tarball
+        id: blender-cache
+        uses: actions/cache@v4
+        with:
+          path: /home/runner/blender.tar.xz
+          key: blender-5.0.1-linux-x64-tar-v1
+      - name: Download Blender 5.0.1 (once)
+        if: steps.blender-cache.outputs.cache-hit != 'true'
+        run: |
+          set -e
+          URLs="https://download.blender.org/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz https://mirror.clarkson.edu/blender/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz https://ftp.halifax.rwth-aachen.de/blender/release/Blender5.0/blender-5.0.1-linux-x64.tar.xz"
+          ok=""
+          for u in $URLs; do
+            for i in 1 2 3; do curl -L --fail --retry 2 --retry-delay 5 -A "Mozilla/5.0" -o /home/runner/blender.tar.xz "$u" && { ok=1; break; } || sleep 5; done
+          done
+          [ -n "$ok" ] || { echo "Blender download failed"; exit 1; }
+          ls -lh /home/runner/blender.tar.xz
+      - name: Upload Blender tarball for render jobs
+        uses: actions/upload-artifact@v4
+        with:
+          name: blender-tar
+          path: /home/runner/blender.tar.xz
+          if-no-files-found: error
+          retention-days: 1
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    outputs:
+      jobs: ${{ steps.n.outputs.jobs }}
+    steps:
+      - name: Compute frame chunks
+        id: n
+        env:
+          FRAMES_TOTAL: ${{ inputs.frames_total }}
+          CHUNK_FRAMES: ${{ inputs.chunk_frames }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          total = int(os.environ.get("FRAMES_TOTAL", "2064"))
+          chunk = int(os.environ.get("CHUNK_FRAMES", "24"))
+          if total < 1:
+              raise SystemExit("frames_total must be >= 1")
+          if chunk < 1:
+              raise SystemExit("chunk_frames must be >= 1")
+          jobs = [{"start": s, "end": min(s + chunk - 1, total)} for s in range(1, total + 1, chunk)]
+          if len(jobs) > 250:
+              raise SystemExit("too many matrix jobs (%d > 250); raise chunk_frames or lower frames_total" % len(jobs))
+          open("/tmp/jobs", "w").write(json.dumps(jobs))
+          print("frames_total", total, "chunk_frames", chunk, "->", len(jobs), "jobs")
+          print(jobs[:3], "...", jobs[-1])
+          PY
+          echo "jobs=$(cat /tmp/jobs)" >> "$GITHUB_OUTPUT"
+  render:
+    needs: [prep-blender, plan]
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.plan.outputs.jobs) }}
+    env:
+      POKHARA_HIMALAYA: ${{ inputs.himalaya == '3d' && '1' || '' }}
+      POKHARA_ASSETS: ${{ runner.temp }}/assets
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1
+      - name: Get Blender from prep job
+        uses: actions/download-artifact@v4
+        with:
+          name: blender-tar
+          path: /tmp
+      - name: Install Blender from shared tarball
+        run: |
+          set -e
+          mkdir -p "$HOME/blender"
+          tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
+          "$HOME/blender/blender" --version | head -2
+      - name: Fetch 3D Himalaya assets (himalaya=3d only)
+        if: inputs.himalaya == '3d'
+        id: assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          # Override with vars.POKHARA_ASSETS_URL to point at a different release/direct ZIP.
+          POKHARA_ASSETS_URL: ${{ vars.POKHARA_ASSETS_URL || format('https://github.com/{0}/{1}/releases/download/pokhara-assets-v1/pokhara-assets-v1.zip', github.repository_owner, github.event.repository.name) }}
+        run: |
+          set -u
+          ASSET_DIR="${{ runner.temp }}/assets"
+          mkdir -p "$ASSET_DIR"
+          echo "POKHARA_ASSETS=$ASSET_DIR" >> "$GITHUB_ENV"
+          if ! command -v gh >/dev/null 2>&1; then
+            echo "::warning::gh CLI not installed; skipping asset fetch. The 3d render falls back to the procedural Himalaya unless machapuchare-secad.glb is already present."
+            exit 0
+          fi
+          if ! gh release download pokhara-assets-v1 -p "pokhara-assets-v1.zip" --dir "$ASSET_DIR" 2>/dev/null; then
+            echo "::warning::Release 'pokhara-assets-v1' / 'pokhara-assets-v1.zip' not reachable (no GH_TOKEN or release missing)."
+            echo "To enable the real-DEM 3d run, create a GitHub release 'pokhara-assets-v1' in this repo and upload a ZIP 'pokhara-assets-v1.zip' containing:"
+            echo "  - machapuchare-secad.glb  (22.9 MB, required — CMPLab/secad Machhapuchhre DEM, CC-BY 4.0)"
+            echo "  - machhapuchhre-terraprinter.com.glb  (optional — TerraPrinter mesh)"
+            echo "Or set the repo variable POKHARA_ASSETS_URL to a direct ZIP URL."
+            exit 0
+          fi
+          unzip -o -q "$ASSET_DIR/pokhara-assets-v1.zip" -d "$ASSET_DIR"
+          ls -lh "$ASSET_DIR"
+      - name: Render frame chunk
+        env:
+          START: ${{ matrix.start }}
+          END: ${{ matrix.end }}
+          RES: ${{ inputs.res }}
+          SAMPLES: ${{ inputs.samples }}
+          ENGINE: ${{ inputs.engine }}
+        run: |
+          set -e
+          mkdir -p /tmp/frames
+          echo "render frames $START..$END engine=$ENGINE samples=$SAMPLES res=$RES himalaya=$POKHARA_HIMALAYA"
+          "$HOME/blender/blender" -b --factory-startup --python-exit-code 1 --python bounce/tools/render_town_walk.py -- \
+            --out /tmp/frames --fps 24 --start "$START" --end "$END" --res "$RES" --samples "$SAMPLES" --engine "$ENGINE"
+          python3 - <<'PY'
+          import os
+          start, end = int(os.environ["START"]), int(os.environ["END"])
+          d = "/tmp/frames"
+          missing = [f for f in range(start, end + 1) if not os.path.isfile(os.path.join(d, "%04d.png" % f))]
+          pngs = [f for f in os.listdir(d) if f.endswith(".png")]
+          print("frames rendered:", len(pngs), "expected:", end - start + 1)
+          if missing:
+              raise SystemExit("missing frames: %s" % missing[:10])
+          if len(pngs) != end - start + 1:
+              raise SystemExit("unexpected frame count %d != %d" % (len(pngs), end - start + 1))
+          PY
+      - name: Upload chunk frames
+        uses: actions/upload-artifact@v4
+        with:
+          name: town-frames-${{ matrix.start }}-${{ matrix.end }}
+          path: /tmp/frames/
+          if-no-files-found: error
+          retention-days: 7
+  join:
+    needs: render
+    if: ${{ inputs.auto_join }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install tools
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg libegl1 libgl1
+          pip install -r requirements.txt
+      - name: Get all frame chunks
+        uses: actions/download-artifact@v4
+        with:
+          pattern: town-frames-*
+          path: frames
+          merge-multiple: true
+      - name: Grade, add ambience, encode and verify
+        env:
+          FRAMES_TOTAL: ${{ inputs.frames_total }}
+          RES: ${{ inputs.res }}
+        run: |
+          set -e
+          python3 - <<'PY'
+          import os
+          total = int(os.environ["FRAMES_TOTAL"])
+          files = os.listdir("frames")
+          pngs = [f for f in files if f.endswith(".png")]
+          missing = [f for f in range(1, total + 1) if not os.path.isfile("frames/%04d.png" % f)]
+          print("merged pngs:", len(pngs), "expected:", total)
+          if missing:
+              raise SystemExit("missing frames: %s" % missing[:20])
+          if len(pngs) != total:
+              raise SystemExit("unexpected png count %d != %d" % (len(pngs), total))
+          PY
+          SECS=$(python3 -c "print(round(int('${{ inputs.frames_total }}')/24.0, 4))")
+          python3 bounce/clips/pokhara_town/finish.py --frames frames --out walkthrough_1080p.mp4 --fps 24 --res "$RES" --expect-seconds "$SECS"
+          ls -lh walkthrough_1080p.mp4
+      - name: Upload final walkthrough
+        uses: actions/upload-artifact@v4
+        with:
+          name: pokhara-town-walkthrough
+          path: walkthrough_1080p.mp4
+          if-no-files-found: error
+          retention-days: 30
