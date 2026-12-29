@@ -1,0 +1,4730 @@
+{
+ "pokhara_ambience": {
+  "look": "dusk",
+  "objects": 1004,
+  "tris": 67958,
+  "verts": 37791,
+  "bbox": {
+   "lo": [
+    -329.5,
+    -80.0,
+    -18.0
+   ],
+   "hi": [
+    329.5,
+    48.0,
+    78.0
+   ],
+   "size": [
+    659.0,
+    128.0,
+    96.0
+   ]
+  },
+  "total_area": 66350.7,
+  "textured_area": 49271.6,
+  "shader_area": 10686.0,
+  "flat_area": 6393.1,
+  "textured_pct": 74.3,
+  "flat_pct": 9.6,
+  "materials": {
+   "amb_backdrop": {
+    "area": 33708.00000000003,
+    "tris": 6,
+    "kind": "textured"
+   },
+   "amb_lake": {
+    "area": 10686.0,
+    "tris": 2,
+    "kind": "shader"
+   },
+   "amb_grass": {
+    "area": 6330.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "amb_leaf": {
+    "area": 3192.1769102811813,
+    "tris": 540,
+    "kind": "flat"
+   },
+   "amb_nslate": {
+    "area": 1451.2688850425184,
+    "tris": 384,
+    "kind": "textured"
+   },
+   "amb_shorem": {
+    "area": 1336.6999952793121,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "amb_road": {
+    "area": 1080.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "amb_ntile": {
+    "area": 980.3041244186461,
+    "tris": 336,
+    "kind": "textured"
+   },
+   "amb_pave": {
+    "area": 945.0000305175781,
+    "tris": 4,
+    "kind": "textured"
+   },
+   "amb_ntimber": {
+    "area": 929.1688746651635,
+    "tris": 3156,
+    "kind": "textured"
+   },
+   "amb_nstone": {
+    "area": 466.06598168611526,
+    "tris": 120,
+    "kind": "textured"
+   },
+   "amb_sand": {
+    "area": 434.99993896484375,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "amb_kerb": {
+    "area": 396.32007636129856,
+    "tris": 24,
+    "kind": "textured"
+   },
+   "amb_nwhite": {
+    "area": 358.869748018682,
+    "tris": 432,
+    "kind": "textured"
+   },
+   "amb_stone": {
+    "area": 344.2231413424015,
+    "tris": 204,
+    "kind": "textured"
+   },
+   "amb_nbrick": {
+    "area": 297.47998809814453,
+    "tris": 24,
+    "kind": "textured"
+   },
+   "amb_nrose": {
+    "area": 283.25908756256104,
+    "tris": 72,
+    "kind": "textured"
+   },
+   "prop_8a5a32": {
+    "area": 273.7223984758232,
+    "tris": 3360,
+    "kind": "flat"
+   },
+   "amb_nochre": {
+    "area": 273.2828833721578,
+    "tris": 120,
+    "kind": "textured"
+   },
+   "prop_d39a2c": {
+    "area": 211.8745934874515,
+    "tris": 504,
+    "kind": "flat"
+   },
+   "prop_2f4f8f": {
+    "area": 211.87459257245047,
+    "tris": 504,
+    "kind": "flat"
+   },
+   "prop_a5372c": {
+    "area": 211.87459222498234,
+    "tris": 504,
+    "kind": "flat"
+   },
+   "prop_2f6f8f": {
+    "area": 211.87459174954347,
+    "tris": 504,
+    "kind": "flat"
+   },
+   "prop_3a2415": {
+    "area": 165.0600057424745,
+    "tris": 336,
+    "kind": "flat"
+   },
+   "amb_wood": {
+    "area": 157.82517540454865,
+    "tris": 276,
+    "kind": "textured"
+   },
+   "amb_nteal": {
+    "area": 147.23201443627477,
+    "tris": 60,
+    "kind": "textured"
+   },
+   "amb_trunk": {
+    "area": 136.54269812256098,
+    "tris": 220,
+    "kind": "textured"
+   },
+   "amb_nsand": {
+    "area": 135.7154197692871,
+    "tris": 60,
+    "kind": "textured"
+   },
+   "amb_paintline": {
+    "area": 112.44480085652322,
+    "tris": 372,
+    "kind": "flat"
+   },
+   "amb_darkwood": {
+    "area": 89.39078827761114,
+    "tris": 684,
+    "kind": "textured"
+   },
+   "amb_slate": {
+    "area": 69.79997082054615,
+    "tris": 36,
+    "kind": "textured"
+   },
+   "amb_white": {
+    "area": 69.54856938621197,
+    "tris": 4824,
+    "kind": "textured"
+   },
+   "amb_lightstone": {
+    "area": 69.34884333610535,
+    "tris": 48,
+    "kind": "textured"
+   },
+   "prop_6b4423": {
+    "area": 55.764800914739425,
+    "tris": 672,
+    "kind": "flat"
+   },
+   "amb_nwinlit": {
+    "area": 40.82106336951256,
+    "tris": 348,
+    "kind": "flat"
+   },
+   "prop_8a5a32.001": {
+    "area": 37.59100627373063,
+    "tris": 1568,
+    "kind": "flat"
+   },
+   "amb_nwin": {
+    "area": 37.03359444439411,
+    "tris": 180,
+    "kind": "flat"
+   },
+   "prop_d9dde3": {
+    "area": 31.548094761786334,
+    "tris": 4560,
+    "kind": "flat"
+   },
+   "prop_24262b": {
+    "area": 29.54406654412022,
+    "tris": 720,
+    "kind": "flat"
+   },
+   "amb_ndark": {
+    "area": 27.244701891206205,
+    "tris": 876,
+    "kind": "textured"
+   },
+   "amb_tin": {
+    "area": 22.876001358032227,
+    "tris": 12,
+    "kind": "textured"
+   },
+   "prop_c6392f": {
+    "area": 22.377599362373775,
+    "tris": 336,
+    "kind": "flat"
+   },
+   "prop_15161a": {
+    "area": 21.972118913809297,
+    "tris": 2816,
+    "kind": "flat"
+   },
+   "amb_nwood": {
+    "area": 20.678401708602905,
+    "tris": 72,
+    "kind": "textured"
+   },
+   "prop_d9dde3.001": {
+    "area": 15.318000843087184,
+    "tris": 288,
+    "kind": "flat"
+   },
+   "amb_nred": {
+    "area": 14.927125237882137,
+    "tris": 276,
+    "kind": "flat"
+   },
+   "amb_cowb": {
+    "area": 11.405601389007643,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "amb_nmari2": {
+    "area": 11.40000357478857,
+    "tris": 516,
+    "kind": "flat"
+   },
+   "amb_coww": {
+    "area": 10.293552281334996,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "amb_sign_foodm": {
+    "area": 10.027777777777786,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "amb_stall_signm": {
+    "area": 9.776044774070293,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "amb_stall_sign_nm": {
+    "area": 9.776044774070293,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "amb_nmari1": {
+    "area": 9.767999671399593,
+    "tris": 432,
+    "kind": "flat"
+   },
+   "prop_14151a": {
+    "area": 9.528774966481311,
+    "tris": 596,
+    "kind": "flat"
+   },
+   "prop_1d3a6b": {
+    "area": 9.528774855224297,
+    "tris": 596,
+    "kind": "flat"
+   },
+   "prop_4b5a2b": {
+    "area": 9.528774633677688,
+    "tris": 596,
+    "kind": "flat"
+   },
+   "prop_7b1e1c": {
+    "area": 9.528774432989863,
+    "tris": 596,
+    "kind": "flat"
+   },
+   "amb_nblue": {
+    "area": 9.215437158942223,
+    "tris": 216,
+    "kind": "flat"
+   },
+   "amb_sign_momom": {
+    "area": 8.999999710491732,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "amb_harness": {
+    "area": 8.925303543335758,
+    "tris": 144,
+    "kind": "flat"
+   },
+   "amb_sign_lodgem": {
+    "area": 8.526400371165755,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "amb_ngold": {
+    "area": 8.36180054396391,
+    "tris": 180,
+    "kind": "flat"
+   },
+   "amb_ngreen": {
+    "area": 7.7362368404865265,
+    "tris": 156,
+    "kind": "flat"
+   },
+   "amb_lamp": {
+    "area": 7.248797539432417,
+    "tris": 15360,
+    "kind": "flat"
+   },
+   "amb_pot": {
+    "area": 7.05599981546402,
+    "tris": 144,
+    "kind": "flat"
+   },
+   "prop_3c4048.001": {
+    "area": 5.910399671590332,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "prop_3c4048": {
+    "area": 4.77793318988516,
+    "tris": 304,
+    "kind": "flat"
+   },
+   "prop_d9dde3.002": {
+    "area": 3.4304430992139165,
+    "tris": 336,
+    "kind": "flat"
+   },
+   "prop_c9a13a": {
+    "area": 2.943999914129574,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "amb_cowd": {
+    "area": 2.023498853901401,
+    "tris": 120,
+    "kind": "flat"
+   },
+   "amb_gold": {
+    "area": 1.9661745739558683,
+    "tris": 4810,
+    "kind": "flat"
+   },
+   "prop_fff0c4": {
+    "area": 1.405583779887781,
+    "tris": 304,
+    "kind": "flat"
+   },
+   "prop_24262b.001": {
+    "area": 1.2019710477061532,
+    "tris": 3728,
+    "kind": "flat"
+   },
+   "amb_bird": {
+    "area": 1.1468846052885056,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "prop_efe9cf": {
+    "area": 1.0623999793132142,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "amb_kettle": {
+    "area": 0.9880002103745937,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "amb_glass": {
+    "area": 0.5928002744913101,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "prop_ff9a2e": {
+    "area": 0.5560472146726974,
+    "tris": 3520,
+    "kind": "flat"
+   },
+   "prop_c32020": {
+    "area": 0.4480000089605646,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "amb_steam": {
+    "area": 0.3149997815489769,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "amb_mote": {
+    "area": 0.15512716094963253,
+    "tris": 408,
+    "kind": "flat"
+   },
+   "amb_flowerpink": {
+    "area": 0.15083480279281503,
+    "tris": 3840,
+    "kind": "flat"
+   }
+  },
+  "planes": [
+   {
+    "object": "amb_lake",
+    "material": "amb_lake",
+    "area": 10686.0,
+    "x": [
+     -78.0,
+     78.0
+    ],
+    "y": [
+     -80.0,
+     -11.5
+    ],
+    "z": 0.02
+   },
+   {
+    "object": "amb_ground",
+    "material": "amb_grass",
+    "area": 6330.0,
+    "x": [
+     -75.0,
+     75.0
+    ],
+    "y": [
+     5.8,
+     48.0
+    ],
+    "z": 0.0
+   },
+   {
+    "object": "amb_road",
+    "material": "amb_road",
+    "area": 1080.0,
+    "x": [
+     -75.0,
+     75.0
+    ],
+    "y": [
+     -3.8,
+     3.4
+    ],
+    "z": 0.04
+   },
+   {
+    "object": "amb_prom",
+    "material": "amb_pave",
+    "area": 645.0,
+    "x": [
+     -75.0,
+     75.0
+    ],
+    "y": [
+     -8.6,
+     -4.3
+    ],
+    "z": 0.04
+   },
+   {
+    "object": "amb_farshore",
+    "material": "amb_shorem",
+    "area": 637.0,
+    "x": [
+     -49.0,
+     49.0
+    ],
+    "y": [
+     -67.2,
+     -60.8
+    ],
+    "z": 0.29
+   },
+   {
+    "object": "amb_sand",
+    "material": "amb_sand",
+    "area": 435.0,
+    "x": [
+     -75.0,
+     75.0
+    ],
+    "y": [
+     -11.5,
+     -8.6
+    ],
+    "z": 0.03
+   },
+   {
+    "object": "amb_set.011",
+    "material": "amb_ntimber",
+    "area": 357.3,
+    "x": [
+     -29.3,
+     28.9
+    ],
+    "y": [
+     6.9,
+     12.4
+    ],
+    "z": 3.89
+   },
+   {
+    "object": "amb_foot",
+    "material": "amb_pave",
+    "area": 300.0,
+    "x": [
+     -75.0,
+     75.0
+    ],
+    "y": [
+     3.8,
+     5.8
+    ],
+    "z": 0.04
+   },
+   {
+    "object": "amb_set.012",
+    "material": "amb_nslate",
+    "area": 206.9,
+    "x": [
+     -29.9,
+     21.6
+    ],
+    "y": [
+     5.2,
+     13.0
+    ],
+    "z": 6.2
+   },
+   {
+    "object": "amb_set.009",
+    "material": "amb_nstone",
+    "area": 190.2,
+    "x": [
+     -29.4,
+     29.0
+    ],
+    "y": [
+     6.8,
+     11.7
+    ],
+    "z": 3.7
+   },
+   {
+    "object": "amb_set.001",
+    "material": "amb_kerb",
+    "area": 150.0,
+    "x": [
+     -75.0,
+     75.0
+    ],
+    "y": [
+     -4.3,
+     3.8
+    ],
+    "z": 0.16
+   },
+   {
+    "object": "amb_farshore.005",
+    "material": "amb_ntile",
+    "area": 130.2,
+    "x": [
+     -44.8,
+     44.5
+    ],
+    "y": [
+     -68.6,
+     -62.8
+    ],
+    "z": 3.19
+   },
+   {
+    "object": "amb_farshore.002",
+    "material": "amb_nslate",
+    "area": 122.1,
+    "x": [
+     -48.3,
+     41.2
+    ],
+    "y": [
+     -68.5,
+     -63.2
+    ],
+    "z": 3.1
+   },
+   {
+    "object": "amb_set.023",
+    "material": "amb_ntile",
+    "area": 95.4,
+    "x": [
+     -22.1,
+     29.5
+    ],
+    "y": [
+     5.9,
+     12.9
+    ],
+    "z": 6.45
+   },
+   {
+    "object": "amb_set.002",
+    "material": "amb_stone",
+    "area": 89.9,
+    "x": [
+     -75.0,
+     75.0
+    ],
+    "y": [
+     -41.2,
+     6.3
+    ],
+    "z": 0.95
+   }
+  ]
+ },
+ "pokhara_bench": {
+  "look": "dusk",
+  "objects": 61,
+  "tris": 200344,
+  "verts": 237633,
+  "bbox": {
+   "lo": [
+    -70.0,
+    -35.0,
+    -12.0
+   ],
+   "hi": [
+    70.0,
+    85.0,
+    64.0
+   ],
+   "size": [
+    140.0,
+    120.0,
+    76.0
+   ]
+  },
+  "total_area": 30991.6,
+  "textured_area": 14220.1,
+  "shader_area": 417.5,
+  "flat_area": 16354.1,
+  "textured_pct": 45.9,
+  "flat_pct": 52.8,
+  "materials": {
+   "pok_lake": {
+    "area": 9800.0,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "pok_grass": {
+    "area": 6720.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pok_backdrop": {
+    "area": 4533.777777777781,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pok_nslate": {
+    "area": 1461.7061238326132,
+    "tris": 360,
+    "kind": "textured"
+   },
+   "pok_shorem": {
+    "area": 1347.3999967575073,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pok_ntimber": {
+    "area": 1133.788739667274,
+    "tris": 3852,
+    "kind": "flat"
+   },
+   "pok_ntile": {
+    "area": 960.5487819202244,
+    "tris": 288,
+    "kind": "flat"
+   },
+   "pok_leaf": {
+    "area": 683.9911746382713,
+    "tris": 144,
+    "kind": "flat"
+   },
+   "pok_nstone": {
+    "area": 599.6180032491684,
+    "tris": 156,
+    "kind": "textured"
+   },
+   "pok_sand": {
+    "area": 560.0,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "pok_nbrick": {
+    "area": 369.99996185302734,
+    "tris": 36,
+    "kind": "textured"
+   },
+   "pok_nteal": {
+    "area": 303.2799758911133,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pok_nwhite": {
+    "area": 287.5416124910116,
+    "tris": 204,
+    "kind": "flat"
+   },
+   "pok_brick_tex": {
+    "area": 286.0,
+    "tris": 12,
+    "kind": "textured"
+   },
+   "pok_slate_tex": {
+    "area": 248.97248872369528,
+    "tris": 72,
+    "kind": "textured"
+   },
+   "pok_nrose": {
+    "area": 228.69923877716064,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pok_nsand": {
+    "area": 197.63858461380005,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pok_grass_m": {
+    "area": 177.86240757188352,
+    "tris": 61048,
+    "kind": "shader"
+   },
+   "pok_grass_l": {
+    "area": 166.81226881466864,
+    "tris": 56960,
+    "kind": "shader"
+   },
+   "pok_darkwood": {
+    "area": 142.08981200121343,
+    "tris": 948,
+    "kind": "flat"
+   },
+   "pok_nochre": {
+    "area": 130.64092826843262,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pok_grass_d": {
+    "area": 89.23274855322961,
+    "tris": 30872,
+    "kind": "flat"
+   },
+   "pok_wood": {
+    "area": 64.76999169588089,
+    "tris": 108,
+    "kind": "flat"
+   },
+   "pok_stone": {
+    "area": 57.7980053126812,
+    "tris": 156,
+    "kind": "flat"
+   },
+   "pok_grass_y": {
+    "area": 57.22135467058979,
+    "tris": 19720,
+    "kind": "shader"
+   },
+   "pok_white": {
+    "area": 53.4890206605196,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pok_dirt": {
+    "area": 53.31199689209461,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pok_nwin": {
+    "area": 48.93759897351265,
+    "tris": 252,
+    "kind": "flat"
+   },
+   "pok_nwinlit": {
+    "area": 34.17113248631358,
+    "tris": 276,
+    "kind": "flat"
+   },
+   "pok_ndark": {
+    "area": 32.72231574449688,
+    "tris": 1080,
+    "kind": "flat"
+   },
+   "pok_trunk": {
+    "area": 29.344261795282364,
+    "tris": 80,
+    "kind": "flat"
+   },
+   "pok_nwood": {
+    "area": 27.571202278137207,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "pok_wf_stem": {
+    "area": 17.749699602718465,
+    "tris": 4400,
+    "kind": "flat"
+   },
+   "pok_boatred": {
+    "area": 15.259990692138672,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pok_nmari2": {
+    "area": 9.599999815225601,
+    "tris": 480,
+    "kind": "flat"
+   },
+   "pok_winlit": {
+    "area": 9.471994429826736,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pok_nmari1": {
+    "area": 7.679991535842419,
+    "tris": 384,
+    "kind": "flat"
+   },
+   "pok_wf_leaf": {
+    "area": 7.192119710845873,
+    "tris": 4044,
+    "kind": "shader"
+   },
+   "pok_glint": {
+    "area": 6.503976821899414,
+    "tris": 72,
+    "kind": "flat"
+   },
+   "pok_scootb": {
+    "area": 5.701599299907684,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pok_nred": {
+    "area": 4.554800052195787,
+    "tris": 108,
+    "kind": "flat"
+   },
+   "pok_wf_white": {
+    "area": 3.83941784214403,
+    "tris": 4767,
+    "kind": "shader"
+   },
+   "pok_nblue": {
+    "area": 3.8162392377853394,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "kit_dark": {
+    "area": 2.7874082904309105,
+    "tris": 112,
+    "kind": "flat"
+   },
+   "pok_wf_yellow": {
+    "area": 2.5918872369802557,
+    "tris": 3990,
+    "kind": "shader"
+   },
+   "pok_gold": {
+    "area": 1.7330371998250484,
+    "tris": 22,
+    "kind": "flat"
+   },
+   "pok_wf_pink": {
+    "area": 1.7007058425660944,
+    "tris": 1845,
+    "kind": "shader"
+   },
+   "pok_mari2": {
+    "area": 0.6047999896109104,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pok_mari1": {
+    "area": 0.6047999896109104,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "kit_headlamp": {
+    "area": 0.4439995437860489,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pok_lamp": {
+    "area": 0.40388833714678185,
+    "tris": 960,
+    "kind": "flat"
+   },
+   "pok_wf_core": {
+    "area": 0.2505089977348689,
+    "tris": 1460,
+    "kind": "shader"
+   },
+   "pok_mote": {
+    "area": 0.21273006277624518,
+    "tris": 504,
+    "kind": "flat"
+   }
+  },
+  "planes": [
+   {
+    "object": "pok_lake",
+    "material": "pok_lake",
+    "area": 9800.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     15.0,
+     85.0
+    ],
+    "z": 0.03
+   },
+   {
+    "object": "pok_ground",
+    "material": "pok_grass",
+    "area": 6720.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     -35.0,
+     13.0
+    ],
+    "z": 0.0
+   },
+   {
+    "object": "pok_farshore",
+    "material": "pok_shorem",
+    "area": 644.0,
+    "x": [
+     -46.0,
+     46.0
+    ],
+    "y": [
+     45.3,
+     52.3
+    ],
+    "z": 0.29
+   },
+   {
+    "object": "pok_sand",
+    "material": "pok_sand",
+    "area": 560.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     11.0,
+     15.0
+    ],
+    "z": 0.02
+   },
+   {
+    "object": "pok_bench_set.016",
+    "material": "pok_ntimber",
+    "area": 434.9,
+    "x": [
+     -25.8,
+     30.3
+    ],
+    "y": [
+     -18.5,
+     13.7
+    ],
+    "z": 4.19
+   },
+   {
+    "object": "pok_bench_set.014",
+    "material": "pok_nstone",
+    "area": 242.9,
+    "x": [
+     -25.9,
+     30.4
+    ],
+    "y": [
+     -18.6,
+     13.0
+    ],
+    "z": 3.59
+   },
+   {
+    "object": "pok_bench_set.017",
+    "material": "pok_nslate",
+    "area": 231.1,
+    "x": [
+     -22.8,
+     25.2
+    ],
+    "y": [
+     -19.9,
+     14.3
+    ],
+    "z": 6.4
+   },
+   {
+    "object": "pok_bench_set.027",
+    "material": "pok_ntile",
+    "area": 126.5,
+    "x": [
+     -26.4,
+     30.9
+    ],
+    "y": [
+     -18.8,
+     13.6
+    ],
+    "z": 6.23
+   },
+   {
+    "object": "pok_farshore.002",
+    "material": "pok_nslate",
+    "area": 100.9,
+    "x": [
+     -38.3,
+     36.7
+    ],
+    "y": [
+     47.3,
+     52.6
+    ],
+    "z": 3.1
+   },
+   {
+    "object": "pok_farshore.005",
+    "material": "pok_ntile",
+    "area": 94.9,
+    "x": [
+     -34.7,
+     31.9
+    ],
+    "y": [
+     47.2,
+     53.0
+    ],
+    "z": 3.19
+   },
+   {
+    "object": "pok_bench_set.004",
+    "material": "pok_slate_tex",
+    "area": 68.1,
+    "x": [
+     -8.7,
+     17.8
+    ],
+    "y": [
+     2.0,
+     35.2
+    ],
+    "z": 7.14
+   },
+   {
+    "object": "pok_bench_set.015",
+    "material": "pok_nbrick",
+    "area": 62.7,
+    "x": [
+     -22.1,
+     11.2
+    ],
+    "y": [
+     -18.4,
+     12.8
+    ],
+    "z": 4.72
+   }
+  ]
+ },
+ "pokhara_city": {
+  "look": "dusk",
+  "objects": 163,
+  "tris": 45346,
+  "verts": 26062,
+  "bbox": {
+   "lo": [
+    -90.0,
+    -60.0,
+    -1.0
+   ],
+   "hi": [
+    90.0,
+    40.0,
+    19.0
+   ],
+   "size": [
+    180.0,
+    100.0,
+    20.0
+   ]
+  },
+  "total_area": 40296.4,
+  "textured_area": 30510.2,
+  "shader_area": 0,
+  "flat_area": 9786.2,
+  "textured_pct": 75.7,
+  "flat_pct": 24.3,
+  "materials": {
+   "pct_grass": {
+    "area": 18000.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pct_walk": {
+    "area": 3240.0,
+    "tris": 4,
+    "kind": "textured"
+   },
+   "pct_ntimber": {
+    "area": 2604.9906527595595,
+    "tris": 8868,
+    "kind": "flat"
+   },
+   "pct_slate_tex": {
+    "area": 2172.682334676385,
+    "tris": 372,
+    "kind": "textured"
+   },
+   "pct_road": {
+    "area": 2160.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pct_nslate": {
+    "area": 1802.942904010415,
+    "tris": 216,
+    "kind": "textured"
+   },
+   "pct_skyline2": {
+    "area": 1581.2000007629395,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pct_skyline1": {
+    "area": 1195.0,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "pct_nstone": {
+    "area": 1114.4611247181892,
+    "tris": 276,
+    "kind": "textured"
+   },
+   "pct_nbrick": {
+    "area": 1070.9400202333927,
+    "tris": 192,
+    "kind": "textured"
+   },
+   "pct_ntile": {
+    "area": 1037.816065609455,
+    "tris": 180,
+    "kind": "flat"
+   },
+   "pct_skym": {
+    "area": 544.4444444444443,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pct_nrose": {
+    "area": 506.0399971008301,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pct_peakm": {
+    "area": 348.4444444444446,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pct_shop3": {
+    "area": 295.29632546938956,
+    "tris": 84,
+    "kind": "flat"
+   },
+   "pct_nochre": {
+    "area": 267.0400047302246,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pct_shop1": {
+    "area": 262.50929499510676,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "pct_nwhite": {
+    "area": 259.22251857817173,
+    "tris": 564,
+    "kind": "flat"
+   },
+   "pct_shop0": {
+    "area": 229.55428242031485,
+    "tris": 108,
+    "kind": "flat"
+   },
+   "pct_shop4": {
+    "area": 212.96502062678337,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pct_shop2": {
+    "area": 184.5650199353695,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pct_nteal": {
+    "area": 181.63997650146484,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pct_darkwood": {
+    "area": 154.9408057195833,
+    "tris": 1172,
+    "kind": "flat"
+   },
+   "pct_nwin": {
+    "area": 117.57746821641922,
+    "tris": 588,
+    "kind": "flat"
+   },
+   "pct_white": {
+    "area": 112.9891707599163,
+    "tris": 420,
+    "kind": "flat"
+   },
+   "pct_wood": {
+    "area": 66.34800068289042,
+    "tris": 108,
+    "kind": "flat"
+   },
+   "pct_nwinlit": {
+    "area": 62.67509511113167,
+    "tris": 312,
+    "kind": "flat"
+   },
+   "pct_stone": {
+    "area": 58.840014934539795,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pct_ndark": {
+    "area": 52.30733114015311,
+    "tris": 1776,
+    "kind": "flat"
+   },
+   "pct_nwood": {
+    "area": 44.803174555301666,
+    "tris": 156,
+    "kind": "flat"
+   },
+   "pct_tuft": {
+    "area": 27.012663155328482,
+    "tris": 700,
+    "kind": "flat"
+   },
+   "pct_sign0": {
+    "area": 24.850003123283386,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pct_sign1": {
+    "area": 24.84999918937683,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pct_sign2": {
+    "area": 24.84999918937683,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pct_sign3": {
+    "area": 24.84999918937683,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pct_sign4": {
+    "area": 24.84999918937683,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pct_puddle": {
+    "area": 22.74000608921051,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pct_wire": {
+    "area": 22.439971843734384,
+    "tris": 480,
+    "kind": "flat"
+   },
+   "pct_signm0": {
+    "area": 18.777778278697628,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pct_signm1": {
+    "area": 18.777778278697628,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pct_signm2": {
+    "area": 18.777778278697628,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pct_nmari2": {
+    "area": 15.600008688867092,
+    "tris": 780,
+    "kind": "flat"
+   },
+   "pct_mari2": {
+    "area": 14.565607815980911,
+    "tris": 252,
+    "kind": "flat"
+   },
+   "pct_mari1": {
+    "area": 12.484806209802628,
+    "tris": 216,
+    "kind": "flat"
+   },
+   "pct_nmari1": {
+    "area": 12.480016238987446,
+    "tris": 624,
+    "kind": "flat"
+   },
+   "pct_nred": {
+    "area": 9.068090841174126,
+    "tris": 312,
+    "kind": "flat"
+   },
+   "pct_ngreen": {
+    "area": 7.705530375242233,
+    "tris": 156,
+    "kind": "flat"
+   },
+   "pct_scootb": {
+    "area": 5.70160299539566,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pct_nblue": {
+    "area": 4.492816597223282,
+    "tris": 192,
+    "kind": "flat"
+   },
+   "pct_dog": {
+    "area": 3.9460000875405967,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "pct_ngold": {
+    "area": 3.369614213705063,
+    "tris": 144,
+    "kind": "flat"
+   },
+   "pct_festoonm": {
+    "area": 3.0166960558563005,
+    "tris": 19200,
+    "kind": "flat"
+   },
+   "pct_lamp": {
+    "area": 2.9917645004752558,
+    "tris": 5760,
+    "kind": "flat"
+   },
+   "kit_dark": {
+    "area": 2.787407873198391,
+    "tris": 112,
+    "kind": "flat"
+   },
+   "kit_dark.001": {
+    "area": 1.8546386547386648,
+    "tris": 360,
+    "kind": "flat"
+   },
+   "pct_bikef": {
+    "area": 0.6173979816958308,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "kit_headlamp": {
+    "area": 0.4440002888441086,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "kit_horns": {
+    "area": 0.26399895176291466,
+    "tris": 24,
+    "kind": "flat"
+   }
+  },
+  "planes": [
+   {
+    "object": "pct_ground",
+    "material": "pct_grass",
+    "area": 18000.0,
+    "x": [
+     -90.0,
+     90.0
+    ],
+    "y": [
+     -60.0,
+     40.0
+    ],
+    "z": 0.0
+   },
+   {
+    "object": "pct_road",
+    "material": "pct_road",
+    "area": 2160.0,
+    "x": [
+     -90.0,
+     90.0
+    ],
+    "y": [
+     -6.0,
+     6.0
+    ],
+    "z": 0.02
+   },
+   {
+    "object": "pct_walk_n",
+    "material": "pct_walk",
+    "area": 1620.0,
+    "x": [
+     -90.0,
+     90.0
+    ],
+    "y": [
+     -15.0,
+     -6.0
+    ],
+    "z": 0.03
+   },
+   {
+    "object": "pct_walk_s",
+    "material": "pct_walk",
+    "area": 1620.0,
+    "x": [
+     -90.0,
+     90.0
+    ],
+    "y": [
+     6.0,
+     15.0
+    ],
+    "z": 0.03
+   },
+   {
+    "object": "pct_city_set.006",
+    "material": "pct_ntimber",
+    "area": 1014.1,
+    "x": [
+     -42.1,
+     42.1
+    ],
+    "y": [
+     -30.1,
+     22.6
+    ],
+    "z": 5.04
+   },
+   {
+    "object": "pct_city_set.002",
+    "material": "pct_slate_tex",
+    "area": 523.7,
+    "x": [
+     -32.5,
+     32.5
+    ],
+    "y": [
+     -14.6,
+     -8.7
+    ],
+    "z": 6.14
+   },
+   {
+    "object": "pct_city_set.015",
+    "material": "pct_nstone",
+    "area": 454.0,
+    "x": [
+     -42.2,
+     42.2
+    ],
+    "y": [
+     -30.2,
+     22.7
+    ],
+    "z": 4.84
+   },
+   {
+    "object": "pct_city_set.016",
+    "material": "pct_nslate",
+    "area": 412.4,
+    "x": [
+     -42.7,
+     42.7
+    ],
+    "y": [
+     -31.5,
+     23.4
+    ],
+    "z": 7.38
+   },
+   {
+    "object": "pct_city_set.026",
+    "material": "pct_ntile",
+    "area": 241.5,
+    "x": [
+     -27.9,
+     42.3
+    ],
+    "y": [
+     -31.5,
+     23.8
+    ],
+    "z": 7.68
+   },
+   {
+    "object": "pct_city_set.005",
+    "material": "pct_nbrick",
+    "area": 136.6,
+    "x": [
+     -42.0,
+     42.0
+    ],
+    "y": [
+     -30.0,
+     22.0
+    ],
+    "z": 5.98
+   },
+   {
+    "object": "pct_city_set.032",
+    "material": "pct_skyline2",
+    "area": 100.0,
+    "x": [
+     -57.7,
+     55.1
+    ],
+    "y": [
+     -37.0,
+     -35.0
+    ],
+    "z": 10.03
+   },
+   {
+    "object": "pct_city_set.033",
+    "material": "pct_skyline1",
+    "area": 80.0,
+    "x": [
+     -45.4,
+     44.0
+    ],
+    "y": [
+     -37.0,
+     -35.0
+    ],
+    "z": 10.81
+   },
+   {
+    "object": "pct_city_set.027",
+    "material": "pct_nrose",
+    "area": 69.0,
+    "x": [
+     -4.1,
+     41.6
+    ],
+    "y": [
+     -29.1,
+     21.4
+    ],
+    "z": 7.22
+   }
+  ]
+ },
+ "pokhara_lakeside": {
+  "look": "dusk",
+  "objects": 218,
+  "tris": 59330,
+  "verts": 31704,
+  "bbox": {
+   "lo": [
+    -70.0,
+    -90.0,
+    -12.0
+   ],
+   "hi": [
+    70.0,
+    40.0,
+    64.0
+   ],
+   "size": [
+    140.0,
+    130.0,
+    76.0
+   ]
+  },
+  "total_area": 32134.5,
+  "textured_area": 12587.8,
+  "shader_area": 0,
+  "flat_area": 19546.7,
+  "textured_pct": 39.2,
+  "flat_pct": 60.8,
+  "materials": {
+   "pkl_lake": {
+    "area": 10780.0,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "pkl_grass": {
+    "area": 5320.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pkl_backdrop": {
+    "area": 4533.777777777781,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pkl_sand": {
+    "area": 2240.0,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "pkl_nslate": {
+    "area": 1587.6578207463026,
+    "tris": 384,
+    "kind": "textured"
+   },
+   "pkl_shorem": {
+    "area": 1347.3999967575073,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pkl_ntimber": {
+    "area": 1283.1736317761242,
+    "tris": 4536,
+    "kind": "flat"
+   },
+   "pkl_leaf": {
+    "area": 1086.843081355095,
+    "tris": 144,
+    "kind": "flat"
+   },
+   "pkl_ntile": {
+    "area": 995.6880941018462,
+    "tris": 300,
+    "kind": "flat"
+   },
+   "pkl_nstone": {
+    "area": 667.6190518736839,
+    "tris": 180,
+    "kind": "textured"
+   },
+   "pkl_nbrick": {
+    "area": 454.31988525390625,
+    "tris": 48,
+    "kind": "textured"
+   },
+   "pkl_nwhite": {
+    "area": 304.6503948420286,
+    "tris": 252,
+    "kind": "flat"
+   },
+   "pkl_nochre": {
+    "area": 235.88092708587646,
+    "tris": 72,
+    "kind": "flat"
+   },
+   "pkl_nrose": {
+    "area": 232.01923656463623,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pkl_nsand": {
+    "area": 224.51851892471313,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pkl_nteal": {
+    "area": 195.72000885009766,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pkl_wood": {
+    "area": 140.9499898403883,
+    "tris": 204,
+    "kind": "flat"
+   },
+   "pkl_dirt": {
+    "area": 67.20000457763672,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "pkl_nwin": {
+    "area": 56.8896122276783,
+    "tris": 288,
+    "kind": "flat"
+   },
+   "pkl_tuft": {
+    "area": 55.19947816897184,
+    "tris": 1270,
+    "kind": "flat"
+   },
+   "pkl_trunk": {
+    "area": 46.62721209228039,
+    "tris": 80,
+    "kind": "flat"
+   },
+   "pkl_darkwood": {
+    "area": 40.89978811889887,
+    "tris": 168,
+    "kind": "flat"
+   },
+   "pkl_nwinlit": {
+    "area": 40.759947158396244,
+    "tris": 312,
+    "kind": "flat"
+   },
+   "pkl_ndark": {
+    "area": 35.97224280051887,
+    "tris": 1188,
+    "kind": "flat"
+   },
+   "pkl_nwood": {
+    "area": 31.017602562904358,
+    "tris": 108,
+    "kind": "flat"
+   },
+   "pkl_white": {
+    "area": 26.817335830128286,
+    "tris": 15384,
+    "kind": "flat"
+   },
+   "pkl_stone": {
+    "area": 25.200000286102295,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pkl_slate_tex": {
+    "area": 24.38001847267151,
+    "tris": 24,
+    "kind": "textured"
+   },
+   "pkl_boatred": {
+    "area": 21.194998502731323,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pkl_nmari2": {
+    "area": 10.800018638372421,
+    "tris": 540,
+    "kind": "flat"
+   },
+   "pkl_nmari1": {
+    "area": 8.640023030340672,
+    "tris": 432,
+    "kind": "flat"
+   },
+   "pkl_nred": {
+    "area": 5.199282007291913,
+    "tris": 120,
+    "kind": "flat"
+   },
+   "pkl_ngreen": {
+    "area": 3.4264798164367676,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pkl_gold": {
+    "area": 2.0453473749221303,
+    "tris": 15370,
+    "kind": "flat"
+   },
+   "pkl_flowerpink": {
+    "area": 0.9773101667524315,
+    "tris": 15360,
+    "kind": "flat"
+   },
+   "pkl_lamp": {
+    "area": 0.8077766742935637,
+    "tris": 1920,
+    "kind": "flat"
+   },
+   "pkl_mote": {
+    "area": 0.2040138501324691,
+    "tris": 432,
+    "kind": "flat"
+   }
+  },
+  "planes": [
+   {
+    "object": "pkl_lake",
+    "material": "pkl_lake",
+    "area": 10780.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     -90.0,
+     -13.0
+    ],
+    "z": 0.03
+   },
+   {
+    "object": "pkl_ground",
+    "material": "pkl_grass",
+    "area": 5320.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     2.0,
+     40.0
+    ],
+    "z": 0.0
+   },
+   {
+    "object": "pkl_sand",
+    "material": "pkl_sand",
+    "area": 2240.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     -14.0,
+     2.0
+    ],
+    "z": 0.02
+   },
+   {
+    "object": "pkl_farshore",
+    "material": "pkl_shorem",
+    "area": 644.0,
+    "x": [
+     -46.0,
+     46.0
+    ],
+    "y": [
+     -62.0,
+     -55.0
+    ],
+    "z": 0.29
+   },
+   {
+    "object": "pkl_lakeside_set.009",
+    "material": "pkl_ntimber",
+    "area": 490.1,
+    "x": [
+     -29.6,
+     25.7
+    ],
+    "y": [
+     2.5,
+     28.9
+    ],
+    "z": 4.11
+   },
+   {
+    "object": "pkl_lakeside_set.007",
+    "material": "pkl_nstone",
+    "area": 270.9,
+    "x": [
+     -29.7,
+     25.8
+    ],
+    "y": [
+     2.4,
+     29.0
+    ],
+    "z": 3.59
+   },
+   {
+    "object": "pkl_lakeside_set.010",
+    "material": "pkl_nslate",
+    "area": 260.0,
+    "x": [
+     -25.7,
+     21.2
+    ],
+    "y": [
+     1.8,
+     30.1
+    ],
+    "z": 6.39
+   },
+   {
+    "object": "pkl_lakeside_set.021",
+    "material": "pkl_ntile",
+    "area": 135.0,
+    "x": [
+     -30.2,
+     26.3
+    ],
+    "y": [
+     1.2,
+     23.7
+    ],
+    "z": 6.26
+   },
+   {
+    "object": "pkl_farshore.002",
+    "material": "pkl_nslate",
+    "area": 100.9,
+    "x": [
+     -38.3,
+     36.7
+    ],
+    "y": [
+     -62.9,
+     -57.6
+    ],
+    "z": 3.1
+   },
+   {
+    "object": "pkl_farshore.005",
+    "material": "pkl_ntile",
+    "area": 94.9,
+    "x": [
+     -34.7,
+     31.9
+    ],
+    "y": [
+     -63.0,
+     -57.2
+    ],
+    "z": 3.19
+   },
+   {
+    "object": "pkl_lakeside_set.018",
+    "material": "pkl_nbrick",
+    "area": 74.0,
+    "x": [
+     -25.0,
+     20.5
+    ],
+    "y": [
+     3.1,
+     28.3
+    ],
+    "z": 4.72
+   },
+   {
+    "object": "pkl_path",
+    "material": "pkl_dirt",
+    "area": 67.2,
+    "x": [
+     -1.2,
+     1.2
+    ],
+    "y": [
+     -2.0,
+     26.0
+    ],
+    "z": 0.04
+   }
+  ]
+ },
+ "pokhara_maidan": {
+  "look": "day",
+  "objects": 168,
+  "tris": 21400,
+  "verts": 11624,
+  "bbox": {
+   "lo": [
+    -70.0,
+    -95.0,
+    -14.0
+   ],
+   "hi": [
+    70.0,
+    40.0,
+    62.0
+   ],
+   "size": [
+    140.0,
+    135.0,
+    76.0
+   ]
+  },
+  "total_area": 28464.5,
+  "textured_area": 15045.6,
+  "shader_area": 0,
+  "flat_area": 13418.9,
+  "textured_pct": 52.9,
+  "flat_pct": 47.1,
+  "materials": {
+   "pmd_grass": {
+    "area": 9380.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pmd_lake": {
+    "area": 8820.0,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "pmd_backdrop": {
+    "area": 4715.111111111114,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pmd_leaf": {
+    "area": 1150.9565484523773,
+    "tris": 144,
+    "kind": "flat"
+   },
+   "pmd_sand": {
+    "area": 840.0,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "pmd_leaf2": {
+    "area": 724.4477231502533,
+    "tris": 72,
+    "kind": "flat"
+   },
+   "pmd_nslate": {
+    "area": 630.9916433133185,
+    "tris": 204,
+    "kind": "textured"
+   },
+   "pmd_ntile": {
+    "area": 405.5227710492909,
+    "tris": 156,
+    "kind": "flat"
+   },
+   "pmd_ntimber": {
+    "area": 382.3243956901133,
+    "tris": 1332,
+    "kind": "flat"
+   },
+   "pmd_nstone": {
+    "area": 207.85699373483658,
+    "tris": 60,
+    "kind": "textured"
+   },
+   "pmd_nochre": {
+    "area": 174.19250106811523,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "pmd_dirt": {
+    "area": 166.69000244140625,
+    "tris": 4,
+    "kind": "flat"
+   },
+   "pmd_nwhite": {
+    "area": 122.64869752526283,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "pmd_nteal": {
+    "area": 117.28000259399414,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pmd_nbrick": {
+    "area": 111.67997932434082,
+    "tris": 12,
+    "kind": "textured"
+   },
+   "pmd_white": {
+    "area": 80.65188058776039,
+    "tris": 4944,
+    "kind": "flat"
+   },
+   "pmd_trunk": {
+    "area": 80.4576763883233,
+    "tris": 120,
+    "kind": "flat"
+   },
+   "pmd_nrose": {
+    "area": 50.673612117767334,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pmd_nsand": {
+    "area": 44.50779891014099,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pmd_red": {
+    "area": 37.888824328780174,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "pmd_nwin": {
+    "area": 23.38562323153019,
+    "tris": 120,
+    "kind": "flat"
+   },
+   "pmd_tuft": {
+    "area": 22.167489239014685,
+    "tris": 540,
+    "kind": "flat"
+   },
+   "pmd_tuft2": {
+    "area": 22.104659649543464,
+    "tris": 520,
+    "kind": "flat"
+   },
+   "pmd_dark": {
+    "area": 15.242472564801574,
+    "tris": 120,
+    "kind": "flat"
+   },
+   "pmd_wood": {
+    "area": 14.707221806049347,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pmd_ndark": {
+    "area": 12.59430856211111,
+    "tris": 408,
+    "kind": "flat"
+   },
+   "pmd_nwood": {
+    "area": 10.339200854301453,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pmd_yellow": {
+    "area": 10.263575306595158,
+    "tris": 6756,
+    "kind": "flat"
+   },
+   "pmd_orange": {
+    "area": 10.087197706103325,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "pmd_teal": {
+    "area": 8.996797934174538,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pmd_blue": {
+    "area": 8.996797859668732,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pmd_gl1": {
+    "area": 8.736030578613281,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pmd_gl3": {
+    "area": 8.736030578613281,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pmd_gl0": {
+    "area": 8.736019670963287,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pmd_gl2": {
+    "area": 8.736007302999496,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pmd_stone": {
+    "area": 7.8608032539486885,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pmd_nred": {
+    "area": 3.865841990336776,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "pmd_nmari2": {
+    "area": 3.5999979749321938,
+    "tris": 180,
+    "kind": "flat"
+   },
+   "pmd_nmari1": {
+    "area": 2.8799981474876404,
+    "tris": 144,
+    "kind": "flat"
+   },
+   "pmd_flag1": {
+    "area": 1.6620013043284416,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pmd_flag4": {
+    "area": 1.662001132965088,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pmd_flag3": {
+    "area": 1.6620009988546371,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pmd_flag2": {
+    "area": 1.6620008572936058,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pmd_flag0": {
+    "area": 1.6620006933808327,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pmd_flowerpink": {
+    "area": 0.30540942711013486,
+    "tris": 4800,
+    "kind": "flat"
+   }
+  },
+  "planes": [
+   {
+    "object": "pmd_ground",
+    "material": "pmd_grass",
+    "area": 9380.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     -27.0,
+     40.0
+    ],
+    "z": 0.0
+   },
+   {
+    "object": "pmd_lake",
+    "material": "pmd_lake",
+    "area": 8820.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     -95.0,
+     -32.0
+    ],
+    "z": 0.03
+   },
+   {
+    "object": "pmd_sand",
+    "material": "pmd_sand",
+    "area": 840.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     -33.0,
+     -27.0
+    ],
+    "z": 0.02
+   },
+   {
+    "object": "pmd_maidan_set.011",
+    "material": "pmd_ntimber",
+    "area": 144.3,
+    "x": [
+     -17.8,
+     16.2
+    ],
+    "y": [
+     -21.5,
+     -6.0
+    ],
+    "z": 2.74
+   },
+   {
+    "object": "pmd_maidan_set.012",
+    "material": "pmd_nslate",
+    "area": 142.7,
+    "x": [
+     -40.3,
+     37.5
+    ],
+    "y": [
+     -27.9,
+     -5.6
+    ],
+    "z": 4.72
+   },
+   {
+    "object": "pmd_path",
+    "material": "pmd_dirt",
+    "area": 98.8,
+    "x": [
+     -0.4,
+     2.2
+    ],
+    "y": [
+     -12.0,
+     26.0
+    ],
+    "z": 0.04
+   },
+   {
+    "object": "pmd_maidan_set.022",
+    "material": "pmd_ntile",
+    "area": 93.2,
+    "x": [
+     -37.2,
+     33.9
+    ],
+    "y": [
+     -28.4,
+     -16.4
+    ],
+    "z": 4.45
+   },
+   {
+    "object": "pmd_maidan_set.009",
+    "material": "pmd_nstone",
+    "area": 83.8,
+    "x": [
+     -17.9,
+     16.3
+    ],
+    "y": [
+     -21.6,
+     -6.7
+    ],
+    "z": 3.59
+   },
+   {
+    "object": "pmd_shackpad",
+    "material": "pmd_dirt",
+    "area": 67.9,
+    "x": [
+     -14.5,
+     -5.2
+    ],
+    "y": [
+     -12.5,
+     -5.2
+    ],
+    "z": 0.04
+   }
+  ]
+ },
+ "pokhara_pagoda": {
+  "look": "day",
+  "objects": 31,
+  "tris": 7384,
+  "verts": 4900,
+  "bbox": {
+   "lo": [
+    -80.0,
+    -95.0,
+    -8.0
+   ],
+   "hi": [
+    80.0,
+    40.0,
+    60.0
+   ],
+   "size": [
+    160.0,
+    135.0,
+    68.0
+   ]
+  },
+  "total_area": 41589.5,
+  "textured_area": 22893.7,
+  "shader_area": 0,
+  "flat_area": 18695.8,
+  "textured_pct": 55.0,
+  "flat_pct": 45.0,
+  "materials": {
+   "ppg_grass": {
+    "area": 17600.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "ppg_lake": {
+    "area": 11200.0,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "ppg_backdrop": {
+    "area": 3844.0000000000027,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "ppg_sand": {
+    "area": 1600.0,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "ppg_leaf": {
+    "area": 1243.183893442154,
+    "tris": 144,
+    "kind": "flat"
+   },
+   "ppg_bank": {
+    "area": 1020.0,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "ppg_stone": {
+    "area": 927.3199902698398,
+    "tris": 192,
+    "kind": "flat"
+   },
+   "ppg_ntile": {
+    "area": 795.8172169215977,
+    "tris": 240,
+    "kind": "flat"
+   },
+   "ppg_ntimber": {
+    "area": 779.9185482962057,
+    "tris": 3444,
+    "kind": "flat"
+   },
+   "ppg_nslate": {
+    "area": 680.3105975631624,
+    "tris": 216,
+    "kind": "textured"
+   },
+   "ppg_nstone": {
+    "area": 484.46596240997314,
+    "tris": 156,
+    "kind": "textured"
+   },
+   "ppg_nwhite": {
+    "area": 318.4159663170576,
+    "tris": 216,
+    "kind": "flat"
+   },
+   "ppg_nbrick": {
+    "area": 284.9599723815918,
+    "tris": 36,
+    "kind": "textured"
+   },
+   "ppg_white": {
+    "area": 226.12972125038505,
+    "tris": 116,
+    "kind": "flat"
+   },
+   "ppg_nochre": {
+    "area": 177.78567171096802,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "ppg_nrose": {
+    "area": 131.40409660339355,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "ppg_nwin": {
+    "area": 65.46562932431698,
+    "tris": 336,
+    "kind": "flat"
+   },
+   "ppg_slate": {
+    "area": 64.06603424344212,
+    "tris": 120,
+    "kind": "flat"
+   },
+   "ppg_trunk": {
+    "area": 53.334472112357616,
+    "tris": 80,
+    "kind": "flat"
+   },
+   "ppg_nwood": {
+    "area": 24.124804452061653,
+    "tris": 84,
+    "kind": "flat"
+   },
+   "ppg_ndark": {
+    "area": 21.82597275264561,
+    "tris": 744,
+    "kind": "flat"
+   },
+   "ppg_dark": {
+    "area": 16.944000869989395,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "ppg_nmari2": {
+    "area": 8.400001980364323,
+    "tris": 420,
+    "kind": "flat"
+   },
+   "ppg_nmari1": {
+    "area": 6.719998903572559,
+    "tris": 336,
+    "kind": "flat"
+   },
+   "ppg_gold": {
+    "area": 4.09859939920716,
+    "tris": 28,
+    "kind": "flat"
+   },
+   "ppg_flag2": {
+    "area": 2.216000985354185,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "ppg_flag0": {
+    "area": 2.2160005681216717,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "ppg_flag3": {
+    "area": 2.215999513864517,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "ppg_flag1": {
+    "area": 1.661999899893999,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "ppg_flag4": {
+    "area": 1.6619995273649693,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "ppg_nred": {
+    "area": 0.8736018761992455,
+    "tris": 84,
+    "kind": "flat"
+   }
+  },
+  "planes": [
+   {
+    "object": "ppg_hill",
+    "material": "ppg_grass",
+    "area": 17600.0,
+    "x": [
+     -80.0,
+     80.0
+    ],
+    "y": [
+     -70.0,
+     40.0
+    ],
+    "z": -0.6
+   },
+   {
+    "object": "ppg_lake",
+    "material": "ppg_lake",
+    "area": 11200.0,
+    "x": [
+     -80.0,
+     80.0
+    ],
+    "y": [
+     -95.0,
+     -25.0
+    ],
+    "z": -0.25
+   },
+   {
+    "object": "ppg_sand",
+    "material": "ppg_sand",
+    "area": 1600.0,
+    "x": [
+     -80.0,
+     80.0
+    ],
+    "y": [
+     -26.0,
+     -16.0
+    ],
+    "z": -0.3
+   },
+   {
+    "object": "ppg_pagoda_set.017",
+    "material": "ppg_bank",
+    "area": 468.0,
+    "x": [
+     -39.0,
+     39.0
+    ],
+    "y": [
+     -23.5,
+     -17.5
+    ],
+    "z": -0.22
+   },
+   {
+    "object": "ppg_pagoda_set",
+    "material": "ppg_stone",
+    "area": 417.9,
+    "x": [
+     -12.0,
+     12.0
+    ],
+    "y": [
+     -8.5,
+     8.5
+    ],
+    "z": 0.6
+   },
+   {
+    "object": "ppg_pagoda_set.007",
+    "material": "ppg_ntimber",
+    "area": 282.8,
+    "x": [
+     -18.8,
+     18.9
+    ],
+    "y": [
+     -22.5,
+     7.6
+    ],
+    "z": 2.46
+   },
+   {
+    "object": "ppg_pagoda_set.005",
+    "material": "ppg_nstone",
+    "area": 186.0,
+    "x": [
+     -18.9,
+     19.0
+    ],
+    "y": [
+     -22.6,
+     6.9
+    ],
+    "z": 3.18
+   },
+   {
+    "object": "ppg_pagoda_set.008",
+    "material": "ppg_ntile",
+    "area": 183.3,
+    "x": [
+     -39.3,
+     36.5
+    ],
+    "y": [
+     -22.9,
+     7.9
+    ],
+    "z": 3.83
+   },
+   {
+    "object": "ppg_pagoda_set.016",
+    "material": "ppg_nslate",
+    "area": 156.1,
+    "x": [
+     -42.3,
+     40.0
+    ],
+    "y": [
+     -23.4,
+     8.1
+    ],
+    "z": 3.98
+   }
+  ]
+ },
+ "pokhara_rooftop": {
+  "look": "dusk",
+  "objects": 46,
+  "tris": 29166,
+  "verts": 19418,
+  "bbox": {
+   "lo": [
+    -70.0,
+    -96.0,
+    -22.0
+   ],
+   "hi": [
+    70.0,
+    10.4,
+    66.0
+   ],
+   "size": [
+    140.0,
+    106.4,
+    88.0
+   ]
+  },
+  "total_area": 37131.8,
+  "textured_area": 13944.0,
+  "shader_area": 0,
+  "flat_area": 23187.8,
+  "textured_pct": 37.6,
+  "flat_pct": 62.4,
+  "materials": {
+   "prt_hill": {
+    "area": 8120.0,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "prt_backdrop": {
+    "area": 5476.000000000005,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "prt_lake": {
+    "area": 4760.0,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "prt_ntimber": {
+    "area": 4185.447069116868,
+    "tris": 14676,
+    "kind": "flat"
+   },
+   "prt_nslate": {
+    "area": 3543.218630766496,
+    "tris": 612,
+    "kind": "textured"
+   },
+   "prt_ntile": {
+    "area": 2734.9351089987904,
+    "tris": 540,
+    "kind": "flat"
+   },
+   "prt_nstone": {
+    "area": 2381.19903665781,
+    "tris": 564,
+    "kind": "textured"
+   },
+   "prt_nbrick": {
+    "area": 1821.2398872375488,
+    "tris": 168,
+    "kind": "textured"
+   },
+   "prt_nwhite": {
+    "area": 774.6120111569762,
+    "tris": 888,
+    "kind": "flat"
+   },
+   "prt_concrete": {
+    "area": 647.0247647464275,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "prt_floor": {
+    "area": 587.0400123596191,
+    "tris": 12,
+    "kind": "textured"
+   },
+   "prt_nochre": {
+    "area": 511.7252185344696,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "prt_nrose": {
+    "area": 393.48535442352295,
+    "tris": 84,
+    "kind": "flat"
+   },
+   "prt_nsand": {
+    "area": 276.0337352491915,
+    "tris": 72,
+    "kind": "flat"
+   },
+   "prt_nwin": {
+    "area": 185.35361202061176,
+    "tris": 936,
+    "kind": "flat"
+   },
+   "prt_brick": {
+    "area": 135.30001693964005,
+    "tris": 48,
+    "kind": "textured"
+   },
+   "prt_nteal": {
+    "area": 118.72000122070312,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "prt_nwinlit": {
+    "area": 109.30570005998015,
+    "tris": 672,
+    "kind": "flat"
+   },
+   "prt_ndark": {
+    "area": 102.76428159326315,
+    "tris": 3600,
+    "kind": "flat"
+   },
+   "prt_nwood": {
+    "area": 96.49921788275242,
+    "tris": 336,
+    "kind": "flat"
+   },
+   "prt_nmari2": {
+    "area": 33.60002341866493,
+    "tris": 1680,
+    "kind": "flat"
+   },
+   "prt_nmari1": {
+    "area": 26.880023799836636,
+    "tris": 1344,
+    "kind": "flat"
+   },
+   "prt_timber": {
+    "area": 16.154391158372164,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "prt_shorerefl": {
+    "area": 13.618790510110557,
+    "tris": 108,
+    "kind": "flat"
+   },
+   "prt_terracotta": {
+    "area": 11.326613193377852,
+    "tris": 132,
+    "kind": "flat"
+   },
+   "prt_leaf": {
+    "area": 10.431074682506733,
+    "tris": 148,
+    "kind": "flat"
+   },
+   "prt_black": {
+    "area": 10.288295508828014,
+    "tris": 88,
+    "kind": "flat"
+   },
+   "prt_dark": {
+    "area": 9.657668389379978,
+    "tris": 720,
+    "kind": "flat"
+   },
+   "prt_nred": {
+    "area": 7.180716276168823,
+    "tris": 348,
+    "kind": "flat"
+   },
+   "prt_leaf2": {
+    "area": 5.167033817095216,
+    "tris": 88,
+    "kind": "flat"
+   },
+   "prt_bulb": {
+    "area": 4.069795206189156,
+    "tris": 204,
+    "kind": "flat"
+   },
+   "prt_ngreen": {
+    "area": 3.686316043138504,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "prt_shorelight": {
+    "area": 3.650419995188713,
+    "tris": 108,
+    "kind": "flat"
+   },
+   "prt_red": {
+    "area": 3.197200136259198,
+    "tris": 84,
+    "kind": "flat"
+   },
+   "prt_blue": {
+    "area": 2.974201283417642,
+    "tris": 84,
+    "kind": "flat"
+   },
+   "prt_marigold": {
+    "area": 2.5479996278882027,
+    "tris": 84,
+    "kind": "flat"
+   },
+   "prt_yellow": {
+    "area": 1.8744002878665924,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "prt_orange": {
+    "area": 1.4344013556838036,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "prt_teal": {
+    "area": 1.2216005697846413,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "prt_purple": {
+    "area": 1.1831995844841003,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "prt_pink": {
+    "area": 0.9559997990727425,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "prt_mote": {
+    "area": 0.15964482357958332,
+    "tris": 336,
+    "kind": "flat"
+   },
+   "prt_bulbglow.001": {
+    "area": 0.1536003202199936,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "prt_bulbglow.002": {
+    "area": 0.15360024198889732,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "prt_bulbglow": {
+    "area": 0.15360016748309135,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "prt_bulbglow.003": {
+    "area": 0.15359986200928688,
+    "tris": 12,
+    "kind": "flat"
+   }
+  },
+  "planes": [
+   {
+    "object": "prt_hillmass",
+    "material": "prt_hill",
+    "area": 8120.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     -64.0,
+     -6.0
+    ],
+    "z": -2.3
+   },
+   {
+    "object": "prt_lake",
+    "material": "prt_lake",
+    "area": 4760.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     -96.0,
+     -62.0
+    ],
+    "z": -2.2
+   },
+   {
+    "object": "prt_rooftop_set.023",
+    "material": "prt_ntimber",
+    "area": 1613.3,
+    "x": [
+     -20.0,
+     21.4
+    ],
+    "y": [
+     -59.4,
+     -6.6
+    ],
+    "z": -4.49
+   },
+   {
+    "object": "prt_rooftop_set.021",
+    "material": "prt_nstone",
+    "area": 964.4,
+    "x": [
+     -20.1,
+     21.5
+    ],
+    "y": [
+     -59.5,
+     -7.3
+    ],
+    "z": -3.75
+   },
+   {
+    "object": "prt_rooftop_set.004",
+    "material": "prt_nslate",
+    "area": 819.4,
+    "x": [
+     -23.4,
+     23.3
+    ],
+    "y": [
+     -73.9,
+     -1.9
+    ],
+    "z": -1.02
+   },
+   {
+    "object": "prt_rooftop_set.032",
+    "material": "prt_ntile",
+    "area": 633.9,
+    "x": [
+     -20.7,
+     22.0
+    ],
+    "y": [
+     -74.1,
+     -7.1
+    ],
+    "z": -1.0
+   },
+   {
+    "object": "prt_rooftop_set.001",
+    "material": "prt_concrete",
+    "area": 309.8,
+    "x": [
+     -9.2,
+     9.2
+    ],
+    "y": [
+     -5.2,
+     10.4
+    ],
+    "z": 0.19
+   },
+   {
+    "object": "prt_rooftop_set.022",
+    "material": "prt_nbrick",
+    "area": 297.8,
+    "x": [
+     -19.9,
+     16.3
+    ],
+    "y": [
+     -59.3,
+     -7.5
+    ],
+    "z": -2.51
+   },
+   {
+    "object": "prt_rooftop_set",
+    "material": "prt_floor",
+    "area": 273.6,
+    "x": [
+     -9.0,
+     9.0
+    ],
+    "y": [
+     -5.0,
+     10.2
+    ],
+    "z": 0.0
+   },
+   {
+    "object": "prt_rooftop_set.008",
+    "material": "prt_nwhite",
+    "area": 110.6,
+    "x": [
+     -23.0,
+     16.0
+    ],
+    "y": [
+     -73.1,
+     3.7
+    ],
+    "z": -1.58
+   },
+   {
+    "object": "prt_rooftop_set.031",
+    "material": "prt_nochre",
+    "area": 95.0,
+    "x": [
+     -20.4,
+     21.3
+    ],
+    "y": [
+     -73.4,
+     -8.4
+    ],
+    "z": -2.23
+   },
+   {
+    "object": "prt_rooftop_set.034",
+    "material": "prt_nrose",
+    "area": 79.3,
+    "x": [
+     -16.9,
+     22.9
+    ],
+    "y": [
+     -73.3,
+     -19.9
+    ],
+    "z": -1.88
+   }
+  ]
+ },
+ "pokhara_sarangkot": {
+  "look": "dusk",
+  "objects": 79,
+  "tris": 8706,
+  "verts": 5820,
+  "bbox": {
+   "lo": [
+    -80.0,
+    -80.0,
+    -12.0
+   ],
+   "hi": [
+    80.0,
+    40.0,
+    60.0
+   ],
+   "size": [
+    160.0,
+    120.0,
+    72.0
+   ]
+  },
+  "total_area": 26833.6,
+  "textured_area": 22699.8,
+  "shader_area": 0,
+  "flat_area": 4133.7,
+  "textured_pct": 84.6,
+  "flat_pct": 15.4,
+  "materials": {
+   "psk_grass": {
+    "area": 16000.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "psk_backdrop": {
+    "area": 4181.77777777778,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "psk_leaf": {
+    "area": 1165.0135219097137,
+    "tris": 144,
+    "kind": "flat"
+   },
+   "psk_ntimber": {
+    "area": 972.4380373219028,
+    "tris": 3936,
+    "kind": "flat"
+   },
+   "psk_ntile": {
+    "area": 914.0898816585541,
+    "tris": 288,
+    "kind": "flat"
+   },
+   "psk_nslate": {
+    "area": 907.4672251734883,
+    "tris": 240,
+    "kind": "textured"
+   },
+   "psk_nstone": {
+    "area": 595.1240250468254,
+    "tris": 192,
+    "kind": "textured"
+   },
+   "psk_wood_tex": {
+    "area": 551.2340044230223,
+    "tris": 60,
+    "kind": "textured"
+   },
+   "psk_nbrick": {
+    "area": 424.3199920654297,
+    "tris": 48,
+    "kind": "textured"
+   },
+   "psk_nwhite": {
+    "area": 344.36478638648987,
+    "tris": 264,
+    "kind": "flat"
+   },
+   "psk_nochre": {
+    "area": 189.1856803894043,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "psk_nrose": {
+    "area": 166.33588671684265,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "psk_dirt": {
+    "area": 62.39999771118164,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "psk_nwin": {
+    "area": 51.606372609734535,
+    "tris": 264,
+    "kind": "flat"
+   },
+   "psk_trunk": {
+    "area": 49.980838887393475,
+    "tris": 80,
+    "kind": "flat"
+   },
+   "psk_slate_tex": {
+    "area": 39.88799846172333,
+    "tris": 12,
+    "kind": "textured"
+   },
+   "psk_timber": {
+    "area": 39.80393449019175,
+    "tris": 208,
+    "kind": "flat"
+   },
+   "psk_white": {
+    "area": 32.92000484466553,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "psk_nwinlit": {
+    "area": 29.40066310763359,
+    "tris": 216,
+    "kind": "flat"
+   },
+   "psk_nwood": {
+    "area": 27.571202337741852,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "psk_ndark": {
+    "area": 25.912614054977894,
+    "tris": 900,
+    "kind": "flat"
+   },
+   "psk_tuft": {
+    "area": 19.34091899637133,
+    "tris": 300,
+    "kind": "flat"
+   },
+   "psk_tuft2": {
+    "area": 12.264721012674272,
+    "tris": 180,
+    "kind": "flat"
+   },
+   "psk_nmari2": {
+    "area": 9.600001692771912,
+    "tris": 480,
+    "kind": "flat"
+   },
+   "psk_nmari1": {
+    "area": 7.680003248155117,
+    "tris": 384,
+    "kind": "flat"
+   },
+   "psk_stone": {
+    "area": 3.7000010013580322,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "psk_darkwood": {
+    "area": 1.9299998581409454,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "psk_flag2": {
+    "area": 1.6620001941919327,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "psk_flag1": {
+    "area": 1.6619993671774864,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "psk_flag0": {
+    "area": 1.6619990058243275,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "psk_flag4": {
+    "area": 1.107999887317419,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "psk_flag3": {
+    "area": 1.107999175786972,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "psk_nred": {
+    "area": 0.998399218544364,
+    "tris": 96,
+    "kind": "flat"
+   }
+  },
+  "planes": [
+   {
+    "object": "psk_hill",
+    "material": "psk_grass",
+    "area": 16000.0,
+    "x": [
+     -80.0,
+     80.0
+    ],
+    "y": [
+     -60.0,
+     40.0
+    ],
+    "z": -0.8
+   },
+   {
+    "object": "psk_sarangkot_set.008",
+    "material": "psk_ntimber",
+    "area": 360.9,
+    "x": [
+     -22.0,
+     22.0
+    ],
+    "y": [
+     -18.4,
+     4.3
+    ],
+    "z": 2.18
+   },
+   {
+    "object": "psk_sarangkot_set",
+    "material": "psk_wood_tex",
+    "area": 249.5,
+    "x": [
+     -11.0,
+     11.0
+    ],
+    "y": [
+     -5.5,
+     5.5
+    ],
+    "z": 0.76
+   },
+   {
+    "object": "psk_sarangkot_set.006",
+    "material": "psk_nstone",
+    "area": 231.2,
+    "x": [
+     -22.1,
+     22.1
+    ],
+    "y": [
+     -18.5,
+     3.6
+    ],
+    "z": 2.89
+   },
+   {
+    "object": "psk_sarangkot_set.009",
+    "material": "psk_ntile",
+    "area": 211.1,
+    "x": [
+     -43.3,
+     45.4
+    ],
+    "y": [
+     -19.5,
+     4.3
+    ],
+    "z": 3.56
+   },
+   {
+    "object": "psk_sarangkot_set.018",
+    "material": "psk_nslate",
+    "area": 208.8,
+    "x": [
+     -46.3,
+     42.0
+    ],
+    "y": [
+     -19.1,
+     4.8
+    ],
+    "z": 3.78
+   },
+   {
+    "object": "psk_sarangkot_set.017",
+    "material": "psk_nbrick",
+    "area": 67.0,
+    "x": [
+     -21.9,
+     18.4
+    ],
+    "y": [
+     -17.9,
+     3.4
+    ],
+    "z": 3.92
+   },
+   {
+    "object": "psk_path",
+    "material": "psk_dirt",
+    "area": 62.4,
+    "x": [
+     -1.3,
+     1.3
+    ],
+    "y": [
+     2.0,
+     26.0
+    ],
+    "z": -0.5
+   }
+  ]
+ },
+ "pokhara_seti": {
+  "look": "day",
+  "objects": 97,
+  "tris": 7142,
+  "verts": 4776,
+  "bbox": {
+   "lo": [
+    -70.0,
+    -84.0,
+    -22.0
+   ],
+   "hi": [
+    70.0,
+    40.0,
+    66.0
+   ],
+   "size": [
+    140.0,
+    124.0,
+    88.0
+   ]
+  },
+  "total_area": 48229.4,
+  "textured_area": 34719.1,
+  "shader_area": 0,
+  "flat_area": 13510.4,
+  "textured_pct": 72.0,
+  "flat_pct": 28.0,
+  "materials": {
+   "pst_rock": {
+    "area": 20950.663678884506,
+    "tris": 384,
+    "kind": "textured"
+   },
+   "pst_hillgreen": {
+    "area": 6424.61980381608,
+    "tris": 206,
+    "kind": "flat"
+   },
+   "pst_grass": {
+    "area": 6384.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pst_backdrop": {
+    "area": 5476.000000000005,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pst_leaf": {
+    "area": 2179.8575439453125,
+    "tris": 252,
+    "kind": "flat"
+   },
+   "pst_stone": {
+    "area": 1137.850726377219,
+    "tris": 804,
+    "kind": "flat"
+   },
+   "pst_terrace": {
+    "area": 962.7999629974365,
+    "tris": 12,
+    "kind": "textured"
+   },
+   "pst_leaf2": {
+    "area": 905.4739909172058,
+    "tris": 108,
+    "kind": "flat"
+   },
+   "pst_river": {
+    "area": 783.6699724197388,
+    "tris": 108,
+    "kind": "flat"
+   },
+   "pst_nslate": {
+    "area": 690.1234097480774,
+    "tris": 312,
+    "kind": "textured"
+   },
+   "pst_ntile": {
+    "area": 667.0421067513525,
+    "tris": 276,
+    "kind": "flat"
+   },
+   "pst_nwhite": {
+    "area": 288.14747381210327,
+    "tris": 156,
+    "kind": "flat"
+   },
+   "pst_ntimber": {
+    "area": 243.83012821059674,
+    "tris": 984,
+    "kind": "flat"
+   },
+   "pst_nochre": {
+    "area": 187.93628358840942,
+    "tris": 72,
+    "kind": "flat"
+   },
+   "pst_nstone": {
+    "area": 150.1929913163185,
+    "tris": 48,
+    "kind": "textured"
+   },
+   "pst_trunk": {
+    "area": 132.36540262401104,
+    "tris": 200,
+    "kind": "flat"
+   },
+   "pst_nrose": {
+    "area": 126.77929925918579,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "pst_steel": {
+    "area": 126.10257411003113,
+    "tris": 1284,
+    "kind": "flat"
+   },
+   "pst_nsand": {
+    "area": 116.57386112213135,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "pst_nbrick": {
+    "area": 105.27999877929688,
+    "tris": 12,
+    "kind": "textured"
+   },
+   "pst_wood": {
+    "area": 81.02383452653885,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pst_tuft": {
+    "area": 26.24310638802126,
+    "tris": 600,
+    "kind": "flat"
+   },
+   "pst_foam": {
+    "area": 24.854393815621734,
+    "tris": 216,
+    "kind": "flat"
+   },
+   "pst_nwin": {
+    "area": 18.873597249388695,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "pst_orange": {
+    "area": 7.639976799488068,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pst_nwood": {
+    "area": 6.892800033092499,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pst_ndark": {
+    "area": 6.536608396098018,
+    "tris": 228,
+    "kind": "flat"
+   },
+   "pst_darkwood": {
+    "area": 2.5152024999260902,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pst_nmari2": {
+    "area": 2.400001972913742,
+    "tris": 120,
+    "kind": "flat"
+   },
+   "pst_nmari1": {
+    "area": 1.9200009554624557,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "pst_flag0": {
+    "area": 1.886023674160242,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pst_flag4": {
+    "area": 1.886023674160242,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pst_flag1": {
+    "area": 1.8860235512256622,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pst_flag3": {
+    "area": 1.8860235512256622,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pst_flag2": {
+    "area": 1.8860230818390846,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pst_flower": {
+    "area": 1.535998985171318,
+    "tris": 60,
+    "kind": "flat"
+   },
+   "pst_nred": {
+    "area": 0.24959973245859146,
+    "tris": 24,
+    "kind": "flat"
+   }
+  },
+  "planes": [
+   {
+    "object": "pst_seti_set.004",
+    "material": "pst_rock",
+    "area": 6897.5,
+    "x": [
+     -38.0,
+     38.0
+    ],
+    "y": [
+     -81.2,
+     -8.5
+    ],
+    "z": -0.2
+   },
+   {
+    "object": "pst_ground",
+    "material": "pst_grass",
+    "area": 6384.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     -5.6,
+     40.0
+    ],
+    "z": 0.0
+   },
+   {
+    "object": "pst_seti_set.005",
+    "material": "pst_hillgreen",
+    "area": 2427.9,
+    "x": [
+     -38.0,
+     38.0
+    ],
+    "y": [
+     -81.0,
+     -4.7
+    ],
+    "z": -0.31
+   },
+   {
+    "object": "pst_apron",
+    "material": "pst_hillgreen",
+    "area": 1472.0,
+    "x": [
+     -40.0,
+     40.0
+    ],
+    "y": [
+     -24.0,
+     -5.6
+    ],
+    "z": -0.02
+   },
+   {
+    "object": "pst_seti_set.001",
+    "material": "pst_stone",
+    "area": 520.5,
+    "x": [
+     -14.3,
+     14.3
+    ],
+    "y": [
+     -73.1,
+     11.1
+    ],
+    "z": 0.58
+   },
+   {
+    "object": "pst_seti_set",
+    "material": "pst_terrace",
+    "area": 459.2,
+    "x": [
+     -14.0,
+     14.0
+    ],
+    "y": [
+     -5.6,
+     10.8
+    ],
+    "z": 0.0
+   },
+   {
+    "object": "pst_seti_set.002",
+    "material": "pst_river",
+    "area": 326.5,
+    "x": [
+     -6.0,
+     5.4
+    ],
+    "y": [
+     -78.7,
+     -23.4
+    ],
+    "z": -1.09
+   },
+   {
+    "object": "pst_seti_set.017",
+    "material": "pst_nslate",
+    "area": 157.7,
+    "x": [
+     -38.3,
+     31.7
+    ],
+    "y": [
+     -72.7,
+     -13.0
+    ],
+    "z": 4.01
+   },
+   {
+    "object": "pst_seti_set.025",
+    "material": "pst_ntile",
+    "area": 153.0,
+    "x": [
+     -35.6,
+     35.1
+    ],
+    "y": [
+     -72.2,
+     -13.5
+    ],
+    "z": 4.28
+   },
+   {
+    "object": "pst_seti_set.016",
+    "material": "pst_ntimber",
+    "area": 90.6,
+    "x": [
+     -15.2,
+     15.5
+    ],
+    "y": [
+     -18.5,
+     -13.3
+    ],
+    "z": 3.18
+   }
+  ]
+ },
+ "pokhara_stall": {
+  "look": "day",
+  "objects": 155,
+  "tris": 20814,
+  "verts": 12164,
+  "bbox": {
+   "lo": [
+    -62.0,
+    -54.1,
+    0.0
+   ],
+   "hi": [
+    63.1,
+    30.0,
+    20.2
+   ],
+   "size": [
+    125.1,
+    84.1,
+    20.2
+   ]
+  },
+  "total_area": 38364.7,
+  "textured_area": 12244.7,
+  "shader_area": 0,
+  "flat_area": 26120.0,
+  "textured_pct": 31.9,
+  "flat_pct": 68.1,
+  "materials": {
+   "pst_leaf2": {
+    "area": 12859.953106731176,
+    "tris": 468,
+    "kind": "flat"
+   },
+   "pst_grass": {
+    "area": 9000.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pst_terra": {
+    "area": 7073.709539413452,
+    "tris": 408,
+    "kind": "flat"
+   },
+   "pst_nslate": {
+    "area": 2126.9962536916137,
+    "tris": 780,
+    "kind": "textured"
+   },
+   "pst_ntile": {
+    "area": 1613.030827268958,
+    "tris": 696,
+    "kind": "flat"
+   },
+   "pst_leaf": {
+    "area": 1248.9604033795185,
+    "tris": 216,
+    "kind": "flat"
+   },
+   "pst_ntimber": {
+    "area": 848.203197998926,
+    "tris": 3012,
+    "kind": "flat"
+   },
+   "pst_nwhite": {
+    "area": 669.7456458806992,
+    "tris": 408,
+    "kind": "flat"
+   },
+   "pst_nochre": {
+    "area": 625.0918965339661,
+    "tris": 228,
+    "kind": "flat"
+   },
+   "pst_nrose": {
+    "area": 528.837076663971,
+    "tris": 204,
+    "kind": "flat"
+   },
+   "pst_nstone": {
+    "area": 430.842000246048,
+    "tris": 120,
+    "kind": "textured"
+   },
+   "pst_nbrick": {
+    "area": 396.1599578857422,
+    "tris": 36,
+    "kind": "textured"
+   },
+   "pst_floor": {
+    "area": 162.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pst_nteal": {
+    "area": 116.87997817993164,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pst_white": {
+    "area": 92.27599483728409,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pst_dirt": {
+    "area": 72.79999542236328,
+    "tris": 2,
+    "kind": "flat"
+   },
+   "pst_trunk": {
+    "area": 67.42548555135727,
+    "tris": 108,
+    "kind": "flat"
+   },
+   "pst_stone": {
+    "area": 66.98000228404999,
+    "tris": 120,
+    "kind": "flat"
+   },
+   "pst_slate_tex": {
+    "area": 60.26398825645447,
+    "tris": 12,
+    "kind": "textured"
+   },
+   "pst_nwin": {
+    "area": 57.98399433493614,
+    "tris": 288,
+    "kind": "flat"
+   },
+   "pst_wood_tex": {
+    "area": 51.7399959564209,
+    "tris": 48,
+    "kind": "textured"
+   },
+   "pst_tuft": {
+    "area": 42.99732068972662,
+    "tris": 980,
+    "kind": "flat"
+   },
+   "pst_gold": {
+    "area": 23.076005697250366,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pst_ndark": {
+    "area": 22.700648609083146,
+    "tris": 768,
+    "kind": "flat"
+   },
+   "pst_nwood": {
+    "area": 20.678404211997986,
+    "tris": 72,
+    "kind": "flat"
+   },
+   "pst_darkwood": {
+    "area": 18.622593112289906,
+    "tris": 84,
+    "kind": "flat"
+   },
+   "pst_boardm": {
+    "area": 13.444443628051188,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pst_red": {
+    "area": 11.924002677202225,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pst_nmari2": {
+    "area": 7.199999026954174,
+    "tris": 360,
+    "kind": "flat"
+   },
+   "pst_nmari1": {
+    "area": 5.759995572268963,
+    "tris": 288,
+    "kind": "flat"
+   },
+   "pst_mari2": {
+    "area": 5.548801407217979,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "pst_mari1": {
+    "area": 4.855201333761215,
+    "tris": 84,
+    "kind": "flat"
+   },
+   "pst_ngold": {
+    "area": 3.426479160785675,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pst_menum": {
+    "area": 3.24000007405001,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pst_flag0": {
+    "area": 2.215999647974968,
+    "tris": 48,
+    "kind": "flat"
+   },
+   "pst_flag4": {
+    "area": 1.6620011441409588,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pst_flag3": {
+    "area": 1.6620002426207066,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pst_flag2": {
+    "area": 1.6620001792907715,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pst_flag1": {
+    "area": 1.6619996763765812,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pst_festoonm": {
+    "area": 1.121911687678221,
+    "tris": 8640,
+    "kind": "flat"
+   },
+   "pst_nred": {
+    "area": 0.74879957921803,
+    "tris": 72,
+    "kind": "flat"
+   },
+   "pst_lamp": {
+    "area": 0.6382431578822434,
+    "tris": 1920,
+    "kind": "flat"
+   }
+  },
+  "planes": [
+   {
+    "object": "pst_ground",
+    "material": "pst_grass",
+    "area": 9000.0,
+    "x": [
+     -60.0,
+     60.0
+    ],
+    "y": [
+     -45.0,
+     30.0
+    ],
+    "z": 0.0
+   },
+   {
+    "object": "pst_hills.001",
+    "material": "pst_leaf2",
+    "area": 944.7,
+    "x": [
+     -62.0,
+     63.1
+    ],
+    "y": [
+     -52.4,
+     -42.4
+    ],
+    "z": 11.2
+   },
+   {
+    "object": "pst_hills",
+    "material": "pst_terra",
+    "area": 880.3,
+    "x": [
+     -55.0,
+     57.4
+    ],
+    "y": [
+     -40.0,
+     -31.0
+    ],
+    "z": 6.57
+   },
+   {
+    "object": "pst_stall_set.014",
+    "material": "pst_ntimber",
+    "area": 323.6,
+    "x": [
+     -18.2,
+     14.5
+    ],
+    "y": [
+     -19.0,
+     15.6
+    ],
+    "z": 3.66
+   },
+   {
+    "object": "pst_hills.003",
+    "material": "pst_nslate",
+    "area": 312.6,
+    "x": [
+     -56.3,
+     55.5
+    ],
+    "y": [
+     -54.1,
+     -35.8
+    ],
+    "z": 15.1
+   },
+   {
+    "object": "pst_hills.005",
+    "material": "pst_ntile",
+    "area": 284.9,
+    "x": [
+     -52.8,
+     51.0
+    ],
+    "y": [
+     -54.1,
+     -35.7
+    ],
+    "z": 15.43
+   },
+   {
+    "object": "pst_stall_set.012",
+    "material": "pst_nstone",
+    "area": 174.5,
+    "x": [
+     -18.3,
+     14.6
+    ],
+    "y": [
+     -19.1,
+     15.7
+    ],
+    "z": 3.59
+   },
+   {
+    "object": "pst_stall_set.023",
+    "material": "pst_nslate",
+    "area": 172.9,
+    "x": [
+     -18.8,
+     11.9
+    ],
+    "y": [
+     -20.2,
+     16.9
+    ],
+    "z": 5.8
+   },
+   {
+    "object": "pst_floor",
+    "material": "pst_floor",
+    "area": 162.0,
+    "x": [
+     -9.0,
+     9.0
+    ],
+    "y": [
+     -11.0,
+     -2.0
+    ],
+    "z": 0.03
+   },
+   {
+    "object": "pst_hills.004",
+    "material": "pst_nochre",
+    "area": 102.6,
+    "x": [
+     -52.5,
+     55.2
+    ],
+    "y": [
+     -53.3,
+     -36.5
+    ],
+    "z": 14.56
+   },
+   {
+    "object": "pst_hills.006",
+    "material": "pst_nrose",
+    "area": 99.8,
+    "x": [
+     -47.7,
+     47.3
+    ],
+    "y": [
+     -53.6,
+     -36.5
+    ],
+    "z": 14.6
+   },
+   {
+    "object": "pst_hills.002",
+    "material": "pst_nwhite",
+    "area": 97.0,
+    "x": [
+     -56.0,
+     50.7
+    ],
+    "y": [
+     -53.6,
+     -36.4
+    ],
+    "z": 14.32
+   },
+   {
+    "object": "pst_stall_set.015",
+    "material": "pst_ntile",
+    "area": 84.7,
+    "x": [
+     -12.8,
+     15.1
+    ],
+    "y": [
+     -13.6,
+     15.8
+    ],
+    "z": 6.23
+   },
+   {
+    "object": "pst_path",
+    "material": "pst_dirt",
+    "area": 72.8,
+    "x": [
+     -1.4,
+     1.4
+    ],
+    "y": [
+     -2.0,
+     24.0
+    ],
+    "z": 0.04
+   },
+   {
+    "object": "pst_stall_set.022",
+    "material": "pst_nbrick",
+    "area": 60.4,
+    "x": [
+     -18.1,
+     11.2
+    ],
+    "y": [
+     -18.9,
+     15.5
+    ],
+    "z": 5.74
+   }
+  ]
+ },
+ "pokhara_village": {
+  "look": "day",
+  "objects": 153,
+  "tris": 12912,
+  "verts": 8636,
+  "bbox": {
+   "lo": [
+    -70.0,
+    -82.0,
+    -12.0
+   ],
+   "hi": [
+    73.0,
+    35.0,
+    68.0
+   ],
+   "size": [
+    143.0,
+    117.0,
+    80.0
+   ]
+  },
+  "total_area": 56802.1,
+  "textured_area": 21049.8,
+  "shader_area": 0,
+  "flat_area": 35752.4,
+  "textured_pct": 37.1,
+  "flat_pct": 62.9,
+  "materials": {
+   "pv_terra": {
+    "area": 18148.3717212677,
+    "tris": 924,
+    "kind": "flat"
+   },
+   "pv_grass": {
+    "area": 12600.0,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pv_terra2": {
+    "area": 10522.448976516724,
+    "tris": 444,
+    "kind": "flat"
+   },
+   "pv_backdrop": {
+    "area": 5088.444444444448,
+    "tris": 2,
+    "kind": "textured"
+   },
+   "pv_nslate": {
+    "area": 1958.4231507964432,
+    "tris": 732,
+    "kind": "textured"
+   },
+   "pv_ntile": {
+    "area": 1828.9035672061145,
+    "tris": 732,
+    "kind": "flat"
+   },
+   "pv_leaf": {
+    "area": 1136.987866729498,
+    "tris": 180,
+    "kind": "flat"
+   },
+   "pv_ntimber": {
+    "area": 1089.673514181748,
+    "tris": 3996,
+    "kind": "flat"
+   },
+   "pv_nstone": {
+    "area": 634.0749802589417,
+    "tris": 180,
+    "kind": "textured"
+   },
+   "pv_nrose": {
+    "area": 501.3443913459778,
+    "tris": 168,
+    "kind": "flat"
+   },
+   "pv_nwhite": {
+    "area": 467.94119261205196,
+    "tris": 336,
+    "kind": "flat"
+   },
+   "pv_nsand": {
+    "area": 453.72809076309204,
+    "tris": 156,
+    "kind": "flat"
+   },
+   "pv_nbrick": {
+    "area": 393.5199546813965,
+    "tris": 36,
+    "kind": "textured"
+   },
+   "pv_nochre": {
+    "area": 387.9060935974121,
+    "tris": 168,
+    "kind": "flat"
+   },
+   "pv_dirt": {
+    "area": 348.3999938964844,
+    "tris": 4,
+    "kind": "flat"
+   },
+   "pv_slate_tex": {
+    "area": 254.01598969101906,
+    "tris": 108,
+    "kind": "textured"
+   },
+   "pv_white": {
+    "area": 194.97321145236492,
+    "tris": 132,
+    "kind": "flat"
+   },
+   "pv_stone_tex": {
+    "area": 121.28000807762146,
+    "tris": 108,
+    "kind": "textured"
+   },
+   "pv_darkstone": {
+    "area": 115.22000062465668,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pv_nteal": {
+    "area": 113.4799575805664,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pv_timber": {
+    "area": 113.42039868491702,
+    "tris": 420,
+    "kind": "flat"
+   },
+   "pv_nwin": {
+    "area": 75.67361851036549,
+    "tris": 384,
+    "kind": "flat"
+   },
+   "pv_trunk": {
+    "area": 61.96844598650932,
+    "tris": 108,
+    "kind": "flat"
+   },
+   "pv_tuft": {
+    "area": 43.22340491367504,
+    "tris": 1000,
+    "kind": "flat"
+   },
+   "pv_ndark": {
+    "area": 28.9048710889183,
+    "tris": 984,
+    "kind": "flat"
+   },
+   "pv_nwood": {
+    "area": 27.571204036474228,
+    "tris": 96,
+    "kind": "flat"
+   },
+   "pv_leaf2": {
+    "area": 22.544139087200165,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pv_hay": {
+    "area": 18.59999942779541,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pv_wood": {
+    "area": 11.610000908374786,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pv_nmari2": {
+    "area": 9.600005716085434,
+    "tris": 480,
+    "kind": "flat"
+   },
+   "pv_nmari1": {
+    "area": 7.68000515550375,
+    "tris": 384,
+    "kind": "flat"
+   },
+   "pv_mari2": {
+    "area": 4.855201214551926,
+    "tris": 84,
+    "kind": "flat"
+   },
+   "pv_nred": {
+    "area": 4.294961826875806,
+    "tris": 108,
+    "kind": "flat"
+   },
+   "pv_mari1": {
+    "area": 4.161601588129997,
+    "tris": 72,
+    "kind": "flat"
+   },
+   "pv_flag3": {
+    "area": 1.6620010770857334,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pv_flag2": {
+    "area": 1.6619999669492245,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pv_flag1": {
+    "area": 1.661999400705099,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pv_flag0": {
+    "area": 1.6619993299245834,
+    "tris": 36,
+    "kind": "flat"
+   },
+   "pv_flag4": {
+    "area": 1.1079997047781944,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "kit_horns": {
+    "area": 0.26400007493793964,
+    "tris": 24,
+    "kind": "flat"
+   },
+   "pv_door_mari2.001": {
+    "area": 0.1751999668776989,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pv_door_mari1.001": {
+    "area": 0.1751999668776989,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pv_door_mari2.002": {
+    "area": 0.1751999668776989,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pv_door_mari2": {
+    "area": 0.17519980669021606,
+    "tris": 12,
+    "kind": "flat"
+   },
+   "pv_door_mari1": {
+    "area": 0.17519980669021606,
+    "tris": 12,
+    "kind": "flat"
+   }
+  },
+  "planes": [
+   {
+    "object": "pv_ground",
+    "material": "pv_grass",
+    "area": 12600.0,
+    "x": [
+     -70.0,
+     70.0
+    ],
+    "y": [
+     -55.0,
+     35.0
+    ],
+    "z": 0.0
+   },
+   {
+    "object": "pv_terraces",
+    "material": "pv_terra",
+    "area": 1898.3,
+    "x": [
+     -70.0,
+     73.0
+    ],
+    "y": [
+     -58.2,
+     -27.0
+    ],
+    "z": 10.08
+   },
+   {
+    "object": "pv_terraces.001",
+    "material": "pv_terra2",
+    "area": 1138.5,
+    "x": [
+     -65.0,
+     66.2
+    ],
+    "y": [
+     -49.6,
+     -38.4
+    ],
+    "z": 8.18
+   },
+   {
+    "object": "pv_village_set.012",
+    "material": "pv_ntimber",
+    "area": 413.5,
+    "x": [
+     -21.2,
+     18.0
+    ],
+    "y": [
+     -19.5,
+     21.9
+    ],
+    "z": 3.59
+   },
+   {
+    "object": "pv_terraces.003",
+    "material": "pv_nslate",
+    "area": 276.4,
+    "x": [
+     -52.3,
+     51.2
+    ],
+    "y": [
+     -51.1,
+     -31.7
+    ],
+    "z": 11.71
+   },
+   {
+    "object": "pv_yard",
+    "material": "pv_dirt",
+    "area": 260.0,
+    "x": [
+     -13.0,
+     13.0
+    ],
+    "y": [
+     -14.0,
+     -4.0
+    ],
+    "z": 0.02
+   },
+   {
+    "object": "pv_terraces.005",
+    "material": "pv_ntile",
+    "area": 256.0,
+    "x": [
+     -48.8,
+     47.9
+    ],
+    "y": [
+     -51.1,
+     -32.3
+    ],
+    "z": 11.75
+   },
+   {
+    "object": "pv_village_set.010",
+    "material": "pv_nstone",
+    "area": 250.1,
+    "x": [
+     -21.3,
+     18.1
+    ],
+    "y": [
+     -19.6,
+     22.0
+    ],
+    "z": 3.59
+   },
+   {
+    "object": "pv_village_set.013",
+    "material": "pv_nslate",
+    "area": 170.5,
+    "x": [
+     -21.8,
+     12.9
+    ],
+    "y": [
+     -20.7,
+     22.5
+    ],
+    "z": 5.73
+   },
+   {
+    "object": "pv_village_set.022",
+    "material": "pv_ntile",
+    "area": 163.8,
+    "x": [
+     -12.6,
+     18.6
+    ],
+    "y": [
+     -20.1,
+     23.1
+    ],
+    "z": 6.23
+   },
+   {
+    "object": "pv_village_set.003",
+    "material": "pv_slate_tex",
+    "area": 101.2,
+    "x": [
+     -15.5,
+     10.2
+    ],
+    "y": [
+     -15.0,
+     -5.2
+    ],
+    "z": 4.41
+   },
+   {
+    "object": "pv_path",
+    "material": "pv_dirt",
+    "area": 88.4,
+    "x": [
+     -1.3,
+     1.3
+    ],
+    "y": [
+     -8.0,
+     26.0
+    ],
+    "z": 0.03
+   },
+   {
+    "object": "pv_terraces.006",
+    "material": "pv_nrose",
+    "area": 79.2,
+    "x": [
+     -45.0,
+     50.9
+    ],
+    "y": [
+     -50.6,
+     -32.4
+    ],
+    "z": 11.05
+   },
+   {
+    "object": "pv_terraces.007",
+    "material": "pv_nsand",
+    "area": 69.2,
+    "x": [
+     -40.6,
+     42.0
+    ],
+    "y": [
+     -50.5,
+     -32.9
+    ],
+    "z": 10.94
+   },
+   {
+    "object": "pv_village_set.011",
+    "material": "pv_nbrick",
+    "area": 60.4,
+    "x": [
+     -21.1,
+     12.2
+    ],
+    "y": [
+     -19.4,
+     12.5
+    ],
+    "z": 5.67
+   }
+  ]
+ }
+}
