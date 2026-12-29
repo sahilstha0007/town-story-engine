@@ -76,6 +76,10 @@ r.engine = next((e for e in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE") if e in engi
 r.resolution_x, r.resolution_y = 1080, 1920
 r.resolution_percentage = 100
 scene.eevee.taa_render_samples = 8
+if os.environ.get("POKHARA_HIMALAYA", "").strip().lower() in ("1", "true", "yes", "on"):
+    # 3D-env-only tuning overrides (default photo path stays 1080x1920 @ 8 samples)
+    r.resolution_percentage = int(os.environ.get("POKHARA_STILL_SCALE", "100"))
+    scene.eevee.taa_render_samples = int(os.environ.get("POKHARA_STILL_SAMPLES", "8"))
 r.use_motion_blur = False
 r.film_transparent = False
 r.image_settings.file_format = "PNG"

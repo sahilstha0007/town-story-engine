@@ -147,3 +147,29 @@ Prompt keyword direction: ancient forest, aerial perspective, reflecting pond, g
 - QA: pan and jetty stills rendered with `POKHARA_HIMALAYA=1`; earlier grey rectangular slab behind the mountain flank (un-tapered `him_range` x=980 boundary wall) is gone. Default photo path untouched (no edits to `sets.py`, `render/blender_render.py`, `LOADOUTS`/`LOOKS`, old sets, `settings.json`); hero pixel diff vs `task3_check.png` stays 0.0. `tests/test_himalaya.py` updated (DEM identified by `ob.name.startswith("him_machhapuchhre")`, non-DEM materials may use `TEX_IMAGE`, summit z allowed 700–860, min y ≥ -2500) and passes under Blender.
 - Mountain detail + pond polish: `_dem_material` now adds two world-space ridged crag scales (`_crag()`) and stronger rock023/ground037 height+luminance weights (rock 0.44/0.26, ground 0.18/0.10), lowers the snow-lift to 0.18, and exposes slate/amber rock on steep faces via normal.z (`slope_f` 0.74..0.42, rock mix 0.50) so the snowfield breaks into ribs instead of a flat white face. Final sky rays: angle*22, shaft window 0.50..0.62, weights 0.60/0.40, cap 0.50, colour `#ffe0b4`. `pokhara_town.py` 3D branch calls new `_lake_reflection()` (emission sheen on `town_lake`, streak noise 0.70..1.0, y fade -52..-14, strength 0.11, `#667391` to `#e2b09e`) for the reflecting-pond band at the far shore; default path untouched.
 - Credits to publish with any 3D render: Machhapuchhre DEM — CMPLab/secad, CC-BY 4.0 (`machapuchare-secad.glb`); textures `rock023` & `ground037` — ambientCG, CC0. `assets/textures/himalaya/` is ~12 MB untracked.
+
+## 3-D Himalaya realism pass 3 (2026-12-29)
+
+Iterative pass on the opt-in `POKHARA_HIMALAYA=1` hero. Tuning loop: 540x960 hero stills via 3D-env-gated `POKHARA_STILL_SCALE`/`POKHARA_STILL_SAMPLES` overrides in `save_town_blend.py` (~28-37 s each, build+save+render); one change at a time, each compared against `/tmp/fin_h8/hero.png` (baseline) and `task3_check.png` (target).
+
+| Change | Kept? | Result |
+|---|---|---|
+| Sky `_rays()` fan: angle freq 22 -> 44 + second lobe 64 at another azimuth, caps 0.46/0.38/0.44, weights 0.44/0.26/0.28 | kept | several distinct crepuscular shafts instead of one soft pillar |
+| Sky localized peach `_cumulus()` bank (dome px -0.90, py -1.32, rx 0.36, ry 0.14, zc band 0.33-0.49; mauve underside -> peach crown) | kept | soft warm cumulus band low screen-right; subtle, not noisy |
+| `_smooth_dem_spikes`: `iters` 10 -> 4, `tau` factor 0.0035 -> 0.0018 (~1.48 units) | kept | crest ribs/crags return slightly, no spikes; `_DEM_WIDTH` stays 1500 (no mesa) |
+| `_dem_material` shadow gain (0.34,0.40,0.86) -> (0.27,0.31,0.74) | kept | slightly deeper blue-violet shadows, no tan tint |
+| Ramp rock stops `#4a3f5c -> #c27c46 -> #e0a35f -> #f6e2c8` (0.15-0.47) | kept | near-neutral alone; supports amber rock vs clean snow |
+| `_crag` amplitudes -0.22/-0.11 -> -0.30/-0.16 | kept | slightly stronger rib/groove contrast |
+| Slope rock overlay: slope_f 0.80..0.44, mix 0.50 -> 0.66, rock_col `#3f4874` -> `#c68a54` by lam | kept | more slate-blue/amber rock on steep faces |
+| Clean snow layer (snow_w from `detail` 0.48..0.64, `#8f97c4` -> `#fff6e8` by lam, 0.78 mix) after the rock gain multiply | kept | snow reads crisp cream-white / blue shadow, not warm-multiplied beige |
+| `pokhara_town.py::_lake_reflection()`: fare -52..-14 -> -70..-8, To Min 0.06, strength 0.11 -> 0.13, `#8a8ea6`/`#e9b7a2` | kept | wider, warmer far-shore sheen band; raytracing skipped (previous attempt greyed hills / 2.5 min; no budget for a >40% risk) |
+| `himalaya_hills.py`: near palette modestly darker (`#091713/#26452f/#62733b/#856e40`), `mist` 0.34 -> 0.40, `mist_span` (4,62) -> (2,46), `haze_col` `#93849a` -> `#a892a6` | kept | greener crest + more defined warm fog band at the lake foot; no grey wash |
+| Wider hills variant: near mist 0.43 / span (2,72) + lighter pink haze_col in all haze, darker mid/far | reverted | washed/greyed the near hill (same failure as pass 1 d) |
+| `_lambert` range -0.14..0.62 -> -0.08..0.82 | reverted | lightened/de-gilded the face, paler than before |
+| DEM yaw sweep 130/170, `_DEM_WIDTH` sweep, near-crest pines | skipped | framing already verified; budget spent on sky + material |
+
+- Tests: `tests/test_himalaya.py` adds (a) relief-smoothing guardrail on a 24x24 synth grid (sin ramp + noise + 18-unit spike: max vertex change <= 1.2, spike trim < 2.0) and (b) `_find_glb()` strict guard (`POKHARA_ASSETS_STRICT=1` searches only `POKHARA_ASSETS` and raises `RuntimeError` when missing; graceful fallback when unset). Result: `himalaya self-check OK | meshes 4 | verts 391953 | tris 765844 | bounds x[-1560.0,980.0] y[-2313.7,-420.0] z[-8.00,820.00] | peak (-360.0,820.0)`.
+- Final 1080x1920 stills (`POKHARA_HIMALAYA=1`, 8 samples): hero 36 s, pan 36 s, jetty 36 s; default photo hero 16 s; tuning 540x960 stills 28-37 s.
+- Default path pixel diff vs `task3_check.png`: max 0, mean 0.000000.
+- Final artefacts: `/tmp/t3/final/{hero,pan,jetty}.png`, `sheet.jpg` (3x 360x640), `hero_half.jpg`, `default_hero.png`.
+- Remaining weak spots vs target: DEM snow still reads as pale cream/pink blotches rather than crisp rock ribs/couloirs, no golden alpenglow field on the left face; hills stay green instead of dark blue-violet forest layers with a warm brown mid ridge; lake lacks true mirror reflections; cumulus bank is soft, not sculpted.

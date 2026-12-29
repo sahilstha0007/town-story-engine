@@ -5,6 +5,8 @@
 import os
 import sys
 
+import numpy as np
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "bounce", "render"))
@@ -84,6 +86,41 @@ himalaya.build_sky()
 ws = [n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND"]
 assert ws and any(n.inputs["Color"].is_linked for n in ws), "sky background has no procedural gradient"
 assert all(n.inputs["Color"].is_linked for n in ws if n.inputs["Strength"].default_value > 1.0)
+
+# relief smoothing guardrail: must trim small spikes without flattening crests/ramps
+_N = 24
+_ii, _jj = np.meshgrid(np.arange(_N), np.arange(_N))
+_z = (np.sin(_ii / 3.0) * 4.0 + np.cos(_jj / 4.0) * 3.0 + 0.8 * np.sin(_ii * 1.7 + _jj * 0.9)).ravel()
+_spike = (_N // 2) * _N + (_N // 2)
+_z[_spike] += 18.0
+_tris = []
+for _j in range(_N - 1):
+    for _i in range(_N - 1):
+        _a = _j * _N + _i
+        _tris += [(_a, _a + 1, _a + _N + 1), (_a, _a + _N + 1, _a + _N)]
+_z1 = himalaya._smooth_dem_spikes(_z.copy(), np.array(_tris, dtype=np.int32))
+_delta = np.abs(_z1 - _z)
+assert _delta.max() <= 1.2, f"smoothing changed relief by {_delta.max():.2f} (>1.2): crests flattened"
+assert _delta[_spike] < 2.0, f"smoothing trimmed spike by {_delta[_spike]:.2f} (>=2.0)"
+
+# strict asset guard: POKHARA_ASSETS_STRICT=1 searches only POKHARA_ASSETS and fails loudly
+_oa, _os = os.environ.get("POKHARA_ASSETS"), os.environ.get("POKHARA_ASSETS_STRICT")
+try:
+    os.environ["POKHARA_ASSETS"] = "/tmp/pokhara_no_such_assets_dir"
+    os.environ["POKHARA_ASSETS_STRICT"] = "1"
+    try:
+        himalaya._find_glb()
+        raise AssertionError("strict asset lookup must raise RuntimeError when the GLB is missing")
+    except RuntimeError:
+        pass
+finally:
+    for _k, _v in (("POKHARA_ASSETS", _oa), ("POKHARA_ASSETS_STRICT", _os)):
+        if _v is None:
+            os.environ.pop(_k, None)
+        else:
+            os.environ[_k] = _v
+_loose = himalaya._find_glb()
+assert _loose is None or _loose.lower().endswith(".glb"), "non-strict lookup must fall back gracefully"
 
 print(f"himalaya self-check OK | meshes {len(meshes)} | verts {verts} | tris {tris} | "
       f"bounds x[{lo[0]:.1f},{hi[0]:.1f}] y[{lo[1]:.1f},{hi[1]:.1f}] z[{lo[2]:.2f},{hi[2]:.2f}] | "

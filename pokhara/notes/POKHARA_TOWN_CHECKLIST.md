@@ -108,8 +108,18 @@ Update this file after every task. Mark `[x]` only when the step's check actuall
 
 ## Current status
 
-Last completed: **3-D Himalaya realism pass 2 — DEM smoothing/textures, dusk sky + crepuscular rays, Annapurna skyline, tapered forested hills with fog/aerial haze (stills inspected, tests pass, docs updated)**
+Last completed: **3-D Himalaya realism pass 3 — multi-shaft crepuscular rays + peach cumulus bank, sharper DEM crest (smooth iters 4 / tau 0.0018), deeper shadow + amber rock + clean-snow layer, foot-only warm hill fog, wider/warmer lake sheen (stills inspected, tests pass, default diff 0.0, docs updated)**
 In progress: **Phase 4 walkthrough camera + draft + stills** and controlled full-3D Himalaya experiment (`himalaya.py`, flag-gated, side-by-side vs photo backdrop)
 Next up: inspect Phase 4 stills/draft + Himalaya comparison, choose backdrop (photo vs 3D), then Phase 5 Actions render pipeline
 Notes: Phase 5 render target changed by user — GitHub Actions parallel rendering (no Colab T4; new workflow or adapted `render-split.yml` for no-voice walkthrough), render time 1–3 h+ acceptable; Poly Haven (CC0) textures optional; no local CUDA GPU (MapAnything/Hunyuan3D/UniRig out)
 Blocked by: nothing
+
+## 3-D Himalaya realism pass 3 (2026-12-29)
+
+- [x] `himalaya.py`: multi-shaft `_rays()` fan + localized peach `_cumulus()` bank; DEM smoothing sharpened (iters 4, tau factor 0.0018); shadow gain, ramp/crag/rock overlay + clean-snow layer retuned; `_find_glb()` strict mode (`POKHARA_ASSETS_STRICT=1`)
+- [x] `himalaya_hills.py`: near-band palette modestly darker + defined warm fog band at the near hill foot (`mist=0.40`, `mist_span=(2,46)`, `haze_col=#a892a6`); wider variant reverted (greyed hills)
+- [x] `pokhara_town.py`: `_lake_reflection()` sheen band wider/warmer (`-70..-8`, 0.13, `#8a8ea6`/`#e9b7a2`); EEVEE raytracing skipped
+- [x] `save_town_blend.py`: 3D-env-gated `POKHARA_STILL_SCALE`/`POKHARA_STILL_SAMPLES` tuning overrides (default path untouched)
+- [x] `tests/test_himalaya.py`: relief-smoothing guardrail + strict asset lookup guard; `himalaya self-check OK` under Blender 5.3.1
+- [x] Final 1080x1920 hero/pan/jetty stills + 3-view sheet + hero_half inspected; default hero pixel diff max 0 / mean 0.0
+- [x] Docs updated (`POKHARA_TOWN_LOG.md` pass 3, this checklist)

@@ -522,7 +522,9 @@ def _find_glb():
     ea = os.environ.get("POKHARA_ASSETS", "")
     if ea:
         dirs.append(ea)
-    dirs += ["/mnt/c/Users/gauta/Downloads/", "C:\\Users\\gauta\\Downloads\\"]
+    strict = os.environ.get("POKHARA_ASSETS_STRICT", "").strip().lower() in ("1", "true", "yes", "on")
+    if not (strict and ea):
+        dirs += ["/mnt/c/Users/gauta/Downloads/", "C:\\Users\\gauta\\Downloads\\"]
     for d in dirs:
         if not d or not os.path.isdir(d):
             continue
@@ -534,6 +536,8 @@ def _find_glb():
             nl = n.lower()
             if nl.endswith(".glb") and ("machapuchare" in nl or "machhapuchhre" in nl) and "terraprinter" not in nl:
                 return os.path.join(d, n)
+    if strict and ea:
+        raise RuntimeError(f"POKHARA_ASSETS_STRICT=1: no machapuchare GLB found in POKHARA_ASSETS={ea!r}")
     return None
 
 
@@ -603,7 +607,7 @@ def _load_dem(glb):
     return _DEM_CACHE
 
 
-def _smooth_dem_spikes(z, tris, iters=10, tau=None, protect_top=25.0, protect_floor=20.0):
+def _smooth_dem_spikes(z, tris, iters=4, tau=None, protect_top=25.0, protect_floor=20.0):
     """Relief smoothing: remove small high-frequency DEM spikes but keep the main crest and valley floor.
 
     z - blur(z) separates small spikes from the mountain-scale shape; soft-shrinking that residual by tau
@@ -617,7 +621,7 @@ def _smooth_dem_spikes(z, tris, iters=10, tau=None, protect_top=25.0, protect_fl
     deg = np.bincount(a, minlength=len(z)).astype(np.float64) + np.bincount(b, minlength=len(z)).astype(np.float64)
     deg = np.maximum(deg, 1.0)
     if tau is None:
-        tau = max(0.6, float(np.ptp(z)) * 0.0035)  # ~2.7 units on the 1500 m massif: removes small spikes, keeps big crest ribs
+        tau = max(0.6, float(np.ptp(z)) * 0.0018)  # ~1.5 units on the 1500 m massif: trims small spikes, keeps crags/ribs
     z0 = z.astype(np.float64)
     # low-frequency base = iterative neighbour average (Laplacian blur)
     base = z0.copy()
@@ -702,9 +706,9 @@ def _dem_material(img):
     nt.L(graded, bw.inputs["Color"])
     ramp = nt.node("ShaderNodeValToRGB")
     els = ramp.color_ramp.elements
-    stops = [(0.02, "#12162e"), (0.08, "#282b4c"), (0.16, "#5a3f45"), (0.26, "#9a5c3d"),
-             (0.36, "#cf8955"), (0.46, "#e8b680"), (0.56, "#f8e4c6"), (0.68, "#fffaf0"),
-             (0.88, "#ffffff")]
+    stops = [(0.02, "#10142c"), (0.08, "#252a4e"), (0.15, "#4a3f5c"), (0.22, "#8a5a48"),
+             (0.30, "#c27c46"), (0.38, "#e0a35f"), (0.47, "#f6e2c8"), (0.60, "#fff8ee"),
+             (0.86, "#ffffff")]
     while len(els) < len(stops):
         els.new(0.5)
     for e, (p, c) in zip(els, stops):
@@ -750,7 +754,7 @@ def _dem_material(img):
         ridge = nt.math("POWER", ridge, 2.2)
         return nt.math("MULTIPLY", nt.math("SUBTRACT", ridge, 0.42), amp)
 
-    crag_d = nt.math("ADD", _crag(0.0042, 7.0, 3.1, -0.22), _crag(0.0125, 6.0, 7.7, -0.11))
+    crag_d = nt.math("ADD", _crag(0.0042, 7.0, 3.1, -0.30), _crag(0.0125, 6.0, 7.7, -0.16))
     detail = nt.math("ADD", detail, crag_d, clamp=True)
     nt.L(detail, ramp.inputs[0])
     col = nt.mixc(0.16, ramp.outputs["Color"], graded)  # keep a little of the real surface tint
@@ -758,15 +762,21 @@ def _dem_material(img):
     sp = nt.node("ShaderNodeSeparateXYZ")
     nt.L(geo.outputs["Position"], sp.inputs[0])
     alt = sp.outputs["Z"]
+    lam = nt.maprange(_lambert(nt, geo), -0.14, 0.62, 0.0, 1.0)
+    gain = nt.mixc(lam, (0.27, 0.31, 0.74, 1.0), (1.36, 1.04, 0.78, 1.0))  # blue-violet shadow -> warm sunlit
+    col = nt.mixc(1.0, col, gain, blend="MULTIPLY")
+    # clean snow: blue-violet shadow -> warm white lit (keeps snow crisp instead of warm-multiplied beige)
+    snow_w = nt.maprange(detail, 0.48, 0.64, 0.0, 1.0)
+    snow_col = nt.mixc(lam, hexcol("#8f97c4"), hexcol("#fff6e8"))
+    col = nt.mixc(nt.math("MULTIPLY", snow_w, 0.78), col, snow_col)
     # altitude snow-lift: only the highest bright faces get the last push toward white
     alt01 = nt.maprange(alt, 500.0, 800.0, 0.0, 1.0)
     snowf = nt.math("MULTIPLY", nt.math("MULTIPLY", alt01, nt.maprange(bwv, 0.50, 0.80, 0.0, 1.0)), 0.18)
     col = nt.mixc(snowf, col, hexcol("#fff7ec"))
-    lam = nt.maprange(_lambert(nt, geo), -0.14, 0.62, 0.0, 1.0)
     # slope-driven rock exposure: steep faces shed snow and show slate/amber rock (normal.z from the DEM)
     nsep = nt.node("ShaderNodeSeparateXYZ")
     nt.L(geo.outputs["Normal"], nsep.inputs[0])
-    slope_f = nt.maprange(nsep.outputs["Z"], 0.74, 0.42, 0.0, 1.0)
+    slope_f = nt.maprange(nsep.outputs["Z"], 0.80, 0.44, 0.0, 1.0)
     rn2 = nt.node("ShaderNodeTexNoise", noise_dimensions="3D")
     rv2 = nt.node("ShaderNodeCombineXYZ")
     nt.L(nt.math("MULTIPLY", cu, 0.0075), rv2.inputs["X"])
@@ -776,12 +786,10 @@ def _dem_material(img):
     rn2.inputs["Scale"].default_value = 1.0
     rn2.inputs["Detail"].default_value = 6.0
     rn2.inputs["Roughness"].default_value = 0.62
-    rmix = nt.maprange(rn2.outputs["Fac"], 0.42, 0.68, 0.20, 1.0)
+    rmix = nt.maprange(rn2.outputs["Fac"], 0.42, 0.68, 0.35, 1.0)
     rock_f = nt.math("MULTIPLY", slope_f, rmix, clamp=True)
-    rock_col = nt.mixc(lam, hexcol("#565a7c"), hexcol("#b47c50"))
-    col = nt.mixc(nt.math("MULTIPLY", rock_f, 0.50), col, rock_col)
-    gain = nt.mixc(lam, (0.34, 0.40, 0.86, 1.0), (1.36, 1.04, 0.78, 1.0))  # blue-violet shadow -> warm sunlit
-    col = nt.mixc(1.0, col, gain, blend="MULTIPLY")
+    rock_col = nt.mixc(lam, hexcol("#3f4874"), hexcol("#c68a54"))
+    col = nt.mixc(nt.math("MULTIPLY", rock_f, 0.66), col, rock_col)
     # skirt fade: flatten the tile-edge apron into haze colour (hides stretched edge texture)
     attr = nt.node("ShaderNodeAttribute")
     attr.attribute_type = "GEOMETRY"
@@ -994,29 +1002,63 @@ def build_sky(scene=None):
 
     # crepuscular rays: soft sun-shaft fan streaming up from the low sun behind the right flank,
     # broken into shafts by noise in the angle around the sun azimuth and faded with height.
-    def _rays(ax, ay, weight, seed_z=1.7):
+    def _rays(ax, ay, weight, seed_z=1.7, freq=42.0, lo=0.52, hi=0.62, z_hi=0.50):
         s_ = h.math("ADD", h.math("MULTIPLY", px, ay), h.math("MULTIPLY", py, -ax))
         t_ = h.math("ADD", h.math("ADD", h.math("MULTIPLY", px, ax), h.math("MULTIPLY", py, ay)), 1.0)
         ang = h.math("ARCTAN2", s_, h.math("ADD", t_, 0.18))
         rv = h.node("ShaderNodeCombineXYZ")
-        h.L(h.math("MULTIPLY", ang, 22.0), rv.inputs["X"])
-        h.L(h.math("MULTIPLY", t_, 0.30), rv.inputs["Y"])
+        h.L(h.math("MULTIPLY", ang, freq), rv.inputs["X"])
+        h.L(h.math("MULTIPLY", t_, 0.22), rv.inputs["Y"])
         rv.inputs["Z"].default_value = seed_z
         rn = h.node("ShaderNodeTexNoise", noise_dimensions="3D")
         h.L(rv.outputs[0], rn.inputs["Vector"])
         rn.inputs["Scale"].default_value = 1.0
         rn.inputs["Detail"].default_value = 0.6
-        shaft = h.maprange(rn.outputs["Fac"], 0.50, 0.62, 0.0, 1.0)
-        mask = h.math("MULTIPLY", h.maprange(zc, 0.02, 0.46, 1.0, 0.0),
-                      h.maprange(t_, 0.05, 0.85, 0.25, 1.0))
+        shaft = h.maprange(rn.outputs["Fac"], lo, hi, 0.0, 1.0)
+        mask = h.math("MULTIPLY", h.maprange(zc, 0.02, 0.16, 0.35, 1.0),
+                      h.maprange(zc, z_hi * 0.55, z_hi, 1.0, 0.0))
+        mask = h.math("MULTIPLY", mask, h.maprange(t_, 0.05, 0.85, 0.25, 1.0))
         return h.math("MULTIPLY", h.math("MULTIPLY", shaft, mask), weight)
 
-    rays = h.math("MINIMUM", h.math("ADD", _rays(-0.70, -0.66, 0.60, 1.7), _rays(-0.85, 0.50, 0.40, 4.3)), 0.50)
+    # main fan from the sunset behind the right flank + a second finer lobe at a slightly different azimuth
+    rays = h.math("ADD",
+                  _rays(-0.70, -0.66, 0.44, 1.7, freq=44.0, lo=0.52, hi=0.64, z_hi=0.46),
+                  _rays(-0.62, -0.74, 0.26, 3.3, freq=64.0, lo=0.55, hi=0.66, z_hi=0.38))
+    rays = h.math("ADD", rays, _rays(-0.85, 0.50, 0.28, 4.3, freq=42.0, lo=0.52, hi=0.62, z_hi=0.44))
+    rays = h.math("MINIMUM", rays, 0.55)
     sky = h.mixc(rays, sky, hexcol("#ffe0b4"))
 
     # low warm-lit band just above the horizon (right of the peak in the photo)
     cl = _cloud(0.40, 0.40, 2.6, 1.4, 6.0, 0.58, 0.4, 0.48, 0.66, _band(0.06, 0.20, 0.05), 0.72, off=1.7)
     sky = h.mixc(cl, sky, hexcol("#ffd9ae"))
+
+    # localized peach cumulus bank low screen-right (hero/pan/jetty: sits just right of the peak flank)
+    def _cumulus(cx, cy, rx, ry, lo_z, hi_z, fade, scale, seed, alpha):
+        dx = h.math("DIVIDE", h.math("SUBTRACT", px, cx), rx)
+        dy = h.math("DIVIDE", h.math("SUBTRACT", py, cy), ry)
+        r2 = h.math("ADD", h.math("MULTIPLY", dx, dx), h.math("MULTIPLY", dy, dy))
+        fall = h.maprange(r2, 1.0, 0.12, 0.0, 1.0)
+        dom = h.node("ShaderNodeCombineXYZ")
+        h.L(h.math("ADD", h.math("MULTIPLY", px, 1.5), seed), dom.inputs["X"])
+        h.L(h.math("MULTIPLY", py, 1.5), dom.inputs["Y"])
+        h.L(h.math("MULTIPLY", zc, 7.5), dom.inputs["Z"])
+        cn = h.node("ShaderNodeTexNoise", noise_dimensions="3D")
+        h.L(dom.outputs[0], cn.inputs["Vector"])
+        cn.inputs["Scale"].default_value = scale
+        cn.inputs["Detail"].default_value = 4.5
+        cn.inputs["Roughness"].default_value = 0.56
+        cn.inputs["Distortion"].default_value = 0.35
+        puff = h.maprange(cn.outputs["Fac"], 0.47, 0.60, 0.0, 1.0)
+        shape = h.math("MULTIPLY", h.math("MULTIPLY", fall, puff), _band(lo_z, hi_z, fade))
+        # sun-lit peach crown, dusty mauve underside
+        lit = h.maprange(cn.outputs["Fac"], 0.42, 0.62, 0.0, 1.0)
+        up = h.maprange(zc, lo_z + fade, hi_z - fade, 0.50, 1.0)
+        col = h.mixc(lit, hexcol("#c9939b"), hexcol("#f8cfa8"))
+        col = h.mixc(up, hexcol("#a98b9e"), col)
+        return h.math("MULTIPLY", shape, alpha), col
+
+    cb, cb_col = _cumulus(-0.90, -1.32, 0.36, 0.14, 0.33, 0.49, 0.035, 3.0, 6.7, 0.78)
+    sky = h.mixc(cb, sky, cb_col)
     # mid rose band (z .28-.44 lands on the open sky right of the peak)
     cm = _cloud(0.55, 0.55, 3.4, 1.8, 6.0, 0.60, 0.5, 0.50, 0.68, _band(0.28, 0.44, 0.05), 0.62, off=4.1)
     sky = h.mixc(cm, sky, hexcol("#eeb2a4"))

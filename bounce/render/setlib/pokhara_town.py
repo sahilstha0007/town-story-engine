@@ -564,9 +564,9 @@ def _lake_reflection():
     streak.inputs["To Max"].default_value = 1.0
     fare = nt.nodes.new("ShaderNodeMapRange")
     L(py, fare.inputs["Value"])
-    fare.inputs["From Min"].default_value = -52.0
-    fare.inputs["From Max"].default_value = -14.0
-    fare.inputs["To Min"].default_value = 0.0
+    fare.inputs["From Min"].default_value = -70.0
+    fare.inputs["From Max"].default_value = -8.0
+    fare.inputs["To Min"].default_value = 0.06
     fare.inputs["To Max"].default_value = 1.0
     sheen = nt.nodes.new("ShaderNodeMath")
     sheen.operation = "MULTIPLY"
@@ -575,13 +575,13 @@ def _lake_reflection():
     strength = nt.nodes.new("ShaderNodeMath")
     strength.operation = "MULTIPLY"
     L(sheen.outputs[0], strength.inputs[0])
-    strength.inputs[1].default_value = 0.11
+    strength.inputs[1].default_value = 0.13
     # rose-peach reflection colour, picked up from the dusk sky ramp
     mix = nt.nodes.new("ShaderNodeMix")
     mix.data_type = "RGBA"
     L(fare.outputs["Result"], mix.inputs[0])
-    mix.inputs[6].default_value = hexcol("#667391")
-    mix.inputs[7].default_value = hexcol("#e2b09e")
+    mix.inputs[6].default_value = hexcol("#8a8ea6")
+    mix.inputs[7].default_value = hexcol("#e9b7a2")
     if "Emission Color" in b.inputs:
         L(mix.outputs[2], b.inputs["Emission Color"])
         L(strength.outputs[0], b.inputs["Emission Strength"])

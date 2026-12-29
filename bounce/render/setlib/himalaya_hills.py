@@ -260,9 +260,9 @@ class _NT:
 # palette per band: waterline/top colour, meadow/light-forest, rock, haze strength & y range
 _PALETTE = {
     # near: dark blue-violet forested foothills at the far shore (photo lower band)
-    "near": dict(low="#0a1a16", high="#2a4c34", meadow="#6a7c40", rock="#3d4c46", dark="#06110f",
-                 shadow="#1f2c3e", strata="#4e5c50", warm="#8c7a48", haze=0.10, y_near=-480.0, y_far=-760.0,
-                 haze_span=(0.24, 0.02), haze_col="#93849a", mist=0.34, mist_span=(4.0, 62.0),
+    "near": dict(low="#091713", high="#26452f", meadow="#62733b", rock="#3d4c46", dark="#06110f",
+                 shadow="#1f2c3e", strata="#4e5c50", warm="#856e40", haze=0.10, y_near=-480.0, y_far=-760.0,
+                 haze_span=(0.24, 0.02), haze_col="#a892a6", mist=0.40, mist_span=(2.0, 46.0),
                  rock_lo=0.72, rock_hi=0.94, emis=0.82,
                  contrast=1.35, strata_amt=0.0, gully_amt=0.34, shade=1.25,
                  tex=(0.075, 1.05, 0.024, 0.40)),
