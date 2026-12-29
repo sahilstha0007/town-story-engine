@@ -12,7 +12,7 @@ import os
 
 import bpy
 from sets import (Batch, mat, emit_mat, plane, point, grass_mat, concrete_mat, asphalt_mat,
-                  lowpoly_pine, tex_mat, pic_mat, pic_plane, backdrop_mat, box_tex_mat, lake_mat)
+                  lowpoly_pine, tex_mat, pic_mat, pic_plane, backdrop_mat, box_tex_mat, lake_mat, tex_pick)
 from nepalikit import materials as nep_mats, ghar, hamlet
 import proplib
 
@@ -85,21 +85,26 @@ def build(rng, lk):
     lit = lk.get("name") in ("dusk", "night")
     NM = nep_mats("amb", real=True)
     grass = tex_mat("amb_grass", "grass", tile=8.0, tint="#7c8f5e", tint_mix=0.38, bright=1.0, rough=0.95, normal=0.5)
-    sand = box_tex_mat("amb_sand", "dirt", tile=6.0, tint="#d6bf96", tint_mix=0.45, bright=1.08, rough=0.9, normal=0.35)
+    sand = box_tex_mat("amb_sand", "pebbles", tile=4.5, tint="#d6bf96", tint_mix=0.38, bright=1.08, rough=0.9,
+                       normal=0.35, rough_tex=True)
     water = lake_mat("amb_lake")
-    stone = box_tex_mat("amb_stone", "stone", tile=3.6, tint="#a39c90", tint_mix=0.22, rough=0.88, normal=0.6,
-                        grime=0.35, grime_height=1.2)
-    lightstone = box_tex_mat("amb_lightstone", "stone", tile=2.8, tint="#c7bda9", tint_mix=0.42, bright=1.08,
-                             rough=0.86, normal=0.5)
+    st_k, st_m = tex_pick("flow/65_stonepave", "stone", 0.12, 0.22)
+    stone = box_tex_mat("amb_stone", st_k, tile=3.6, tint="#a39c90", tint_mix=st_m, rough=0.88, normal=0.6,
+                        grime=0.35, grime_height=1.2, rough_tex=True)
+    ls_k, ls_m = tex_pick("flow/65_stonepave", "stone", 0.42, 0.42)
+    lightstone = box_tex_mat("amb_lightstone", ls_k, tile=2.8, tint="#c7bda9", tint_mix=ls_m, bright=1.08,
+                             rough=0.86, normal=0.5, rough_tex=True)
     wood = box_tex_mat("amb_wood", "wood", tile=2.4, tint="#77502e", tint_mix=0.45, rough=0.72, normal=0.45,
                        grime=0.18, grime_height=0.8)
     darkwood = box_tex_mat("amb_darkwood", "wood", tile=2.2, tint="#3c2716", tint_mix=0.68, rough=0.68, normal=0.45)
-    white = box_tex_mat("amb_white", "concrete", tile=3.0, tint="#e8dfcc", tint_mix=0.40, bright=1.02, rough=0.86,
-                        normal=0.22, grime=0.28, grime_height=1.6)
-    slate = box_tex_mat("amb_slate", "slate", tile=3.2, tint="#8196b0", tint_mix=0.25, rough=0.74, normal=0.8,
-                        grime=0.14, grime_height=0.9)
-    tin = box_tex_mat("amb_tin", "slate", tile=2.0, tint="#7c8896", tint_mix=0.55, rough=0.42, normal=0.5,
-                      metal=0.5, spec=0.55)
+    white = box_tex_mat("amb_white", "plaster", tile=3.0, tint="#e8dfcc", tint_mix=0.46, bright=1.02, rough=0.86,
+                        normal=0.22, grime=0.28, grime_height=1.6, rough_tex=True)
+    ro_k, ro_m = tex_pick("flow/64_slateroof", "rooftile", 0.10, 0.34)
+    slate = box_tex_mat("amb_slate", ro_k, tile=3.2, tint="#8196b0", tint_mix=ro_m, bright=0.88, rough=0.74,
+                        normal=0.8, grime=0.14, grime_height=0.9, rough_tex=True)
+    tn_k, tn_m = tex_pick("flow/62_tin_rust", "tin", 0.08, 0.50)
+    tin = box_tex_mat("amb_tin", tn_k, tile=2.0, tint="#7c8896", tint_mix=tn_m, bright=0.82, rough=0.5,
+                      normal=0.5, metal=0.3, spec=0.55, rough_tex=True)
     gold = mat("amb_gold", "#dfb040", 0.24, spec=0.85)
     leaf = mat("amb_leaf", "#325c2c", 0.88)
     trunkm = box_tex_mat("amb_trunk", "wood", tile=1.2, tint="#4c3524", tint_mix=0.72, rough=0.9, normal=0.45)

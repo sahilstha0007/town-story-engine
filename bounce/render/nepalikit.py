@@ -11,38 +11,44 @@ to turn the front toward +y. Everything is boxes/frustums appended to the caller
 Batch, so a whole row of houses costs one mesh per material.
 """
 import math
-from sets import mat, emit_mat, tex_mat, box_tex_mat
+from sets import mat, emit_mat, tex_mat, box_tex_mat, has_tex, tex_pick
 
 
-def _plaster(name, color, tile=3.0, rough=0.86, normal=0.22, grime=0.26):
-    return box_tex_mat(name, "concrete", tile=tile, tint=color, tint_mix=0.58, bright=1.02, rough=rough,
-                       normal=normal, grime=grime, grime_height=1.5)
+def _plaster(name, color, tile=3.0, rough=0.86, normal=0.22, grime=0.26, flow=None):
+    # Flow bespoke tile (Q10) carries its own paint colour; CC0 neutral plaster takes the wall tint.
+    if flow and has_tex(flow):
+        return box_tex_mat(name, flow, tile=tile, tint=color, tint_mix=0.12, rough=rough, grime=grime,
+                           grime_height=1.5)
+    return box_tex_mat(name, "plaster", tile=tile, tint=color, tint_mix=0.58, bright=1.02, rough=rough,
+                       normal=normal, grime=grime, grime_height=1.5, rough_tex=True)
 
 
 def materials(pfx, real=False):
     """Shared Nepali house palette for one set (names prefixed per set).
-    real=True (opt-in): box-projected brick / stone / slate / wood / plaster materials instead of flat colour."""
+    real=True (opt-in): box-projected PBR materials (brick / stone / rooftile / terracotta / woodplank / plaster;
+    Flow tiles 60-64 when present) instead of flat colour."""
     if real:
+        sl_k, sl_m = tex_pick("flow/64_slateroof", "rooftile", 0.12, 0.26)
         return dict(
             brick=box_tex_mat(pfx + "_nbrick", "brick", tile=3.2, tint="#b45b42", tint_mix=0.30, rough=0.9,
                               normal=0.65, grime=0.30, grime_height=1.5),
             stone=box_tex_mat(pfx + "_nstone", "stone", tile=3.8, tint="#9a9082", tint_mix=0.25, rough=0.92,
                               normal=0.65, grime=0.30, grime_height=1.4),
-            slate=box_tex_mat(pfx + "_nslate", "slate", tile=3.1, tint="#7a8fa8", tint_mix=0.28, rough=0.74,
-                              normal=0.8, grime=0.16, grime_height=1.0),
+            slate=box_tex_mat(pfx + "_nslate", sl_k, tile=3.1, tint="#7a8fa8", tint_mix=sl_m, bright=0.88,
+                              rough=0.74, normal=0.8, grime=0.16, grime_height=1.0, rough_tex=True),
             white=_plaster(pfx + "_nwhite", "#e6dcc4"),
-            ochre=_plaster(pfx + "_nochre", "#cd9255"),
-            teal=_plaster(pfx + "_nteal", "#4f8a92"),
+            ochre=_plaster(pfx + "_nochre", "#cd9255", flow="flow/60_plaster_ochre"),
+            teal=_plaster(pfx + "_nteal", "#4f8a92", flow="flow/61_plaster_teal"),
             rose=_plaster(pfx + "_nrose", "#c3857b"),
             sand=_plaster(pfx + "_nsand", "#d2bb8e"),
-            tile=box_tex_mat(pfx + "_ntile", "slate", tile=3.0, tint="#9c4a31", tint_mix=0.62, rough=0.8,
-                             normal=0.75, grime=0.14, grime_height=0.8),
-            timber=box_tex_mat(pfx + "_ntimber", "wood", tile=2.2, tint="#4a3220", tint_mix=0.62, rough=0.76,
-                               normal=0.45, grime=0.18, grime_height=0.9),
-            dark=box_tex_mat(pfx + "_ndark", "wood", tile=2.0, tint="#2c1c10", tint_mix=0.78, rough=0.72,
-                             normal=0.40),
-            wood=box_tex_mat(pfx + "_nwood", "wood", tile=2.4, tint="#6f4826", tint_mix=0.48, rough=0.68,
-                             normal=0.45, grime=0.2, grime_height=0.9),
+            tile=box_tex_mat(pfx + "_ntile", "terracotta", tile=3.0, tint="#9c4a31", tint_mix=0.34, rough=0.8,
+                             normal=0.75, grime=0.14, grime_height=0.8, rough_tex=True),
+            timber=box_tex_mat(pfx + "_ntimber", "woodplank", tile=2.2, tint="#4a3220", tint_mix=0.62, bright=0.70,
+                               rough=0.76, normal=0.45, grime=0.18, grime_height=0.9, rough_tex=True),
+            dark=box_tex_mat(pfx + "_ndark", "woodplank", tile=2.0, tint="#2c1c10", tint_mix=0.78, bright=0.50,
+                             rough=0.72, normal=0.40, rough_tex=True),
+            wood=box_tex_mat(pfx + "_nwood", "woodplank", tile=2.4, tint="#6f4826", tint_mix=0.50, rough=0.68,
+                             normal=0.45, grime=0.2, grime_height=0.9, rough_tex=True),
             gold=mat(pfx + "_ngold", "#dfb040", 0.26, spec=0.85),
             win=mat(pfx + "_nwin", "#1b2735", 0.14, spec=0.75),
             winlit=emit_mat(pfx + "_nwinlit", "#ffca7a", 1.7),

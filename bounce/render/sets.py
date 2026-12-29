@@ -505,8 +505,8 @@ def tex_mat(name, kind, tile=10.0, tint="#ffffff", tint_mix=0.0, bright=1.0, rou
 
 
 def _tex_paths(kind):
-    """(color, normal) files for a texture family: 'brick' -> brick_col.jpg + brick_nrm.jpg (TEX root),
-    'flow/18_brick' -> flow/18_brick.jpg + flow/18_brick_nrm.jpg. None when missing."""
+    """(color, normal, rough) files for a texture family: 'brick' -> brick_col.jpg + brick_nrm.jpg + brick_rough.jpg
+    (TEX root), 'flow/18_brick' -> flow/18_brick.jpg (+ _nrm/_rough). Missing optional maps are None."""
     for rel in (kind + "_col.jpg", kind + ".jpg", "flow/" + kind + "_col.jpg", "flow/" + kind + ".jpg"):
         p = os.path.join(TEX, rel)
         if os.path.exists(p):
@@ -514,13 +514,24 @@ def _tex_paths(kind):
             if stem.endswith("_col"):
                 stem = stem[:-4]
             n = stem + "_nrm.jpg"
-            return p, (n if os.path.exists(n) else None)
-    return None, None
+            r = stem + "_rough.jpg"
+            return p, (n if os.path.exists(n) else None), (r if os.path.exists(r) else None)
+    return None, None, None
+
+
+def has_tex(kind):
+    """True when a texture family resolves to an image on disk."""
+    return _tex_paths(kind)[0] is not None
+
+
+def tex_pick(flow, cc0, flow_mix, cc0_mix):
+    """(kind, tint_mix) pair: the Flow bespoke tile when it exists, else the CC0 family."""
+    return (flow, flow_mix) if flow and has_tex(flow) else (cc0, cc0_mix)
 
 
 def box_tex_mat(name, kind, tile=3.0, tint="#ffffff", tint_mix=0.0, bright=1.0, rough=0.8,
                 normal=0.5, grime=0.0, grime_color="#2a2119", grime_height=1.4, sharp=8.0,
-                spec=0.35, metal=0.0, rough_var=0.06):
+                spec=0.35, metal=0.0, rough_var=0.06, rough_tex=False):
     """Tri-planar box-projected PBR surface for walls / roofs / props (no UVs needed): Object-space
     X/Y/Z projections blended by sharpened |normal| weights, + tint, brightness, normal map, optional
     base grime (z -> 0) and slight roughness breakup. `kind`: root name ('brick') or flow file ('flow/18_brick')."""
@@ -535,7 +546,7 @@ def box_tex_mat(name, kind, tile=3.0, tint="#ffffff", tint_mix=0.0, bright=1.0, 
         b.inputs["Specular IOR Level"].default_value = spec
     except KeyError:
         pass
-    colp, nrmp = _tex_paths(kind)
+    colp, nrmp, rghp = _tex_paths(kind)
     if colp is None:          # missing family: flat tint fallback, never magenta
         b.inputs["Base Color"].default_value = hexcol(tint if tint_mix > 0 else "#8a8378")
         return m
@@ -668,6 +679,19 @@ def box_tex_mat(name, kind, tile=3.0, tint="#ffffff", tint_mix=0.0, bright=1.0, 
         rm.inputs["To Min"].default_value = max(0.02, rough - rough_var)
         rm.inputs["To Max"].default_value = min(1.0, rough + rough_var)
         L(rm.outputs["Result"], b.inputs["Roughness"])
+    if rough_tex and rghp:     # photo roughness map replaces the noise band, scaled around `rough`
+        rcs = []
+        for pp in (pX, pY, pZ):
+            t = img(rghp, "Non-Color")
+            L(pp, t.inputs["Vector"])
+            rcs.append(t.outputs["Color"])
+        rsep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        L(mixc(mixc(rcs[0], rcs[1], f1.outputs[0]), rcs[2], f2.outputs[0]), rsep.inputs[0])
+        rv = nt.nodes.new("ShaderNodeMapRange")
+        L(rsep.outputs[0], rv.inputs["Value"])
+        rv.inputs["To Min"].default_value = max(0.02, rough * 0.45)
+        rv.inputs["To Max"].default_value = min(1.0, rough * 1.25)
+        L(rv.outputs["Result"], b.inputs["Roughness"])
     if normal and nrmp:
         # Tri-planar tangent-space normals -> object-space offset added to the geometric normal.
         # (No Normal Map node: it needs UV tangents, and these merged meshes have no UVs.)

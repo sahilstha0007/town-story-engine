@@ -1,0 +1,79 @@
+{
+ "plaster": {
+  "asset": "white_plaster_rough_01",
+  "source": "https://polyhaven.com/a/white_plaster_rough_01",
+  "license": "CC0 1.0",
+  "resolution": "2K (2048x2048)",
+  "files": [
+   "plaster_col.jpg",
+   "plaster_nrm.jpg",
+   "plaster_rough.jpg"
+  ]
+ },
+ "rooftile": {
+  "asset": "roof_slates_02",
+  "source": "https://polyhaven.com/a/roof_slates_02",
+  "license": "CC0 1.0",
+  "resolution": "2K (2048x2048)",
+  "files": [
+   "rooftile_col.jpg",
+   "rooftile_nrm.jpg",
+   "rooftile_rough.jpg"
+  ]
+ },
+ "terracotta": {
+  "asset": "clay_roof_tiles",
+  "source": "https://polyhaven.com/a/clay_roof_tiles",
+  "license": "CC0 1.0",
+  "resolution": "2K (2048x2048)",
+  "files": [
+   "terracotta_col.jpg",
+   "terracotta_nrm.jpg",
+   "terracotta_rough.jpg"
+  ]
+ },
+ "woodplank": {
+  "asset": "weathered_planks",
+  "source": "https://polyhaven.com/a/weathered_planks",
+  "license": "CC0 1.0",
+  "resolution": "2K (2048x2048)",
+  "files": [
+   "woodplank_col.jpg",
+   "woodplank_nrm.jpg",
+   "woodplank_rough.jpg"
+  ]
+ },
+ "tin": {
+  "asset": "corrugated_iron",
+  "source": "https://polyhaven.com/a/corrugated_iron",
+  "license": "CC0 1.0",
+  "resolution": "2K (2048x2048)",
+  "files": [
+   "tin_col.jpg",
+   "tin_nrm.jpg",
+   "tin_rough.jpg"
+  ]
+ },
+ "pebbles": {
+  "asset": "ganges_river_pebbles",
+  "source": "https://polyhaven.com/a/ganges_river_pebbles",
+  "license": "CC0 1.0",
+  "resolution": "2K (2048x2048)",
+  "files": [
+   "pebbles_col.jpg",
+   "pebbles_nrm.jpg",
+   "pebbles_rough.jpg"
+  ]
+ },
+ "moss_stone": {
+  "asset": "mossy_rock",
+  "source": "https://polyhaven.com/a/mossy_rock",
+  "license": "CC0 1.0",
+  "resolution": "2K (2048x2048)",
+  "files": [
+   "moss_stone_col.jpg",
+   "moss_stone_nrm.jpg",
+   "moss_stone_rough.jpg"
+  ]
+ }
+}
