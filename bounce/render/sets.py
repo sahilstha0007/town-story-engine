@@ -504,6 +504,292 @@ def tex_mat(name, kind, tile=10.0, tint="#ffffff", tint_mix=0.0, bright=1.0, rou
     return m
 
 
+def _tex_paths(kind):
+    """(color, normal) files for a texture family: 'brick' -> brick_col.jpg + brick_nrm.jpg (TEX root),
+    'flow/18_brick' -> flow/18_brick.jpg + flow/18_brick_nrm.jpg. None when missing."""
+    for rel in (kind + "_col.jpg", kind + ".jpg", "flow/" + kind + "_col.jpg", "flow/" + kind + ".jpg"):
+        p = os.path.join(TEX, rel)
+        if os.path.exists(p):
+            stem = p[:-4]
+            if stem.endswith("_col"):
+                stem = stem[:-4]
+            n = stem + "_nrm.jpg"
+            return p, (n if os.path.exists(n) else None)
+    return None, None
+
+
+def box_tex_mat(name, kind, tile=3.0, tint="#ffffff", tint_mix=0.0, bright=1.0, rough=0.8,
+                normal=0.5, grime=0.0, grime_color="#2a2119", grime_height=1.4, sharp=8.0,
+                spec=0.35, metal=0.0, rough_var=0.06):
+    """Tri-planar box-projected PBR surface for walls / roofs / props (no UVs needed): Object-space
+    X/Y/Z projections blended by sharpened |normal| weights, + tint, brightness, normal map, optional
+    base grime (z -> 0) and slight roughness breakup. `kind`: root name ('brick') or flow file ('flow/18_brick')."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    L = nt.links.new
+    b = nt.nodes["Principled BSDF"]
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Metallic"].default_value = metal
+    try:
+        b.inputs["Specular IOR Level"].default_value = spec
+    except KeyError:
+        pass
+    colp, nrmp = _tex_paths(kind)
+    if colp is None:          # missing family: flat tint fallback, never magenta
+        b.inputs["Base Color"].default_value = hexcol(tint if tint_mix > 0 else "#8a8378")
+        return m
+    tc = nt.nodes.new("ShaderNodeTexCoord")
+    pos = tc.outputs["Object"]
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    mp = nt.nodes.new("ShaderNodeMapping")
+    mp.inputs["Scale"].default_value = (1.0 / tile, 1.0 / tile, 1.0 / tile)
+    L(pos, mp.inputs["Vector"])
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    L(mp.outputs["Vector"], sep.inputs[0])
+    sx, sy, sz = sep.outputs[0], sep.outputs[1], sep.outputs[2]
+
+    def proj(a, c):
+        cb = nt.nodes.new("ShaderNodeCombineXYZ")
+        L(a, cb.inputs[0])
+        L(c, cb.inputs[1])
+        return cb.outputs[0]
+    pX, pY, pZ = proj(sy, sz), proj(sx, sz), proj(sx, sy)
+
+    ns = nt.nodes.new("ShaderNodeSeparateXYZ")
+    L(geo.outputs["Normal"], ns.inputs[0])
+
+    def weight(sock):
+        ab = nt.nodes.new("ShaderNodeMath")
+        ab.operation = "ABSOLUTE"
+        L(sock, ab.inputs[0])
+        pw = nt.nodes.new("ShaderNodeMath")
+        pw.operation = "POWER"
+        L(ab.outputs[0], pw.inputs[0])
+        pw.inputs[1].default_value = sharp
+        return pw.outputs[0]
+    wx, wy, wz = weight(ns.outputs[0]), weight(ns.outputs[1]), weight(ns.outputs[2])
+    sxy = nt.nodes.new("ShaderNodeMath")
+    sxy.operation = "ADD"
+    L(wx, sxy.inputs[0])
+    L(wy, sxy.inputs[1])
+    tot = nt.nodes.new("ShaderNodeMath")
+    tot.operation = "ADD"
+    L(sxy.outputs[0], tot.inputs[0])
+    L(wz, tot.inputs[1])
+    f1 = nt.nodes.new("ShaderNodeMath")          # mix X,Y: wy / (wx + wy)
+    f1.operation = "DIVIDE"
+    L(wy, f1.inputs[0])
+    L(sxy.outputs[0], f1.inputs[1])
+    f2 = nt.nodes.new("ShaderNodeMath")          # then Z: wz / (wx + wy + wz)
+    f2.operation = "DIVIDE"
+    L(wz, f2.inputs[0])
+    L(tot.outputs[0], f2.inputs[1])
+
+    def img(path, cs):
+        t = nt.nodes.new("ShaderNodeTexImage")
+        t.image = bpy.data.images.load(path, check_existing=True)
+        if cs != "sRGB":
+            t.image.colorspace_settings.name = cs
+        return t
+
+    def mixc(a, c, fac):
+        mx = nt.nodes.new("ShaderNodeMix")
+        mx.data_type = "RGBA"
+        mx.blend_type = "MIX"
+        L(fac, mx.inputs[0])
+        L(a, mx.inputs[6])
+        L(c, mx.inputs[7])
+        return mx.outputs[2]
+
+    cs = []
+    for pp in (pX, pY, pZ):
+        t = img(colp, "sRGB")
+        L(pp, t.inputs["Vector"])
+        cs.append(t.outputs["Color"])
+    col = mixc(mixc(cs[0], cs[1], f1.outputs[0]), cs[2], f2.outputs[0])
+    if tint_mix > 0:
+        mix = nt.nodes.new("ShaderNodeMix")
+        mix.data_type = "RGBA"
+        mix.blend_type = "COLOR"
+        mix.inputs[0].default_value = tint_mix
+        L(col, mix.inputs[6])
+        mix.inputs[7].default_value = hexcol(tint)
+        col = mix.outputs[2]
+    if abs(bright - 1.0) > 1e-3:
+        bc = nt.nodes.new("ShaderNodeBrightContrast")
+        bc.inputs["Bright"].default_value = bright - 1.0
+        L(col, bc.inputs["Color"])
+        col = bc.outputs["Color"]
+    if grime > 0:              # base of walls darker + noise breakup
+        zsep = nt.nodes.new("ShaderNodeSeparateXYZ")
+        L(pos, zsep.inputs[0])
+        mr = nt.nodes.new("ShaderNodeMapRange")
+        L(zsep.outputs[2], mr.inputs["Value"])
+        mr.inputs["From Min"].default_value = 0.05
+        mr.inputs["From Max"].default_value = grime_height
+        mr.inputs["To Min"].default_value = 1.0
+        mr.inputs["To Max"].default_value = 0.0
+        gn = nt.nodes.new("ShaderNodeTexNoise")
+        gn.inputs["Scale"].default_value = 1.7
+        gn.inputs["Detail"].default_value = 4.0
+        L(pos, gn.inputs["Vector"])
+        a1 = nt.nodes.new("ShaderNodeMath")
+        a1.operation = "MULTIPLY"
+        a1.inputs[0].default_value = 0.0
+        L(mr.outputs["Result"], a1.inputs[1])
+        a2 = nt.nodes.new("ShaderNodeMath")
+        a2.operation = "MULTIPLY"
+        L(gn.outputs["Fac"], a2.inputs[0])
+        a2.inputs[1].default_value = 0.30
+        ad = nt.nodes.new("ShaderNodeMath")
+        ad.operation = "ADD"
+        L(a1.outputs[0], ad.inputs[0])
+        L(a2.outputs[0], ad.inputs[1])
+        mu = nt.nodes.new("ShaderNodeMath")
+        mu.operation = "MULTIPLY"
+        L(ad.outputs[0], mu.inputs[0])
+        mu.inputs[1].default_value = grime
+        cl = nt.nodes.new("ShaderNodeClamp")
+        L(mu.outputs[0], cl.inputs["Value"])
+        gc = nt.nodes.new("ShaderNodeRGB")
+        gc.outputs[0].default_value = hexcol(grime_color)
+        col = mixc(col, gc.outputs[0], cl.outputs[0])
+    L(col, b.inputs["Base Color"])
+    if rough_var > 0:
+        rn = nt.nodes.new("ShaderNodeTexNoise")
+        rn.inputs["Scale"].default_value = 3.2
+        rn.inputs["Detail"].default_value = 2.0
+        L(pos, rn.inputs["Vector"])
+        rm = nt.nodes.new("ShaderNodeMapRange")
+        L(rn.outputs["Fac"], rm.inputs["Value"])
+        rm.inputs["From Min"].default_value = 0.30
+        rm.inputs["From Max"].default_value = 0.70
+        rm.inputs["To Min"].default_value = max(0.02, rough - rough_var)
+        rm.inputs["To Max"].default_value = min(1.0, rough + rough_var)
+        L(rm.outputs["Result"], b.inputs["Roughness"])
+    if normal and nrmp:
+        # Tri-planar tangent-space normals -> object-space offset added to the geometric normal.
+        # (No Normal Map node: it needs UV tangents, and these merged meshes have no UVs.)
+        def vec_proj(col):
+            sub = nt.nodes.new("ShaderNodeVectorMath")
+            sub.operation = "SUBTRACT"
+            L(col, sub.inputs[0])
+            sub.inputs[1].default_value = (0.5, 0.5, 0.5)
+            sc = nt.nodes.new("ShaderNodeVectorMath")
+            sc.operation = "SCALE"
+            L(sub.outputs[0], sc.inputs[0])
+            sc.inputs["Scale"].default_value = normal * 2.0
+            return sc.outputs[0]
+
+        def swiz(vec, order):
+            s3 = nt.nodes.new("ShaderNodeSeparateXYZ")
+            L(vec, s3.inputs[0])
+            cb = nt.nodes.new("ShaderNodeCombineXYZ")
+            for i, idx in enumerate(order):
+                L(s3.outputs[idx], cb.inputs[i])
+            return cb.outputs[0]
+
+        nvec = []
+        for pp, order in zip((pX, pY, pZ), ((2, 0, 1), (0, 2, 1), (0, 1, 2))):
+            t = img(nrmp, "Non-Color")
+            L(pp, t.inputs["Vector"])
+            nvec.append(swiz(vec_proj(t.outputs["Color"]), order))
+
+        def mixv(a, c, fac):
+            mx = nt.nodes.new("ShaderNodeMix")
+            mx.data_type = "VECTOR"
+            L(fac, mx.inputs[0])
+            L(a, mx.inputs[4])
+            L(c, mx.inputs[5])
+            return mx.outputs[1]
+
+        noff = mixv(mixv(nvec[0], nvec[1], f1.outputs[0]), nvec[2], f2.outputs[0])
+        add = nt.nodes.new("ShaderNodeVectorMath")
+        add.operation = "ADD"
+        L(noff, add.inputs[0])
+        L(geo.outputs["Normal"], add.inputs[1])
+        nrm = nt.nodes.new("ShaderNodeVectorMath")
+        nrm.operation = "NORMALIZE"
+        L(add.outputs[0], nrm.inputs[0])
+        L(nrm.outputs[0], b.inputs["Normal"])
+    return m
+
+
+def lake_mat(name="lake", deep="#123a47", shallow="#2b6268", rough_far=0.07, rough_near=0.30,
+             shore_y=-11.5, falloff=22.0, bump=0.16):
+    """Dark teal lake: glassy open water, wind-roughened band near the shore (world-y gradient + noise),
+    faint colour patches and a small ripple bump. Specular 0.5."""
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    L = nt.links.new
+    b = nt.nodes["Principled BSDF"]
+    try:
+        b.inputs["Specular IOR Level"].default_value = 0.5
+    except KeyError:
+        pass
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    sep = nt.nodes.new("ShaderNodeSeparateXYZ")
+    L(geo.outputs["Position"], sep.inputs[0])
+    n1 = nt.nodes.new("ShaderNodeTexNoise")
+    n1.inputs["Scale"].default_value = 0.09
+    n1.inputs["Detail"].default_value = 4.0
+    n1.inputs["Roughness"].default_value = 0.62
+    L(geo.outputs["Position"], n1.inputs["Vector"])
+
+    shore = nt.nodes.new("ShaderNodeMapRange")        # 0 open lake -> 1 at the shore
+    L(sep.outputs[1], shore.inputs["Value"])
+    shore.inputs["From Min"].default_value = shore_y - falloff
+    shore.inputs["From Max"].default_value = shore_y
+    cmix = nt.nodes.new("ShaderNodeMix")
+    cmix.data_type = "RGBA"
+    cmix.inputs[6].default_value = hexcol(deep)
+    cmix.inputs[7].default_value = hexcol(shallow)
+    patch = nt.nodes.new("ShaderNodeMath")
+    patch.operation = "MULTIPLY"
+    L(n1.outputs["Fac"], patch.inputs[0])
+    patch.inputs[1].default_value = 0.55
+    addf = nt.nodes.new("ShaderNodeMath")
+    addf.operation = "ADD"
+    L(patch.outputs[0], addf.inputs[0])
+    L(shore.outputs["Result"], addf.inputs[1])
+    L(addf.outputs[0], cmix.inputs[0])
+    L(cmix.outputs[2], b.inputs["Base Color"])
+
+    rvar = nt.nodes.new("ShaderNodeMapRange")           # ±0.04 noise on roughness
+    L(n1.outputs["Fac"], rvar.inputs["Value"])
+    rvar.inputs["From Min"].default_value = 0.30
+    rvar.inputs["From Max"].default_value = 0.70
+    rvar.inputs["To Min"].default_value = -0.04
+    rvar.inputs["To Max"].default_value = 0.04
+    rmix = nt.nodes.new("ShaderNodeMix")
+    rmix.data_type = "FLOAT"
+    L(shore.outputs["Result"], rmix.inputs[0])
+    rmix.inputs[2].default_value = rough_far
+    rmix.inputs[3].default_value = rough_near
+    radd = nt.nodes.new("ShaderNodeMath")
+    radd.operation = "ADD"
+    L(rmix.outputs[0], radd.inputs[0])
+    L(rvar.outputs["Result"], radd.inputs[1])
+    rcl = nt.nodes.new("ShaderNodeClamp")
+    L(radd.outputs[0], rcl.inputs["Value"])
+    L(rcl.outputs[0], b.inputs["Roughness"])
+
+    if bump:
+        n2 = nt.nodes.new("ShaderNodeTexNoise")
+        n2.inputs["Scale"].default_value = 1.6
+        n2.inputs["Detail"].default_value = 3.0
+        n2.inputs["Roughness"].default_value = 0.55
+        L(geo.outputs["Position"], n2.inputs["Vector"])
+        bp = nt.nodes.new("ShaderNodeBump")
+        bp.inputs["Strength"].default_value = bump
+        bp.inputs["Distance"].default_value = 0.25
+        L(n2.outputs["Fac"], bp.inputs["Height"])
+        L(bp.outputs["Normal"], b.inputs["Normal"])
+    return m
+
+
 def grass_mat(name="grass"):
     # stylized limits (user 23 Dec): photo texture kept subtle under Roblox-green tint, soft normal
     return tex_mat(name, "grass", tile=8.0, tint="#7fd13b", tint_mix=0.48, bright=1.18, rough=0.95, normal=0.45)
