@@ -683,8 +683,12 @@ def _dem_verts(d):
     return np.stack([x, y, z], axis=1), (1.0 - fr).astype(np.float32)
 
 
+_DEM_SUN = (0.80, 0.42, 0.22)  # low alpenglow sun from frame-left/front: left faces golden, right flank blue
+
+
 def _dem_material(img):
-    """Camera-only emission material: graded satellite texture -> warm lit / blue-violet shadow -> haze."""
+    """Camera-only emission material: satellite luminance -> crisp snow/rock palette with
+    procedural rib-relief alpenglow shading (no geometry change) and CC0 rock/snow grain."""
     m, fresh = _new_mat("him_dem")
     if not fresh:
         return m
@@ -696,31 +700,21 @@ def _dem_material(img):
     tex.extension = "EXTEND"
     tex.interpolation = "Linear"
     nt.L(tc.outputs["UV"], tex.inputs["Vector"])
-    hs = nt.node("ShaderNodeHueSaturation")
-    hs.inputs["Saturation"].default_value = 0.80  # keeps some real satellite colour, tamed cyan/green
-    hs.inputs["Value"].default_value = 1.0
-    nt.L(tex.outputs["Color"], hs.inputs["Color"])
-    graded = nt.mixc(1.0, hs.outputs["Color"], (1.03, 0.97, 0.88, 1.0), blend="MULTIPLY")  # warm grade
-    # luminance gradient map: dark blue-grey rock -> amber sunlit rock -> cream/white snow (photo palette)
     bw = nt.node("ShaderNodeRGBToBW")
-    nt.L(graded, bw.inputs["Color"])
-    ramp = nt.node("ShaderNodeValToRGB")
-    els = ramp.color_ramp.elements
-    stops = [(0.02, "#10142c"), (0.08, "#252a4e"), (0.15, "#4a3f5c"), (0.22, "#8a5a48"),
-             (0.30, "#c27c46"), (0.38, "#e0a35f"), (0.47, "#f6e2c8"), (0.60, "#fff8ee"),
-             (0.86, "#ffffff")]
-    while len(els) < len(stops):
-        els.new(0.5)
-    for e, (p, c) in zip(els, stops):
-        e.position = p
-        e.color = hexcol(c)
-    bwv = bw.outputs["Val"]
-    # Terrain3D-style rock / snow texture layers (CC0 ambientCG rock023 cliff, ground037 snow crust):
-    # tilted, noise-warped planar (X,Z) projection so the 1500 m massif gets craggy rock/snow variation
-    # without rock023's horizontal bedding tiling into brick bands; albedo grain dominates over height.
-    detail = bwv
-    for tname, tscale, wlum, whgt, wamp in (("rock023_alb_ht", (0.026, 0.021), 0.44, 0.26, 0.38),
-                                            ("ground037_alb_ht", (0.060, 0.048), 0.18, 0.10, 0.30)):
+    nt.L(tex.outputs["Color"], bw.inputs["Color"])
+    # perceptual luminance (image is sRGB -> Color is linear): real snow/rock layout from the satellite
+    lum = nt.math("POWER", bw.outputs["Val"], 1.0 / 2.2)
+
+    geo = nt.node("ShaderNodeNewGeometry")
+    gsp = nt.node("ShaderNodeSeparateXYZ")
+    nt.L(geo.outputs["Position"], gsp.inputs[0])
+    px_, py_, pz_ = gsp.outputs["X"], gsp.outputs["Y"], gsp.outputs["Z"]
+    alt = pz_
+
+    # CC0 rock023 / ground037 grain (tilted warped planar X,Z projection) -> zero-mean crag noise
+    grain = None
+    for tname, tscale, wlum, whgt, wamp in (("rock023_alb_ht", (0.026, 0.021), 0.26, 0.20, 0.38),
+                                            ("ground037_alb_ht", (0.060, 0.048), 0.09, 0.05, 0.30)):
         timg = _hm_tex(tname)
         if timg is None:
             continue
@@ -730,76 +724,95 @@ def _dem_material(img):
         nt.L(_warped_uv(nt, tc.outputs["Object"], tscale[0], tscale[1], wamp=wamp), ttex.inputs["Vector"])
         tbw = nt.node("ShaderNodeRGBToBW")
         nt.L(ttex.outputs["Color"], tbw.inputs["Color"])
-        off = nt.math("MULTIPLY", nt.math("SUBTRACT", tbw.outputs["Val"], 0.52), wlum * 3.2)
-        hoff = nt.math("MULTIPLY", nt.math("SUBTRACT", ttex.outputs["Alpha"], 0.58), whgt * 2.4)
-        detail = nt.math("ADD", detail, nt.math("ADD", off, hoff), clamp=True)
-    # world-space crag ribs: two ridged noise scales carve rock ribs + couloirs into smooth snowfields
-    g0 = nt.node("ShaderNodeNewGeometry")
-    g1 = nt.node("ShaderNodeSeparateXYZ")
-    nt.L(g0.outputs["Position"], g1.inputs[0])
-    cu = nt.math("ADD", g1.outputs["X"], nt.math("MULTIPLY", g1.outputs["Z"], 0.42))
-    cvz = nt.math("MULTIPLY", g1.outputs["Z"], 0.80)
+        # texture colour is linearized on load: albedo mean ~0.30, height mean ~0.60
+        g = nt.math("ADD", nt.math("MULTIPLY", nt.math("SUBTRACT", tbw.outputs["Val"], 0.30), wlum),
+                    nt.math("MULTIPLY", nt.math("SUBTRACT", ttex.outputs["Alpha"], 0.60), whgt))
+        grain = g if grain is None else nt.math("ADD", grain, g)
 
-    def _crag(scale, det, seed_off, amp):
+    # world-space fall-line rib field (elongated down-slope in Z, warped) + its X/Z gradient
+    def _rib(sx, sy, sz, detail, rough, ox=0.0, oz=0.0, power=3.0):
+        cv = nt.node("ShaderNodeCombineXYZ")
+        nt.L(nt.math("ADD", nt.math("MULTIPLY", px_, sx), ox), cv.inputs["X"])
+        nt.L(nt.math("MULTIPLY", py_, sy), cv.inputs["Y"])
+        nt.L(nt.math("ADD", nt.math("MULTIPLY", pz_, sz), oz), cv.inputs["Z"])
         cn = nt.node("ShaderNodeTexNoise", noise_dimensions="3D")
-        cvec = nt.node("ShaderNodeCombineXYZ")
-        nt.L(nt.math("MULTIPLY", cu, scale), cvec.inputs["X"])
-        nt.L(nt.math("MULTIPLY", cvz, scale), cvec.inputs["Y"])
-        cvec.inputs["Z"].default_value = seed_off
-        nt.L(cvec.outputs[0], cn.inputs["Vector"])
+        nt.L(cv.outputs[0], cn.inputs["Vector"])
         cn.inputs["Scale"].default_value = 1.0
-        cn.inputs["Detail"].default_value = det
-        cn.inputs["Roughness"].default_value = 0.62
-        ridge = nt.math("SUBTRACT", 1.0, nt.math("ABSOLUTE", nt.math("SUBTRACT", nt.math("MULTIPLY", cn.outputs["Fac"], 2.0), 1.0)))
-        ridge = nt.math("POWER", ridge, 2.2)
-        return nt.math("MULTIPLY", nt.math("SUBTRACT", ridge, 0.42), amp)
+        cn.inputs["Detail"].default_value = detail
+        cn.inputs["Roughness"].default_value = rough
+        cn.inputs["Distortion"].default_value = 0.35
+        r = nt.math("SUBTRACT", 1.0, nt.math("ABSOLUTE", nt.math("SUBTRACT", nt.math("MULTIPLY", cn.outputs["Fac"], 2.0), 1.0)))
+        return nt.math("POWER", r, power)
 
-    crag_d = nt.math("ADD", _crag(0.0042, 7.0, 3.1, -0.30), _crag(0.0125, 6.0, 7.7, -0.16))
-    detail = nt.math("ADD", detail, crag_d, clamp=True)
-    nt.L(detail, ramp.inputs[0])
-    col = nt.mixc(0.16, ramp.outputs["Color"], graded)  # keep a little of the real surface tint
-    geo = nt.node("ShaderNodeNewGeometry")
-    sp = nt.node("ShaderNodeSeparateXYZ")
-    nt.L(geo.outputs["Position"], sp.inputs[0])
-    alt = sp.outputs["Z"]
-    lam = nt.maprange(_lambert(nt, geo), -0.14, 0.62, 0.0, 1.0)
-    gain = nt.mixc(lam, (0.27, 0.31, 0.74, 1.0), (1.36, 1.04, 0.78, 1.0))  # blue-violet shadow -> warm sunlit
-    col = nt.mixc(1.0, col, gain, blend="MULTIPLY")
-    # clean snow: blue-violet shadow -> warm white lit (keeps snow crisp instead of warm-multiplied beige)
-    snow_w = nt.maprange(detail, 0.48, 0.64, 0.0, 1.0)
-    snow_col = nt.mixc(lam, hexcol("#8f97c4"), hexcol("#fff6e8"))
-    col = nt.mixc(nt.math("MULTIPLY", snow_w, 0.78), col, snow_col)
-    # altitude snow-lift: only the highest bright faces get the last push toward white
-    alt01 = nt.maprange(alt, 500.0, 800.0, 0.0, 1.0)
-    snowf = nt.math("MULTIPLY", nt.math("MULTIPLY", alt01, nt.maprange(bwv, 0.50, 0.80, 0.0, 1.0)), 0.18)
-    col = nt.mixc(snowf, col, hexcol("#fff7ec"))
-    # slope-driven rock exposure: steep faces shed snow and show slate/amber rock (normal.z from the DEM)
-    nsep = nt.node("ShaderNodeSeparateXYZ")
-    nt.L(geo.outputs["Normal"], nsep.inputs[0])
-    slope_f = nt.maprange(nsep.outputs["Z"], 0.80, 0.44, 0.0, 1.0)
-    rn2 = nt.node("ShaderNodeTexNoise", noise_dimensions="3D")
-    rv2 = nt.node("ShaderNodeCombineXYZ")
-    nt.L(nt.math("MULTIPLY", cu, 0.0075), rv2.inputs["X"])
-    nt.L(nt.math("MULTIPLY", cvz, 0.0075), rv2.inputs["Y"])
-    rv2.inputs["Z"].default_value = 5.5
-    nt.L(rv2.outputs[0], rn2.inputs["Vector"])
-    rn2.inputs["Scale"].default_value = 1.0
-    rn2.inputs["Detail"].default_value = 6.0
-    rn2.inputs["Roughness"].default_value = 0.62
-    rmix = nt.maprange(rn2.outputs["Fac"], 0.42, 0.68, 0.35, 1.0)
-    rock_f = nt.math("MULTIPLY", slope_f, rmix, clamp=True)
-    rock_col = nt.mixc(lam, hexcol("#3f4874"), hexcol("#c68a54"))
-    col = nt.mixc(nt.math("MULTIPLY", rock_f, 0.66), col, rock_col)
+    R0 = _rib(0.020, 0.004, 0.0042, 4.0, 0.55, power=2.0)
+    RX = _rib(0.020, 0.004, 0.0042, 4.0, 0.55, ox=0.45, power=2.0)
+    RZ = _rib(0.020, 0.004, 0.0042, 4.0, 0.55, oz=0.45, power=2.0)
+    R1 = _rib(0.0075, 0.003, 0.0020, 3.0, 0.50, power=1.6)  # broad buttress bands
+    R1X = _rib(0.0075, 0.003, 0.0020, 3.0, 0.50, ox=0.45, power=1.6)
+    R2 = _rib(0.050, 0.009, 0.010, 3.0, 0.55, power=2.0)    # finer snow/rock streaking
+    R2X = _rib(0.050, 0.009, 0.010, 3.0, 0.55, ox=0.45, power=2.0)
+    R3 = _rib(0.120, 0.022, 0.022, 2.0, 0.55, power=1.6)    # fine strata / gully lines
+    R3X = _rib(0.120, 0.022, 0.022, 2.0, 0.55, ox=0.45, power=1.6)
+
+    # snow vs rock: satellite luminance (bimodal: rock ~0.45, snow ~0.85) sets the big masses,
+    # broad ribs carve couloirs, grain breaks the snow/rock edges jagged; narrow smoothstep = crisp
+    msk = nt.math("ADD", lum, nt.math("MULTIPLY", nt.math("SUBTRACT", R0, 0.52), -0.22))
+    msk = nt.math("ADD", msk, nt.math("MULTIPLY", nt.math("SUBTRACT", R1, 0.48), -0.18))
+    msk = nt.math("ADD", msk, nt.math("MULTIPLY", nt.math("SUBTRACT", R2, 0.44), -0.10))
+    if grain is not None:
+        msk = nt.math("ADD", msk, nt.math("MULTIPLY", grain, 2.0))
+    snow = nt.maprange(msk, 0.640, 0.680, 0.0, 1.0)
+
+    # alpenglow shading: geometry lambert + left->right side bias + sun-facing snow / shaded rock
+    # coupling (satellite lum: snowfields catch the light, rock walls sit in slate shadow)
+    # + rib-relief gradient (fake normal, geometry untouched)
+    dotn = nt.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
+    nt.L(geo.outputs["Normal"], dotn.inputs[0])
+    dotn.inputs[1].default_value = _norm3(_DEM_SUN)
+    lam = nt.math("ADD", 0.02, nt.math("MULTIPLY", dotn.outputs["Value"], 0.50))
+    lam = nt.math("ADD", lam, nt.math("MULTIPLY", nt.maprange(px_, -800.0, 200.0, -1.0, 1.0), 0.22))
+    lam = nt.math("ADD", lam, nt.maprange(lum, 0.45, 0.72, -0.34, 0.22))
+    lam = nt.math("SUBTRACT", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", R1X, R1), 1.10))
+    lam = nt.math("SUBTRACT", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", RX, R0), 1.40))
+    lam = nt.math("SUBTRACT", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", RZ, R0), 0.30))
+    lam = nt.math("SUBTRACT", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", R2X, R2), 0.60))
+    lam = nt.math("SUBTRACT", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", R3X, R3), 0.35))
+    lit = nt.maprange(lam, 0.57, 0.67, 0.0, 1.0)   # crisp slate-violet shadow -> sunlit
+    gold = nt.maprange(lam, 0.60, 0.86, 0.0, 1.0)  # hottest left faces take a golden cast
+
+    # snow: slate-violet shadow -> warm cream-white alpenglow, gold only on the sunlit faces
+    snow_col = nt.mixc(lit, hexcol("#2f2d44"), hexcol("#ffe4b8"))
+    gold_f = nt.math("MULTIPLY", nt.math("MULTIPLY", gold, 0.58), lit)
+    snow_col = nt.mixc(gold_f, snow_col, hexcol("#ffbe62"))
+    if grain is not None:
+        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(grain, -0.10, 0.10, 0.0, 1.0), 0.22),
+                           snow_col, hexcol("#666d98"))
+        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(grain, -0.10, 0.10, 1.0, 0.0), 0.18),
+                           snow_col, hexcol("#fff8ec"))
+
+    # rock: dark slate-violet shadow -> warm amber/tan lit faces; crag highlights only where lit
+    rock_col = nt.mixc(lit, hexcol("#1e1c29"), hexcol("#d07f38"))
+    if grain is not None:
+        rock_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(grain, -0.08, 0.10, 0.0, 1.0),
+                                   nt.math("MULTIPLY", lit, 0.45)),
+                           rock_col, hexcol("#f2a854"))
+        rock_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(grain, -0.08, 0.10, 1.0, 0.0),
+                                   nt.math("MULTIPLY", nt.maprange(lit, 1.0, 0.0, 0.55, 1.0), 0.42)),
+                           rock_col, hexcol("#12111a"))
+    col = nt.mixc(snow, rock_col, snow_col)
+    # dusk alpenglow grade: nudge the whole face warm (sunlit gold, shadows stay neutral violet)
+    col = nt.mixc(1.0, col, (1.14, 0.96, 0.78, 1.0), blend="MULTIPLY")
+
     # skirt fade: flatten the tile-edge apron into haze colour (hides stretched edge texture)
     attr = nt.node("ShaderNodeAttribute")
     attr.attribute_type = "GEOMETRY"
     attr.attribute_name = "skirt"
     col = nt.mixc(nt.math("MULTIPLY", attr.outputs["Fac"], 0.88), col, hexcol("#7f7692"))
-    haze = nt.maprange(alt, 20.0, 190.0, 0.16, 0.0)
-    col = nt.mixc(haze, col, hexcol("#8a8099"))
+    haze = nt.maprange(alt, 20.0, 210.0, 0.11, 0.0)
+    col = nt.mixc(haze, col, hexcol("#7d7f9c"))
     em = nt.node("ShaderNodeEmission")
     nt.L(col, em.inputs["Color"])
-    em.inputs["Strength"].default_value = 1.0
+    em.inputs["Strength"].default_value = 1.08
     nt.L(em.outputs[0], out.inputs["Surface"])
     return m
 

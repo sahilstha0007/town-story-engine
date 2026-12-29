@@ -173,3 +173,24 @@ Iterative pass on the opt-in `POKHARA_HIMALAYA=1` hero. Tuning loop: 540x960 her
 - Default path pixel diff vs `task3_check.png`: max 0, mean 0.000000.
 - Final artefacts: `/tmp/t3/final/{hero,pan,jetty}.png`, `sheet.jpg` (3x 360x640), `hero_half.jpg`, `default_hero.png`.
 - Remaining weak spots vs target: DEM snow still reads as pale cream/pink blotches rather than crisp rock ribs/couloirs, no golden alpenglow field on the left face; hills stay green instead of dark blue-violet forest layers with a warm brown mid ridge; lake lacks true mirror reflections; cumulus bank is soft, not sculpted.
+
+## 3-D Himalaya realism pass 4 (2026-12-30)
+
+Iterative pass on the mountain face + skyline of the opt-in `POKHARA_HIMALAYA=1` hero. Diagnosed first: the DEM `Geometry Normal` is view-facing and nearly uniform over the camera-facing face (`dot(N, sun)` 0.44-0.71, so the old `_lambert` gain saturated to a flat pale cream/pink wash) and the old snow layer overwrote ~78% with a flat colour. Rebuild: `_dem_material` now drives snow/rock from the satellite image's bimodal luminance (rock ~0.45, snow ~0.85) with a narrow smoothstep, carves it with world-space fall-line ridged-noise ribs (`_rib`, power-shaped), and fakes relief shading by subtracting X/Z rib gradients from the geometry lambert plus a left-to-right world-x bias and a sun-facing-snow/shaded-rock coupling; CC0 rock023/ground037 grain is re-centred to zero mean (linear albedo 0.30, height 0.60) and breaks the snow/rock edge jagged. Palette: snow `#2f2d44` shadow -> `#ffe4b8` lit -> `#ffbe62` gold (gold weighted by `lit`); rock `#1e1c29` shadow -> `#d07f38` lit, grain highlights also weighted by `lit` (fixes whole-face orange tint); dusk warm grade x(1.14, 0.96, 0.78); emission 1.45 -> 1.08; skirt fade and haze kept (haze 0.16 -> 0.11).
+
+| Change | Kept? | Result |
+|---|---|---|
+| Rewrite `_dem_material` (satellite-lum snow mask + rib-relief lighting + new palette, emission 1.45) | tuned | first cut: better structure but snow mask too narrow -> mostly orange rock |
+| Grain re-centred (0.52/0.58 -> 0.30/0.60 linear), mask mods strengthened, deeper shadow/snow palette | kept | snow patches return, blue shadows appear; still flat/pale |
+| Gold overlay + grain highlights gated by `lit` (were mixed into shadow too) | kept | removed the whole-face tan/orange cast; shadows read slate-violet |
+| Warm grade, shadow desaturation, emission 1.22 -> 1.16 -> 1.08, lit ramp 0.46..0.66 -> 0.57..0.67 | kept | mountain mean moves from [157,144,153] toward target [133,118,121]: final 1080 hero [130,115,123] |
+| Mask threshold 0.455..0.505 -> 0.640..0.680 on msk (satellite bimodal layout dominates, rib mods -0.42/-0.30 -> -0.22/-0.18, R2 -0.10) | kept | larger coherent rock/snow masses; crisp edges |
+| Rib fall-line elongation sweep (Z scale 0.0032 / 0.0060 / 0.0042, R1 0.0020, R2 0.010) | 0.0042 kept | 0.0060 turned streaks into camo blobs; 0.0032 dripped; 0.0042 balanced |
+| Geometry / `_smooth_dem_spikes`, `him_snow`/`him_range`, sky, hills, lake, `LOOKS`, `save_town_blend.py` | untouched | no risk to pass-3 sky/hills/lake or the default photo path |
+
+- Mountain-region value stats (1080x1920 hero, rows 150-900 x cols 0-620): target mean [133,118,121], lum q05/25/50/75/95 = 69/95/129/141/175, R-B +11.9, B-R q90 13; pass 3 mean [150,132,136], q 97/119/132/159/172, R-B +14.2; pass 4 mean [130,115,123], q 58/95/120/152/165, R-B +6.9, B-R q90 19 (more contrast at both ends, mean and q25 match; shadows a bit more periwinkle than target).
+- Tests: `blender -b --factory-startup --python-exit-code 1 --python tests/test_himalaya.py` -> `himalaya self-check OK | meshes 4 | verts 391953 | tris 765844 | bounds x[-1560.0,980.0] y[-2313.7,-420.0] z[-8.00,820.00] | peak (-360.0,820.0)` (unchanged geometry; test file untouched).
+- Tuning loop: 540x960 hero 26-29 s, 270x480 fast diagnostics ~8 s; final 1080x1920 stills (`POKHARA_HIMALAYA=1`, 8 samples): hero 32 s, pan 33 s, jetty 33 s; default photo hero 13 s.
+- Default path pixel diff vs `task3_check.png`: max 0, mean 0.000000 (hero 1080x1920). 3D hero vs pass 3 mean abs diff 7.12/255.
+- Final artefacts: `/tmp/t4/final/{hero,pan,jetty}.png`, `sheet.jpg` (3x 360x640), `hero_half.jpg`, `hero_vs_target_baseline.jpg` (target | pass 3 | pass 4, 540x960), `default_hero.png`.
+- Remaining weak spots vs target: DEM face reads as camo-like snow/rock patches rather than the target's big diagonal strata (one broad golden rock face upper-left, dark central rock wall, lower snowfield); shadows still a touch periwinkle and warm gold could be pushed further; `him_range` skyline on the right stays salmon-mauve (untouched `him_snow`); geometry/crest silhouette unchanged.

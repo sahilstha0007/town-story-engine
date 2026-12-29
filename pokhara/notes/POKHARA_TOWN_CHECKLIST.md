@@ -123,3 +123,10 @@ Blocked by: nothing
 - [x] `tests/test_himalaya.py`: relief-smoothing guardrail + strict asset lookup guard; `himalaya self-check OK` under Blender 5.3.1
 - [x] Final 1080x1920 hero/pan/jetty stills + 3-view sheet + hero_half inspected; default hero pixel diff max 0 / mean 0.0
 - [x] Docs updated (`POKHARA_TOWN_LOG.md` pass 3, this checklist)
+
+## 3-D Himalaya realism pass 4 (2026-12-30)
+
+- [x] `himalaya.py::_dem_material()` rebuilt: satellite-luminance bimodal snow/rock mask + rib-relief alpenglow shading (fake normal gradient, geometry untouched) + lit-gated gold/grain palette + warm dusk grade; emission 1.08; haze 0.11
+- [x] Geometry, sky, hills, lake, `him_snow`, `save_town_blend.py`, `LOOKS` untouched; `tests/test_himalaya.py` passes under Blender 5.3.1 (self-check OK, peak (-360, 820))
+- [x] Final 1080x1920 hero/pan/jetty stills + 3-view sheet + hero_half + 3-up vs target/pass-3 inspected; default hero pixel diff max 0 / mean 0.000000
+- [x] Docs updated (`POKHARA_TOWN_LOG.md` pass 4, this checklist)
