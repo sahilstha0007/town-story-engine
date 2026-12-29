@@ -130,3 +130,11 @@ Blocked by: nothing
 - [x] Geometry, sky, hills, lake, `him_snow`, `save_town_blend.py`, `LOOKS` untouched; `tests/test_himalaya.py` passes under Blender 5.3.1 (self-check OK, peak (-360, 820))
 - [x] Final 1080x1920 hero/pan/jetty stills + 3-view sheet + hero_half + 3-up vs target/pass-3 inspected; default hero pixel diff max 0 / mean 0.000000
 - [x] Docs updated (`POKHARA_TOWN_LOG.md` pass 4, this checklist)
+
+## 3-D Himalaya realism pass 5 (2026-12-30)
+
+- [x] Pass 5B environment kept: `himalaya_hills.py` darker 3-band forest ridges + canopy speck/dots, patterned mist + 4 soft foot fog cards; `pokhara_town.py::_lake_reflection()` far-shore slate->mauve->peach gradient + streaks (3D-gated only)
+- [x] Pass 5A mountain rewrite rejected (flat painted slabs, seam/facet artifacts); `himalaya.py` stays at pass 4; experiment saved at `/tmp/himalaya_p5a.py`
+- [x] `tests/test_himalaya.py` passes (`himalaya self-check OK ... peak (-360, 820)`)
+- [x] Final 1080x1920 hero/pan/jetty with pass-4 mountain + pass-5B environment inspected (`/tmp/final5/sheet.jpg`, `hero_vs_target_p4.jpg`); default photo hero diff max 0 / mean 0.000000
+- [x] Cloud unblock: `render-pokhara-town.yml` syntax fixed, `proplib.py` committed, release `pokhara-assets-v1` uploaded, 24-frame 3D sanity run passed on Actions

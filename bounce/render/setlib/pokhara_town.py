@@ -533,55 +533,90 @@ def build(rng, lk):
 
 
 def _lake_reflection():
-    """3D-path only: warm dusk-sky sheen on the calm far water so the lake reads as a reflecting pond."""
+    """3D-path only: fake sky/mist reflection on the calm far water so the lake reads as a reflecting pond.
+    Fresnel-ish emission gradient: slate-blue sky reflection fading in from mid-lake, rose-mauve to peach
+    horizon band hugging the far shore, broken by depth-stretched (vertical) streak noise + calm bands."""
     m = bpy.data.materials.get("town_lake")
     if m is None or not m.use_nodes:
         return
     nt = m.node_tree
     L = nt.links.new
     b = next((n for n in nt.nodes if n.type == "BSDF_PRINCIPLED"), None)
-    if b is None:
+    if b is None or "Emission Color" not in b.inputs:
         return
-    # mirrors the sky ramp: rose/peach at the far shore fading into the deep lake colour
     geo = nt.nodes.new("ShaderNodeNewGeometry")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     L(geo.outputs["Position"], sep.inputs[0])
-    px, py = sep.outputs["X"], sep.outputs["Y"]
-    # horizontal calm streaks: noise stretched along x, world y gradient fades it with distance
-    mp = nt.nodes.new("ShaderNodeMapping")
-    mp.inputs["Scale"].default_value = (0.030, 0.55, 1.0)
-    L(geo.outputs["Position"], mp.inputs["Vector"])
-    nn = nt.nodes.new("ShaderNodeTexNoise")
-    nn.inputs["Scale"].default_value = 1.0
-    nn.inputs["Detail"].default_value = 2.0
-    nn.inputs["Roughness"].default_value = 0.55
-    L(mp.outputs["Vector"], nn.inputs["Vector"])
-    streak = nt.nodes.new("ShaderNodeMapRange")
-    L(nn.outputs["Fac"], streak.inputs["Value"])
-    streak.inputs["From Min"].default_value = 0.36
-    streak.inputs["From Max"].default_value = 0.70
-    streak.inputs["To Min"].default_value = 0.70
-    streak.inputs["To Max"].default_value = 1.0
-    fare = nt.nodes.new("ShaderNodeMapRange")
-    L(py, fare.inputs["Value"])
-    fare.inputs["From Min"].default_value = -70.0
-    fare.inputs["From Max"].default_value = -8.0
-    fare.inputs["To Min"].default_value = 0.06
-    fare.inputs["To Max"].default_value = 1.0
-    sheen = nt.nodes.new("ShaderNodeMath")
-    sheen.operation = "MULTIPLY"
-    L(fare.outputs["Result"], sheen.inputs[0])
-    L(streak.outputs["Result"], sheen.inputs[1])
-    strength = nt.nodes.new("ShaderNodeMath")
-    strength.operation = "MULTIPLY"
-    L(sheen.outputs[0], strength.inputs[0])
-    strength.inputs[1].default_value = 0.13
-    # rose-peach reflection colour, picked up from the dusk sky ramp
-    mix = nt.nodes.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    L(fare.outputs["Result"], mix.inputs[0])
-    mix.inputs[6].default_value = hexcol("#8a8ea6")
-    mix.inputs[7].default_value = hexcol("#e9b7a2")
-    if "Emission Color" in b.inputs:
-        L(mix.outputs[2], b.inputs["Emission Color"])
-        L(strength.outputs[0], b.inputs["Emission Strength"])
+    py = sep.outputs["Y"]
+
+    def math(op, a, c=None, clamp=False):
+        n = nt.nodes.new("ShaderNodeMath")
+        n.operation = op
+        n.use_clamp = clamp
+        for i, v in enumerate((a, c)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                n.inputs[i].default_value = v
+            else:
+                L(v, n.inputs[i])
+        return n.outputs[0]
+
+    def maprange(v, fmin, fmax, tmin, tmax, interp="SMOOTHSTEP"):
+        n = nt.nodes.new("ShaderNodeMapRange")
+        n.interpolation_type = interp
+        n.clamp = True
+        L(v, n.inputs["Value"])
+        n.inputs["From Min"].default_value = fmin
+        n.inputs["From Max"].default_value = fmax
+        n.inputs["To Min"].default_value = tmin
+        n.inputs["To Max"].default_value = tmax
+        return n.outputs["Result"]
+
+    def streak(sx, sy, scale, detail, lo, hi):
+        mp = nt.nodes.new("ShaderNodeMapping")
+        L(geo.outputs["Position"], mp.inputs["Vector"])
+        mp.inputs["Scale"].default_value = (sx, sy, 1.0)
+        nn = nt.nodes.new("ShaderNodeTexNoise")
+        nn.inputs["Scale"].default_value = scale
+        nn.inputs["Detail"].default_value = detail
+        nn.inputs["Roughness"].default_value = 0.56
+        L(mp.outputs["Vector"], nn.inputs["Vector"])
+        return maprange(nn.outputs["Fac"], 0.32, 0.70, lo, hi)
+
+    # far-shore weights: 0 at camera -> 1 at the far shore; extra warm band right at the shore
+    w_far = math("POWER", maprange(py, -25.0, -410.0, 0.0, 1.0), 1.35)
+    w_mid = maprange(py, -60.0, -415.0, 0.0, 1.0)
+    # tall vertical smears (noise stretched along world y = depth) + long calm horizontal bands
+    sv = streak(0.24, 0.013, 1.0, 3.0, 0.55, 1.30)
+    sv2 = streak(0.09, 0.045, 1.6, 2.0, 0.70, 1.20)
+    sh = streak(0.020, 0.55, 1.0, 2.0, 0.72, 1.16)
+    tex = math("MULTIPLY", math("MULTIPLY", sv, sv2), sh)
+
+    # reflection colour: slate-blue sky -> mauve -> peach horizon mist
+    def mixc(fac, a, c):
+        n = nt.nodes.new("ShaderNodeMix")
+        n.data_type = "RGBA"
+        if isinstance(fac, (int, float)):
+            n.inputs[0].default_value = fac
+        else:
+            L(fac, n.inputs[0])
+        for idx, v in ((6, a), (7, c)):
+            if isinstance(v, str):
+                n.inputs[idx].default_value = hexcol(v)
+            elif isinstance(v, tuple):
+                n.inputs[idx].default_value = v
+            elif isinstance(v, (int, float)):
+                n.inputs[idx].default_value = (v, v, v, 1.0)
+            else:
+                L(v, n.inputs[idx])
+        return n.outputs[2]
+
+    col = mixc(w_far, hexcol("#5d76a0"), hexcol("#c8a8b8"))
+    col = mixc(w_mid, col, hexcol("#f2c6a6"))
+    # strength: blue sky lift strongest mid-far, warm/shore sheen strongest at the far shore
+    str_sky = math("MULTIPLY", math("MULTIPLY", w_far, tex), 0.38)
+    str_warm = math("MULTIPLY", math("MULTIPLY", w_mid, tex), 0.80)
+    strength = math("ADD", math("ADD", str_sky, str_warm), 0.07)
+    L(col, b.inputs["Emission Color"])
+    L(strength, b.inputs["Emission Strength"])

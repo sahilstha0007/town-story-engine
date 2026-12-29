@@ -194,3 +194,26 @@ Iterative pass on the mountain face + skyline of the opt-in `POKHARA_HIMALAYA=1`
 - Default path pixel diff vs `task3_check.png`: max 0, mean 0.000000 (hero 1080x1920). 3D hero vs pass 3 mean abs diff 7.12/255.
 - Final artefacts: `/tmp/t4/final/{hero,pan,jetty}.png`, `sheet.jpg` (3x 360x640), `hero_half.jpg`, `hero_vs_target_baseline.jpg` (target | pass 3 | pass 4, 540x960), `default_hero.png`.
 - Remaining weak spots vs target: DEM face reads as camo-like snow/rock patches rather than the target's big diagonal strata (one broad golden rock face upper-left, dark central rock wall, lower snowfield); shadows still a touch periwinkle and warm gold could be pushed further; `him_range` skyline on the right stays salmon-mauve (untouched `him_snow`); geometry/crest silhouette unchanged.
+
+## 3-D Himalaya realism pass 5 (2026-12-30) — environment pass merged, mountain experiment not merged
+
+Two isolated worktrees were run in parallel on top of pass 4 (`efc9c4c`): one on the mountain (`himalaya.py`) and one on the hills/lake (`himalaya_hills.py`, `pokhara_town.py`).
+
+### Kept: forested hills, mist, lake (pass 5B)
+| Change | Kept? | Result |
+|---|---|---|
+| `_PALETTE` retune near/mid/far (dark blue-green + olive + warm stands; dark indigo/plum mid; warm rose-brown far) | kept | dark forested multi-tone ridges instead of light sage mounds |
+| Lower rock023/ground037 box-texture weights (0.34/0.08/0.12), stronger canopy speck/dots/clump | kept | removes diagonal scraped-soil smear; stippled canopy reads |
+| `_BANDS` / `_crest_h`: near bumps raised at sides, mid/far moved/undulated (crest -645/-700), +10-25 m treetop jitter | kept | three visible ridge layers in front of the mountain apron |
+| Patterned mist in hill material + 4 free-air soft fog cards at the far-shore foot (opacity 0.18-0.26, billow falloff) | kept | pooled foot mist, no hard card edges; fog-card wedges/grey wash variants reverted |
+| `_lake_reflection()`: fresnel-ish far-shore gradient slate-blue -> mauve -> peach, depth-stretched streaks + calm bands, constant blue lift | kept | deeper blue lake with ripple grain and subtle warm far-water tint; no raytracing |
+| Foreground headland | skipped | budget spent on hills/fog/lake |
+
+### Not merged: mountain geology/light experiment (pass 5A)
+Tried a full `_dem_material()` rewrite: broad fall-line gully/buttress mask, grazing sun `(0.95,0.16,0.10)`, baked per-vertex cavity/sun-dot attributes, cooler jagged `him_range` + `_mid_cool_material()`. Palette stats moved closer to target (mean [140,126,131], R-B +9.2 vs target +10.1), but the face lost pass-4 fine stipple and read as flat painted slabs; baked cavity attributes produced a visible vertical UV-seam line and triangular facets (even after welding seam vertices and softening cavity). Compared side by side at 540x960, pass 4 mountain + pass 5B environment (final kept state) beat it, so `himalaya.py` stays at pass 4. Experiment saved at `/tmp/himalaya_p5a.py` only.
+
+- Merge check (pass 4 `himalaya.py` + pass 5B env): `tests/test_himalaya.py` -> `himalaya self-check OK | meshes 4 | verts 391953 | tris 765844 | bounds x[-1560.0,980.0] y[-2313.7,-420.0] z[-8.00,820.00] | peak (-360.0,820.0)`.
+- Final 1080x1920 with `POKHARA_HIMALAYA=1` @ 8 samples: `/tmp/final5/{hero,pan,jetty}.png` + `sheet.jpg`, `hero_half.jpg`, `hero_vs_target_p4.jpg` (target | pass 4 | pass 5 kept). 540x960 merged check ~81 s under shared CPU; finals ~40-45 s each.
+- Default photo hero (`POKHARA_HIMALAYA` unset) vs `task3_check.png`: absdiff max 0, mean 0.000000.
+- Cloud pipeline: `render-pokhara-town.yml` fixed (`runner.temp` removed from job-level env, `4fcfb67`); committed `proplib.py` rowboat/Bullet props (`7f2adb7`) required by `pokhara_town`; release `pokhara-assets-v1` created on `sahilstha0007/town-story-render` with `pokhara-assets-v1.zip`; 24-frame 540x960 3D sanity run `52591538682` succeeded on Blender 5.0.1 (real DEM imported, frame 1 matches local).
+- Remaining weak spots: mountain still stylised camo/snow patches, no golden alpenglow field; hills now dark layered but flatter/more purple-brown than target forest; mist band is subtle and partly reads as a flat strip; lake reflection faint; right `him_range` salmon base only partially hidden by hills.
