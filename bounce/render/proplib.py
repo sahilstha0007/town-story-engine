@@ -712,12 +712,174 @@ def xkey(k):
     k.box((2.2, 1.4, 0.35), (0, 0, 0.18), "#7f1d1d", bevel=0.05)
 
 
+# ---------------------------------------------------------------- Phewa lakeside vehicles (27 Dec 2026)
+
+def _bullet(k, body, stripe="#c9a13a", rider=False):
+    """Royal Enfield Bullet-style classic motorbike. Front = +y. ~4.4 long, 2.5 tall."""
+    tire, chrome, dark, steel = "#15161a", "#d9dde3", "#24262b", "#3c4048"
+    for wy in (1.62, -1.45):
+        k.torus(0.60, 0.12, (0, wy, 0.72), tire, rot=(0, 90, 0), seg=22, ring=8, rough=0.85)
+        k.torus(0.44, 0.035, (0, wy, 0.72), chrome, rot=(0, 90, 0), seg=22, ring=6, rough=0.3)
+        k.cyl(0.10, 0.34, (0, wy, 0.72), chrome, rot=(0, 90, 0), sides=12, rough=0.3)
+        for a in range(0, 180, 30):
+            k.box((0.05, 1.08, 0.05), (0, wy, 0.72), chrome, rot=(a, 0, 0), rough=0.3, bevel=0.0)
+    for base_y, a0, a1 in ((1.62, -48, 46), (-1.45, 28, 152)):
+        for a in range(a0, a1 + 1, 24):
+            r = math.radians(a)
+            k.box((0.34, 0.40, 0.09), (0, base_y + 0.70 * math.sin(r), 0.72 + 0.70 * math.cos(r)), body,
+                  rot=(a, 0, 0), bevel=0.04)
+    k.box((0.16, 2.9, 0.18), (0, 0.05, 1.30), dark, rot=(-7, 0, 0), bevel=0.05)
+    k.box((0.12, 1.75, 0.12), (0, 0.62, 0.86), dark, rot=(40, 0, 0), bevel=0.04)
+    for sx in (-0.16, 0.16):
+        k.cyl(0.055, 1.30, (sx, 1.46, 1.26), chrome, rot=(17.5, 0, 0), sides=12, rough=0.3, bevel=0.0)
+    k.box((0.44, 0.22, 0.30), (0, 1.24, 1.90), body, bevel=0.06)
+    k.box((0.98, 0.09, 0.09), (0, 1.12, 2.24), chrome, bevel=0.04)
+    for sx in (-0.50, 0.50):
+        k.box((0.22, 0.12, 0.12), (sx, 1.12, 2.24), dark, bevel=0.05)
+        k.cyl(0.02, 0.34, (sx, 1.06, 2.42), chrome, rot=(-12, 0, 0), sides=8, rough=0.3, bevel=0.0)
+        k.sphere(0.09, (sx, 1.03, 2.60), dark, scale=(1.0, 0.5, 1.0), rough=0.4)
+    k.cyl(0.27, 0.24, (0, 1.38, 1.92), chrome, rot=(90, 0, 0), sides=22, rough=0.25)
+    k.cyl(0.21, 0.06, (0, 1.52, 1.92), "#fff0c4", rot=(90, 0, 0), sides=20, rough=0.2, emit=1.0)
+    k.cyl(0.12, 0.10, (0, 1.26, 2.29), dark, rot=(-25, 0, 0), sides=14, rough=0.4)
+    for sx in (-0.34, 0.34):
+        k.sphere(0.075, (sx, 1.28, 1.74), "#ff9a2e", rough=0.3, emit=0.8)
+    k.box((0.62, 1.05, 0.40), (0, 0.34, 1.64), body, bevel=0.16)
+    k.sphere(0.33, (0, 0.36, 1.64), body, scale=(1.0, 1.75, 0.74))
+    for sx in (-0.305, 0.305):
+        k.box((0.07, 0.46, 0.34), (sx, 0.22, 1.62), dark, bevel=0.03)
+    k.box((0.34, 0.90, 0.05), (0, 0.34, 1.93), stripe, bevel=0.02)
+    k.cyl(0.30, 0.34, (0, -0.10, 0.86), steel, rot=(0, 90, 0), sides=20, rough=0.45)
+    k.box((0.42, 0.46, 0.62), (0, 0.20, 1.14), steel, rot=(10, 0, 0), bevel=0.06)
+    for fi in range(5):
+        k.box((0.55, 0.54, 0.045), (0, 0.17 + fi * 0.035, 0.94 + fi * 0.115), chrome, bevel=0.01)
+    k.cyl(0.22, 0.10, (-0.24, -0.42, 0.84), chrome, rot=(0, 90, 0), sides=20, rough=0.3)
+    k.cyl(0.065, 1.15, (0.33, 0.72, 0.62), chrome, rot=(68, 0, 0), sides=12, rough=0.3, bevel=0.0)
+    k.cyl(0.135, 1.60, (0.36, -0.78, 0.52), chrome, rot=(86, 0, 0), sides=16, rough=0.3)
+    k.cyl(0.05, 1.30, (0.36, -0.78, 0.52), dark, rot=(86, 0, 0), sides=10, rough=0.5, bevel=0.0)
+    k.box((0.52, 0.88, 0.20), (0, -0.40, 1.94), dark, bevel=0.10)
+    k.box((0.50, 0.62, 0.18), (0, -1.06, 1.94), dark, bevel=0.09)
+    for sx in (-0.2, 0.2):
+        k.cyl(0.035, 0.30, (sx, -1.30, 1.62), chrome, sides=8, rough=0.3, bevel=0.0)
+    k.box((0.44, 0.10, 0.38), (0, -1.95, 1.28), body, bevel=0.04)
+    k.box((0.20, 0.10, 0.12), (0, -2.02, 1.02), "#c32020", bevel=0.04, emit=0.9)
+    k.box((0.44, 0.04, 0.24), (0, -2.05, 0.78), "#efe9cf", bevel=0.02)
+    for sx in (-0.40, 0.40):
+        k.box((0.26, 0.10, 0.08), (sx, -0.05, 0.44), dark, bevel=0.03)
+        k.box((0.06, 0.06, 0.46), (sx, -1.20, 0.50), dark, bevel=0.02)
+
+    if rider:
+        jacket, jeans, skin, helmet = "#33506e", "#39485e", "#b9794f", "#e6e1d6"
+        k.box((0.62, 0.44, 0.46), (0, -0.66, 2.04), jeans, bevel=0.10)
+        k.box((0.66, 0.38, 0.88), (0, -0.48, 2.42), jacket, rot=(-14, 0, 0), bevel=0.10)
+        k.sphere(0.30, (0, -0.33, 3.06), skin, scale=(1.0, 1.0, 1.08), rough=0.7)
+        k.sphere(0.33, (0, -0.36, 3.15), helmet, scale=(1.0, 1.06, 0.95), rough=0.35)
+        k.box((0.44, 0.14, 0.12), (0, -0.06, 3.09), "#20242c", bevel=0.04)
+        for sx in (-0.20, 0.20):
+            k.box((0.22, 0.24, 0.86), (sx, -0.32, 1.88), jeans, rot=(68, 0, 0), bevel=0.08)
+            k.box((0.18, 0.18, 1.05), (sx * 1.1, 0.21, 1.21), jeans, rot=(14, 0, 0), bevel=0.06)
+            k.box((0.20, 0.46, 0.16), (sx * 1.1, 0.36, 0.62), "#2a2320", rot=(-8, 0, 0), bevel=0.05)
+        for sw in (-1, 1):
+            k.box((0.16, 0.16, 0.70), (sw * 0.38, -0.06, 2.59), jacket, rot=(66, 0, 0), bevel=0.06)
+            k.box((0.14, 0.14, 0.87), (sw * 0.455, 0.68, 2.355), jacket, rot=(76, 0, 0), bevel=0.05)
+            k.sphere(0.11, (sw * 0.49, 1.10, 2.25), skin, rough=0.6)
+
+
+def bullet(k):
+    _bullet(k, "#14151a")
+
+
+def bullet_red(k):
+    _bullet(k, "#7b1e1c")
+
+
+def bullet_olive(k):
+    _bullet(k, "#4b5a2b")
+
+
+def bullet_blue(k):
+    _bullet(k, "#1d3a6b")
+
+
+def bullet_rider(k):
+    _bullet(k, "#14151a", rider=True)
+
+
+def bullet_rider_red(k):
+    _bullet(k, "#7b1e1c", rider=True)
+
+
+def bullet_rider_olive(k):
+    _bullet(k, "#4b5a2b", rider=True)
+
+
+def bullet_rider_blue(k):
+    _bullet(k, "#1d3a6b", rider=True)
+
+
+def _rowboat(k, hull, trim, man=False):
+    """Phewa Tal rowboat, bow = +y. ~4.6 long, 1.5 wide."""
+    wood, dark = "#8a5a32", "#3a2415"
+    k.box((1.15, 3.6, 0.20), (0, -0.05, 0.16), hull, bevel=0.06)
+    for sx in (-1, 1):
+        k.box((0.14, 3.6, 0.66), (sx * 0.66, -0.05, 0.48), hull, rot=(0, sx * -16, 0), bevel=0.05)
+        k.box((0.12, 3.7, 0.10), (sx * 0.80, -0.05, 0.86), trim, bevel=0.03)
+    k.box((1.30, 0.16, 0.66), (0, -1.78, 0.48), hull, bevel=0.05)
+    k.box((1.36, 0.24, 0.14), (0, -1.80, 0.86), trim, bevel=0.04)
+    k.box((1.05, 0.95, 0.44), (0, 1.86, 0.50), hull, rot=(24, 0, 0), bevel=0.08)
+    k.box((0.90, 0.60, 0.34), (0, 2.22, 0.72), hull, rot=(42, 0, 0), bevel=0.08)
+    k.box((0.72, 0.20, 0.56), (0, 2.36, 0.94), trim, rot=(22, 0, 0), bevel=0.05)
+    k.box((0.36, 0.90, 0.06), (0, 1.62, 0.86), "#c6392f", rot=(24, 0, 0), bevel=0.02)
+    for wy in (-1.15, -0.2, 0.75, 1.35):
+        k.box((1.22, 0.12, 0.10), (0, wy, 0.76), trim, bevel=0.03)
+    k.box((1.30, 0.42, 0.09), (0, -0.55, 0.70), wood, bevel=0.04)
+    k.box((1.15, 0.38, 0.09), (0, 0.55, 0.70), wood, bevel=0.04)
+    k.box((0.95, 2.9, 0.05), (0, 0.05, 0.28), dark, bevel=0.0)
+    for sx in (-0.28, 0.30):
+        k.cyl(0.035, 3.1, (sx, -0.1, 0.98), wood, rot=(80, 0, 8 if sx < 0 else -8), sides=8, rough=0.6, bevel=0.0)
+        k.box((0.30, 0.85, 0.05), (sx * 1.3, -1.45, 1.12), wood, rot=(80, 0, 8 if sx < 0 else -8), bevel=0.02)
+    if man:
+        k.box((0.62, 0.42, 0.85), (0, -1.22, 1.24), "#e8e2d4", bevel=0.08)
+        k.box((0.58, 0.40, 0.55), (0, -1.22, 0.72), "#c9b18a", bevel=0.08)
+        k.sphere(0.27, (0, -1.22, 1.86), "#b9794f", scale=(1.0, 1.0, 1.1), rough=0.7)
+        k.cyl(0.29, 0.14, (0, -1.22, 2.06), "#8a5a32", sides=14, rough=0.8)
+        k.box((0.14, 0.14, 0.85), (0.42, -1.15, 1.45), "#b9794f", rot=(0, -32, 0), bevel=0.05)
+        k.box((0.14, 0.14, 0.85), (-0.42, -1.15, 1.45), "#b9794f", rot=(0, 32, 0), bevel=0.05)
+        k.cyl(0.04, 2.6, (0.62, -0.85, 1.30), wood, rot=(58, 0, 12), sides=8, rough=0.6, bevel=0.0)
+        k.box((0.34, 0.90, 0.06), (0.95, 0.25, 0.76), wood, rot=(58, 0, 12), bevel=0.02)
+
+
+def rowboat(k):
+    _rowboat(k, "#2f6f8f", "#8a5a32")
+
+
+def rowboat_red(k):
+    _rowboat(k, "#a5372c", "#8a5a32")
+
+
+def rowboat_yellow(k):
+    _rowboat(k, "#d39a2c", "#6b4423")
+
+
+def rowboat_blue(k):
+    _rowboat(k, "#2f4f8f", "#8a5a32")
+
+
+def rowboat_man(k):
+    _rowboat(k, "#2f6f8f", "#8a5a32", man=True)
+
+
+def rowboat_man_red(k):
+    _rowboat(k, "#a5372c", "#8a5a32", man=True)
+
+
 BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name in (
     "controller mug knife soda toothbrush ticket remote remote_floor cookie pizza_slice homework homework_desk lamp "
     "lamp_broken mud cookie_jar plates_broken plate_stack tray pizza_box nest night_light console skateboard bike "
     "swing_set bleachers stairs marker pool_noodle oven_mitt mailbag microphone guitar soccer_ball cereal_bowl wedding_arch "
     "present rocking_chair shelf_photo sandbox slide jungle_gym exam_bed medical_cabinet maze_door maze_slab door_leaf "
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
+    "bullet bullet_red bullet_olive bullet_blue bullet_rider bullet_rider_red bullet_rider_olive "
+    "bullet_rider_blue rowboat rowboat_red rowboat_yellow rowboat_blue rowboat_man rowboat_man_red "
     "doorway router clipboard extinguisher fridge default_cube xkey tangerine cabbage").split()}
 
 
