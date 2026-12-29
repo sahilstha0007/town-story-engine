@@ -1,0 +1,105 @@
+# Pokhara Full Town + Walkthrough — Progress Checklist
+
+Plan: `C:\Users\gauta\.opencode\plan\2026-12-29-pokhara-town-walkthrough.md`
+Update this file after every task. Mark `[x]` only when the step's check actually passes.
+
+## Phase 0 — Setup and planning
+
+- [x] Plan written (layout, tests, build tasks, video-quality path)
+- [x] `documentation-writer` installed in `.claude/skills/`
+- [x] `threejs-performance` installed in `.claude/skills/`
+- [x] Local S-tier Blender/render skills confirmed (`rendering`, `compositing`, `lighting`, `realistic-style`, `camera-cinematography`, `blender-pro-workflow`, `blender-8layer-video`, `blender-colab`)
+- [x] Checklist created (this file)
+- [x] `skills-lock.json` reviewed and decision made to commit or ignore — both skills + lockfile ignored locally via `.git/info/exclude` (matches existing third-party skill convention); no commit
+
+## Phase 1 — Layout plan and tests
+
+- [x] `bounce/render/townplan.py` written (constants, `house_plots`, `hill_plots`, `walk_route`, `walkable_rects`)
+- [x] `tests/test_townplan.py` written
+- [x] Layout tests pass (`4 tests OK`):
+  - [x] Lake is vast (`>= 300,000` sq units, reaches beyond old bounds)
+  - [x] `>= 140` house plots (210 total; 34/34/35/36/36/35 per row), all 6 templates used, no overlaps, none in lanes/walkable
+  - [x] Walk route stays on walkable ground, clear of houses, speed `<= 5.5` (max 4.7)
+  - [x] Deterministic output + 220 hill houses
+- [x] Commit: `add pokhara town layout plan and clearance tests` (`07a376f`)
+
+## Phase 2 — Linked-instance house helper
+
+- [x] `bounce/render/townkit.py` written (`Template.box/cone/mesh/place`)
+- [x] `tests/test_townkit.py` written (Blender self-check)
+- [x] Self-check prints `townkit self-check OK` (shared mesh data, independent positions, 2 materials, 11 faces, 13 verts)
+- [x] Commit: `add linked-instance template helper for town houses` (`5687b62`)
+
+## Phase 3 — `pokhara_town` set + explore file
+
+- [x] `bounce/render/setlib/pokhara_town.py` written
+  - [x] Vast lake + shores + ground planes (lake `x -3000..3000, y -940..-12`)
+  - [x] Ghat, jetty, temple island (via `tal_barahi.build`), moored boats
+  - [x] 6 complete house templates, linked instances from `house_plots()`
+  - [x] 220 hill houses instanced from `hill_plots()`
+  - [x] Lamps, stalls, trees, bikes, dressing
+  - [x] Far Himalaya + sky: full-height photo slice panels (see Phase 3C)
+- [x] `bounce/render/setlib/pokhara_town.json` written
+- [x] `bounce/tools/save_town_blend.py` written (`--view hero|pan|jetty`, `--pitch`)
+- [x] Build + save `.blend` (939 objects, 8 house meshes) + stills rendered at `bounce/clips/pokhara_town/out/storyboard/`
+- [x] Stills inspected (`task3_check.png` hero, `task3_pan.png`, `task3_jetty.png`): lake vast, clean horizon, no seam/edge, temple reads as pagoda
+- [x] `tests/test_townplan.py` 4/4 OK, `tests/test_townkit.py` OK, `tests/test_tal_barahi.py` OK
+
+## Phase 3B — Tal Barahi hero temple (Konark-style build)
+
+- [x] `bounce/render/setlib/tal_barahi.py` written: 3-tier pagoda, upturned eaves, gold finial, two side shrines, flag strings, railing, lamp posts, trees, moored boats; 20 meshes / 16.9k tris / 14.4 m finial; 4 procedural wear materials
+- [x] `tests/test_tal_barahi.py` written and passing (`tal_barahi self-check OK`)
+- [x] QA stills `temple_close.png` and `temple_hero.png` inspected (close-up reads as weathered pagoda; readable at 86 m)
+- [x] Wired into `pokhara_town.py` via palette (`tal_pal`, `point` adapter); full-set stills re-rendered
+
+## Phase 3C — 2.5D backdrop rework (agreed with user)
+
+- [x] Full 9:16 photo slice of `01_peak_dusk.jpg` (`u 0.494..0.81`, full height) as aspect-true panels; photo sky is the sky (no world-sky fade, no top seam, no teal band)
+- [x] Photo waterline (`v 0.775`) aligned to 3D lake horizon; 3D lake covers photo reflection; lake extended to y=-940; far/mid 3D ridges dropped (headlands kept)
+- [x] Lake-view cameras tilted up ~11 deg: horizon ~69% down frame (top 69% sky/peak/foothills, bottom 31% lake/temple/boats)
+- [x] Mirror seam removed from all lake views (16:9 full-width panels, peak anchored at x=-250, look targets updated; WALK[2] yaw -18.9°, WALK[3]/[4] yaw -16.0°)
+- [x] Verified: hero/pan/jetty stills inspected clean; `task3_jetty.png` headland wedge accepted
+- [x] Commit: `add pokhara town set with Tal Barahi temple and full-height Himalaya backdrop`
+
+## Phase 4 — Walkthrough camera, draft video, beauty stills
+
+- [ ] `bounce/clips/pokhara_town/story.py` written (86 s single camera path)
+- [ ] `bounce/clips/pokhara_town/make.py` written (`draft`, `stills`, `probe`, `final`)
+- [ ] Draft playblast rendered: `out/draft/out.mp4` (≈86 s, 15 fps, 360×640)
+- [ ] Draft inspected: no wall/water clipping; corners clear
+- [ ] 7 stills rendered at route times `2, 15, 25, 45, 58, 70, 84` s
+- [ ] All 7 stills inspected and accepted (no seams, z-fighting, floating houses, backdrop gap)
+- [ ] Commit: `add pokhara town walkthrough camera clip and draft/stills maker`
+
+## Phase 5 — S-tier final video
+
+- [ ] Opt-in `cinematic` grade preset added to `bounce/tools/grade.py` (existing presets untouched)
+- [ ] `bounce/clips/pokhara_town/make_audio.py` written (86 s ambience bed, fade in/out, about −14 LUFS)
+- [ ] Timing probe done at 1080×1920 / 24 spp / final; sec/frame recorded
+- [ ] Colab T4 run via `blender-colab` (or local only if probe `<= 2 h` or user approves)
+- [ ] 2064 frames rendered, graded with `cinematic`, audio added
+- [ ] `out/final/walkthrough_1080p.mp4` checked: 86 s, 1080×1920, 24 fps, audio present, no black frames, contact sheet inspected
+- [ ] Commit: `add cinematic grade preset and 1080p final walkthrough render path`
+
+## Phase 6 — Documentation and handover
+
+- [ ] `pokhara/notes/POKHARA_TOWN_LOG.md` written (goal, layout, files, test results, timings, final paths, limits)
+- [ ] `pokhara/README.md` updated (commands, output paths, Blender walk navigation: Shift + backtick key)
+- [ ] `pokhara/plan/POKHARA_25D_REALISM_PLAN.md` addendum added (old stages untouched)
+- [ ] Docs verified (`docs-ok`)
+- [ ] Commit: `document pokhara full town build, results and walkthrough usage`
+
+## Deliverables to hand over
+
+- [ ] `bounce/clips/pokhara_town/pokhara_town.blend` — open in Blender, Shift + backtick key to walk
+- [ ] `bounce/clips/pokhara_town/out/draft/out.mp4` — fast motion preview
+- [ ] `bounce/clips/pokhara_town/out/storyboard/*.png` — 7 accepted stills
+- [ ] `bounce/clips/pokhara_town/out/final/walkthrough_1080p.mp4` — S-tier final
+- [ ] `pokhara/notes/POKHARA_TOWN_LOG.md` — everything measured and recorded
+
+## Current status
+
+Last completed: **Phase 3 / 3B / 3C — `pokhara_town` set, Tal Barahi pagoda, full-height Himalaya backdrop (stills inspected)**
+Next up: decide full-3D Himalaya experiment (`himalaya.py`, flag-gated) vs keep photo-slice backdrop; then Phase 4 walkthrough camera + draft + stills
+Notes: Phase 5 render target changed by user — GitHub Actions parallel rendering (no Colab T4; adapt `render-split.yml` for no-voice walkthrough), render time 1–3 h+ acceptable; Poly Haven (CC0) textures optional; no local CUDA GPU (MapAnything/Hunyuan3D/UniRig out)
+Blocked by: nothing

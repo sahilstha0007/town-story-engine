@@ -6,7 +6,7 @@ Every function is deterministic for a fixed seed.
 import random
 
 SHORE_Y = -12.0
-LAKE = (-320.0, -520.0, 320.0, -12.0)
+LAKE = (-3000.0, -940.0, 3000.0, -12.0)
 PROMENADE = (-150.0, -11.5, 150.0, -6.0)
 ROAD = (-180.0, -6.0, 180.0, 1.0)
 FOOTPATH = (-180.0, 1.0, 180.0, 4.0)
@@ -40,11 +40,11 @@ _WEIGHTS = {
 }
 
 WALK = [
-    (0,   0,  -9, 3.6,  -40, -95, 5.0),   # ghat/promenade: lake + temple
-    (5,   0,  -9, 3.6,    0, -70, 3.0),   # open water pan
-    (12, -28, -9, 3.6,  -75, -40, 2.2),   # walk west toward jetty
-    (22, -75, -9, 3.6,  -75, -44, 2.2),   # jetty/boats
-    (28, -75, -9, 3.6,  -75, -44, 2.2),   # short hold
+    (0,   0,  -9, 3.6,  -40, -95, 22.0),  # ghat/promenade: lake + temple (tilt up ~11 deg)
+    (5,   0,  -9, 3.6,    0, -70, 15.5),  # open water pan (tilt up ~11 deg)
+    (12, -28, -9, 3.6,  -40.0, -44, 10.8),  # pan across lake, peak left + temple (tilt up ~11 deg)
+    (22, -75, -9, 3.6,  -85.0, -44, 10.7),  # jetty/lake, peak left of centre (tilt up ~11 deg)
+    (28, -75, -9, 3.6,  -85.0, -44, 10.7),  # short hold
     (33, -55, -9, 3.6,  -55,  15, 3.0),   # turn to cross lane x=-55
     (37, -55,  4, 3.6,  -55,  45, 3.2),   # cross road + footpath
     (50, -55, 65, 3.6,  -20,  65, 3.2),   # lane between rows, arrive bazaar
