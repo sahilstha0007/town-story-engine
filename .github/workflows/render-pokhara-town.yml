@@ -106,7 +106,6 @@ jobs:
         include: ${{ fromJSON(needs.plan.outputs.jobs) }}
     env:
       POKHARA_HIMALAYA: ${{ inputs.himalaya == '3d' && '1' || '' }}
-      POKHARA_ASSETS: ${{ runner.temp }}/assets
     steps:
       - uses: actions/checkout@v4
       - name: Install tools
