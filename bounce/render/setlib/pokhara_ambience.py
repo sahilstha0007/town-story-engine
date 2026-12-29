@@ -18,7 +18,11 @@ import proplib
 
 ROAD_Y0, ROAD_Y1 = -3.8, 3.4
 JETTY_X = -15.0
-TEMPLE = (-10.5, -38.0)
+JETTY_END = -30.0
+TEMPLE = (-12.0, -52.0)
+SHORE_Y = -10.5
+FAR_SHORE_Y = -128.0
+BACKDROP_Y = -142.0
 
 
 def _boat(name, x, y, yaw, z=-0.02):
@@ -87,7 +91,7 @@ def build(rng, lk):
     grass = tex_mat("amb_grass", "grass", tile=8.0, tint="#7c8f5e", tint_mix=0.38, bright=1.0, rough=0.95, normal=0.5)
     sand = box_tex_mat("amb_sand", "pebbles", tile=4.5, tint="#d6bf96", tint_mix=0.38, bright=1.08, rough=0.9,
                        normal=0.35, rough_tex=True)
-    water = lake_mat("amb_lake")
+    water = lake_mat("amb_lake", shore_y=SHORE_Y)
     st_k, st_m = tex_pick("flow/65_stonepave", "stone", 0.12, 0.22)
     stone = box_tex_mat("amb_stone", st_k, tile=3.6, tint="#a39c90", tint_mix=st_m, rough=0.88, normal=0.6,
                         grime=0.35, grime_height=1.2, rough_tex=True)
@@ -118,8 +122,8 @@ def build(rng, lk):
     mari1, mari2 = NM["mari1"], NM["mari2"]
 
     # ---- lake + shores
-    plane("amb_lake", -78, -80, 78, -11.5, 0.02, water)
-    plane("amb_sand", -75, -11.5, 75, -8.6, 0.03, sand)
+    plane("amb_lake", -140, -170, 140, SHORE_Y, 0.02, water)
+    plane("amb_sand", -90, SHORE_Y, 90, -8.6, 0.03, sand)
     plane("amb_prom", -75, -8.6, 75, -4.3, 0.035, pave)
     plane("amb_road", -75, ROAD_Y0, 75, ROAD_Y1, 0.04, road)
     plane("amb_foot", -75, ROAD_Y1 + 0.4, 75, 5.8, 0.035, pave)
@@ -135,11 +139,13 @@ def build(rng, lk):
             (0.00, (1.00, 1.00, 1.00)), (0.55, (1.00, 1.00, 1.00)), (0.70, (1.00, 0.97, 0.96)),
             (0.78, (0.86, 1.00, 1.05)), (0.85, (0.60, 1.05, 1.12)), (0.92, (0.44, 1.02, 1.00)),
             (1.00, (0.38, 1.00, 0.97))])
-        bpy.ops.mesh.primitive_plane_add(size=2, location=(0, -78, 30))
+        # placeholder until S10 swaps the portrait plate: scaled about the old camera band (y~12, z~6)
+        # by 1.71 so the peak keeps its apparent size 64 m further back (y -78 -> -142).
+        bpy.ops.mesh.primitive_plane_add(size=2, location=(0, BACKDROP_Y, 47))
         pl = bpy.context.object
         pl.name = "amb_backdrop"
         pl.data.materials.append(bm)
-        pl.scale = (110, 48, 1)
+        pl.scale = (188, 82, 1)
         pl.rotation_euler = (math.radians(90), 0, 0)
         for a in ("visible_shadow", "visible_diffuse", "visible_glossy"):
             try:
@@ -149,11 +155,11 @@ def build(rng, lk):
         # side extensions: sample the plate's outer 3 % columns, stretched outward. Oblique views
         # (house row / road shots) then see a seamless horizon instead of the plate edge.
         for sgn in (-1, 1):
-            bpy.ops.mesh.primitive_plane_add(size=2, location=(sgn * 219.5, -78.8, 30))
+            bpy.ops.mesh.primitive_plane_add(size=2, location=(sgn * 375.5, BACKDROP_Y - 1.4, 47))
             ex = bpy.context.object
             ex.name = "amb_backdrop_side"
             ex.data.materials.append(bm)
-            ex.scale = (110, 48, 1)
+            ex.scale = (188, 82, 1)
             ex.rotation_euler = (math.radians(90), 0, 0)
             me = ex.data
             for poly in me.polygons:
@@ -185,19 +191,19 @@ def build(rng, lk):
             continue
         B.box((px, -8.85, 0.55), (0.34, 0.34, 1.1), stone)
 
-    # ---- jetty west (leading line onto the lake)
-    for i in range(8):
+    # ---- jetty west (leading line onto the lake, ends ~y -30)
+    for i in range(10):
         B.box((JETTY_X, -12.0 - i * 1.85, 0.5), (2.3, 1.95, 0.18), wood)
-    for py in (-12.6, -16.5, -20.4, -24.4):
+    for py in (-12.6, -16.5, -20.4, -24.4, -28.4):
         for px in (JETTY_X - 1.05, JETTY_X + 1.05):
             B.box((px, py, 0.25), (0.26, 0.26, 1.25), darkwood)
-    B.box((JETTY_X + 1.0, -25.2, 1.75), (0.16, 0.16, 3.5), darkwood)
-    B.box((JETTY_X + 0.7, -25.2, 3.42), (0.75, 0.08, 0.08), darkwood)
-    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.2, location=(JETTY_X + 0.32, -25.2, 3.3))
+    B.box((JETTY_X + 1.0, -29.4, 1.75), (0.16, 0.16, 3.5), darkwood)
+    B.box((JETTY_X + 0.7, -29.4, 3.42), (0.75, 0.08, 0.08), darkwood)
+    bpy.ops.mesh.primitive_uv_sphere_add(radius=0.2, location=(JETTY_X + 0.32, -29.4, 3.3))
     bulb = bpy.context.object
     bulb.name = "amb_jetty_bulb"
     bulb.data.materials.append(lampglow)
-    point((JETTY_X + 0.32, -25.2, 3.3), "#ffc27a", 40, 0.5)
+    point((JETTY_X + 0.32, -29.4, 3.3), "#ffc27a", 40, 0.5)
 
     # ---- Tal Barahi island temple
     IX, IY = TEMPLE
@@ -214,11 +220,11 @@ def build(rng, lk):
         B.box((IX + 1.9, IY + 3.5 + si * 0.42, 0.44 - si * 0.16), (2.4, 0.46, 0.28), lightstone)
     point((IX, IY + 2.6, 2.0), "#ffc27a", 45, 0.5)
 
-    # ---- far shore strip + hamlet
+    # ---- far shore strip + small distant hamlet across the lake
     Bfar = Batch("amb_farshore")
-    Bfar.box((0, -64.0, 0.14), (98, 6.5, 0.30), mat("amb_shorem", "#2c5a3a", 0.95))
+    Bfar.box((0, FAR_SHORE_Y, 0.14), (240, 7.0, 0.30), mat("amb_shorem", "#2c5a3a", 0.95))
     hamlet(Bfar, [NM["ochre"], NM["white"], NM["rose"], NM["sand"]], [NM["slate"], NM["tile"]],
-           NM["winlit"] if lit else None, rng, -48, 48, -65.6, 0.3, 26, w=(2.2, 3.4), gap=1.5,
+           NM["winlit"] if lit else None, rng, -42, 42, FAR_SHORE_Y - 1.2, 0.3, 14, w=(1.6, 2.4), gap=2.6,
            lit_prob=0.7, face=1)
     Bfar.build()
 
@@ -282,22 +288,22 @@ def build(rng, lk):
     B.box((STX - 0.98, STY + 0.08, 2.45), (0.16, 0.16, 0.16), steam)
     point((STX, STY + 0.5, 2.3), "#ffc27a", 30, 0.5)
 
-    # ---- street lamps + warm bulbs (promenade and footpath)
-    for lx in (-27, -18, -9, 0, 9, 18, 27, 36):
+    # ---- street lamps + warm bulbs (5 promenade, 4 footpath)
+    for lx in (-28, -14, 0, 14, 28):
         B.box((lx, -8.05, 1.7), (0.12, 0.12, 3.4), darkwood)
         B.box((lx + 0.32, -8.05, 3.36), (0.72, 0.08, 0.08), darkwood)
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.19, location=(lx + 0.62, -8.05, 3.22))
         bl = bpy.context.object
         bl.name = "amb_lampbulb"
         bl.data.materials.append(lampglow)
-    for lx in (-31.5, -22, -13.5, -1.0, 12.5, 22, 31.0):
+    for lx in (-24, -8, 8, 24):
         B.box((lx, 4.2, 1.7), (0.12, 0.12, 3.4), darkwood)
         B.box((lx - 0.32, 4.2, 3.36), (0.72, 0.08, 0.08), darkwood)
         bpy.ops.mesh.primitive_uv_sphere_add(radius=0.19, location=(lx - 0.62, 4.2, 3.22))
         bl = bpy.context.object
         bl.name = "amb_lampbulb"
         bl.data.materials.append(lampglow)
-    for lx, ly in ((-9, -8.0), (9, -8.0), (-13.5, 4.2), (12.5, 4.2), (-1.0, 4.2)):
+    for lx, ly in ((-14, -8.0), (0, -8.0), (14, -8.0), (-8, 4.2), (8, 4.2)):
         point((lx, ly, 3.1), "#ffc27a", 38, 0.55)
 
     # ---- benches on the promenade facing the lake
@@ -308,17 +314,15 @@ def build(rng, lk):
         for sx in (-1.55, 1.55):
             B.box((bx + sx, -7.35, 0.28), (0.18, 0.5, 0.56), darkwood)
 
-    # ---- prayer flags between promenade lamp posts + jetty pole string
+    # ---- prayer flags: one jetty pole -> promenade lamp string + one across-road string
     flagm = [NM["blue"], NM["white"], NM["red"], NM["green"], NM["gold"]]
     for i in range(20):
         t = i / 19.0
-        fx = -14.0 + (-9.0 + 14.0) * t
-        fy = -25.2 + (-8.05 + 25.2) * t
-        fz = 3.4 + (3.1 - 3.4) * t - 1.0 * (1 - (2 * t - 1) ** 2)
+        fx = (JETTY_X + 0.7) + (-14.3 - (JETTY_X + 0.7)) * t
+        fy = -29.4 + (-8.05 + 29.4) * t
+        fz = 3.42 + (3.5 - 3.42) * t - 1.0 * (1 - (2 * t - 1) ** 2)
         B.box((fx, fy, fz), (0.26, 0.26, 0.22), flagm[i % 5])
-    # strings from two house eaves across the road to the promenade lamps
-    for (ax, ay, az), (bx_, by_, bz_) in (((-11.6, 11.0, 6.2), (-9.0, -8.05, 3.5)),
-                                          ((9.3, 11.0, 7.6), (9.0, -8.05, 3.5))):
+    for (ax, ay, az), (bx_, by_, bz_) in (((-11.0, 11.0, 6.2), (-14.3, -8.05, 3.5)),):
         for i in range(22):
             t = i / 21.0
             fx = ax + (bx_ - ax) * t
@@ -334,32 +338,19 @@ def build(rng, lk):
     lowpoly_pine(Bt, 31.5, -6.6, 1.2, leaf, trunkm, 0.8)
     lowpoly_pine(Bt, IX - 2.8, IY - 1.2, 0.95, leaf, trunkm, 0.3)
     lowpoly_pine(Bt, IX + 2.7, IY - 1.5, 0.8, leaf, trunkm, 1.5)
-    for tx_, ty_, ts_ in ((12.8, 17.6, 1.6), (14.6, 15.6, 1.8), (21.0, 14.8, 1.65),
-                         (27.0, 16.2, 1.9), (33.0, 13.2, 1.6)):
+    for tx_, ty_, ts_ in ((18.5, 16.5, 1.8), (21.5, 15.4, 1.95), (24.5, 17.0, 1.7)):
         lowpoly_pine(Bt, tx_, ty_, ts_, leaf, trunkm, (tx_ * 0.37) % 3.0)
     Bt.build()
     B.build()
 
-    # ---- moored rowboat fleet along the shore + jetty + mid-lake
+    # ---- boats: 2 mooring clusters (4 by the jetty + 3 on the east shore) and 1 pulled onto the sand
     kinds = ("rowboat", "rowboat_red", "rowboat_yellow", "rowboat_blue")
-    for bi, bx in enumerate(range(-33, 34, 4)):
-        if abs(bx - JETTY_X) < 2.8:
-            continue
-        yaw = (180 if bi % 2 else 0) + rng.uniform(-9, 9)
-        _boat(kinds[bi % 4], bx + rng.uniform(-0.5, 0.5), -12.9 + rng.uniform(-0.5, 0.4), yaw)
-    _boat("rowboat", JETTY_X - 1.9, -20.8, 8)
-    _boat("rowboat_red", JETTY_X + 1.9, -23.6, 188)
-    _boat("rowboat_yellow", -3.0, -24.5, 72)
-    _boat("rowboat", 5.5, -31.0, -102)
-    _boat("rowboat_red", -22.0, -30.5, 22)
-    _boat("rowboat_blue", 14.0, -25.0, 96)
-    _boat("rowboat_yellow", -9.5, -18.4, 14)
-    _boat("rowboat_red", -2.2, -17.2, 188)
-    _boat("rowboat_blue", 9.8, -17.8, 8)
-    _boat("rowboat", -28.0, -17.2, 174)
-    _boat("rowboat_yellow", 21.0, -18.6, 28)
-    _boat("rowboat_red", 1.5, -34.5, 100)
-    _boat("rowboat_blue", -24.0, -35.5, -70)
+    for k, (bx, by, yaw) in enumerate((
+            (JETTY_X - 2.1, -19.0, 8), (JETTY_X + 2.2, -22.4, 188),
+            (JETTY_X - 2.2, -25.6, 174), (JETTY_X + 2.2, -27.6, 8),
+            (-4.2, -13.9, 168), (-1.4, -13.5, 6), (1.4, -14.1, 76))):
+        _boat(kinds[k % 4], bx, by, yaw)
+    _boat("rowboat_red", 5.6, -9.65, 68, z=0.14)
 
     # ---- parked Bullet bikes on the inland footpath (static)
     for nm, bx, by, byaw in (("bullet", -4.2, 4.72, -72), ("bullet_red", -7.6, 5.02, -108),
@@ -368,48 +359,38 @@ def build(rng, lk):
         r.location = (bx, by, 0.06)
         r.rotation_euler = (0, 0, math.radians(byaw))
 
-    # ---- wildflowers on the inland verge (random cone tufts removed: they read as clutter; S3 adds
-    #      real grass-card clumps along the edges instead)
+    # ---- wildflowers: 3 tight clusters in the lane between the teal shop and the newari house
     flowerpink = mat("amb_flowerpink", "#f28bb4", 0.7)
-    for fm in (white, gold, flowerpink):
-        for j in range(6):
-            x, y = rng.uniform(-12, 12), rng.uniform(7.6, 16.0)
-            if abs(x) > 7.0 and y < 12.0:
-                continue
+    fcols = (white, gold, flowerpink)
+    for ci, (cx, cy) in enumerate(((-5.0, 8.4), (5.6, 10.2), (-1.8, 12.2))):
+        for j in range(5):
+            x, y = cx + rng.uniform(-0.6, 0.6), cy + rng.uniform(-0.6, 0.6)
             bpy.ops.mesh.primitive_uv_sphere_add(radius=0.055, location=(x, y, 0.12))
             ob = bpy.context.object
             ob.name = "amb_flower"
-            ob.data.materials.append(fm)
+            ob.data.materials.append(fcols[(ci + j) % 3])
 
-    # ---- cows on the green by the road
+    # ---- cows on the green flanks, clear of the road, promenade and Bullet hero lane
     Bc = Batch("amb_cows")
     coat_w = mat("amb_coww", "#e6ddca", 0.9)
     coat_b = mat("amb_cowb", "#8a5a3a", 0.9)
     coat_d = mat("amb_cowd", "#3a2c22", 0.85)
-    _cow(Bc, 9.6, 7.3, 200, 1.0, coat_b, coat_d)
-    _cow(Bc, -17.6, 7.6, 22, 0.95, coat_w, coat_d)
+    _cow(Bc, 16.8, 7.2, 200, 1.0, coat_b, coat_d)
+    _cow(Bc, -23.0, 7.4, 22, 0.95, coat_w, coat_d)
     Bc.build()
 
-    # ---- paragliders drifting over the lake at dusk
+    # ---- paragliders: 2 far apart, one in the open sky upper-right, one low over the far lake
     Bp = Batch("amb_paragliders")
     harness = mat("amb_harness", "#23252c", 0.8)
-    _paraglider(Bp, -18.0, -44.0, 22.0, 1.35, 12, [NM["red"], NM["gold"]], harness)
-    _paraglider(Bp, -27.0, -50.0, 18.5, 1.2, -8, [NM["blue"], NM["white"]], harness)
-    _paraglider(Bp, 15.0, -46.0, 24.0, 1.1, 20, [NM["teal"], NM["ochre"]], harness)
+    _paraglider(Bp, -20.0, -72.0, 31.0, 1.25, 12, [NM["red"], NM["gold"]], harness)
+    _paraglider(Bp, 20.0, -82.0, 17.0, 1.2, -8, [NM["blue"], NM["white"]], harness)
     Bp.build()
 
-    # ---- dusk motes + tiny birds on the lake sky
-    if lk.get("name") == "dusk":
-        mote = emit_mat("amb_mote", "#ffe0a8", 1.5)
-        Bm = Batch("amb_motes")
-        for i in range(34):
-            s = rng.uniform(0.02, 0.04)
-            Bm.box((rng.uniform(-13, 13), rng.uniform(-7, 9), rng.uniform(0.7, 3.8)), (s, s, s), mote)
-        Bm.build()
+    # ---- dusk motes removed (declutter); a few birds over the far water
     birdm = mat("amb_bird", "#2a2a33", 0.9)
     Bb = Batch("amb_birds")
-    for bx, by, bz, sc in ((-7.0, -52, 20.0, 0.55), (-5.0, -53, 21.0, 0.45), (9.0, -54, 22.0, 0.5),
-                           (10.8, -53.4, 21.4, 0.42)):
+    for bx, by, bz, sc in ((-7.0, -84, 25.0, 0.55), (-5.0, -85, 26.0, 0.45), (9.0, -86, 27.0, 0.5),
+                           (10.8, -85.4, 26.4, 0.42)):
         Bb.box((bx - sc, by, bz + 0.22 * sc), (0.85 * sc, 0.08, 0.08), birdm, yaw=18)
         Bb.box((bx + sc, by, bz + 0.22 * sc), (0.85 * sc, 0.08, 0.08), birdm, yaw=-18)
     Bb.build()
