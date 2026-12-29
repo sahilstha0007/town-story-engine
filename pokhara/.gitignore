@@ -1,0 +1,9 @@
+# large outputs and scratch stay local (paths relative to pokhara/)
+tmp/
+proofs/
+notes/flow-final/
+notes/flow-inputs/
+notes/proofs/
+notes/.freebuff/
+notes/.tmp_engine/
+tools/__pycache__/

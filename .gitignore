@@ -25,13 +25,3 @@ __pycache__/
 .venv/
 out/
 .venv
-
-# Pokhara: track plans/notes/tools, keep large renders and scratch local
-pokhara/tmp/
-pokhara/proofs/
-pokhara/notes/flow-final/
-pokhara/notes/flow-inputs/
-pokhara/notes/proofs/
-pokhara/notes/.freebuff/
-pokhara/notes/.tmp_engine/
-pokhara/tools/__pycache__/
