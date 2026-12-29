@@ -1,0 +1,136 @@
+"""Pure-Python layout plan for the opt-in pokhara_town set (no bpy).
+
+Coordinates are studs: x east, y north, z up; the lake is on the -y side.
+Every function is deterministic for a fixed seed.
+"""
+import random
+
+SHORE_Y = -12.0
+LAKE = (-320.0, -520.0, 320.0, -12.0)
+PROMENADE = (-150.0, -11.5, 150.0, -6.0)
+ROAD = (-180.0, -6.0, 180.0, 1.0)
+FOOTPATH = (-180.0, 1.0, 180.0, 4.0)
+GHAT = (-22.0, -12.5, 22.0, -5.5)
+# Cross lanes: x centers; each lane is 7 wide and runs from y=4 to y=140.
+LANES = (-110.0, -55.0, 0.0, 55.0, 110.0)
+LANE_WIDTH = 7.0
+LANE_Y0, LANE_Y1 = 4.0, 140.0
+BAZAAR = (-180.0, 61.0, 180.0, 69.0)
+ROWS = (10.0, 32.0, 54.0, 76.0, 98.0, 120.0)
+
+HOUSE_X0, HOUSE_X1 = -175.0, 175.0
+HOUSE_GAP = (1.6, 3.2)
+LANE_CLEAR = 1.0
+
+TEMPLATES = {
+    "newari_tall": {"kind": "newari", "w": 5.6, "d": 4.2, "floors": 3, "wall": "brick", "roof": "slate"},
+    "newari_wide": {"kind": "newari", "w": 7.2, "d": 4.4, "floors": 2, "wall": "brick", "roof": "slate"},
+    "ghar_hill": {"kind": "ghar", "w": 5.0, "d": 4.0, "floors": 2, "wall": "ochre", "roof": "tile"},
+    "ghar_slate": {"kind": "ghar", "w": 6.0, "d": 4.2, "floors": 2, "wall": "white", "roof": "slate"},
+    "shop_lakeside": {"kind": "shop", "w": 5.8, "d": 4.4, "floors": 2, "wall": "white", "roof": "slate"},
+    "shop_small": {"kind": "shop", "w": 4.4, "d": 3.8, "floors": 1, "wall": "ochre", "roof": "tin"},
+}
+_WEIGHTS = {
+    "newari_tall": 3,
+    "newari_wide": 2,
+    "ghar_hill": 3,
+    "ghar_slate": 2,
+    "shop_lakeside": 2,
+    "shop_small": 2,
+}
+
+WALK = [
+    (0,   0,  -9, 3.6,  -40, -95, 5.0),   # ghat/promenade: lake + temple
+    (5,   0,  -9, 3.6,    0, -70, 3.0),   # open water pan
+    (12, -28, -9, 3.6,  -75, -40, 2.2),   # walk west toward jetty
+    (22, -75, -9, 3.6,  -75, -44, 2.2),   # jetty/boats
+    (28, -75, -9, 3.6,  -75, -44, 2.2),   # short hold
+    (33, -55, -9, 3.6,  -55,  15, 3.0),   # turn to cross lane x=-55
+    (37, -55,  4, 3.6,  -55,  45, 3.2),   # cross road + footpath
+    (50, -55, 65, 3.6,  -20,  65, 3.2),   # lane between rows, arrive bazaar
+    (62,   0, 65, 3.6,   30,  65, 3.2),   # bazaar walk
+    (74,  55, 65, 3.6,   55,  95, 3.6),   # turn north into lane x=55
+    (81,  55, 92, 3.6,   55, 120, 4.2),   # climb lane, hill houses ahead
+    (86,  55, 92, 3.6,   20, 110, 4.0),   # end hold on houses
+]
+
+
+def _hit(a, b, pad=0.0):
+    """Axis-aligned rect overlap, growing `a` by `pad` on every side."""
+    return not (a[2] + pad <= b[0] or b[2] + pad <= a[0] or
+                a[3] + pad <= b[1] or b[3] + pad <= a[1])
+
+
+def _lane_rects():
+    h = LANE_WIDTH / 2.0
+    return tuple((cx - h, LANE_Y0, cx + h, LANE_Y1) for cx in LANES)
+
+
+def _plot_rect(p):
+    return (p["x"] - p["w"] / 2.0, p["y"] - p["d"] / 2.0,
+            p["x"] + p["w"] / 2.0, p["y"] + p["d"] / 2.0)
+
+
+def house_plots(seed=7):
+    """Street rows of full houses. x, y is the footprint center; yaw is 0."""
+    names = list(TEMPLATES)
+    weights = [_WEIGHTS[n] for n in names]
+    lanes = _lane_rects()
+    out = []
+    for row_index, y in enumerate(ROWS):
+        rng = random.Random(seed + row_index)
+        x = HOUSE_X0  # left edge of the next footprint
+        while True:
+            name = rng.choices(names, weights=weights)[0]
+            t = TEMPLATES[name]
+            w, d = t["w"], t["d"]
+            if x + w > HOUSE_X1:
+                break
+            rect = (x, y - d / 2.0, x + w, y + d / 2.0)
+            blocker = next((b for b in (*lanes, GHAT) if _hit(rect, b, LANE_CLEAR)), None)
+            if blocker is not None:
+                # push past the lane (plus its 1.0 clearance) and try again
+                x = blocker[2] + LANE_CLEAR + rng.uniform(*HOUSE_GAP)
+                continue
+            out.append({
+                "id": "house_%03d" % len(out),
+                "template": name,
+                "x": round(x + w / 2.0, 3),
+                "y": float(y),
+                "yaw": 0.0,
+                "w": w,
+                "d": d,
+            })
+            x += w + rng.uniform(*HOUSE_GAP)
+    return out
+
+
+def walk_route():
+    return list(WALK)
+
+
+def walkable_rects():
+    return [PROMENADE, ROAD, FOOTPATH, GHAT, BAZAAR, *_lane_rects()]
+
+
+def hill_plots(seed=11):
+    """220 tiny far houses on the hill north of town, alternating two templates."""
+    rng = random.Random(seed)
+    houses = [_plot_rect(p) for p in house_plots()]
+    blockers = (*_lane_rects(), GHAT, *houses)
+    out = []
+    while len(out) < 220:
+        x = rng.uniform(-230.0, 230.0)
+        y = rng.uniform(132.0, 250.0)
+        rect = (x - 3.0, y - 2.5, x + 3.0, y + 2.5)
+        if any(_hit(rect, b, LANE_CLEAR) for b in blockers):
+            continue
+        out.append({
+            "id": "hill_%03d" % len(out),
+            "template": "hill_a" if len(out) % 2 == 0 else "hill_b",
+            "x": round(x, 3),
+            "y": round(y, 3),
+            "yaw": round(rng.uniform(-0.35, 0.35), 4),
+            "scale": round(rng.uniform(0.85, 1.25), 3),
+        })
+    return out
