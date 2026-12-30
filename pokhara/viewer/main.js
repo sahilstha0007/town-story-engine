@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import initJolt from 'jolt-physics';
 import { loadTerrain } from './src/terrain.js';
 import { loadKits, kitMaterial, LodInstancer } from './src/kits.js';
-import { createSky, TODS } from './src/sky.js';
+import { createSky, TODS, loadHimalaya } from './src/sky.js';
 import { createWater } from './src/water.js';
 
 const LAYER_NON_MOVING = 0;
@@ -35,7 +35,7 @@ function setStatus(t) {
 
 // ---------------------------------------------------------------- renderer
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 4200);
+const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 4200);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -74,7 +74,7 @@ const sunDir = new THREE.Vector3(0.22, 0.86, 0.42).normalize();
 const keys = new Set();
 let jumpQueued = false;
 let camYaw = 0;
-let camPitch = 0.16;
+let camPitch = 0.0;
 const joy = { active: false, id: -1, ox: 0, oy: 0, x: 0, y: 0 };
 const joyEl = document.getElementById('joy'), joyKnob = document.getElementById('joy-knob');
 const look = { id: null, x: 0, y: 0, touch: false };
@@ -332,7 +332,7 @@ function updateCamera() {
   const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   camera.position.set(
     camTarget.x + Math.sin(camYaw) * cp * CAM_DIST,
-    camTarget.y + sp * CAM_DIST + 0.35,
+    camTarget.y + sp * CAM_DIST + 0.05,
     camTarget.z + Math.cos(camYaw) * cp * CAM_DIST
   );
   camera.lookAt(camTarget);
@@ -349,7 +349,7 @@ function respawn() {
   character.SetLinearVelocity(tmpVec);
   vy = 0;
   camYaw = startCamYaw;
-  camPitch = 0.16;
+  camPitch = 0.0;
   shadowDirty = true;
 }
 window.addEventListener('reset-player', respawn);
@@ -420,8 +420,15 @@ async function main() {
   scene.add(terrainMesh);
 
   setStatus('Loading sky and lake…');
-  sky = await createSky('textures/sky/');
+  sky = createSky();
   scene.add(sky.group);
+  if (manifest.himalaya && manifest.himalaya.file) {
+    try {
+      sky.setHimalaya(await loadHimalaya('', manifest.himalaya.file));
+    } catch (err) {
+      console.warn('[pokhara] himalaya load failed:', err);
+    }
+  }
   water = createWater(town.water);
   water.setTOD(TODS.day);
   scene.add(water.mesh);

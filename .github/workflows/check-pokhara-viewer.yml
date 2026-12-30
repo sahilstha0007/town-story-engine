@@ -38,6 +38,8 @@ jobs:
       - name: Check generated assets are present
         run: |
           test -f public/models/manifest.json
+          test -f public/models/himalaya.glb
+          test ! -e public/textures/sky
           test -f public/textures/pokhara_heightmap16.png
           test -f public/textures/pokhara_splat.png
       - name: Export town layout and verify hill houses are grounded
@@ -52,6 +54,7 @@ jobs:
           worst = max(abs(h["z"] - townplan.hill_z(h["x"], h["y"])) for h in t["hill_houses"])
           assert worst < 0.01, worst
           assert len(t["houses"]) == 210 and len(t["trees"]) == 176
+          assert len(t["harley_spots"]) == 1, len(t["harley_spots"])
           assert any(m["kit"] == "tal_barahi" for m in t["landmarks"])
           print(f"town.json ok: 220 hill houses grounded, max z error {worst:.4f}")
           PY

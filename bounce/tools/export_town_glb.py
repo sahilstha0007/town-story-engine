@@ -289,7 +289,7 @@ def make_lod1(name, lod0, ratio):
     return lod1
 
 
-def export_glb(path, objs):
+def export_glb(path, objs, vertex_color="NONE"):
     for o in bpy.context.selected_objects:
         o.select_set(False)
     for o in objs:
@@ -300,7 +300,7 @@ def export_glb(path, objs):
         export_apply=False, export_texcoords=True, export_normals=True, export_tangents=False,
         export_materials="EXPORT", export_image_format="NONE", export_cameras=False, export_lights=False,
         export_animations=False, export_skins=False, export_morph=False, export_extras=False,
-        export_attributes=False, export_vertex_color="NONE", export_all_influences=False,
+        export_attributes=False, export_vertex_color=vertex_color, export_all_influences=False,
     )
     props = bpy.ops.export_scene.gltf.get_rna_type().properties.keys()
     kwargs = {k: v for k, v in desired.items() if k in props}
@@ -507,9 +507,296 @@ def _kit_builder(name, kind, builder, NM, wallmap, PM):
     return _batch_builder(name, fn, PM)
 
 
+# ------------------------------------------------------------------ 3D Himalaya
+
+
+def _hx(h):
+    """sRGB hex -> linear RGB (matches sets.hexcol used by the Blender layers)."""
+    import numpy as np
+    h = h.lstrip("#")
+    c = [int(h[i:i + 2], 16) / 255.0 for i in (0, 2, 4)]
+    return np.array([((v + 0.055) / 1.055) ** 2.4 if v > 0.04045 else v / 12.92 for v in c])
+
+
+def _mx(a, b, t):
+    import numpy as np
+    t = np.asarray(t, dtype=np.float64)
+    if t.ndim == 1:
+        t = t[:, None]
+    return a * (1.0 - t) + b * t
+
+
+def _sm(e0, e1, x):
+    import numpy as np
+    t = np.clip((x - e0) / (e1 - e0), 0.0, 1.0)
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _bn_hash(ix, iy, iz, seed):
+    import numpy as np
+    n = (ix * 374761393 + iy * 668265263 + iz * 1274126177 + seed * 1442695041) & 0xFFFFFFFF
+    n = ((n ^ (n >> 13)) * 1274126177) & 0xFFFFFFFF
+    n = n ^ (n >> 16)
+    return n.astype(np.float64) / 4294967295.0
+
+
+def _bn_noise(P, seed):
+    import numpy as np
+    f = np.floor(P)
+    i = f.astype(np.int64)
+    t = P - f
+    t = t * t * (3.0 - 2.0 * t)
+    out = None
+    for dx in (0, 1):
+        wx = t[:, 0] if dx else 1.0 - t[:, 0]
+        for dy in (0, 1):
+            wy = t[:, 1] if dy else 1.0 - t[:, 1]
+            for dz in (0, 1):
+                wz = t[:, 2] if dz else 1.0 - t[:, 2]
+                v = wx * wy * wz * _bn_hash(i[:, 0] + dx, i[:, 1] + dy, i[:, 2] + dz, seed)
+                out = v if out is None else out + v
+    return out
+
+
+def _bn_fbm(P, seed, octaves=3, rough=0.62):
+    import numpy as np
+    s, amp, tot, f = 0.0, 1.0, 0.0, 1.0
+    for k in range(octaves):
+        s = s + amp * _bn_noise(P * f + seed * 0.731, seed + k * 31)
+        tot += amp
+        amp *= rough
+        f *= 2.03
+    return s / tot + np.zeros(len(P))
+
+
+def _bake_himalaya_color(name, P, N):
+    """Per-vertex albedo (linear RGB) approximating each Blender layer's procedural shader.
+
+    The Blender materials are mostly self-coloured emission built from world-space noise, so the
+    same recipes are evaluated here at the mesh vertices and the viewer applies TOD tint/haze.
+    """
+    import numpy as np
+    x, y, z = P[:, 0], P[:, 1], P[:, 2]
+    nz = np.clip(N[:, 2], -1.0, 1.0)
+    if name == "him_machhapuchhre":
+        alt01 = _sm(40.0, 430.0, z)
+        streak = _bn_fbm(P * np.array([0.085, 0.010, 0.006]), 17, 3, 0.66)
+        big = _bn_fbm(P * 0.011, 3, 3, 0.62)
+        fine = _bn_fbm(P * 0.065, 9, 3, 0.65)
+        sm = alt01 * 0.62 + (streak - 0.5) * 1.05 + (big - 0.5) * 0.34 + (fine - 0.5) * 0.30 - 0.36
+        snow = _sm(0.34, 0.50, sm) * _sm(28.0, 120.0, z)
+        rock = _mx(_hx("#232842"), _hx("#4c4658"), _sm(0.30, 0.70, big))
+        rock = _mx(rock, _hx("#6a5348"), 0.35 * alt01)
+        snow_col = _mx(_hx("#9ba6d4"), _hx("#f6f1ea"), alt01)
+        snow_col = _mx(snow_col, _hx("#7f8ac0"), 0.35 * _sm(0.56, 0.30, streak))
+        col = _mx(rock, snow_col, snow)
+        return _mx(col, _hx("#8790b4"), 0.30 * (1.0 - alt01))
+    if name == "him_range":
+        alt01 = _sm(90.0, 700.0, z)
+        steep = _sm(0.72, 0.30, nz)
+        streak = _bn_fbm(P * np.array([0.020, 0.014, 0.032]), 4, 3, 0.62)
+        big = _bn_fbm(P * 0.012, 5, 3, 0.64)
+        fine = _bn_fbm(P * np.array([0.075, 0.045, 0.075]), 6, 2, 0.62)
+        sm = alt01 * 0.42 + (streak - 0.5) * 0.55 + (big - 0.5) * 0.45 + 0.31 - steep * 0.10 + (fine - 0.5) * 0.32
+        snow = _sm(0.36, 0.56, sm)
+        rock = _mx(_hx("#5d6694"), _hx("#9aa0c0"), alt01)
+        snow_col = _mx(_hx("#9aa6d2"), _hx("#f5eef0"), alt01)
+        col = _mx(rock, snow_col, snow)
+        return _mx(col, _hx("#8d92b4"), 0.34 + 0.20 * (1.0 - alt01))
+    if name == "him_east_ridge":
+        alt01 = _sm(60.0, 240.0, z)
+        gentle = _sm(0.26, 0.62, nz)
+        streak = _bn_fbm(P * np.array([0.032, 0.022, 0.038]), 7, 3, 0.62)
+        big = _bn_fbm(P * 0.020, 8, 3, 0.62)
+        sm = gentle * 0.55 + alt01 * 0.50 + (streak - 0.5) * 0.50 - 0.14
+        snow = _sm(0.28, 0.44, sm)
+        rock = _mx(_hx("#3a415c"), _hx("#625d78"), _sm(0.32, 0.68, big))
+        snow_col = _mx(_hx("#95a2cc"), _hx("#f8e6d4"), alt01)
+        col = _mx(rock, snow_col, snow)
+        return _mx(col, _hx("#949bc0"), 0.40 - 0.30 * _sm(0.0, 420.0, z))
+    if name == "him_mid":
+        alt01 = _sm(20.0, 150.0, z)
+        big = _bn_fbm(P * 0.030, 11, 3, 0.65)
+        streak = _bn_fbm(P * np.array([0.09, 0.03, 0.02]), 12, 2, 0.62)
+        col = _mx(_hx("#363754"), _hx("#5f4b63"), _sm(0.30, 0.70, big))
+        col = _mx(col, _hx("#8e6052"), 0.50 * alt01)
+        col = _mx(col, _hx("#463f62"), 0.50 * _sm(0.50, 0.25, streak))
+        return _mx(col, _hx("#8a7b96"), 0.26 - 0.23 * alt01)
+    if name == "him_foothills":
+        alt01 = _sm(5.0, 80.0, z)
+        big = _bn_fbm(P * 0.060, 13, 3, 0.68)
+        fine = _bn_fbm(P * 0.25, 14, 3, 0.70)
+        col = _mx(_hx("#24314a"), _hx("#3a3748"), _sm(0.34, 0.68, big))
+        col = _mx(col, _hx("#1d3830"), 0.62 * _sm(0.45, 0.72, fine))
+        col = _mx(col, _hx("#5a493e"), 0.42 * alt01)
+        return _mx(col, _hx("#40425e"), 0.20 - 0.16 * alt01)
+    if name.startswith("him_hills_"):
+        key = name[len("him_hills_"):]
+        pal = {
+            "near": ("#051318", "#0c2420", "#183a32", "#030c0c", "#5a4638", "#8e9ab2", 0.10, 1.30),
+            "mid": ("#08121f", "#12283a", "#1a3340", "#050d18", "#5c4a52", "#8f91b0", 0.18, 1.50),
+            "far": ("#3d3550", "#8f6a5c", "#83645a", "#3a2f4c", "#a87a62", "#bda6b4", 0.24, 1.15),
+        }[key]
+        low, high, meadow, dark, warm, hzc, hz0, con = [_hx(c_) for c_ in pal[:6]] + [pal[6], pal[7]]
+        alt01 = _sm(0.0, 100.0, z)
+        col = _mx(low, high, alt01)
+        med = _bn_fbm(P * np.array([0.024, 0.024, 0.008]), 21, 3, 0.60)
+        col = col * (1.0 - 0.30 * con + 0.52 * con * _sm(0.36, 0.66, med))[:, None]
+        if key != "far":
+            clump = _bn_fbm(P * np.array([0.10, 0.10, 0.10]), 22, 3, 0.72)
+            col = col * (1.0 - 0.34 * con + 0.60 * con * _sm(0.36, 0.68, clump))[:, None]
+            col = _mx(col, dark, 0.45 * _sm(0.44, 0.28, clump))
+            wm = _sm(0.50, 0.72, _bn_fbm(P * 0.013, 24, 3, 0.65)) * _sm(18.0, 70.0, z)
+            col = _mx(col, warm, 0.40 * wm)
+        else:
+            warp = _bn_fbm(P * 0.011, 25, 3, 0.55)
+            ph = z * 0.20 + x * 0.050 + warp * 7.5
+            bed = np.sin(ph) * 0.5 + 0.5
+            col = _mx(col, _hx("#c49a7c"), 0.30 * bed)
+            col = _mx(col, dark, 0.22 * _sm(0.45, 0.10, bed))
+        tint = _sm(0.40, 0.66, _bn_fbm(P * 0.055, 23, 3, 0.65))
+        col = _mx(col, meadow, 0.26 * tint)
+        lam = N @ np.array([0.55, 0.62, 0.56])
+        col = col * (0.74 + 0.50 * _sm(-0.15, 0.85, lam))[:, None]
+        yf = _sm(-760.0, -460.0, y)
+        return _mx(col, hzc, hz0 + 0.16 * yf)
+    return np.tile(_hx("#606878"), (len(P), 1))
+
+
+def _him_material(name):
+    m = bpy.data.materials.get(name)
+    if m is not None:
+        return m
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    nt = m.node_tree
+    b = next(n for n in nt.nodes if n.type == "BSDF_PRINCIPLED")
+    b.inputs["Base Color"].default_value = (1.0, 1.0, 1.0, 1.0)
+    b.inputs["Roughness"].default_value = 0.95
+    try:
+        b.inputs["Specular IOR Level"].default_value = 0.1
+    except Exception:
+        pass
+    ca = nt.nodes.new("ShaderNodeVertexColor")
+    ca.layer_name = "Col"
+    nt.links.new(ca.outputs["Color"], b.inputs["Base Color"])
+    return m
+
+
+HIMALAYA_LAYERS = {
+    # node name -> (viewer material group, decimate ratio)
+    "him_machhapuchhre": ("him_snow", 0.040),
+    "him_range": ("him_snow", 0.35),
+    "him_east_ridge": ("him_snow", 0.70),
+    "him_mid": ("him_rock", 0.40),
+    "him_foothills": ("him_rock", 0.50),
+    "him_hills_near": ("him_forest", 0.32),
+    "him_hills_mid": ("him_forest", 0.32),
+    "him_hills_far": ("him_forest", 0.32),
+}
+
+
+def export_himalaya():
+    """Build the 3D Himalaya layers (default args) and export one vertex-coloured himalaya.glb."""
+    import numpy as np
+    import himalaya
+    import himalaya_hills
+
+    before = set(bpy.data.objects)
+    himalaya.build()
+    himalaya_hills.build()
+    new_objs = {o.name: o for o in bpy.data.objects if o not in before and o.type == "MESH"}
+    deps = bpy.context.evaluated_depsgraph_get()
+    out_objs, info = [], {}
+    for name, (group, ratio) in HIMALAYA_LAYERS.items():
+        ob = new_objs.get(name)
+        if ob is None:
+            print("HIMALAYA skip missing layer", name)
+            continue
+        mod = ob.modifiers.new("dec", "DECIMATE")
+        mod.decimate_type = "COLLAPSE"
+        mod.ratio = ratio
+        mod.use_collapse_triangulate = True
+        bpy.context.view_layer.update()
+        me = bpy.data.meshes.new_from_object(ob.evaluated_get(deps), depsgraph=deps)
+        me.name = name
+        nv = len(me.vertices)
+        P = np.empty(nv * 3, dtype=np.float32)
+        me.vertices.foreach_get("co", P)
+        P = P.reshape(-1, 3).astype(np.float64)
+        mw = np.array(ob.matrix_world, dtype=np.float64)
+        P = P @ mw[:3, :3].T + mw[:3, 3]
+        # apply world transform (identity for all layers) directly into the mesh
+        me.vertices.foreach_set("co", P.astype(np.float32).ravel())
+        try:
+            me.polygons.foreach_set("use_smooth", np.ones(len(me.polygons), dtype=bool))
+        except Exception:
+            pass
+        me.update()
+        try:
+            N = np.empty(nv * 3, dtype=np.float32)
+            me.vertex_normals.foreach_get("vector", N)
+            N = N.reshape(-1, 3).astype(np.float64)
+        except Exception:
+            N = np.zeros((nv, 3), dtype=np.float64)
+            N[:, 2] = 1.0
+        col = _bake_himalaya_color(name, P, N)
+        col = np.clip(col, 0.0, 1.0)
+        me.materials.clear()
+        me.materials.append(_him_material(group))
+        ca = me.color_attributes.new(name="Col", type="FLOAT_COLOR", domain="POINT")
+        ca.data.foreach_set("color", np.column_stack([col, np.ones(nv)]).astype(np.float32).ravel())
+        try:
+            me.color_attributes.active_color = ca
+            me.color_attributes.render_color_index = 0
+        except Exception:
+            pass
+        nob = bpy.data.objects.new(name, me)
+        bpy.context.scene.collection.objects.link(nob)
+        out_objs.append(nob)
+        tris = tri_count(me)
+        info[name] = {"material": group, "tris": tris, "verts": nv, "bounds": bounds_of(me)}
+        print("HIMALAYA %-18s tris %6d  verts %6d  mat %s" % (name, tris, nv, group))
+    for o in new_objs.values():
+        try:
+            bpy.data.objects.remove(o, do_unlink=True)
+        except Exception:
+            pass
+    rel = "models/himalaya.glb"
+    path = os.path.join(PUBLIC, rel)
+    export_glb(path, out_objs, vertex_color="MATERIAL")
+    v = validate_glb(path)
+    doc = json.loads(open(path, "rb").read()[20:20 + struct.unpack("<I", open(path, "rb").read()[12:16])[0]])
+    has_col = all("COLOR_0" in p.get("attributes", {}) for m in doc.get("meshes", []) for p in m.get("primitives", []))
+    entry = {
+        "file": rel,
+        "builder": "himalaya.build() + himalaya_hills.build() (default args), fog cards skipped",
+        "dem": bool(himalaya._find_glb()),
+        "nodes": {k: v_["material"] for k, v_ in info.items()},
+        "layers": info,
+        "tris": v["tris"],
+        "bytes": v["bytes"],
+        "materials": sorted({v_["material"] for v_ in info.values()}),
+        "has_color": bool(has_col),
+        "compromise": "procedural/emission shaders baked to per-vertex linear RGB (COLOR_0); no textures; "
+                      "collapse-decimated; 4 alpha fog quads skipped; DEM source: CC-BY 4.0 CMPLab/secad machapuchare-secad.glb",
+    }
+    assert entry["has_color"], "himalaya.glb missing COLOR_0"
+    print("HIMALAYA FILE %s tris=%d bytes=%d nodes=%d dem=%s color=%s" % (
+        rel, v["tris"], v["bytes"], len(out_objs), entry["dem"], entry["has_color"]))
+    return entry
+
+
 def main():
     os.makedirs(MODELS, exist_ok=True)
     os.makedirs(TEXTURES, exist_ok=True)
+    if "--himalaya-only" in sys.argv:
+        with open(os.path.join(MODELS, "manifest.json"), encoding="utf8") as f:
+            manifest = json.load(f)
+        manifest["himalaya"] = export_himalaya()
+        with open(os.path.join(MODELS, "manifest.json"), "w", encoding="utf8") as f:
+            json.dump(manifest, f, indent=2, sort_keys=True)
+        return
     terrain = export_terrain()
 
     NM = nepalikit.materials("glb_town", real=False)
@@ -562,6 +849,8 @@ def main():
             if me.users == 0:
                 bpy.data.meshes.remove(me)
 
+    himalaya_entry = export_himalaya()
+
     manifest = {
         "version": 1,
         "units": "1 unit = 1 stud (Blender unit)",
@@ -579,6 +868,7 @@ def main():
             "trees": "broadleaf_tree / pine_tree",
         },
         "kits": kits,
+        "himalaya": himalaya_entry,
         "terrain": terrain,
     }
     with open(os.path.join(MODELS, "manifest.json"), "w", encoding="utf8") as f:

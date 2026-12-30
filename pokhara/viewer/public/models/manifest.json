@@ -1,5 +1,112 @@
 {
   "axes": "Blender +Z up, house front -Y -> glTF +Y up, front +Z",
+  "himalaya": {
+    "builder": "himalaya.build() + himalaya_hills.build() (default args), fog cards skipped",
+    "bytes": 2084152,
+    "compromise": "procedural/emission shaders baked to per-vertex linear RGB (COLOR_0); no textures; collapse-decimated; 4 alpha fog quads skipped; DEM source: CC-BY 4.0 CMPLab/secad machapuchare-secad.glb",
+    "dem": true,
+    "file": "models/himalaya.glb",
+    "has_color": true,
+    "layers": {
+      "him_hills_far": {
+        "bounds": {
+          "max": [
+            1700.0,
+            -639.984,
+            118.629
+          ],
+          "min": [
+            -1700.0,
+            -755.029,
+            -5.023
+          ]
+        },
+        "material": "him_forest",
+        "tris": 11172,
+        "verts": 5649
+      },
+      "him_hills_mid": {
+        "bounds": {
+          "max": [
+            1700.0,
+            -559.991,
+            98.003
+          ],
+          "min": [
+            -1700.0,
+            -705.038,
+            -5.022
+          ]
+        },
+        "material": "him_forest",
+        "tris": 11172,
+        "verts": 5642
+      },
+      "him_hills_near": {
+        "bounds": {
+          "max": [
+            1700.0,
+            -429.994,
+            67.123
+          ],
+          "min": [
+            -1700.0,
+            -720.011,
+            -5.016
+          ]
+        },
+        "material": "him_forest",
+        "tris": 11172,
+        "verts": 5635
+      },
+      "him_machhapuchhre": {
+        "bounds": {
+          "max": [
+            498.311,
+            -2516.78,
+            1320.085
+          ],
+          "min": [
+            -2593.877,
+            -5478.95,
+            -6.758
+          ]
+        },
+        "material": "him_snow",
+        "tris": 28775,
+        "verts": 15420
+      },
+      "him_range": {
+        "bounds": {
+          "max": [
+            923.09,
+            -240.925,
+            1228.232
+          ],
+          "min": [
+            -4735.542,
+            -4738.815,
+            -8.411
+          ]
+        },
+        "material": "him_snow",
+        "tris": 12028,
+        "verts": 6138
+      }
+    },
+    "materials": [
+      "him_forest",
+      "him_snow"
+    ],
+    "nodes": {
+      "him_hills_far": "him_forest",
+      "him_hills_mid": "him_forest",
+      "him_hills_near": "him_forest",
+      "him_machhapuchhre": "him_snow",
+      "him_range": "him_snow"
+    },
+    "tris": 74319
+  },
   "kits": {
     "bazaar_arch": {
       "bounds": {
