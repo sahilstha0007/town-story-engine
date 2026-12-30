@@ -69,7 +69,7 @@ def head_material(name, face_path, color):
     return mat
 
 
-def accessory_material(name, tex_path, tint, roughness=0.7, specular=0.5):
+def accessory_material(name, tex_path, tint, roughness=0.7, specular=0.5, metallic=0.0):
     mat, nt, bsdf = _principled(name, 0.16 if "tinted_lens" in name.lower() else roughness)
     if "tinted_lens" in name.lower():
         bsdf.inputs["Alpha"].default_value = 0.34
@@ -86,6 +86,8 @@ def accessory_material(name, tex_path, tint, roughness=0.7, specular=0.5):
         bsdf.inputs["Specular IOR Level"].default_value = specular
     elif "Specular" in bsdf.inputs:
         bsdf.inputs["Specular"].default_value = specular
+    if "Metallic" in bsdf.inputs:
+        bsdf.inputs["Metallic"].default_value = metallic
     tint = lin(tint)
     if tex_path:
         tex = _tex_node(nt, tex_path)
@@ -99,6 +101,15 @@ def accessory_material(name, tex_path, tint, roughness=0.7, specular=0.5):
             nt.links.new(mul.outputs[2], bsdf.inputs["Base Color"])
         else:
             nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
+        # Blender reports 4 channels for RGB PNGs too; link alpha only when the file has a real alpha channel
+        # (depth 32/64/128), else hair/accessories render alpha-blended with no depth write and draw in face order.
+        if tex.image and getattr(tex.image, "depth", 24) in (32, 64, 128):
+            nt.links.new(tex.outputs["Alpha"], bsdf.inputs["Alpha"])
+            for _attr, _val in (("blend_method", "BLEND"), ("surface_render_method", "BLENDED")):
+                try:
+                    setattr(mat, _attr, _val)
+                except Exception:
+                    pass
     else:
         bsdf.inputs["Base Color"].default_value = (tint[0], tint[1], tint[2], 1)
     return mat
@@ -134,6 +145,97 @@ def _empty(name, collection, size=0.3):
     e.empty_display_size = size
     collection.objects.link(e)
     return e
+
+
+
+def _ss(e0, e1, x):
+    d = e1 - e0
+    if abs(d) < 1e-6:
+        return 0.0
+    t = max(0.0, min(1.0, (x - e0) / d))
+    return t * t * (3.0 - 2.0 * t)
+
+
+def _attach_skirt_armature(data, root, parts, col, name, skirt_obs):
+    """Skin long R15 skirt meshes smoothly across LowerTorso + Left/Right Upper/Lower legs
+    so the dress moves with each leg during walking/running with zero knee poke-through."""
+    bpy.context.view_layer.update()
+    bone_names = [n for n in ("LowerTorso", "LeftUpperLeg", "RightUpperLeg", "LeftLowerLeg", "RightLowerLeg") if n in parts]
+    if "LowerTorso" not in bone_names or len(bone_names) < 3:
+        return
+
+    arm_data = bpy.data.armatures.new(f"{name}_skirt_arm_data")
+    arm_ob = bpy.data.objects.new(f"{name}_skirt_arm", arm_data)
+    col.objects.link(arm_ob)
+    arm_ob.parent = root
+    arm_ob.matrix_parent_inverse = root.matrix_world.inverted()
+
+    root_inv = root.matrix_world.inverted()
+    bpy.context.view_layer.objects.active = arm_ob
+    bpy.ops.object.mode_set(mode="EDIT")
+    for bn in bone_names:
+        eb = arm_data.edit_bones.new(bn)
+        p_pos = root_inv @ parts[bn].matrix_world.translation
+        eb.head = p_pos
+        eb.tail = p_pos + Vector((0.0, 0.25, 0.0))
+        eb.roll = 0.0
+        eb.use_deform = True
+    bpy.ops.object.mode_set(mode="OBJECT")
+
+    # Follow the actual R15 part empties in WORLD space (handles motion-blur subframes automatically!)
+    for bn in bone_names:
+        pb = arm_ob.pose.bones[bn]
+        con = pb.constraints.new("COPY_TRANSFORMS")
+        con.target = parts[bn]
+        con.owner_space = "WORLD"
+        con.target_space = "WORLD"
+        con.mix_mode = "REPLACE"
+
+    # Measure rest bounds in LowerTorso Blender space (z = up, x = left/right)
+    lt_part = parts["LowerTorso"]
+    lt_local_vs = [v.co for v in lt_part.data.vertices]
+    lt_lo = min(v.z for v in lt_local_vs)
+    lt_hi = max(v.z for v in lt_local_vs)
+    lt_to_arm = arm_ob.matrix_world.inverted() @ lt_part.matrix_world
+    knee_z = -0.92
+    if "LeftLowerLeg" in parts:
+        ll_to_lt = lt_part.matrix_world.inverted() @ parts["LeftLowerLeg"].matrix_world
+        knee_z = max((ll_to_lt @ v.co).z for v in parts["LeftLowerLeg"].data.vertices)
+
+    for ob in skirt_obs:
+        # Bake LowerTorso rest offset directly into mesh so Armature modifier has zero double transform
+        ob.parent = arm_ob
+        ob.location = (0.0, 0.0, 0.0)
+        ob.rotation_euler = (0.0, 0.0, 0.0)
+        ob.scale = (1.0, 1.0, 1.0)
+        vgs = {bn: ob.vertex_groups.new(name=bn) for bn in bone_names}
+        is_dots = "skirt_dots" in ob.name.lower()
+        n_verts = len(ob.data.vertices)
+        local_cos = [v.co.copy() for v in ob.data.vertices]
+        for vi, v in enumerate(ob.data.vertices):
+            co = local_cos[vi]  # LowerTorso-local Blender coords
+            v.co = lt_to_arm @ co
+            # Keep every 9-vertex polka-dot octagon rigidly weighted to its center vertex so dots never stretch
+            ref_co = local_cos[(vi // 9) * 9] if (is_dots and n_verts % 9 == 0) else co
+            # Follow upper legs cleanly right below the waist so knees never poke out on full sprint
+            waist_t = _ss(lt_hi - 0.04, lt_lo + 0.18, ref_co.z)
+            # Sharp center transition so left & right fabric halves stick tightly to their own leg
+            side_r = _ss(-0.06, 0.06, ref_co.x)
+            # Crisp knee bend into LowerLeg around knee_z
+            knee_t = _ss(knee_z + 0.10, knee_z - 0.10, ref_co.z)
+
+            w_lt = 1.0 - waist_t
+            w_lu = waist_t * (1.0 - side_r) * (1.0 - knee_t)
+            w_ll = waist_t * (1.0 - side_r) * knee_t
+            w_ru = waist_t * side_r * (1.0 - knee_t)
+            w_rl = waist_t * side_r * knee_t
+            for bn, w in (("LowerTorso", w_lt), ("LeftUpperLeg", w_lu), ("LeftLowerLeg", w_ll),
+                          ("RightUpperLeg", w_ru), ("RightLowerLeg", w_rl)):
+                if bn in vgs and w > 1e-4:
+                    vgs[bn].add([vi], w, "REPLACE")
+        ob.data.update()
+        mod = ob.modifiers.new(name="SkirtSkin", type="ARMATURE")
+        mod.object = arm_ob
 
 
 def import_avatar(avatar_dir, name=None):
@@ -203,13 +305,23 @@ def import_avatar(avatar_dir, name=None):
         parts[pname], joints[pname] = ob, joint
 
     _is_r15 = data.get("rig_type") == "R15" or data.get("rig") == "R15" or "LowerTorso" in data["parts"]
+    _skinned_skirts = []
     for a in data["accessories"]:
         tex = os.path.join(avatar_dir, a["texture"]) if a["texture"] else None
         mat = accessory_material("%s_acc_%s" % (name, a["id"]), tex, a["tint"],
-                                 roughness=a.get("roughness", 0.7), specular=a.get("specular", 0.5))
+                                 roughness=a.get("roughness", 0.7), specular=a.get("specular", 0.5),
+                                 metallic=a.get("metallic", 0.0))
         ob = make_mesh("%s_%s" % (name, a["name"]), a, mat, col)
+        if a.get("no_cast_shadow"):
+            try:
+                ob.visible_shadow = False
+            except Exception:
+                pass
         p_ob = parts[a["part"]]
-        ob.parent = p_ob
+        if _is_r15 and a.get("skin_to_legs"):
+            _skinned_skirts.append(ob)
+        else:
+            ob.parent = p_ob
         # Push tight R15 hair inner shell verts just clear of Head surface to eliminate Z-fighting noise
         if _is_r15 and a["part"] == "Head" and "glasses" not in a["name"].lower():
             moved = False
@@ -222,6 +334,9 @@ def import_avatar(avatar_dir, name=None):
                         moved = True
             if moved:
                 ob.data.update()
+
+    if _skinned_skirts:
+        _attach_skirt_armature(data, root, parts, col, name, _skinned_skirts)
 
     return dict(root=root, joints=joints, parts=parts, collection=col, height=data.get("height", 1.0),
                 type=data.get("rig", "R6"), root_part=data.get("root_part", "Torso"), data=data)
