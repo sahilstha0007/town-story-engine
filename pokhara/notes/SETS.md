@@ -1,3 +1,8 @@
+> **Superseded (2026-12-30, all-3D directive):** this 2.5D card/sky-slot plan is archived under
+> `pokhara/plan/archive/2.5d_deprecated/` and `pokhara/archive_2.5d/`. Every Pokhara set now uses
+> 3D Himalaya + foothills + procedural sky (no photo backdrops, peak/sky cards or moon cards).
+> Kept below as historical record only.
+
 # Pokhara 2.5D Town-Story Sets — whole set built, images next
 
 _23 December 2026 · Builder: `set.py` (Blender 5.3.1, Cycles) · Master: `pokhara-25d.blend` (152 KB — greybox, no packed assets)_

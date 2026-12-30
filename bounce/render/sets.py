@@ -1026,67 +1026,6 @@ def pic_mat(name, rel, strength=1.15, tint=None):
     return m
 
 
-def backdrop_mat(name, img_path, strength=1.15, tint=(1.0, 1.0, 1.0), sky_tint=None, sky_key=(0.16, 0.36)):
-    """Photo backdrop emission plate (never hazed). tint multiplies the whole plate in linear.
-    sky_tint = [(v, (r,g,b)), ...] with v=0 plane bottom .. 1 top: a vertical multiply gradient
-    applied only to pixels darker than sky_key (linear lum hi..lo) so bright clouds and snow keep
-    their colour while the sky itself is re-graded (dusk mauve -> teal-blue)."""
-    m = bpy.data.materials.new(name)
-    m.use_nodes = True
-    nt = m.node_tree
-    nt.nodes.clear()
-    L = nt.links.new
-    out = nt.nodes.new("ShaderNodeOutputMaterial")
-    em = nt.nodes.new("ShaderNodeEmission")
-    em.inputs["Strength"].default_value = strength
-    tex = nt.nodes.new("ShaderNodeTexImage")
-    tex.image = bpy.data.images.load(img_path, check_existing=True)
-    tex.image.colorspace_settings.name = "sRGB"
-    col = tex.outputs["Color"]
-    if tuple(tint) != (1.0, 1.0, 1.0):
-        mx = nt.nodes.new("ShaderNodeMix")
-        mx.data_type, mx.blend_type = "RGBA", "MULTIPLY"
-        mx.inputs[0].default_value = 1.0
-        L(col, mx.inputs[6])
-        mx.inputs[7].default_value = (tint[0], tint[1], tint[2], 1.0)
-        col = mx.outputs[2]
-    if sky_tint:
-        tc = nt.nodes.new("ShaderNodeTexCoord")
-        sep = nt.nodes.new("ShaderNodeSeparateXYZ")
-        L(tc.outputs["Generated"], sep.inputs[0])
-        ramp = nt.nodes.new("ShaderNodeValToRGB")
-        els = ramp.color_ramp.elements
-        while len(els) < len(sky_tint):
-            els.new(0.5)
-        for e, (pos, c) in zip(els, sky_tint):
-            e.position = pos
-            e.color = (c[0], c[1], c[2], 1.0)
-        L(sep.outputs["Y"], ramp.inputs[0])
-        mult = nt.nodes.new("ShaderNodeMix")
-        mult.data_type, mult.blend_type = "RGBA", "MULTIPLY"
-        mult.inputs[0].default_value = 1.0
-        L(col, mult.inputs[6])
-        L(ramp.outputs["Color"], mult.inputs[7])
-        bw = nt.nodes.new("ShaderNodeRGBToBW")
-        L(col, bw.inputs[0])
-        mr = nt.nodes.new("ShaderNodeMapRange")
-        mr.inputs["From Min"].default_value = sky_key[0]
-        mr.inputs["From Max"].default_value = sky_key[1]
-        mr.inputs["To Min"].default_value = 1.0
-        mr.inputs["To Max"].default_value = 0.0
-        L(bw.outputs["Val"], mr.inputs["Value"])
-        mix = nt.nodes.new("ShaderNodeMix")
-        mix.data_type, mix.blend_type = "RGBA", "MIX"
-        L(mr.outputs["Result"], mix.inputs[0])
-        L(col, mix.inputs[6])
-        L(mult.outputs[2], mix.inputs[7])
-        col = mix.outputs[2]
-    L(col, em.inputs["Color"])
-    L(em.outputs["Emission"], out.inputs["Surface"])
-    m["no_haze"] = True
-    return m
-
-
 def pic_disc(name, loc, radius, material, flip=False):
     """Circular picture card (moons etc.) — no square plane edges to catch denoiser artifacts."""
     bpy.ops.mesh.primitive_circle_add(vertices=32, radius=radius, fill_type="NGON", location=loc)

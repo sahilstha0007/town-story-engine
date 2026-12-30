@@ -1,9 +1,9 @@
 """pokhara_maidan: 2.5D recipe set — paraglider landing field on the Phewa shore.
 Open grass maidan with painted landing target, windsock, folded gliders, tea
-shack on the left, lakeside path from the camera side, lake + photo
-3D Machhapuchhre Himalaya beyond (-y). Actors near origin; default camera (+y)
+shack on the left, lakeside path from the camera side, lake + 3D
+Machhapuchhre Himalaya beyond (-y). Actors near origin; default camera (+y)
 looks across the field to the lake and peaks. Day default; dusk/night switch
-the plate, lit windows, junkiri, shore lights and dusk motes."""
+the procedural sky, lit windows, junkiri, shore lights and dusk motes."""
 import math
 import os
 import sys

@@ -1,6 +1,6 @@
 """himalaya_hills: realistic layered foothills + misty mid-ridges in front of the 3D Himalaya.
 
-Opt-in layer for the POKHARA_HIMALAYA=1 path (pokhara_town.py).  Three ridge bands of
+All-3D layer used by pokhara_town.py and the sibling sets.  Three ridge bands of
 displaced heightfield meshes fill the horizon between the far shore and the mountain foot:
 
     near  y -430..-720   dark blue-green old-growth foothills rising out of the lake, warm sunlit crown stands

@@ -183,6 +183,6 @@ assert c1.sample(0.0) == base and c1.sample(2.5) == base
 br = open(os.path.join(ROOT, "bounce", "render", "blender_render.py"), encoding="utf8").read()
 assert "lifelib.count()" in br and "lifelib.update((scn.frame_current - 1) / data[\"fps\"])" in br
 rw = open(os.path.join(ROOT, "bounce", "tools", "render_town_walk.py"), encoding="utf8").read()
-assert "lifelib.update(t)" in rw and "--look" in rw and "--himalaya" in rw
+assert "lifelib.update(t)" in rw and "--look" in rw and "--himalaya" not in rw
 
 print("lifelib self-check OK: 11 objects, kinds=%s" % ",".join(sorted(lifelib._DEFAULTS)))

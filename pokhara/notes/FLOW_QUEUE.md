@@ -160,3 +160,4 @@ Signs only. The sets themselves (maidan, Seti bridge, rooftop, houses, props, fl
 
 ## Status log
 - 25 Dec 2026: Q8 (41–44 portrait peak plates) still not generated — now the priority: the three new greybox sets (`maidan`, `seti`, `rooftop`) reuse the landscape plates and crop to the middle 43% in the vertical frame. Q9 added for the new-place signboards (optional, per set kept).
+- 2026-12-30: **All-3D directive** — peak plates, sky cards and moon cards are obsolete; sets use 3D Himalaya + procedural sky. Do not generate Q1/Q3/Q4 sky/moon/peak plate items; the Q5 textures and Q6/Q9 sign/poster/menu cards stay in use.

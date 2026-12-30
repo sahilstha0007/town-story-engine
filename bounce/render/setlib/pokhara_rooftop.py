@@ -2,8 +2,8 @@
 Flat tiled rooftop with brick parapet (actors near origin), stair-head room,
 black water tank, clotheslines with drying washing, potted marigolds, festoon
 bulbs, plastic table + chairs; beyond the parapet a hillside of Nepali roofs
-stepping down to Phewa lake, far-shore lights and the photo Machhapuchhre
-and 3D Himalaya + foothills + per-look procedural sky (-y). Dusk default; day/night swap sky / lit windows / bulbs / moon halo."""
+stepping down to Phewa lake, far-shore lights and the 3D Machhapuchhre
+Himalaya + foothills + per-look procedural sky (-y). Dusk default; day/night swap sky / lit windows / bulbs / moon halo."""
 import math
 import os
 import sys
