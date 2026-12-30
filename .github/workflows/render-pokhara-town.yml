@@ -17,14 +17,30 @@ on:
         description: "Render resolution WxH (1080x1920 = full final quality)"
         required: false
         default: "1080x1920"
+      look:
+        description: "Time-of-day look"
+        type: choice
+        options:
+          - dusk_real
+          - morning_real
+          - day_real
+          - night_real
+        default: dusk_real
+      population:
+        description: "Add blocky locals and tourists (0/1)"
+        type: choice
+        options:
+          - "0"
+          - "1"
+        default: "0"
       chunk_frames:
-        description: "Frames per matrix job (e.g. 24; 2064 frames = 86 chunks at 24)"
+        description: "Frames per matrix job (e.g. 24; 2065 frames = 87 chunks at 24)"
         required: false
         default: "24"
       frames_total:
-        description: "Total frames to render (2064 = 86 s at 24 fps)"
+        description: "Total frames to render (2065 = 86 s at 24 fps, matches local final)"
         required: false
-        default: "2064"
+        default: "2065"
       auto_join:
         description: "Grade + add audio + encode final walkthrough_1080p.mp4 in GitHub"
         type: boolean
@@ -75,7 +91,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, os
-          total = int(os.environ.get("FRAMES_TOTAL", "2064"))
+          total = int(os.environ.get("FRAMES_TOTAL", "2065"))
           chunk = int(os.environ.get("CHUNK_FRAMES", "24"))
           if total < 1:
               raise SystemExit("frames_total must be >= 1")
@@ -116,26 +132,22 @@ jobs:
       - name: Fetch 3D Himalaya assets
         id: assets
         env:
-          GH_TOKEN: ${{ github.token }}
           # Override with vars.POKHARA_ASSETS_URL to point at a different release/direct ZIP.
           POKHARA_ASSETS_URL: ${{ vars.POKHARA_ASSETS_URL || format('https://github.com/{0}/{1}/releases/download/pokhara-assets-v1/pokhara-assets-v1.zip', github.repository_owner, github.event.repository.name) }}
+          POKHARA_ASSETS_STRICT: "1"
         run: |
-          set -u
+          set -e
           ASSET_DIR="${{ runner.temp }}/assets"
           mkdir -p "$ASSET_DIR"
           echo "POKHARA_ASSETS=$ASSET_DIR" >> "$GITHUB_ENV"
-          if ! command -v gh >/dev/null 2>&1; then
-            echo "::warning::gh CLI not installed; skipping asset fetch. The render falls back to the procedural Himalaya unless machapuchare-secad.glb is already present."
-            exit 0
-          fi
-          if ! gh release download pokhara-assets-v1 -p "pokhara-assets-v1.zip" --dir "$ASSET_DIR" 2>/dev/null; then
-            echo "::warning::Release 'pokhara-assets-v1' / 'pokhara-assets-v1.zip' not reachable (no GH_TOKEN or release missing)."
-            echo "To enable the real-DEM 3d run, create a GitHub release 'pokhara-assets-v1' in this repo and upload a ZIP 'pokhara-assets-v1.zip' containing:"
-            echo "  - machapuchare-secad.glb  (22.9 MB, required — CMPLab/secad Machhapuchhre DEM, CC-BY 4.0)"
-            echo "  - machhapuchhre-terraprinter.com.glb  (optional — TerraPrinter mesh)"
-            echo "Or set the repo variable POKHARA_ASSETS_URL to a direct ZIP URL."
-            exit 0
-          fi
+          echo "POKHARA_ASSETS_STRICT=1" >> "$GITHUB_ENV"
+          URLs="$POKHARA_ASSETS_URL"
+          ok=""
+          for u in $URLs; do
+            for i in 1 2 3; do curl -L --fail --retry 2 --retry-delay 5 -A "Mozilla/5.0" -o "$ASSET_DIR/pokhara-assets-v1.zip" "$u" && { ok=1; break; } || sleep 5; done
+            [ -n "$ok" ] && break
+          done
+          [ -n "$ok" ] || { echo "asset download failed: $POKHARA_ASSETS_URL"; exit 1; }
           unzip -o -q "$ASSET_DIR/pokhara-assets-v1.zip" -d "$ASSET_DIR"
           ls -lh "$ASSET_DIR"
       - name: Render frame chunk
@@ -145,12 +157,16 @@ jobs:
           RES: ${{ inputs.res }}
           SAMPLES: ${{ inputs.samples }}
           ENGINE: ${{ inputs.engine }}
+          LOOK: ${{ inputs.look }}
+          POPULATION: ${{ inputs.population }}
+          POKHARA_ASSETS_STRICT: "1"
         run: |
           set -e
           mkdir -p /tmp/frames
-          echo "render frames $START..$END engine=$ENGINE samples=$SAMPLES res=$RES"
+          echo "render frames $START..$END engine=$ENGINE samples=$SAMPLES res=$RES look=$LOOK population=$POPULATION"
           "$HOME/blender/blender" -b --factory-startup --python-exit-code 1 --python bounce/tools/render_town_walk.py -- \
-            --out /tmp/frames --fps 24 --start "$START" --end "$END" --res "$RES" --samples "$SAMPLES" --engine "$ENGINE"
+            --out /tmp/frames --fps 24 --start "$START" --end "$END" --res "$RES" --samples "$SAMPLES" --engine "$ENGINE" \
+            --look "$LOOK" --population "$POPULATION"
           python3 - <<'PY'
           import os
           start, end = int(os.environ["START"]), int(os.environ["END"])
@@ -210,7 +226,7 @@ jobs:
               raise SystemExit("unexpected png count %d != %d" % (len(pngs), total))
           PY
           SECS=$(python3 -c "print(round(int('${{ inputs.frames_total }}')/24.0, 4))")
-          python3 bounce/clips/pokhara_town/finish.py --frames frames --out walkthrough_1080p.mp4 --fps 24 --res "$RES" --expect-seconds "$SECS"
+          python3 bounce/clips/pokhara_town/finish.py --frames frames --out walkthrough_1080p.mp4 --fps 24 --res "$RES" --preset cine_real --expect-seconds "$SECS"
           ls -lh walkthrough_1080p.mp4
       - name: Upload final walkthrough
         uses: actions/upload-artifact@v4
