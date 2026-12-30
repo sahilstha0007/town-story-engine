@@ -6,8 +6,8 @@ The eye smoothsteps along key positions through the walkable corridors:
   0-14 s  ghat promenade reveal over Phewa Tal / Tal Barahi / Himalaya
  14-28 s  lakeside glide past cafe terrace and moored boats to jetty + ticket kiosk
  28-38 s  turn onto cross lane x=-55, passing the chautari square
- 38-62 s  bazaar arch (-55, 65) then east along the bazaar centreline to arch (55, 65)
- 62-74 s  north up lane x=+55 and onto the winding hill footpath
+ 38-62 s  bazaar arch (-55, 59.5) then east along the bazaar centreline to arch (55, 65)
+ 62-74 s  north up lane x=+55 (sidestepping the arch's north leg) and onto the winding hill footpath
  74-86 s  climb the footpath to the elevated south overlook, gentle end pan
 
 The look target smoothsteps in yaw/pitch between world-space interest points (each measured from
@@ -27,7 +27,7 @@ import townplan  # noqa: E402
 
 FPS = 24
 DUR = 86.0
-STILL_TIMES = [2, 15, 25, 34, 45, 58, 70, 84]
+STILL_TIMES = [2, 15, 25, 29, 34, 45, 58, 70, 84]
 EYE_H = 2.2          # hill footpath eye height above terrain
 TOWN_EYE_H = 2.4     # lakeside / lane / bazaar eye height
 HILL_T0 = 69.8       # from here the eye z follows townplan.hill_z(x, y) + EYE_H
@@ -55,8 +55,11 @@ EYE_KEYS = (
     (28.0, -66.5, -6.5, TOWN_EYE_H), # turn back from jetty
     (30.5, -56.5, -8.0, TOWN_EYE_H), # lane x=-55 mouth (road pass visible)
     (38.0, -55.0, 34.0, TOWN_EYE_H), # north up cross lane past chautari (-42, 47.4)
-    (42.5, -55.0, 65.0, TOWN_EYE_H), # under bazaar arch (-55, 65)
-    (62.0, 55.0, 65.0, TOWN_EYE_H),  # under bazaar arch (55, 65)
+    (42.5, -55.0, 65.0, TOWN_EYE_H), # under west bazaar arch (-55, 59.5) into bazaar
+    (62.0, 55.0, 65.0, TOWN_EYE_H),  # under east bazaar arch (55, 65); jog east of north leg
+    (62.4, 56.5, 67.7, TOWN_EYE_H),
+    (62.8, 56.4, 70.5, TOWN_EYE_H),
+    (63.2, 55.5, 74.5, TOWN_EYE_H),
     (68.5, 55.0, 128.0, TOWN_EYE_H), # lane x=+55 reaching the hill foot
     _hill(69.8, 55.0, 140.0),        # hill footpath start (55, 140)
     _hill(71.8, 55.0, 152.0),
@@ -85,23 +88,23 @@ LOOK_KEYS = (
     _hill_look(69.8, 56.0, 165.0),   # winding hill footpath ahead
     _hill_look(74.0, 66.0, 178.0, 3.2),
     _hill_look(77.5, 69.0, 194.0),   # north along footpath, then pan left
-    (84.0, -40.0, -95.0, 10.0),      # south overlook: bazaar, lake, Tal Barahi, peak
-    (86.0, -28.0, -95.0, 9.0),       # gentle end pan
+    (84.0, -40.0, -95.0, 30.0),      # south overlook: bazaar, lake, Tal Barahi, full summit
+    (86.0, -28.0, -95.0, 30.0),      # gentle end pan
 )
 
 
 # vertical camera FOV (degrees) keys: telephoto on the Himalaya reveals, wider in lanes/bazaar
 LENS_KEYS = (
     (0.0, 30.0),     # telephoto lake + Machhapuchhre reveal
-    (14.0, 34.0),    # lakeside glide
+    (14.0, 36.0),    # lakeside glide
     (20.0, 44.0),    # jetty / kiosk
     (29.0, 40.0),    # Sahil's Harley pullout bay
     (33.0, 52.0),    # lane x=-55
     (42.0, 54.0),    # bazaar arches + stalls
     (62.0, 50.0),    # lane x=+55
     (70.0, 44.0),    # hill footpath
-    (80.0, 32.0),    # elevated south overlook, telephoto Himalaya
-    (86.0, 30.0),
+    (80.0, 35.0),    # elevated south overlook, telephoto Himalaya
+    (86.0, 33.0),
 )
 
 

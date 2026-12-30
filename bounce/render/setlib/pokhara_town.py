@@ -40,6 +40,17 @@ TEMPLE = (-40.0, -95.0)
 JETTY_X = -75.0
 
 
+def _polyline_dist(x, y, pts):
+    """Shortest horizontal distance from (x, y) to a polyline given as (x, y) points."""
+    best = 1e9
+    for (ax, ay), (bx, by) in zip(pts, pts[1:]):
+        dx, dy = bx - ax, by - ay
+        l2 = dx * dx + dy * dy
+        u = 0.0 if l2 < 1e-12 else max(0.0, min(1.0, ((x - ax) * dx + (y - ay) * dy) / l2))
+        best = min(best, math.hypot(x - (ax + u * dx), y - (ay + u * dy)))
+    return best
+
+
 def _boat(name, x, y, yaw, z=-0.02):
     r = proplib.build(name)
     r.location = (x, y, z)
@@ -456,10 +467,11 @@ def _uv_plane(name, x0, y0, x1, y1, z, material):
 
 
 def hill_path(PM, stone, lightstone, seed=0):
-    """Winding paved stone hill footpath with steps along townplan.hill_path_points().
+    """Winding paved stone hill footpath with continuous stone steps along townplan.hill_path_points().
 
-    Each ~1.1 m step is a stone slab laid on the terrain (top above the uphill edge), lined by low
-    retaining walls on the first leg and kerb stones higher up, with lantern bollards along the way.
+    Each tread overlaps its uphill/downhill neighbours and extends down into the slope; side retaining
+    walls on the first leg and low kerbs higher up are continuous overlapping stringers, with lantern
+    bollards along the way.
     """
     pts = townplan.hill_path_points()
     width = townplan.HILL_PATH_WIDTH
@@ -473,6 +485,7 @@ def hill_path(PM, stone, lightstone, seed=0):
             stations.append((x0 + (x1 - x0) * u, y0 + (y1 - y0) * u))
     stations.append(pts[-1])
     nst = len(stations)
+    tangents = []
     for i, (x, y) in enumerate(stations):
         if i == 0:
             tx, ty = stations[1][0] - x, stations[1][1] - y
@@ -481,26 +494,33 @@ def hill_path(PM, stone, lightstone, seed=0):
         else:
             tx, ty = stations[i + 1][0] - stations[i - 1][0], stations[i + 1][1] - stations[i - 1][1]
         tl = math.hypot(tx, ty) or 1.0
-        tx, ty = tx / tl, ty / tl
+        tangents.append((tx / tl, ty / tl))
+    for i, (x, y) in enumerate(stations):
+        tx, ty = tangents[i]
         nx, ny = -ty, tx
         yaw = math.degrees(math.atan2(ty, tx))
-        # top clears the highest terrain corner across the path width so the uphill edge never buries it
-        top_z = max(townplan.hill_z(x + nx * off, y + ny * off) for off in (-width / 2, 0.0, width / 2)) + 0.10
-        B.box((x, y, top_z - 0.45), (1.18, width, 0.90), stone, yaw=yaw)
+        if i < nst - 1:
+            step = math.hypot(stations[i + 1][0] - x, stations[i + 1][1] - y)
+        else:
+            step = math.hypot(x - stations[i - 1][0], y - stations[i - 1][1])
+        seg_l = max(1.45, step * 1.32)  # overlap neighbours so bends and risers never open a gap
+        # top clears the undulating terrain over its own footprint (the overlap zone is under the next tread)
+        top_z = max(townplan.hill_z(x + nx * ox + tx * ot, y + ny * ox + ty * ot)
+                    for ox in (-width / 2.0, 0.0, width / 2.0)
+                    for ot in (-step * 0.5, 0.0, step * 0.5))
+        top_z += 0.02 + 0.08 * min(1.0, i / 4.0)  # flush at the foot, full clearance higher up
+        B.box((x, y, top_z - 0.80), (seg_l, width, 1.60), stone, yaw=yaw)
         if y < 164.0:
-            # low stepped stone retaining walls flanking the steep first leg
+            rise = 0.28 * min(1.0, (i + 1) / 4.0)  # wall emerges flush at the foot
             for sgn in (-1.0, 1.0):
-                ex, ey = x + sgn * nx * (width / 2.0 + 0.40), y + sgn * ny * (width / 2.0 + 0.40)
-                ez = townplan.hill_z(ex, ey) + 0.06
-                B.box((ex, ey, ez), (1.30, 0.42, 0.95),
-                      lightstone if (i + (sgn > 0)) % 4 == 0 else stone, yaw=yaw)
-        elif i % 2 == 0:
-            # dressed kerb stones along the upper winding stretch
+                ex, ey = x + sgn * nx * (width / 2.0 + 0.22), y + sgn * ny * (width / 2.0 + 0.22)
+                mat_w = lightstone if ((i // 3) + (sgn > 0)) % 2 == 0 else stone
+                B.box((ex, ey, top_z + rise - 0.90), (seg_l * 1.04, 0.46, 1.80), mat_w, yaw=yaw)
+        else:
             for sgn in (-1.0, 1.0):
-                ex, ey = x + sgn * nx * (width / 2.0 + 0.14), y + sgn * ny * (width / 2.0 + 0.14)
-                ez = townplan.hill_z(ex, ey) + 0.06
-                B.box((ex, ey, ez), (0.95, 0.36, 0.44),
-                      lightstone if (i // 2 + (sgn > 0)) % 3 == 0 else stone, yaw=yaw)
+                ex, ey = x + sgn * nx * (width / 2.0 + 0.15), y + sgn * ny * (width / 2.0 + 0.15)
+                mat_k = lightstone if ((i // 2) + (sgn > 0)) % 3 == 0 else stone
+                B.box((ex, ey, top_z + 0.14 - 0.70), (seg_l * 1.04, 0.36, 1.40), mat_k, yaw=yaw)
         if i % 9 == 3:
             sgn = -1.0 if (i // 9) % 2 else 1.0
             lx, ly = x + sgn * nx * (width / 2.0 + 1.05), y + sgn * ny * (width / 2.0 + 1.05)
@@ -518,6 +538,10 @@ def build(rng, lk):
     # Match _ridge_mat: keep distant tree canopies/bark out of dusk_real peach haze so hills stay cool forest green.
     for _pk in ("pine_a", "pine_b", "leaf_dark", "leaf_mid", "leaf_sun", "bark"):
         PM[_pk]["no_haze"] = True
+    # Dusk foliage: lift the very dark legacy greens so hillside trees read dark-green instead of black
+    for _pk, _col in (("leaf_dark", "#2c4d38"), ("leaf_mid", "#3f6645"), ("leaf_sun", "#5a7c4b"),
+                      ("pine_a", "#214030"), ("pine_b", "#2c543d"), ("bark", "#64503d")):
+        pokhara_props.recolor(PM, _pk, _col)
 
     # ---- materials
     w = lk.get("water", {})
@@ -554,7 +578,9 @@ def build(rng, lk):
     paint = mat("town_paintline", "#e8e2d2", 0.80)
     drainm = mat("town_drain", "#2b3036", 0.65, spec=0.45)
     puddle_m = mat("town_puddle", "#233340", 0.06, spec=0.95)
-    pave = concrete_mat("town_pave", tint="#cfc6b4")
+    pk_k, pk_m = tex_pick("flow/65_stonepave", "stone", 0.40, 0.40)
+    pave = box_tex_mat("town_pave", pk_k, tile=2.6, tint="#8d8375", tint_mix=pk_m, bright=0.78,
+                       rough=0.90, normal=0.55, rough_tex=True)
     kerb = concrete_mat("town_kerb", tint="#d8d2c6")
     tactile = mat("town_tactile", "#d8b24a", 0.75)
     lampglow = emit_mat("town_lamp", "#ffc27a", 3.0)
@@ -574,6 +600,8 @@ def build(rng, lk):
     for cx in townplan.LANES:
         h = townplan.LANE_WIDTH / 2.0
         plane("town_lane", cx - h, townplan.LANE_Y0, cx + h, townplan.LANE_Y1, 0.038, pave)
+    _hb = townplan.HARLEY_BAY
+    plane("town_harley_bay", _hb[0], _hb[1], _hb[2], _hb[3], 0.046, pave)
 
     # subtle waterline foam along the lake shore (matches pokhara_ambience S04 polish)
     _foam = bpy.data.materials.new("town_shore_foam")
@@ -900,6 +928,8 @@ def build(rng, lk):
         if any(abs(x - p["x"]) < 5.5 and abs(y - p["y"]) < 5.0 for p in hill_plots):
             continue
         sc = hpr.uniform(1.3, 2.5)
+        if _polyline_dist(x, y, townplan.hill_path_points()) < 9.0:
+            continue
         hz = townplan.hill_z(x, y) - 0.25
         if placed % 3 == 0:
             pokhara_props.broadleaf_tree(Bhi, PM, x, y, hz, scale=sc * 0.92, seed=4000 + placed)
@@ -1135,8 +1165,8 @@ def build(rng, lk):
 
     # ---- T12 bazaar / street life: welcome arches, bus shelter, vendor cart, street dog, cows
     Bp = Batch("town_street_life")
-    for ai, ax in enumerate(townplan.bazaar_arch_xs()):
-        pokhara_props.bazaar_arch(Bp, PM, ax, 65.0, z=0.045, yaw=90.0, seed=ai)
+    for ai, (ax, ay, ayaw) in enumerate(townplan.bazaar_arch_placements()):
+        pokhara_props.bazaar_arch(Bp, PM, ax, ay, z=0.045, yaw=ayaw, seed=ai)
     pokhara_props.bus_shelter(Bp, PM, -84.0, 3.0, z=0.045, yaw=0.0, seed=0)
     pokhara_props.street_cart(Bp, PM, -46.5, 66.55, z=0.045, yaw=6.0, seed=0)
     pokhara_props.street_dog(Bp, PM, 30.8, 66.3, z=0.045, yaw=35.0, pose="sit", seed=0)
@@ -1245,7 +1275,14 @@ def build(rng, lk):
     hill_rects = [(p["x"] - 3.4, p["y"] - 2.9, p["x"] + 3.4, p["y"] + 2.9) for p in hill_plots]
     paved_blocks = (townplan.PROMENADE, townplan.ROAD, townplan.FOOTPATH, townplan.GHAT, townplan.BAZAAR)
 
+    hb = townplan.HARLEY_BAY
+    hill_path_pts = townplan.hill_path_points()
+
     def _veg_clear(x, y):
+        if hb[0] <= x <= hb[2] and hb[1] <= y <= hb[3]:
+            return True
+        if _polyline_dist(x, y, hill_path_pts) < townplan.HILL_PATH_WIDTH / 2.0 + 0.55:
+            return True
         for x0, y0, x1, y1 in paved_blocks:
             if (x0 - 0.25) <= x <= (x1 + 0.25) and (y0 - 0.25) <= y <= (y1 + 0.25):
                 return True

@@ -76,6 +76,18 @@ class TestPokharaTownCam(unittest.TestCase):
         # story.py is pure Python (no bpy)
         self.assertNotIn("bpy", sys.modules)
 
+    def test_arch_leg_clearance(self):
+        legs = []
+        for ax, ay, ayaw in tp.bazaar_arch_placements():
+            r = math.radians(ayaw)
+            c, s = math.cos(r), math.sin(r)
+            for lx in (-3.35, 3.35):
+                legs.append((ax + lx * c, ay + lx * s))
+        hw = 0.48  # leg pier half-width
+        for t, (x, y, z), _ in self.samples:
+            for lx, ly in legs:
+                self.assertGreater(math.hypot(x - lx, y - ly) - hw, 0.8, (t, x, y, lx, ly))
+
     def test_house_clearance(self):
         rects = _house_rects()
         for t, (x, y, z), _ in self.samples:

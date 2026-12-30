@@ -134,6 +134,16 @@ class TestTownplan(unittest.TestCase):
         arch_y = (tp.BAZAAR[1] + tp.BAZAAR[3]) / 2.0
         assert arch_y == 65.0 and tp.BAZAAR[1] < arch_y < tp.BAZAAR[3]
 
+    def test_bazaar_arch_placements(self):
+        places = tp.bazaar_arch_placements()
+        assert isinstance(places, tuple) and len(places) == 2
+        assert all(len(p) == 3 and all(math.isfinite(v) for v in p) for p in places)
+        (wx, wy, wyaw), (ex, ey, eyaw) = places
+        # west arch straddles cross-lane x=-55 (span across X, passage along the lane Y)
+        assert wx == -55.0 and wyaw == 0.0 and tp.LANE_Y0 < wy < tp.BAZAAR[1]
+        # east arch spans the bazaar street at x=55 as before
+        assert (ex, ey, eyaw) == (55.0, 65.0, 90.0)
+
     def test_harley_spots(self):
         spots = tp.harley_spots()
         # only one Harley in Pokhara: Sahil's bike at the lakeside pullout bay

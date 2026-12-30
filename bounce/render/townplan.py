@@ -130,8 +130,20 @@ def chautari_spots():
 
 
 def bazaar_arch_xs():
-    """Returns a tuple of the 2 bazaar arch x positions at BAZAAR center y = 65.0 (clearance z >= 5.2)."""
+    """Returns a tuple of the 2 bazaar arch x positions (clearance z >= 5.2); see bazaar_arch_placements()."""
     return (-55.0, 55.0)
+
+
+def bazaar_arch_placements():
+    """(x, y, yaw) of the 2 welcome arches.
+
+    West arches cross-lane x=-55 just south of the bazaar (passage along the lane); east spans the
+    bazaar street at x=55. The walk route stays clear of every leg.
+    """
+    return ((-55.0, 59.5, 0.0), (55.0, 65.0, 90.0))
+
+
+HARLEY_BAY = (-75.4, 3.7, -68.6, 6.2)  # paved lakeside pullout bay (x0, y0, x1, y1)
 
 
 def harley_spots():

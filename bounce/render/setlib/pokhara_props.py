@@ -166,6 +166,19 @@ def props_materials(pfx="pkp"):
     return out
 
 
+def recolor(M, key, color):
+    """Override one palette material's base colour (prefixed set only), keeping its noise breakup."""
+    m = M[key]
+    base = hexcol(color)
+    m.diffuse_color = base
+    for n in m.node_tree.nodes:
+        if n.type == "VALTORGB":
+            e = n.color_ramp.elements
+            e[0].color = _scale_rgba(base, 0.86)
+            e[1].color = _scale_rgba(base, 1.14)
+    return m
+
+
 # ------------------------------------------------------------------ geometry primitives
 
 def _add(B, mat, verts, faces):
