@@ -2,8 +2,8 @@
 
 One place that carries the whole lakeside ambience: Tal Barahi island temple,
 jetty, moored rowboats and gliding boats on the lake, the Lakeside shore road
-with Royal Enfield Bullet bikes, a Newari/shop house row and a tea stall, and
-the Machhapuchhre dusk backdrop.
+with Harley-Davidson V-twin cruisers, a Newari/shop house row and a tea stall,
+and the Machhapuchhre dusk backdrop.
 
 Coords: x east, y north. Camera side is +y (inland); the lake is at -y.
 """
@@ -509,9 +509,9 @@ def build(rng, lk):
         _boat(kinds[k % 4], bx, by, yaw)
     _boat("rowboat_red", 5.6, -9.65, 68, z=0.14)
 
-    # ---- parked Bullet bikes on the inland footpath (static)
-    for nm, bx, by, byaw in (("bullet", -4.2, 4.72, -72), ("bullet_red", -7.6, 5.02, -108),
-                             ("bullet_olive", -0.8, 5.08, -82), ("bullet_blue", 11.4, 5.15, -84)):
+    # ---- parked Harley-Davidson cruisers on the inland footpath (static)
+    for nm, bx, by, byaw in (("harley", -4.2, 4.72, -72), ("harley_red", -7.6, 5.02, -108),
+                             ("harley_orange", -0.8, 5.08, -82), ("harley_blue", 11.4, 5.15, -84)):
         r = proplib.build(nm)
         r.location = (bx, by, 0.06)
         r.rotation_euler = (0, 0, math.radians(byaw))
@@ -527,7 +527,7 @@ def build(rng, lk):
             ob.name = "amb_flower"
             ob.data.materials.append(fcols[(ci + j) % 3])
 
-    # ---- cows on the green flanks, clear of the road, promenade and Bullet hero lane
+    # ---- cows on the green flanks, clear of the road, promenade and Harley hero lane
     Bc = Batch("amb_cows")
     coat_w = mat("amb_coww", "#e6ddca", 0.9)
     coat_b = mat("amb_cowb", "#8a5a3a", 0.9)

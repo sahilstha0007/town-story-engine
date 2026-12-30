@@ -16,6 +16,8 @@ _MATS = {}
 
 
 def _m(color, rough=0.5, emit=0.0, spec=0.35, metal=0.0, coat=0.0):
+    if color == "glass_windshield":
+        return _glass_mat()
     if metal == 0.0 and coat == 0.0 and spec == 0.35:
         key = (color, rough, emit)
     else:
@@ -44,6 +46,33 @@ def _m(color, rough=0.5, emit=0.0, spec=0.35, metal=0.0, coat=0.0):
                         bsdf.inputs[rname].default_value = 0.08
                         break
     _MATS[key] = m
+    return m
+
+
+def _glass_mat():
+    """Shared translucent windshield material for touring cruisers."""
+    m = bpy.data.materials.get("prop_windshield")
+    if m is not None:
+        return m
+    m = S.mat("prop_windshield", "#cfe6f2", 0.05, 0.0, 0.9)
+    if m.use_nodes:
+        b = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if b is not None:
+            if "Alpha" in b.inputs:
+                b.inputs["Alpha"].default_value = 0.30
+            for nm in ("Transmission Weight", "Transmission"):
+                if nm in b.inputs:
+                    b.inputs[nm].default_value = 0.5
+                    break
+    try:
+        m.surface_render_method = "BLENDED"
+    except Exception:
+        pass
+    try:
+        m.blend_method = "BLEND"
+    except Exception:
+        pass
+    m.use_backface_culling = False
     return m
 
 
@@ -1251,6 +1280,60 @@ def bullet_rider_blue(k):
     _bullet(k, "#1d3a6b", rider=True)
 
 
+def _harley(k, body=None, accent=None, stripe=None, rider=False, touring=False, detail=2):
+    """Full-black Harley-Davidson cruiser, assembled from the harley package (one module per part)."""
+    import harley
+    harley.build(k, paint=body, accent=accent, stripe=stripe, rider=rider, touring=touring, detail=detail)
+
+
+def harley(k):
+    _harley(k)
+
+
+def harley_red(k):
+    _harley(k, "#6d1418", "#d8b25a")
+
+
+def harley_orange(k):
+    _harley(k, "#c84b11", "#14151a")
+
+
+def harley_chrome(k):
+    _harley(k, "#6f7782", "#14151a")
+
+
+def harley_blue(k):
+    _harley(k, "#162f59", "#e2e5ea")
+
+
+def harley_olive(k):
+    _harley(k, "#3e4b2b", "#e06518")
+
+
+def harley_touring(k):
+    _harley(k, touring=True)
+
+
+def harley_rider(k):
+    _harley(k, rider=True)
+
+
+def harley_rider_red(k):
+    _harley(k, "#6d1418", "#d8b25a", rider=True)
+
+
+def harley_rider_orange(k):
+    _harley(k, "#c84b11", "#14151a", rider=True)
+
+
+def harley_rider_blue(k):
+    _harley(k, "#162f59", "#e2e5ea", rider=True)
+
+
+def harley_rider_olive(k):
+    _harley(k, "#3e4b2b", "#e06518", rider=True)
+
+
 def _boat_station(y):
     """Half-beam, keel z, sheer z for the curved Phewa Tal rowboat hull (bow=+y, waterline z=0)."""
     # y in [-1.85, 2.32]
@@ -1366,10 +1449,11 @@ def _rowboat(k, hull, trim, man=False):
 
     # Gunwale rails, smooth painted sheer stripe hugging hull flare, and curved stem post/prow cap
     ys_fine = [-1.85 + (2.34 + 1.85) * i / 18.0 for i in range(19)]
+    ys_stripe = [-1.882, -1.85] + ys_fine[1:]      # wraps cleanly around the stern transom plane
     for sgn in (-1, 1):
         gun_pts = []
         str_pts = []
-        for y in ys_fine:
+        for y in ys_stripe:
             hw, zk, zs = _boat_station(y)
             gun_pts.append((sgn * max(0.012, hw - 0.022), y, zs + 0.024))
             # Match hull outer flare at z = zs - 0.095 so the stripe sits flush on the painted skin
@@ -1379,7 +1463,7 @@ def _rowboat(k, hull, trim, man=False):
             flare = 0.82 + 0.18 * (au ** 0.7)
             sx_hull = sgn * (hw * au * flare + 0.010)
             str_pts.append((sx_hull, y, zs - 0.095))
-        k.tube(gun_pts, 0.044, trim, segs=8, role="trim", **TR)
+        k.tube(gun_pts[1:], 0.044, trim, segs=8, role="trim", **TR)
         k.tube(str_pts, 0.024, stripe, segs=6, rough=0.42, coat=0.25, role="stripe")
     hw0, _, zs0 = _boat_station(ys[0])
     k.tube([(-hw0, ys[0], zs0 + 0.028), (0.0, ys[0], zs0 + 0.040), (hw0, ys[0], zs0 + 0.028)],
@@ -1503,6 +1587,8 @@ BUILDERS = {name: fn for name, fn in globals().items() if callable(fn) and name 
     "statue_broken puddle fallen_slab map_paper map_stack map_pile pizza_box_open finish_ribbon "
     "bullet bullet_red bullet_olive bullet_blue bullet_rider bullet_rider_red bullet_rider_olive "
     "bullet_rider_blue rowboat rowboat_red rowboat_yellow rowboat_blue rowboat_man rowboat_man_red "
+    "harley harley_red harley_orange harley_chrome harley_blue harley_olive harley_touring "
+    "harley_rider harley_rider_red harley_rider_orange harley_rider_blue harley_rider_olive "
     "doorway router clipboard extinguisher fridge default_cube xkey tangerine cabbage").split()}
 
 
