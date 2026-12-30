@@ -65,6 +65,18 @@ class TestTownplan(unittest.TestCase):
         assert tp.hill_plots() == tp.hill_plots()
         assert len(tp.hill_plots()) == 220
 
+    def test_bazaar_orientation_lane_tags_and_hill_z(self):
+        plots = tp.house_plots()
+        south_bz = [p for p in plots if p["y"] == 54.0]
+        north_bz = [p for p in plots if p["y"] == 76.0]
+        assert south_bz and all(p["face"] == 1 and p["yaw"] == 180.0 for p in south_bz)
+        assert north_bz and all(p["face"] == -1 and p["yaw"] == 0.0 for p in north_bz)
+        assert any(p["side_open"] in ("w", "e", "ew") for p in plots)
+        assert tp.hill_z(0.0, tp.HILL_Y0) == 0.0
+        assert tp.hill_z(40.0, 50.0) == 0.0
+        assert tp.hill_z(0.0, tp.HILL_Y1) > 20.0
+        assert tp.hill_z(-35.0, 190.0) == tp.hill_z(-35.0, 190.0)
+
 
 if __name__ == "__main__":
     unittest.main()

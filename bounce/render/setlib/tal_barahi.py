@@ -11,12 +11,14 @@ import random
 import sys
 
 import bpy
+from mathutils import Euler, Matrix
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _RENDER = os.path.abspath(os.path.join(_HERE, ".."))
 if _RENDER not in sys.path:
     sys.path.insert(0, _RENDER)
 from sets import Batch  # noqa: E402
+import proplib  # noqa: E402
 
 DEFAULTS = dict(
     stone="#7d7870", lightstone="#a8a092", darkstone="#45423e", gold="#c99a3a",
@@ -169,7 +171,7 @@ def _stone_mat(base):
 
 
 def _slate_mat(base):
-    """Aged slate roof: wave-banded tile courses with streak mottling, matte roughness."""
+    """Aged slate roof: subtle fine shingle courses blended with slate grain and soft mottling."""
     m, fresh = _new_mat("tb_slate_aged")
     if not fresh:
         return m
@@ -183,37 +185,66 @@ def _slate_mat(base):
         wave.bands_direction = "Z"
     except Exception:
         pass
-    wave.inputs["Scale"].default_value = 1.85
-    wave.inputs["Distortion"].default_value = 1.6
-    wave.inputs["Detail"].default_value = 2.0
-    wave.inputs["Detail Scale"].default_value = 1.8
+    wave.inputs["Scale"].default_value = 5.4
+    wave.inputs["Distortion"].default_value = 0.85
+    wave.inputs["Detail"].default_value = 3.5
+    wave.inputs["Detail Scale"].default_value = 2.2
     L(tc.outputs["Object"], wave.inputs["Vector"])
-    nz = nt.nodes.new("ShaderNodeTexNoise")
-    nz.inputs["Scale"].default_value = 1.4
-    nz.inputs["Detail"].default_value = 3.0
-    L(tc.outputs["Object"], nz.inputs["Vector"])
-    ramp = nt.nodes.new("ShaderNodeValToRGB")
-    ramp.color_ramp.elements[0].position = 0.22
-    ramp.color_ramp.elements[1].position = 0.82
-    ramp.color_ramp.elements[0].color = _scale(base, 0.50)
-    ramp.color_ramp.elements[1].color = _scale(base, 1.35)
-    L(wave.outputs["Fac"], ramp.inputs[0])
-    mix = nt.nodes.new("ShaderNodeMix")
-    mix.data_type = "RGBA"
-    mix.blend_type = "MULTIPLY"
-    mix.inputs[0].default_value = 0.55
-    L(ramp.outputs[0], mix.inputs[6])
-    L(nz.outputs["Color"], mix.inputs[7])
-    L(mix.outputs[2], b.inputs["Base Color"])
-    b.inputs["Roughness"].default_value = 0.72
+    shingle = nt.nodes.new("ShaderNodeTexNoise")
+    shingle.inputs["Scale"].default_value = 11.0
+    shingle.inputs["Detail"].default_value = 5.0
+    shingle.inputs["Roughness"].default_value = 0.65
+    L(tc.outputs["Object"], shingle.inputs["Vector"])
+    mottle = nt.nodes.new("ShaderNodeTexNoise")
+    mottle.inputs["Scale"].default_value = 1.25
+    mottle.inputs["Detail"].default_value = 3.0
+    mottle.inputs["Roughness"].default_value = 0.58
+    L(tc.outputs["Object"], mottle.inputs["Vector"])
+    wramp = nt.nodes.new("ShaderNodeValToRGB")
+    wramp.color_ramp.elements[0].position = 0.25
+    wramp.color_ramp.elements[1].position = 0.80
+    wramp.color_ramp.elements[0].color = _scale(base, 0.86)
+    wramp.color_ramp.elements[1].color = _scale(base, 1.12)
+    L(wave.outputs["Fac"], wramp.inputs[0])
+    sramp = nt.nodes.new("ShaderNodeValToRGB")
+    sramp.color_ramp.elements[0].position = 0.28
+    sramp.color_ramp.elements[1].position = 0.74
+    sramp.color_ramp.elements[0].color = _scale(base, 0.78)
+    sramp.color_ramp.elements[1].color = _scale(base, 1.18)
+    L(shingle.outputs["Fac"], sramp.inputs[0])
+    mramp = nt.nodes.new("ShaderNodeValToRGB")
+    mramp.color_ramp.elements[0].position = 0.28
+    mramp.color_ramp.elements[1].position = 0.76
+    mramp.color_ramp.elements[0].color = (0.78, 0.80, 0.84, 1.0)
+    mramp.color_ramp.elements[1].color = (1.14, 1.12, 1.10, 1.0)
+    L(mottle.outputs["Fac"], mramp.inputs[0])
+    mix1 = nt.nodes.new("ShaderNodeMix")
+    mix1.data_type = "RGBA"
+    mix1.blend_type = "MIX"
+    mix1.inputs[0].default_value = 0.62
+    L(wramp.outputs[0], mix1.inputs[6])
+    L(sramp.outputs[0], mix1.inputs[7])
+    mix2 = nt.nodes.new("ShaderNodeMix")
+    mix2.data_type = "RGBA"
+    mix2.blend_type = "MULTIPLY"
+    mix2.inputs[0].default_value = 0.55
+    L(mix1.outputs[2], mix2.inputs[6])
+    L(mramp.outputs[0], mix2.inputs[7])
+    L(mix2.outputs[2], b.inputs["Base Color"])
+    b.inputs["Roughness"].default_value = 0.74
     try:
-        b.inputs["Specular IOR Level"].default_value = 0.35
+        b.inputs["Specular IOR Level"].default_value = 0.34
     except KeyError:
         pass
+    h_mix = nt.nodes.new("ShaderNodeMix")
+    h_mix.data_type = "FLOAT"
+    h_mix.inputs[0].default_value = 0.68
+    L(wave.outputs["Fac"], h_mix.inputs[2])
+    L(shingle.outputs["Fac"], h_mix.inputs[3])
     bump = nt.nodes.new("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.30
-    bump.inputs["Distance"].default_value = 0.05
-    L(wave.outputs["Fac"], bump.inputs["Height"])
+    bump.inputs["Strength"].default_value = 0.14
+    bump.inputs["Distance"].default_value = 0.025
+    L(h_mix.outputs[0], bump.inputs["Height"])
     L(bump.outputs["Normal"], b.inputs["Normal"])
     return m
 
@@ -335,11 +366,35 @@ def _icosa():
     return vs, fs
 
 
+def _subdiv_icosa(vs, fs):
+    """One-level geodesic subdivision of a unit icosahedron (42 verts, 80 tris)."""
+    vs = list(vs)
+    mid_cache = {}
+
+    def midpoint(i, j):
+        key = (i, j) if i < j else (j, i)
+        if key not in mid_cache:
+            mx = vs[i][0] + vs[j][0]
+            my = vs[i][1] + vs[j][1]
+            mz = vs[i][2] + vs[j][2]
+            ln = math.sqrt(mx * mx + my * my + mz * mz) or 1.0
+            mid_cache[key] = len(vs)
+            vs.append((mx / ln, my / ln, mz / ln))
+        return mid_cache[key]
+
+    new_fs = []
+    for (a, b, c) in fs:
+        ab, bc, ca = midpoint(a, b), midpoint(b, c), midpoint(c, a)
+        new_fs.extend(((a, ab, ca), (b, bc, ab), (c, ca, bc), (ab, bc, ca)))
+    return vs, tuple(new_fs)
+
+
 _ICO_V, _ICO_F = _icosa()
+_ROCK_V, _ROCK_F = _subdiv_icosa(_ICO_V, _ICO_F)
 
 
 def _blob(B, mat, center, rx, ry, rz, rng, jitter=0.10):
-    """Low-poly 20-triangle organic blob (foliage clump, shrub, boulder)."""
+    """Low-poly 20-triangle organic blob (foliage clump, shrub)."""
     cx, cy, cz = center
     yaw = rng.uniform(0.0, 2 * math.pi)
     c, s = math.cos(yaw), math.sin(yaw)
@@ -349,6 +404,43 @@ def _blob(B, mat, center, rx, ry, rz, rng, jitter=0.10):
         x, y, z = x * rx * k, y * ry * k, z * rz * k
         vs.append((cx + x * c - y * s, cy + x * s + y * c, cz + z))
     _add(B, mat, vs, _ICO_F)
+
+
+def _boulder(B, mat, center, rx, ry, rz, rng, smooth_map=None):
+    """Subdivided 80-tri displaced mossy boulder tucked solidly at the waterline (flat lower base)."""
+    cx, cy, cz = center
+    yaw = rng.uniform(0.0, 2 * math.pi)
+    c, s = math.cos(yaw), math.sin(yaw)
+    p1 = rng.uniform(0.0, 6.28)
+    p2 = rng.uniform(0.0, 6.28)
+    p3 = rng.uniform(0.0, 6.28)
+    vs = []
+    for (x, y, z) in _ROCK_V:
+        # Coherent multi-frequency displacement so faces read as weathered rock facets/planes.
+        disp = (1.0
+                + 0.16 * math.sin(2.9 * x + 2.1 * y + p1)
+                + 0.12 * math.cos(3.4 * y - 2.6 * z + p2)
+                + 0.08 * math.sin(4.7 * z + 3.1 * x + p3))
+        dx, dy, dz = x * rx * disp, y * ry * disp, z * rz * disp
+        if dz < -0.18 * rz:
+            dz = -0.18 * rz + 0.35 * (dz + 0.18 * rz)
+        vs.append((cx + dx * c - dy * s, cy + dx * s + dy * c, cz + dz))
+    if smooth_map is not None:
+        _, fs0 = B.parts.setdefault(mat, ([], []))
+        smooth_map.setdefault((id(B), mat), []).append((len(fs0), len(_ROCK_F)))
+    _add(B, mat, vs, _ROCK_F)
+
+
+def _eave_bell(Bp, gold, timber, x, y, z_attach, scale=1.0):
+    """Small hanging brass temple bell attached solidly to the timber eave underside at z_attach."""
+    cord_len = 0.17 * scale
+    _rod(Bp, timber, (x, y, z_attach + 0.03), (x, y, z_attach - cord_len), 0.022 * scale, 0.022 * scale)
+    zb = z_attach - cord_len
+    Bp.cone((x, y, zb - 0.035 * scale), 0.045 * scale, 0.024 * scale, 0.055 * scale, gold, 8, 0.0)
+    Bp.cone((x, y, zb - 0.135 * scale), 0.086 * scale, 0.045 * scale, 0.105 * scale, gold, 10, 0.0)
+    Bp.cone((x, y, zb - 0.275 * scale), 0.125 * scale, 0.084 * scale, 0.145 * scale, gold, 10, 0.0)
+    Bp.cone((x, y, zb - 0.305 * scale), 0.138 * scale, 0.122 * scale, 0.034 * scale, gold, 10, 0.0)
+    Bp.cone((x, y, zb - 0.385 * scale), 0.022 * scale, 0.036 * scale, 0.085 * scale, gold, 6, 0.0)
 
 
 def _frustum_ellipse(B, mat, cx, cy, z0, z1, rx0, ry0, rx1, ry1, n=20, cap_top=False, cap_bot=False):
@@ -397,7 +489,7 @@ def _ellipse_band(B, mat, cx, cy, z, rxi, ryi, rxo, ryo, n=22):
 
 
 def _roof(Br, Bp, mats, cx, cy, z0, h_eave, h_top, rise, thick, lift, wall_half,
-          n_struts=5, strut_drop=0.55, t_seg=6):
+          n_struts=5, strut_drop=0.55, t_seg=6, eave_bells=False):
     """Square pagoda roof tier: curved concave top, upturned corner tips, thick eave with timber underside,
     gold hip ridges and corner horns, diagonal timber struts under the eave."""
     slate, timber, gold = mats["slate"], mats["timber"], mats["gold"]
@@ -468,6 +560,15 @@ def _roof(Br, Bp, mats, cx, cy, z0, h_eave, h_top, rise, thick, lift, wall_half,
                 lat = t * h_eave * 0.88
                 p_in = _side_pt(side, lat, wall_half + 0.03, cx, cy, p_out[2] - strut_drop)
                 _rod(Bp, timber, p_in, p_out, 0.13, 0.11)
+
+    if eave_bells:
+        # Four larger brass corner bells + two smaller bells along each eave face
+        for side in range(4):
+            pc = pt(side, 0.94, 0.045, -thick)
+            _eave_bell(Bp, gold, timber, pc[0], pc[1], pc[2], scale=1.05)
+            for t in (-0.36, 0.36):
+                ps = pt(side, t, 0.045, -thick)
+                _eave_bell(Bp, gold, timber, ps[0], ps[1], ps[2], scale=0.72)
 
 
 def _window(B, mats, cx, cy, zc, side, face, w, h, pane, lattice=(1, 1)):
@@ -659,41 +760,51 @@ def _pine(Bd, mats, x, y, z0, height, seed):
         Bd.cone((x + ox, y + oy, z0 + zf * height), rf * height, 0.0, hf * height, mm, 7, rng.uniform(0, 1.2))
 
 
-def _boat(Bs, Bp, mats, x, y, yaw_deg, trim=None):
-    """Small moored wooden boat: low-poly chined hull, trim gunwale, two thwarts, an oar."""
-    timber, light = mats["timber"], mats["lightstone"]
-    trim = trim or mats["red"]
-    yr = math.radians(yaw_deg)
-    c, s = math.cos(yr), math.sin(yr)
-
-    def W(lx, ly, lz):
-        return (x + lx * c - ly * s, y + lx * s + ly * c, lz)
-
-    stations = ((-1.90, 0.07), (-1.35, 0.42), (-0.55, 0.62), (0.45, 0.62), (1.30, 0.44), (1.85, 0.07))
-    zt, zb = 0.32, -0.22
-    vs = []
-    for (lx, hw) in stations:
-        for (ly, lz) in ((-hw, zt), (-hw * 0.55, zb), (hw * 0.55, zb), (hw, zt)):
-            vs.append(W(lx, ly, lz))
-    fs = []
-    for i in range(len(stations) - 1):
-        for j in range(3):
-            a, b = i * 4 + j, i * 4 + j + 1
-            fs.append((a, b, b + 4, a + 4))
-    fs.append((0, 1, 2, 3))
-    n = (len(stations) - 1) * 4
-    fs.append((n + 3, n + 2, n + 1, n))
-    _add(Bp, timber, vs, fs)
-    for sgn in (-1, 1):
-        pts = [W(lx, sgn * hw, zt + 0.03) for (lx, hw) in stations]
-        for a, b in zip(pts, pts[1:]):
-            _rod(Bp, trim, a, b, 0.10, 0.09)
-    for lx in (-0.45, 0.45):
-        p = W(lx, 0.0, 0.21)
-        Bs.box(p, (0.20, 1.06, 0.06), light, yaw_deg)
-    pf = W(0.0, 0.0, -0.11)
-    Bp.box(pf, (2.5, 0.80, 0.05), timber, yaw_deg)
-    _rod(Bp, timber, W(-0.75, 0.34, 0.36), W(1.25, 0.52, 0.38), 0.06, 0.05)
+def _place_proplib_boat(Bs, Bp, Bd, mats, boat_name, x, y, yaw_deg, scale=0.86, hull_mat=None, smooth_map=None):
+    """Build a unified proplib rowboat and merge its child geometry into tal_barahi batches
+    so the temple island and Pokhara shore share ONE boat fleet without extra mesh objects."""
+    root = proplib.build(boat_name)
+    # proplib rowboats have bow = +y; tal_barahi island mooring yaw_deg aligns bow with (+cos, +sin)
+    M_boat = (Matrix.Translation((x, y, WATER_Z))
+              @ Euler((0.0, 0.0, math.radians(yaw_deg - 90.0)), "XYZ").to_matrix().to_4x4()
+              @ Matrix.Scale(scale, 4))
+    hull_mat = hull_mat or mats["red"]
+    role_target = {
+        "hull": (Bd if hull_mat in mats["flags"] and hull_mat != mats["white"] else Bp, hull_mat),
+        "stripe": (Bp, mats["white"]),
+        "trim": (Bp, mats["timber"]),
+        "wood": (Bp, mats["timber"]),
+        "dark": (Bs, mats["darkstone"]),
+        "rope": (Bs, mats["lightstone"]),
+        "metal": (Bp, mats["gold"]),
+    }
+    children = list(root.children)
+    for ob in children:
+        if ob.type != "MESH":
+            continue
+        role = ob.get("prop_role", "wood")
+        B_dst, mat_dst = role_target.get(role, (Bp, mats["timber"]))
+        me = ob.data
+        xf = M_boat @ Matrix.Translation(ob.location) @ ob.rotation_euler.to_matrix().to_4x4()
+        vs = [tuple(xf @ v.co) for v in me.vertices]
+        fs = [tuple(p.vertices) for p in me.polygons]
+        if smooth_map is not None:
+            _, fs0 = B_dst.parts.setdefault(mat_dst, ([], []))
+            base_idx = len(fs0)
+            runs = smooth_map.setdefault((id(B_dst), mat_dst), [])
+            for fi, p in enumerate(me.polygons):
+                if p.use_smooth:
+                    if runs and runs[-1][0] + runs[-1][1] == base_idx + fi:
+                        runs[-1] = (runs[-1][0], runs[-1][1] + 1)
+                    else:
+                        runs.append((base_idx + fi, 1))
+        _add(B_dst, mat_dst, vs, fs)
+    for ob in children:
+        me = ob.data if ob.type == "MESH" else None
+        bpy.data.objects.remove(ob, do_unlink=True)
+        if me is not None and me.users == 0:
+            bpy.data.meshes.remove(me, do_unlink=True)
+    bpy.data.objects.remove(root, do_unlink=True)
 
 
 # ------------------------------------------------------------------ public builder
@@ -793,22 +904,29 @@ def build(ix, iy, palette=None, add_point=None):
                 Bs.box((ix + sx * (sw / 2 + 0.22), cy, cz + 0.04), (0.52, sd + 0.04, 0.09), light)
     Bs.box((ix, iy + 9.65, ZT - 0.02), (3.9, 1.1, 0.10), light)
 
-    # waterline boulders + moss clumps around the drum (kept clear of the front ghat)
-    rock_specs = ((22, 1.05), (46, 0.82), (142, 1.10), (166, 0.78), (198, 1.22), (226, 0.72),
-                  (252, 1.05), (292, 0.88), (322, 1.18), (346, 0.74))
+    # waterline boulder clusters + damp moss cushions tucked cleanly around the drum
+    smooth_map = {}
+    rock_specs = ((22, 1.08), (46, 0.86), (142, 1.12), (166, 0.82), (198, 1.24), (226, 0.78),
+                  (252, 1.08), (292, 0.92), (322, 1.20), (346, 0.80))
     for deg, s in rock_specs:
         a = math.radians(deg)
-        px, py = ix + 12.55 * math.cos(a), iy + 11.55 * math.sin(a)
-        _blob(Bs, dark, (px, py, 0.12), 0.74 * s, 0.64 * s, 0.52 * s, rng, 0.22)
-        _blob(Bs, mats["moss"] if deg % 60 < 30 else stone,
-              (px - 0.35 * math.cos(a), py - 0.35 * math.sin(a), 0.26),
-              0.50 * s, 0.46 * s, 0.36 * s, rng, 0.24)
-    for k in range(6):
-        a = math.radians(15 + k * 55 + rng.uniform(-10, 10))
-        if abs((a - math.pi / 2 + math.pi) % (2 * math.pi) - math.pi) < 0.4:
+        ca, sa = math.cos(a), math.sin(a)
+        px, py = ix + 12.48 * ca, iy + 11.48 * sa
+        _boulder(Bs, dark, (px, py, 0.04), 0.88 * s, 0.74 * s, 0.56 * s, rng, smooth_map)
+        # flanking lower river stone
+        off_a = a + rng.choice((-1.0, 1.0)) * rng.uniform(0.06, 0.10)
+        _boulder(Bs, stone, (ix + 12.78 * math.cos(off_a), iy + 11.78 * math.sin(off_a), -0.02),
+                 0.54 * s, 0.46 * s, 0.38 * s, rng, smooth_map)
+        # moss-capped shoulder rock tucked inward against the drum course
+        _boulder(Bs, mats["moss"] if deg % 60 < 35 else stone,
+                 (px - 0.36 * ca, py - 0.36 * sa, 0.22),
+                 0.56 * s, 0.50 * s, 0.36 * s, rng, smooth_map)
+    for k in range(7):
+        a = math.radians(12 + k * 50 + rng.uniform(-8, 8))
+        if abs((a - math.pi / 2 + math.pi) % (2 * math.pi) - math.pi) < 0.42:
             continue
-        _blob(Bs, mats["moss"], (ix + 12.35 * math.cos(a), iy + 11.35 * math.sin(a), -0.08),
-              1.05, 0.72, 0.34, rng, 0.20)
+        _boulder(Bs, mats["moss"], (ix + 12.32 * math.cos(a), iy + 11.32 * math.sin(a), -0.04),
+                 0.98, 0.68, 0.30, rng, smooth_map)
 
     # ---- 2. plinth steps + plinths + sanctum
     Bs.box((ix, iy, (ZT + 1.36) / 2), (11.2, 9.2, 1.36 - ZT), light)
@@ -857,7 +975,7 @@ def build(ix, iy, palette=None, add_point=None):
 
     # ---- 3. three stacked roof tiers with clerestories between
     _roof(Br, Bp, mats, ix, iy, 5.30, 4.10, 1.72, 1.28, 0.26, 0.46, 1.55,
-          n_struts=7, strut_drop=0.66)
+          n_struts=7, strut_drop=0.66, eave_bells=True)
     _clerestory(Bp, mats, ix, iy, 6.48, 1.52, 1.50, lit_sides=(0, 1, 3))
     _roof(Br, Bp, mats, ix, iy, 7.98, 2.85, 1.02, 1.00, 0.22, 0.36, 0.92,
           n_struts=5, strut_drop=0.46)
@@ -940,14 +1058,29 @@ def build(ix, iy, palette=None, add_point=None):
         _blob(Bd, mm, (ix + sx + 0.5 * sc, iy + sy - 0.1 * sc, ZT + 0.30 * sc),
               0.72 * sc, 0.66 * sc, 0.52 * sc, rng, 0.16)
 
-    # moored boats at the +y waterline steps
-    _boat(Bs, Bp, mats, ix - 4.9, iy + 11.9, 72)
-    _boat(Bs, Bp, mats, ix + 5.3, iy + 11.8, 108)
-    _boat(Bs, Bp, mats, ix - 8.1, iy + 9.6, 35)
+    # moored unified proplib rowboats at the +y waterline steps
+    blue_hull = fcols[0] if len(fcols) > 0 else mats["red"]
+    yel_hull = fcols[4] if len(fcols) > 4 else mats["red"]
+    _place_proplib_boat(Bs, Bp, Bd, mats, "rowboat_red", ix - 4.9, iy + 12.15, 72,
+                        scale=0.86, hull_mat=mats["red"], smooth_map=smooth_map)
+    _place_proplib_boat(Bs, Bp, Bd, mats, "rowboat", ix + 5.3, iy + 12.05, 108,
+                        scale=0.86, hull_mat=blue_hull, smooth_map=smooth_map)
+    _place_proplib_boat(Bs, Bp, Bd, mats, "rowboat_yellow", ix - 8.3, iy + 9.8, 35,
+                        scale=0.86, hull_mat=yel_hull, smooth_map=smooth_map)
 
     objs = []
     for B in (Bs, Bp, Br, Bd):
-        objs.extend(B.build())
+        built = B.build()
+        for ob in built:
+            if ob.type == "MESH" and ob.data.materials:
+                runs = smooth_map.get((id(B), ob.data.materials[0]))
+                if runs:
+                    polys = ob.data.polygons
+                    for start, count in runs:
+                        for idx in range(start, min(start + count, len(polys))):
+                            polys[idx].use_smooth = True
+                    ob.data.update()
+        objs.extend(built)
     if add_point is not None:
         for (lx, ly, lz, energy) in ((0.0, 3.9, 3.3, 50.0), (0.0, 9.2, 2.2, 38.0), (0.0, 6.6, 2.7, 30.0)):
             ob = add_point(ix + lx, iy + ly, lz, "#ffc27a", energy, 0.5)

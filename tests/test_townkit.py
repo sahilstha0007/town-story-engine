@@ -27,6 +27,15 @@ assert len(m1.polygons) == 11, len(m1.polygons)
 assert len(m1.vertices) == 13, len(m1.vertices)
 used = {p.material_index for p in m1.polygons}
 assert used == {0, 1}, used
+assert "UVMap" in m1.uv_layers
+uvd = m1.uv_layers["UVMap"].data
+assert len(uvd) == len(m1.loops)
+for poly in m1.polygons:
+    uvs = [tuple(uvd[li].uv) for li in poly.loop_indices]
+    assert all(math.isfinite(u) and math.isfinite(v) for u, v in uvs)
+    area = 0.5 * abs(sum(uvs[i][0] * uvs[(i + 1) % len(uvs)][1] - uvs[(i + 1) % len(uvs)][0] * uvs[i][1]
+                         for i in range(len(uvs))))
+    assert area > 1e-4, ("zero UV area", uvs)
 
 before = [tuple(v.co) for v in m1.vertices]
 

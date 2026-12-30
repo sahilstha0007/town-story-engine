@@ -83,8 +83,10 @@ def materials(pfx, real=False):
 
 
 def ghar(B, M, x, y, w=4.8, d=3.8, floors=2, fh=2.2, kind="newari", face=-1, lit=False,
-         wall=None, roof=None, sign=None, seed=0, z=0.0, garland=True, balcony=None, chimney=False):
-    """One Nepali house. (x, y) is the centre of the footprint, front wall at y + face*d/2."""
+         wall=None, roof=None, sign=None, seed=0, z=0.0, garland=True, balcony=None, chimney=False,
+         side_windows=False):
+    """One Nepali house. (x, y) is the centre of the footprint, front wall at y + face*d/2.
+    side_windows=True (opt-in) adds framed lattice windows on the +/-x gable walls for corner/lane lots."""
     s = -1.0 if face < 0 else 1.0
     fy = y + s * d / 2.0
 
@@ -196,6 +198,29 @@ def ghar(B, M, x, y, w=4.8, d=3.8, floors=2, fh=2.2, kind="newari", face=-1, lit
         for k in range(nb):
             bx = x - bw / 2 + 0.3 + k * (bw - 0.6) / max(1, nb - 1)
             det(bx, 0.8, zb + 0.63, 0.07, 0.07, 0.8, M["dark"])
+
+    # optional east/west gable windows (eliminates blank side walls facing cross lanes)
+    if side_windows:
+        for xsgn in (-1.0, 1.0):
+            wx = x + xsgn * (w / 2.0)
+            for i in range(floors):
+                wz = z0 + i * fh + fh * 0.56
+                ny = 2 if d >= 4.2 and i >= 1 else 1
+                for k in range(ny):
+                    wy = y if ny == 1 else (y - d * 0.24 + k * d * 0.48)
+                    ww, wh = 0.82, 0.96
+                    on = lit and ((seed + i * 5 + k * 3 + (1 if xsgn > 0 else 0)) % 3 == 0)
+                    pane = M["winlit"] if on else M["win"]
+                    if surround is not None:
+                        B.box((wx + xsgn * 0.03, wy, wz), (0.10, ww + 0.30, wh + 0.30), surround)
+                    B.box((wx + xsgn * 0.07, wy, wz), (0.12, ww, wh), pane)
+                    B.box((wx + xsgn * 0.10, wy, wz + wh / 2 + 0.06), (0.16, ww + 0.22, 0.12), M["timber"])
+                    B.box((wx + xsgn * 0.10, wy, wz - wh / 2 - 0.06), (0.16, ww + 0.22, 0.12), M["timber"])
+                    B.box((wx + xsgn * 0.10, wy - ww / 2 - 0.06, wz), (0.16, 0.12, wh + 0.24), M["timber"])
+                    B.box((wx + xsgn * 0.10, wy + ww / 2 + 0.06, wz), (0.16, 0.12, wh + 0.24), M["timber"])
+                    B.box((wx + xsgn * 0.115, wy, wz), (0.10, 0.07, wh), M["timber"])
+                    B.box((wx + xsgn * 0.115, wy, wz), (0.10, ww, 0.07), M["timber"])
+                    B.box((wx + xsgn * 0.17, wy, wz - wh / 2 - 0.16), (0.28, ww + 0.42, 0.10), M["timber"])
 
 
 def far_house(B, wall, roof, x, y, z=0.0, w=2.2, d=1.8, h=1.9, lit=None, face=-1):

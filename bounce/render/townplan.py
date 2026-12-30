@@ -3,6 +3,7 @@
 Coordinates are studs: x east, y north, z up; the lake is on the -y side.
 Every function is deterministic for a fixed seed.
 """
+import math
 import random
 
 SHORE_Y = -12.0
@@ -17,6 +18,8 @@ LANE_WIDTH = 7.0
 LANE_Y0, LANE_Y1 = 4.0, 140.0
 BAZAAR = (-180.0, 61.0, 180.0, 69.0)
 ROWS = (10.0, 32.0, 54.0, 76.0, 98.0, 120.0)
+# North hillside rising behind the town rows (shared by Blender + web viewer).
+HILL_Y0, HILL_Y1, HILL_RISE = 128.0, 256.0, 0.22
 
 HOUSE_X0, HOUSE_X1 = -175.0, 175.0
 HOUSE_GAP = (1.6, 3.2)
@@ -71,8 +74,33 @@ def _plot_rect(p):
             p["x"] + p["w"] / 2.0, p["y"] + p["d"] / 2.0)
 
 
+def _side_open(rect, lanes):
+    """Return 'w', 'e', 'ew', or None for house ends adjacent to a cross lane."""
+    tags = []
+    for lx0, _, lx1, _ in lanes:
+        if 0.0 <= rect[0] - lx1 <= 5.5:
+            tags.append("w")
+        if 0.0 <= lx0 - rect[2] <= 5.5:
+            tags.append("e")
+    return "".join(sorted(set(tags))) or None
+
+
+def hill_z(x, y):
+    """Deterministic north-hillside elevation shared by Blender and the web viewer."""
+    if y <= HILL_Y0:
+        return 0.0
+    dy = y - HILL_Y0
+    t = min(1.0, dy / (HILL_Y1 - HILL_Y0))
+    ridge = (1.6 * math.sin(x * 0.021 + 0.4) + 1.1 * math.cos(x * 0.047 + y * 0.028)) * t
+    return max(0.0, dy * HILL_RISE + ridge)
+
+
 def house_plots(seed=7):
-    """Street rows of full houses. x, y is the footprint center; yaw is 0."""
+    """Street rows of full houses. x, y is the footprint center.
+
+    Row y=54 sits south of the bazaar (y=61..69), so it faces north (face=+1, yaw=180)
+    to show active shopfronts instead of blank rear walls. All other rows face south.
+    """
     names = list(TEMPLATES)
     weights = [_WEIGHTS[n] for n in names]
     lanes = _lane_rects()
@@ -80,6 +108,8 @@ def house_plots(seed=7):
     for row_index, y in enumerate(ROWS):
         rng = random.Random(seed + row_index)
         x = HOUSE_X0  # left edge of the next footprint
+        face = 1 if y == 54.0 else -1
+        yaw = 180.0 if face == 1 else 0.0
         while True:
             name = rng.choices(names, weights=weights)[0]
             t = TEMPLATES[name]
@@ -97,7 +127,9 @@ def house_plots(seed=7):
                 "template": name,
                 "x": round(x + w / 2.0, 3),
                 "y": float(y),
-                "yaw": 0.0,
+                "face": face,
+                "yaw": yaw,
+                "side_open": _side_open(rect, lanes),
                 "w": w,
                 "d": d,
             })

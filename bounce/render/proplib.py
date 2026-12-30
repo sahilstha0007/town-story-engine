@@ -8,17 +8,43 @@ import random
 
 import bmesh
 import bpy
+from mathutils import Euler, Matrix, Vector
 
 import sets as S
 
 _MATS = {}
 
 
-def _m(color, rough=0.5, emit=0.0, spec=0.35):
-    key = (color, rough, emit)
-    if key not in _MATS:
-        _MATS[key] = S.mat("prop_%s" % color.strip("#"), color, rough, emit, spec)
-    return _MATS[key]
+def _m(color, rough=0.5, emit=0.0, spec=0.35, metal=0.0, coat=0.0):
+    if metal == 0.0 and coat == 0.0 and spec == 0.35:
+        key = (color, rough, emit)
+    else:
+        key = (color, round(rough, 3), round(emit, 3), round(spec, 3), round(metal, 3), round(coat, 3))
+    m = _MATS.get(key)
+    if m is not None:
+        try:
+            if m.name in bpy.data.materials:
+                return m
+        except ReferenceError:
+            pass
+    mname = "prop_%s" % color.strip("#") if len(key) == 3 else "prop_%s_%d" % (color.strip("#"), len(_MATS))
+    m = S.mat(mname, color, rough, emit, spec)
+    if m.use_nodes and (metal > 0.0 or coat > 0.0):
+        bsdf = next((n for n in m.node_tree.nodes if n.type == "BSDF_PRINCIPLED"), None)
+        if bsdf is not None:
+            if metal > 0.0:
+                bsdf.inputs["Metallic"].default_value = metal
+            if coat > 0.0:
+                for cname in ("Coat Weight", "Clearcoat"):
+                    if cname in bsdf.inputs:
+                        bsdf.inputs[cname].default_value = coat
+                        break
+                for rname in ("Coat Roughness", "Clearcoat Roughness"):
+                    if rname in bsdf.inputs:
+                        bsdf.inputs[rname].default_value = 0.08
+                        break
+    _MATS[key] = m
+    return m
 
 
 class Kit:
@@ -27,19 +53,21 @@ class Kit:
         bpy.context.scene.collection.objects.link(self.root)
         self.name = name
 
-    def _ob(self, bm, color, loc, rot, rough, emit, bevel, smooth):
+    def _ob(self, bm, color, loc, rot, rough, emit, bevel, smooth, spec=0.35, metal=0.0, coat=0.0, role=None):
         me = bpy.data.meshes.new(self.name)
         bm.to_mesh(me)
         bm.free()
         if smooth:
             for p in me.polygons:
                 p.use_smooth = True
-        me.materials.append(_m(color, rough, emit))
+        me.materials.append(_m(color, rough, emit, spec=spec, metal=metal, coat=coat))
         ob = bpy.data.objects.new(self.name + "_part", me)
         bpy.context.scene.collection.objects.link(ob)
         ob.parent = self.root
         ob.location = loc
         ob.rotation_euler = tuple(math.radians(a) for a in rot)
+        if role:
+            ob["prop_role"] = role
         if bevel:
             md = ob.modifiers.new("bevel", "BEVEL")
             md.width = bevel
@@ -47,20 +75,25 @@ class Kit:
             md.limit_method = "ANGLE"
         return ob
 
-    def box(self, size, loc, color, rot=(0, 0, 0), rough=0.5, emit=0.0, bevel=0.05):
+    def box(self, size, loc, color, rot=(0, 0, 0), rough=0.5, emit=0.0, bevel=0.05,
+            spec=0.35, metal=0.0, coat=0.0, role=None):
         bm = bmesh.new()
         bmesh.ops.create_cube(bm, size=1.0)
         bmesh.ops.scale(bm, vec=size, verts=bm.verts)
-        return self._ob(bm, color, loc, rot, rough, emit, min(bevel, min(size) * 0.3), False)
+        return self._ob(bm, color, loc, rot, rough, emit, min(bevel, min(size) * 0.3), False,
+                        spec=spec, metal=metal, coat=coat, role=role)
 
-    def cyl(self, r, h, loc, color, rot=(0, 0, 0), r2=None, sides=24, rough=0.5, emit=0.0, bevel=0.03):
+    def cyl(self, r, h, loc, color, rot=(0, 0, 0), r2=None, sides=24, rough=0.5, emit=0.0, bevel=0.03,
+            spec=0.35, metal=0.0, coat=0.0, role=None):
         """Cylinder / frustum centred on loc (axis = local z before rot)."""
         bm = bmesh.new()
         bmesh.ops.create_cone(bm, cap_ends=True, cap_tris=False, segments=sides, radius1=r,
                               radius2=r if r2 is None else r2, depth=h)
-        return self._ob(bm, color, loc, rot, rough, emit, min(bevel, h * 0.3, r * 0.3), True)
+        return self._ob(bm, color, loc, rot, rough, emit, min(bevel, h * 0.3, r * 0.3), True,
+                        spec=spec, metal=metal, coat=coat, role=role)
 
-    def torus(self, R, r, loc, color, rot=(0, 0, 0), seg=28, ring=10, rough=0.6, emit=0.0):
+    def torus(self, R, r, loc, color, rot=(0, 0, 0), seg=28, ring=10, rough=0.6, emit=0.0,
+              spec=0.35, metal=0.0, coat=0.0, role=None):
         bm = bmesh.new()
         rows = []
         for i in range(seg):
@@ -78,13 +111,162 @@ class Kit:
                 a, b = rows[i][j], rows[(i + 1) % seg][j]
                 c, d = rows[(i + 1) % seg][(j + 1) % ring], rows[i][(j + 1) % ring]
                 bm.faces.new((a, b, c, d))
-        return self._ob(bm, color, loc, rot, rough, emit, 0.0, True)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        return self._ob(bm, color, loc, rot, rough, emit, 0.0, True,
+                        spec=spec, metal=metal, coat=coat, role=role)
 
-    def sphere(self, r, loc, color, scale=(1, 1, 1), rough=0.5, emit=0.0):
+    def sphere(self, r, loc, color, scale=(1, 1, 1), rough=0.5, emit=0.0,
+               spec=0.35, metal=0.0, coat=0.0, role=None, u=20, v=12):
         bm = bmesh.new()
-        bmesh.ops.create_uvsphere(bm, u_segments=20, v_segments=12, radius=r)
+        bmesh.ops.create_uvsphere(bm, u_segments=u, v_segments=v, radius=r)
         bmesh.ops.scale(bm, vec=scale, verts=bm.verts)
-        return self._ob(bm, color, loc, (0, 0, 0), rough, emit, 0.0, True)
+        return self._ob(bm, color, loc, (0, 0, 0), rough, emit, 0.0, True,
+                        spec=spec, metal=metal, coat=coat, role=role)
+
+    def lathe(self, profile, color, loc=(0, 0, 0), rot=(0, 0, 0), segs=24, rough=0.5, emit=0.0,
+              spec=0.35, metal=0.0, coat=0.0, smooth=True, cap_ends=True, role=None):
+        """Revolve an (r, z) profile around local +z."""
+        bm = bmesh.new()
+        rings = []
+        for (r, z) in profile:
+            if r <= 1e-5:
+                rings.append([bm.verts.new((0.0, 0.0, z))])
+            else:
+                rings.append([bm.verts.new((r * math.cos(2 * math.pi * i / segs),
+                                            r * math.sin(2 * math.pi * i / segs), z))
+                              for i in range(segs)])
+        for k in range(len(rings) - 1):
+            r0, r1 = rings[k], rings[k + 1]
+            if len(r0) == 1 and len(r1) == segs:
+                for i in range(segs):
+                    bm.faces.new((r0[0], r1[(i + 1) % segs], r1[i]))
+            elif len(r0) == segs and len(r1) == 1:
+                for i in range(segs):
+                    bm.faces.new((r0[i], r0[(i + 1) % segs], r1[0]))
+            elif len(r0) == segs and len(r1) == segs:
+                for i in range(segs):
+                    j = (i + 1) % segs
+                    bm.faces.new((r0[i], r0[j], r1[j], r1[i]))
+        if cap_ends:
+            if len(rings[0]) == segs:
+                bm.faces.new(tuple(reversed(rings[0])))
+            if len(rings[-1]) == segs:
+                bm.faces.new(tuple(rings[-1]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        return self._ob(bm, color, loc, rot, rough, emit, 0.0, smooth,
+                        spec=spec, metal=metal, coat=coat, role=role)
+
+    def tube(self, points, radius, color, segs=8, closed=False, caps=True, rough=0.5, emit=0.0,
+             spec=0.35, metal=0.0, coat=0.0, smooth=True, role=None):
+        """Sweep a circular cross-section along a 3D polyline using parallel-transport frames."""
+        pts = [Vector(p) for p in points]
+        n = len(pts)
+        if n < 2:
+            return None
+        rads = radius if isinstance(radius, (list, tuple)) else [radius] * n
+        bm = bmesh.new()
+        rings = []
+        up_prev = None
+        for i in range(n):
+            if closed:
+                t = (pts[(i + 1) % n] - pts[(i - 1) % n]).normalized()
+            elif i == 0:
+                t = (pts[1] - pts[0]).normalized()
+            elif i == n - 1:
+                t = (pts[-1] - pts[-2]).normalized()
+            else:
+                t0 = (pts[i] - pts[i - 1]).normalized()
+                t1 = (pts[i + 1] - pts[i]).normalized()
+                t = t0 + t1
+                t = t.normalized() if t.length > 1e-5 else t1
+            if up_prev is None:
+                ref = Vector((0.0, 0.0, 1.0)) if abs(t.z) < 0.92 else Vector((1.0, 0.0, 0.0))
+                u = (ref - t * ref.dot(t)).normalized()
+            else:
+                u = up_prev - t * up_prev.dot(t)
+                if u.length < 1e-5:
+                    ref = Vector((0.0, 1.0, 0.0)) if abs(t.y) < 0.92 else Vector((1.0, 0.0, 0.0))
+                    u = (ref - t * ref.dot(t)).normalized()
+                else:
+                    u.normalize()
+            v = t.cross(u).normalized()
+            up_prev = u
+            rr = rads[i]
+            ring = []
+            for j in range(segs):
+                a = 2 * math.pi * j / segs
+                ring.append(bm.verts.new(pts[i] + u * (rr * math.cos(a)) + v * (rr * math.sin(a))))
+            rings.append(ring)
+        cnt = n if closed else n - 1
+        for i in range(cnt):
+            r0, r1 = rings[i], rings[(i + 1) % n]
+            for j in range(segs):
+                j2 = (j + 1) % segs
+                bm.faces.new((r0[j], r0[j2], r1[j2], r1[j]))
+        if caps and not closed:
+            bm.faces.new(tuple(reversed(rings[0])))
+            bm.faces.new(tuple(rings[-1]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        return self._ob(bm, color, (0, 0, 0), (0, 0, 0), rough, emit, 0.0, smooth,
+                        spec=spec, metal=metal, coat=coat, role=role)
+
+    def loft(self, sections, color, loc=(0, 0, 0), rot=(0, 0, 0), closed_ring=True, cap_ends=True,
+             rough=0.5, emit=0.0, spec=0.35, metal=0.0, coat=0.0, smooth=True, role=None):
+        """Loft a sequence of equal-length 3D point rings into a quad mesh."""
+        bm = bmesh.new()
+        rings = [[bm.verts.new(p) for p in sec] for sec in sections]
+        m = len(rings[0])
+        for k in range(len(rings) - 1):
+            r0, r1 = rings[k], rings[k + 1]
+            lim = m if closed_ring else m - 1
+            for j in range(lim):
+                j2 = (j + 1) % m
+                bm.faces.new((r0[j], r0[j2], r1[j2], r1[j]))
+        if cap_ends and closed_ring:
+            bm.faces.new(tuple(reversed(rings[0])))
+            bm.faces.new(tuple(rings[-1]))
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        return self._ob(bm, color, loc, rot, rough, emit, 0.0, smooth,
+                        spec=spec, metal=metal, coat=coat, role=role)
+
+    def merge_by_material(self):
+        """Merge child meshes under self.root sharing (material, prop_role) with no bevel modifiers."""
+        groups = {}
+        for ob in list(self.root.children):
+            if ob.type != "MESH" or ob.modifiers or len(ob.data.materials) != 1:
+                continue
+            key = (ob.data.materials[0], ob.get("prop_role", ""))
+            groups.setdefault(key, []).append(ob)
+        for (m, role), obs in groups.items():
+            if len(obs) <= 1:
+                continue
+            bm = bmesh.new()
+            for ob in obs:
+                tmp = bmesh.new()
+                tmp.from_mesh(ob.data)
+                xf = Matrix.Translation(ob.location) @ ob.rotation_euler.to_matrix().to_4x4()
+                bmesh.ops.transform(tmp, matrix=xf, verts=tmp.verts)
+                vmap = {v.index: bm.verts.new(v.co) for v in tmp.verts}
+                for f in tmp.faces:
+                    try:
+                        nf = bm.faces.new([vmap[v.index] for v in f.verts])
+                        nf.smooth = f.smooth
+                    except ValueError:
+                        pass
+                tmp.free()
+                old_me = ob.data
+                bpy.data.objects.remove(ob, do_unlink=True)
+                bpy.data.meshes.remove(old_me, do_unlink=True)
+            me = bpy.data.meshes.new(self.name + ("_" + role if role else ""))
+            bm.to_mesh(me)
+            bm.free()
+            me.materials.append(m)
+            me.update()
+            ob_new = bpy.data.objects.new(self.name + ("_" + role if role else "_part"), me)
+            bpy.context.scene.collection.objects.link(ob_new)
+            ob_new.parent = self.root
+            if role:
+                ob_new["prop_role"] = role
 
 
 # ------------------------------------------------------------------ hand props
@@ -714,74 +896,327 @@ def xkey(k):
 
 # ---------------------------------------------------------------- Phewa lakeside vehicles (27 Dec 2026)
 
-def _bullet(k, body, stripe="#c9a13a", rider=False):
-    """Royal Enfield Bullet-style classic motorbike. Front = +y. ~4.4 long, 2.5 tall."""
-    tire, chrome, dark, steel = "#15161a", "#d9dde3", "#24262b", "#3c4048"
-    for wy in (1.62, -1.45):
-        k.torus(0.60, 0.12, (0, wy, 0.72), tire, rot=(0, 90, 0), seg=22, ring=8, rough=0.85)
-        k.torus(0.44, 0.035, (0, wy, 0.72), chrome, rot=(0, 90, 0), seg=22, ring=6, rough=0.3)
-        k.cyl(0.10, 0.34, (0, wy, 0.72), chrome, rot=(0, 90, 0), sides=12, rough=0.3)
-        for a in range(0, 180, 30):
-            k.box((0.05, 1.08, 0.05), (0, wy, 0.72), chrome, rot=(a, 0, 0), rough=0.3, bevel=0.0)
-    for base_y, a0, a1 in ((1.62, -48, 46), (-1.45, 28, 152)):
-        for a in range(a0, a1 + 1, 24):
-            r = math.radians(a)
-            k.box((0.34, 0.40, 0.09), (0, base_y + 0.70 * math.sin(r), 0.72 + 0.70 * math.cos(r)), body,
-                  rot=(a, 0, 0), bevel=0.04)
-    k.box((0.16, 2.9, 0.18), (0, 0.05, 1.30), dark, rot=(-7, 0, 0), bevel=0.05)
-    k.box((0.12, 1.75, 0.12), (0, 0.62, 0.86), dark, rot=(40, 0, 0), bevel=0.04)
-    for sx in (-0.16, 0.16):
-        k.cyl(0.055, 1.30, (sx, 1.46, 1.26), chrome, rot=(17.5, 0, 0), sides=12, rough=0.3, bevel=0.0)
-    k.box((0.44, 0.22, 0.30), (0, 1.24, 1.90), body, bevel=0.06)
-    k.box((0.98, 0.09, 0.09), (0, 1.12, 2.24), chrome, bevel=0.04)
-    for sx in (-0.50, 0.50):
-        k.box((0.22, 0.12, 0.12), (sx, 1.12, 2.24), dark, bevel=0.05)
-        k.cyl(0.02, 0.34, (sx, 1.06, 2.42), chrome, rot=(-12, 0, 0), sides=8, rough=0.3, bevel=0.0)
-        k.sphere(0.09, (sx, 1.03, 2.60), dark, scale=(1.0, 0.5, 1.0), rough=0.4)
-    k.cyl(0.27, 0.24, (0, 1.38, 1.92), chrome, rot=(90, 0, 0), sides=22, rough=0.25)
-    k.cyl(0.21, 0.06, (0, 1.52, 1.92), "#fff0c4", rot=(90, 0, 0), sides=20, rough=0.2, emit=1.0)
-    k.cyl(0.12, 0.10, (0, 1.26, 2.29), dark, rot=(-25, 0, 0), sides=14, rough=0.4)
-    for sx in (-0.34, 0.34):
-        k.sphere(0.075, (sx, 1.28, 1.74), "#ff9a2e", rough=0.3, emit=0.8)
-    k.box((0.62, 1.05, 0.40), (0, 0.34, 1.64), body, bevel=0.16)
-    k.sphere(0.33, (0, 0.36, 1.64), body, scale=(1.0, 1.75, 0.74))
-    for sx in (-0.305, 0.305):
-        k.box((0.07, 0.46, 0.34), (sx, 0.22, 1.62), dark, bevel=0.03)
-    k.box((0.34, 0.90, 0.05), (0, 0.34, 1.93), stripe, bevel=0.02)
-    k.cyl(0.30, 0.34, (0, -0.10, 0.86), steel, rot=(0, 90, 0), sides=20, rough=0.45)
-    k.box((0.42, 0.46, 0.62), (0, 0.20, 1.14), steel, rot=(10, 0, 0), bevel=0.06)
-    for fi in range(5):
-        k.box((0.55, 0.54, 0.045), (0, 0.17 + fi * 0.035, 0.94 + fi * 0.115), chrome, bevel=0.01)
-    k.cyl(0.22, 0.10, (-0.24, -0.42, 0.84), chrome, rot=(0, 90, 0), sides=20, rough=0.3)
-    k.cyl(0.065, 1.15, (0.33, 0.72, 0.62), chrome, rot=(68, 0, 0), sides=12, rough=0.3, bevel=0.0)
-    k.cyl(0.135, 1.60, (0.36, -0.78, 0.52), chrome, rot=(86, 0, 0), sides=16, rough=0.3)
-    k.cyl(0.05, 1.30, (0.36, -0.78, 0.52), dark, rot=(86, 0, 0), sides=10, rough=0.5, bevel=0.0)
-    k.box((0.52, 0.88, 0.20), (0, -0.40, 1.94), dark, bevel=0.10)
-    k.box((0.50, 0.62, 0.18), (0, -1.06, 1.94), dark, bevel=0.09)
-    for sx in (-0.2, 0.2):
-        k.cyl(0.035, 0.30, (sx, -1.30, 1.62), chrome, sides=8, rough=0.3, bevel=0.0)
-    k.box((0.44, 0.10, 0.38), (0, -1.95, 1.28), body, bevel=0.04)
-    k.box((0.20, 0.10, 0.12), (0, -2.02, 1.02), "#c32020", bevel=0.04, emit=0.9)
-    k.box((0.44, 0.04, 0.24), (0, -2.05, 0.78), "#efe9cf", bevel=0.02)
-    for sx in (-0.40, 0.40):
-        k.box((0.26, 0.10, 0.08), (sx, -0.05, 0.44), dark, bevel=0.03)
-        k.box((0.06, 0.06, 0.46), (sx, -1.20, 0.50), dark, bevel=0.02)
+def _arc_fender(k, wy, wz, r_in, width, thick, a0_deg, a1_deg, color, segs=18,
+                rough=0.22, spec=0.6, metal=0.22, coat=1.0, role="paint"):
+    """Curved motorcycle mudguard hugging a wheel centered at (0, wy, wz). a=0 is +z, +a tilts to +y."""
+    hw = width * 0.5
+    # curved transverse profile: left lip -> crown -> right lip (outer then inner reversed)
+    us = (-1.0, -0.68, -0.32, 0.0, 0.32, 0.68, 1.0)
+    sections = []
+    for i in range(segs + 1):
+        a = math.radians(a0_deg + (a1_deg - a0_deg) * i / segs)
+        sa, ca = math.sin(a), math.cos(a)
+        end_t = 1.0 - abs(2.0 * i / segs - 1.0)
+        lip_drop = 0.024 * (0.55 + 0.45 * end_t)
+        outer, inner = [], []
+        for u in us:
+            x = hw * u
+            arch = -0.055 * (u * u)
+            r_o = r_in + thick + arch - (lip_drop if abs(u) > 0.99 else 0.0)
+            r_i = r_in + arch
+            outer.append((x, wy + r_o * sa, wz + r_o * ca))
+            inner.append((x, wy + r_i * sa, wz + r_i * ca))
+        sections.append(outer + list(reversed(inner)))
+    k.loft(sections, color, closed_ring=True, cap_ends=True, rough=rough, spec=spec,
+           metal=metal, coat=coat, smooth=True, role=role)
+
+
+def _spoke_wheel(k, wy, wz=0.72, r_tyre=0.59, r_tube=0.13, r_rim=0.455, n_spokes=24, rear=False):
+    """Classic spoked motorcycle wheel centered at (0, wy, wz), grounded at z = wz - (r_tyre + r_tube)."""
+    tire, chrome, alloy, dark = "#15161a", "#dde1e7", "#9ba2ac", "#24272e"
+    # Slightly flattened classic tread profile revolved around Z then rotated to X axis.
+    tyre_prof = []
+    for j in range(12):
+        b = 2 * math.pi * j / 12
+        rad = r_tyre + r_tube * (math.cos(b) if math.cos(b) < 0 else 0.92 * math.cos(b) + 0.08 * math.cos(b) ** 3)
+        z = r_tube * 0.96 * math.sin(b)
+        tyre_prof.append((rad, z))
+    tyre_prof.append(tyre_prof[0])
+    k.lathe(tyre_prof, tire, loc=(0, wy, wz), rot=(0, 90, 0), segs=24,
+            rough=0.86, spec=0.25, smooth=True, cap_ends=False, role="rubber")
+    # Stepped chrome rim hoop
+    rim_prof = [
+        (r_rim - 0.032, -0.072), (r_rim + 0.022, -0.072), (r_rim + 0.022, -0.056),
+        (r_rim - 0.012, -0.044), (r_rim - 0.012, 0.044), (r_rim + 0.022, 0.056),
+        (r_rim + 0.022, 0.072), (r_rim - 0.032, 0.072), (r_rim - 0.032, -0.072),
+    ]
+    k.lathe(rim_prof, chrome, loc=(0, wy, wz), rot=(0, 90, 0), segs=24,
+            rough=0.14, spec=0.85, metal=1.0, smooth=True, cap_ends=False, role="chrome")
+    # Hub, flanges, brake drum, axle nut
+    k.cyl(0.115, 0.30, (0, wy, wz), alloy, rot=(0, 90, 0), sides=14, rough=0.34, metal=0.86, bevel=0.0, role="alloy")
+    for sx in (-0.11, 0.11):
+        k.cyl(0.155, 0.026, (sx, wy, wz), alloy, rot=(0, 90, 0), sides=14, rough=0.34, metal=0.86, bevel=0.0, role="alloy")
+    drum_x = -0.145 if rear else 0.135
+    k.cyl(0.215 if rear else 0.195, 0.095, (drum_x, wy, wz), alloy, rot=(0, 90, 0),
+          sides=16, rough=0.34, metal=0.86, bevel=0.0, role="alloy")
+    k.cyl(0.035, 0.42, (0, wy, wz), chrome, rot=(0, 90, 0), sides=8, rough=0.14, spec=0.85, metal=1.0, bevel=0.0, role="chrome")
+    if rear:
+        k.cyl(0.245, 0.022, (0.165, wy, wz), dark, rot=(0, 90, 0), sides=18, rough=0.38, metal=0.48, bevel=0.0, role="dark")
+    # Valve stem
+    k.cyl(0.012, 0.055, (0, wy, wz - r_rim + 0.04), chrome, sides=6, rough=0.14, spec=0.85, metal=1.0, bevel=0.0, role="chrome")
+    # Alternating cross-laced spokes (merged into one mesh via role="chrome")
+    bm = bmesh.new()
+    for i in range(n_spokes):
+        side = -1 if (i % 2 == 0) else 1
+        cross = 1 if ((i // 2) % 2 == 0) else -1
+        a_rim = 2 * math.pi * i / n_spokes
+        a_hub = a_rim + cross * 0.44
+        p0 = Vector((side * 0.105, wy + 0.145 * math.sin(a_hub), wz + 0.145 * math.cos(a_hub)))
+        p1 = Vector((side * 0.016, wy + (r_rim - 0.026) * math.sin(a_rim), wz + (r_rim - 0.026) * math.cos(a_rim)))
+        d = p1 - p0
+        length = d.length
+        if length < 1e-4:
+            continue
+        mid = (p0 + p1) * 0.5
+        quat = Vector((0, 0, 1)).rotation_difference(d.normalized())
+        tmp = bmesh.new()
+        bmesh.ops.create_cone(tmp, cap_ends=False, segments=5, radius1=0.0095, radius2=0.0095, depth=length)
+        xf = Matrix.Translation(mid) @ quat.to_matrix().to_4x4()
+        bmesh.ops.transform(tmp, matrix=xf, verts=tmp.verts)
+        vmap = {v.index: bm.verts.new(v.co) for v in tmp.verts}
+        for f in tmp.faces:
+            nf = bm.faces.new([vmap[v.index] for v in f.verts])
+            nf.smooth = True
+        tmp.free()
+    k._ob(bm, chrome, (0, 0, 0), (0, 0, 0), 0.14, 0.0, 0.0, True, spec=0.85, metal=1.0, role="chrome")
+
+
+def _bullet(k, body, stripe="#c9a13a", rider=False, detail=2):
+    """Royal Enfield Bullet-style classic motorbike. Front = +y, grounded at z = 0."""
+    tire, chrome, dark, alloy = "#15161a", "#dde1e7", "#24272e", "#9ba2ac"
+    leather, brass = "#2d1e15", "#c8a35a"
+    n_spokes = 24 if detail >= 2 else 16
+    # Shared material parameter tuples keep merged object count tight (~10-12 per bike).
+    CR = dict(rough=0.14, spec=0.85, metal=1.0)
+    AL = dict(rough=0.34, spec=0.35, metal=0.86)
+    DK = dict(rough=0.38, spec=0.35, metal=0.48)
+    PT = dict(rough=0.22, spec=0.62, metal=0.24, coat=1.0)
+    RB = dict(rough=0.86, spec=0.25)
+
+    # ---- Wheels (grounded at wz - (0.59 + 0.13) == 0.0)
+    _spoke_wheel(k, 1.62, 0.72, r_tyre=0.59, r_tube=0.13, r_rim=0.455, n_spokes=n_spokes, rear=False)
+    _spoke_wheel(k, -1.45, 0.72, r_tyre=0.59, r_tube=0.13, r_rim=0.455, n_spokes=n_spokes, rear=True)
+
+    # ---- Curved mudguards + chrome stays
+    _arc_fender(k, 1.62, 0.72, 0.755, 0.34, 0.044, -56, 44, body, segs=16, **PT)
+    _arc_fender(k, -1.45, 0.72, 0.755, 0.37, 0.046, 16, 150, body, segs=18, **PT)
+    for sx in (-1, 1):
+        k.tube([(sx * 0.16, 1.62, 0.72), (sx * 0.18, 1.06, 1.15), (sx * 0.175, 0.99, 1.24)],
+               0.015, chrome, segs=5, role="chrome", **CR)
+        k.tube([(sx * 0.16, 1.62, 0.72), (sx * 0.18, 1.88, 1.46)],
+               0.014, chrome, segs=5, role="chrome", **CR)
+        k.tube([(sx * 0.18, -1.45, 0.72), (sx * 0.195, -2.14, 1.06)],
+               0.015, chrome, segs=5, role="chrome", **CR)
+
+    # ---- Double-cradle frame, swingarm, rear shocks, stand
+    k.tube([(0, 1.12, 1.88), (0, 0.62, 1.54), (0, -0.18, 1.44), (0, -0.68, 1.38)],
+           0.042, dark, segs=6, role="dark", **DK)
+    k.tube([(0, 1.12, 1.84), (0, 0.76, 1.10), (0, 0.56, 0.56)],
+           0.036, dark, segs=6, role="dark", **DK)
+    for sx in (-0.17, 0.17):
+        k.tube([(0, 0.56, 0.56), (sx, 0.34, 0.48), (sx, -0.45, 0.48), (sx, -0.68, 1.38)],
+               0.028, dark, segs=5, role="dark", **DK)
+        k.tube([(sx * 1.12, -0.46, 0.70), (sx * 1.15, -1.45, 0.72)],
+               0.034, dark, segs=5, role="dark", **DK)
+        k.tube([(sx * 1.24, -1.16, 1.48), (sx * 1.24, -1.42, 0.76)],
+               0.024, chrome, segs=5, role="chrome", **CR)
+        k.cyl(0.056, 0.24, (sx * 1.24, -1.21, 1.34), chrome, rot=(-19, 0, 0),
+              sides=10, bevel=0.0, role="chrome", **CR)
+        for ci in range(5):
+            t = ci / 4.0
+            k.torus(0.048, 0.013, (sx * 1.24, -1.26 - 0.13 * t, 1.18 - 0.34 * t),
+                    chrome, rot=(-19, 0, 0), seg=10, ring=5, role="chrome", **CR)
+    # Drive chain & half guard on right-rear
+    k.box((0.035, 0.94, 0.15), (0.21, -0.95, 0.88), dark, rot=(-8, 0, 0), bevel=0.0, role="dark", **DK)
+    k.box((0.025, 0.96, 0.04), (0.18, -0.95, 0.56), dark, rot=(10, 0, 0), bevel=0.0, role="dark", **DK)
+    if not rider:
+        # Parked side stand resting cleanly at z = 0.0
+        k.tube([(-0.18, -0.05, 0.48), (-0.42, -0.18, 0.03), (-0.47, -0.21, 0.024)],
+               0.019, dark, segs=5, role="dark", **DK)
+        k.box((0.11, 0.14, 0.024), (-0.46, -0.20, 0.012), dark, bevel=0.0, role="dark", **DK)
+
+    # ---- Front telescopic forks + triple clamps + gaiters
+    for sx in (-0.175, 0.175):
+        k.tube([(sx, 1.20, 2.04), (sx, 1.44, 1.26)], 0.044, chrome, segs=8, role="chrome", **CR)
+        k.tube([(sx, 1.44, 1.26), (sx, 1.62, 0.72)], 0.054, dark, segs=8, role="dark", **DK)
+        for gi in range(3):
+            t = gi / 2.0
+            k.torus(0.052, 0.016, (sx, 1.38 + 0.06 * t, 1.46 - 0.18 * t),
+                    tire, rot=(18, 0, 0), seg=10, ring=5, role="rubber", **RB)
+    k.box((0.46, 0.16, 0.07), (0, 1.22, 1.98), dark, rot=(18, 0, 0), bevel=0.0, role="dark", **DK)
+    k.box((0.46, 0.16, 0.07), (0, 1.32, 1.64), dark, rot=(18, 0, 0), bevel=0.0, role="dark", **DK)
+
+    # ---- Sculpted teardrop fuel tank (lofted cross-sections with knee-indent waist)
+    tank_specs = [
+        (-0.24, 0.11, 1.48, 1.62, 0.00),
+        (-0.08, 0.21, 1.45, 1.72, 0.03),
+        (0.14,  0.29, 1.45, 1.84, 0.045),
+        (0.38,  0.34, 1.47, 1.91, 0.03),
+        (0.62,  0.35, 1.50, 1.94, 0.00),
+        (0.82,  0.30, 1.53, 1.90, 0.00),
+        (0.96,  0.19, 1.58, 1.81, 0.00),
+        (1.03,  0.07, 1.64, 1.74, 0.00),
+    ]
+    tank_secs = []
+    for (ty, hw, zb, zt, ind) in tank_specs:
+        zc = 0.5 * (zb + zt)
+        hz = 0.5 * (zt - zb)
+        sec = []
+        for j in range(14):
+            a = 2 * math.pi * j / 14
+            sx, cz = math.sin(a), math.cos(a)
+            w = hw * (1.0 - 0.18 * (max(0.0, -cz) ** 2))
+            if abs(sx) > 0.72 and -0.35 < cz < 0.45:
+                w -= ind * (1.0 - abs(cz) * 1.4)
+            z = zc + hz * cz
+            if cz < -0.55:
+                z = max(z, zb)
+            sec.append((sx * w, ty, z))
+        tank_secs.append(sec)
+    k.loft(tank_secs, body, closed_ring=True, cap_ends=True, smooth=True, role="paint", **PT)
+    # Tank knee pads tucked cleanly into sculpted indents + smooth contoured pinstripes
+    for sx in (-1, 1):
+        k.box((0.036, 0.38, 0.19), (sx * 0.258, 0.21, 1.65), tire,
+              rot=(6, 0, sx * -15), bevel=0.0, role="rubber", **RB)
+        k.tube([(sx * 0.20, -0.06, 1.72), (sx * 0.275, 0.14, 1.77), (sx * 0.33, 0.38, 1.79),
+                (sx * 0.34, 0.62, 1.79), (sx * 0.295, 0.82, 1.75), (sx * 0.19, 0.96, 1.71)],
+               0.013, stripe, segs=5, rough=0.26, metal=0.65, role="stripe")
+    k.tube([(0.0, -0.18, 1.66), (0.0, 0.20, 1.87), (0.0, 0.62, 1.945), (0.0, 0.92, 1.85)],
+           0.015, stripe, segs=5, rough=0.26, metal=0.65, role="stripe")
+    k.cyl(0.075, 0.055, (0.06, 0.58, 1.955), chrome, sides=12, bevel=0.0, role="chrome", **CR)
+
+    # ---- Side tool/battery boxes tucked under rider triangle
+    for sx in (-1, 1):
+        k.box((0.15, 0.50, 0.34), (sx * 0.19, -0.58, 1.20), body,
+              rot=(8, 0, 0), bevel=0.04, role="paint", **PT)
+
+    # ---- Classic finned single-cylinder engine + primary case + carburettor + kick starter
+    k.cyl(0.27, 0.34, (0, 0.04, 0.80), alloy, rot=(0, 90, 0), sides=16, bevel=0.0, role="alloy", **AL)
+    k.sphere(0.24, (-0.19, -0.22, 0.79), alloy, scale=(0.45, 1.65, 0.90), role="alloy", u=12, v=8, **AL)
+    k.sphere(0.20, (0.19, 0.12, 0.80), alloy, scale=(0.45, 1.25, 0.95), role="alloy", u=12, v=8, **AL)
+    k.cyl(0.18, 0.56, (0, 0.22, 1.12), alloy, rot=(10, 0, 0), sides=14, bevel=0.0, role="alloy", **AL)
+    for fi in range(9):
+        t = fi / 8.0
+        fw = 0.23 + 0.055 * (t ** 0.8)
+        k.cyl(fw, 0.018, (0, 0.18 + 0.095 * t, 0.89 + 0.44 * t), chrome, rot=(10, 0, 0),
+              sides=14, bevel=0.0, role="chrome", **CR)
+    k.box((0.38, 0.40, 0.16), (0, 0.29, 1.40), alloy, rot=(10, 0, 0), bevel=0.03, role="alloy", **AL)
+    for sx in (-0.11, 0.11):
+        k.cyl(0.08, 0.075, (sx, 0.30, 1.49), chrome, rot=(10, 0, 0), sides=10, bevel=0.0, role="chrome", **CR)
+    k.cyl(0.095, 0.20, (0, -0.05, 1.16), alloy, rot=(82, 0, 0), sides=10, bevel=0.0, role="alloy", **AL)
+    k.cyl(0.12, 0.14, (0, -0.22, 1.16), dark, rot=(0, 90, 0), sides=10, bevel=0.0, role="dark", **DK)
+    k.tube([(0.24, -0.22, 0.72), (0.35, -0.30, 0.70), (0.36, -0.58, 0.86), (0.48, -0.58, 0.86)],
+           0.018, chrome, segs=5, role="chrome", **CR)
+    for sx in (-1, 1):
+        k.cyl(0.036, 0.28, (sx * 0.34, -0.02, 0.45), tire, rot=(0, 90, 0), sides=8, bevel=0.0, role="rubber", **RB)
+        k.cyl(0.030, 0.20, (sx * 0.34, -1.08, 0.56), tire, rot=(0, 90, 0), sides=8, bevel=0.0, role="rubber", **RB)
+
+    # ---- Smooth mandrel-bent chrome header pipe + lathed cigar muffler + heat-tint collar
+    k.tube([(0.10, 0.45, 1.33), (0.20, 0.64, 1.24), (0.29, 0.75, 1.08),
+            (0.34, 0.78, 0.86), (0.34, 0.70, 0.64), (0.35, 0.52, 0.50),
+            (0.36, 0.24, 0.455), (0.365, -0.06, 0.45), (0.37, -0.26, 0.47)],
+           0.044, chrome, segs=8, role="chrome", **CR)
+    k.cyl(0.056, 0.10, (0.36, -0.18, 0.46), brass, rot=(88, 0, 0), sides=10,
+          rough=0.22, metal=0.92, bevel=0.0, role="chrome")
+    muffler_prof = [
+        (0.046, 0.00), (0.068, 0.10), (0.098, 0.34), (0.118, 0.78),
+        (0.118, 1.16), (0.092, 1.44), (0.052, 1.56), (0.038, 1.56), (0.038, 1.48),
+    ]
+    k.lathe(muffler_prof, chrome, loc=(0.37, -0.22, 0.46), rot=(94, 0, 0), segs=16,
+            smooth=True, cap_ends=False, role="chrome", **CR)
+    k.cyl(0.038, 0.16, (0.37, -1.72, 0.56), dark, rot=(94, 0, 0), sides=10,
+          bevel=0.0, role="dark", **DK)
+
+    # ---- Round headlamp nacelle/bezel/lens + speedometer + amber indicators
+    lamp_prof = [
+        (0.0, -0.24), (0.15, -0.22), (0.24, -0.12), (0.275, 0.02),
+        (0.285, 0.10), (0.255, 0.13), (0.235, 0.09),
+    ]
+    k.lathe(lamp_prof, body, loc=(0, 1.38, 1.88), rot=(-90, 0, 0), segs=18,
+            smooth=True, cap_ends=False, role="paint", **PT)
+    k.torus(0.262, 0.032, (0, 1.48, 1.88), chrome, rot=(90, 0, 0), seg=20, ring=6, role="chrome", **CR)
+    k.sphere(0.242, (0, 1.46, 1.88), "#fff0c4", scale=(1.0, 0.34, 1.0),
+             rough=0.16, emit=1.15, role="lamp", u=14, v=8)
+    k.sphere(0.045, (0, 1.43, 2.13), "#fff0c4", scale=(1.0, 0.8, 0.6),
+             rough=0.16, emit=1.15, role="lamp", u=8, v=6)
+    k.cyl(0.11, 0.09, (0, 1.24, 2.22), chrome, rot=(-32, 0, 0), sides=14, bevel=0.0, role="chrome", **CR)
+    k.cyl(0.09, 0.02, (0, 1.21, 2.255), "#e8ecf0", rot=(-32, 0, 0), sides=12, rough=0.3, bevel=0.0, role="stripe")
+    for sx in (-1, 1):
+        k.cyl(0.016, 0.16, (sx * 0.28, 1.32, 1.72), chrome, rot=(0, 90, 0), sides=6, bevel=0.0, role="chrome", **CR)
+        k.sphere(0.068, (sx * 0.37, 1.32, 1.72), "#ff9a2e", scale=(0.9, 1.25, 0.9),
+                 rough=0.26, emit=0.8, role="amber", u=10, v=6)
+
+    # ---- Wider classic swept handlebars + grips + levers + mirrors + cables
+    bar_pts = [
+        (-0.66, 0.94, 2.28), (-0.48, 1.05, 2.29), (-0.28, 1.15, 2.24), (-0.12, 1.17, 2.18),
+        (0.12, 1.17, 2.18), (0.28, 1.15, 2.24), (0.48, 1.05, 2.29), (0.66, 0.94, 2.28),
+    ]
+    k.tube(bar_pts, 0.032, chrome, segs=8, role="chrome", **CR)
+    for sx in (-1, 1):
+        k.tube([(sx * 0.49, 1.045, 2.29), (sx * 0.69, 0.925, 2.28)], 0.048, tire, segs=8, role="rubber", **RB)
+        k.tube([(sx * 0.45, 1.12, 2.275), (sx * 0.63, 1.01, 2.265)], 0.014, chrome, segs=5, role="chrome", **CR)
+        k.tube([(sx * 0.46, 1.05, 2.31), (sx * 0.56, 0.99, 2.52), (sx * 0.62, 0.98, 2.62)],
+               0.014, chrome, segs=5, role="chrome", **CR)
+        k.sphere(0.105, (sx * 0.65, 0.97, 2.65), chrome, scale=(1.25, 0.32, 0.86),
+                 role="chrome", u=10, v=6, **CR)
+        if detail >= 2:
+            k.tube([(sx * 0.44, 1.08, 2.26), (sx * 0.24, 1.32, 2.02), (sx * 0.08, 1.24, 1.66)],
+                   0.010, dark, segs=5, role="dark", **DK)
+
+    # ---- Contoured saddle + pillion + chrome grab rail
+    seat_specs = [
+        (-0.08, 0.14, 1.54, 1.72),
+        (-0.26, 0.26, 1.52, 1.78),
+        (-0.52, 0.30, 1.52, 1.81),
+        (-0.78, 0.27, 1.56, 1.84),
+        (-1.02, 0.25, 1.62, 1.88),
+        (-1.30, 0.25, 1.64, 1.89),
+        (-1.50, 0.18, 1.66, 1.84),
+    ]
+    seat_secs = []
+    for (sy, hw, zb, zt) in seat_specs:
+        zc = 0.5 * (zb + zt)
+        hz = 0.5 * (zt - zb)
+        sec = []
+        for j in range(12):
+            a = 2 * math.pi * j / 12
+            cx, cz = math.sin(a), math.cos(a)
+            z = zc + hz * (cz if cz < 0 else (cz ** 0.72))
+            sec.append((cx * hw, sy, z))
+        seat_secs.append(sec)
+    k.loft(seat_secs, leather, closed_ring=True, cap_ends=True, rough=0.56, spec=0.35, smooth=True, role="leather")
+    k.tube([(-0.26, -0.78, 1.62), (-0.28, -1.46, 1.72), (0.0, -1.66, 1.78), (0.28, -1.46, 1.72), (0.26, -0.78, 1.62)],
+           0.022, chrome, segs=6, role="chrome", **CR)
+
+    # ---- Rear tail lamp, indicators & number plate
+    k.box((0.28, 0.14, 0.18), (0, -2.14, 1.18), chrome, rot=(-28, 0, 0), bevel=0.0, role="chrome", **CR)
+    k.sphere(0.095, (0, -2.21, 1.15), "#cc2222", scale=(1.15, 0.55, 0.72), rough=0.22, emit=1.05, role="red_lamp", u=10, v=6)
+    for sx in (-1, 1):
+        k.cyl(0.015, 0.12, (sx * 0.24, -2.08, 1.12), chrome, rot=(0, 90, 0), sides=6, bevel=0.0, role="chrome", **CR)
+        k.sphere(0.056, (sx * 0.32, -2.08, 1.12), "#ff9a2e", scale=(0.9, 1.2, 0.9),
+                 rough=0.26, emit=0.8, role="amber", u=8, v=6)
+    k.box((0.46, 0.035, 0.25), (0, -2.19, 0.88), "#ebe5cf", rot=(-22, 0, 0), rough=0.55, bevel=0.0, role="plate")
+    for dx in (-0.13, 0.0, 0.13):
+        k.box((0.06, 0.01, 0.05), (dx, -2.215, 0.92), dark, rot=(-22, 0, 0), bevel=0.0, role="dark", **DK)
+    k.box((0.30, 0.01, 0.05), (0.0, -2.205, 0.84), dark, rot=(-22, 0, 0), bevel=0.0, role="dark", **DK)
 
     if rider:
         jacket, jeans, skin, helmet = "#33506e", "#39485e", "#b9794f", "#e6e1d6"
-        k.box((0.62, 0.44, 0.46), (0, -0.66, 2.04), jeans, bevel=0.10)
-        k.box((0.66, 0.38, 0.88), (0, -0.48, 2.42), jacket, rot=(-14, 0, 0), bevel=0.10)
-        k.sphere(0.30, (0, -0.33, 3.06), skin, scale=(1.0, 1.0, 1.08), rough=0.7)
-        k.sphere(0.33, (0, -0.36, 3.15), helmet, scale=(1.0, 1.06, 0.95), rough=0.35)
-        k.box((0.44, 0.14, 0.12), (0, -0.06, 3.09), "#20242c", bevel=0.04)
+        k.box((0.62, 0.44, 0.46), (0, -0.66, 2.00), jeans, bevel=0.10, role="rider")
+        k.box((0.66, 0.38, 0.88), (0, -0.48, 2.38), jacket, rot=(-16, 0, 0), bevel=0.10, role="rider")
+        k.sphere(0.30, (0, -0.32, 3.02), skin, scale=(1.0, 1.0, 1.08), rough=0.7, role="rider")
+        k.sphere(0.33, (0, -0.35, 3.11), helmet, scale=(1.0, 1.06, 0.95), rough=0.35, role="rider")
+        k.box((0.44, 0.14, 0.12), (0, -0.05, 3.05), "#20242c", bevel=0.04, role="rider")
         for sx in (-0.20, 0.20):
-            k.box((0.22, 0.24, 0.86), (sx, -0.32, 1.88), jeans, rot=(68, 0, 0), bevel=0.08)
-            k.box((0.18, 0.18, 1.05), (sx * 1.1, 0.21, 1.21), jeans, rot=(14, 0, 0), bevel=0.06)
-            k.box((0.20, 0.46, 0.16), (sx * 1.1, 0.36, 0.62), "#2a2320", rot=(-8, 0, 0), bevel=0.05)
+            k.box((0.22, 0.24, 0.86), (sx, -0.32, 1.84), jeans, rot=(68, 0, 0), bevel=0.08, role="rider")
+            k.box((0.18, 0.18, 1.05), (sx * 1.18, 0.20, 1.18), jeans, rot=(14, 0, 0), bevel=0.06, role="rider")
+            k.box((0.20, 0.46, 0.16), (sx * 1.28, 0.12, 0.54), "#2a2320", rot=(-6, 0, 0), bevel=0.05, role="rider")
         for sw in (-1, 1):
-            k.box((0.16, 0.16, 0.70), (sw * 0.38, -0.06, 2.59), jacket, rot=(66, 0, 0), bevel=0.06)
-            k.box((0.14, 0.14, 0.87), (sw * 0.455, 0.68, 2.355), jacket, rot=(76, 0, 0), bevel=0.05)
-            k.sphere(0.11, (sw * 0.49, 1.10, 2.25), skin, rough=0.6)
+            k.box((0.16, 0.16, 0.72), (sw * 0.40, -0.08, 2.56), jacket, rot=(68, 0, sw * -10), bevel=0.06, role="rider")
+            k.box((0.14, 0.14, 0.88), (sw * 0.54, 0.56, 2.34), jacket, rot=(78, 0, sw * -14), bevel=0.05, role="rider")
+            k.sphere(0.11, (sw * 0.58, 0.98, 2.28), skin, rough=0.6, role="rider")
+
+    k.merge_by_material()
 
 
 def bullet(k):
@@ -816,36 +1251,224 @@ def bullet_rider_blue(k):
     _bullet(k, "#1d3a6b", rider=True)
 
 
+def _boat_station(y):
+    """Half-beam, keel z, sheer z for the curved Phewa Tal rowboat hull (bow=+y, waterline z=0)."""
+    # y in [-1.85, 2.32]
+    stations = (
+        (-1.85, 0.38, -0.03, 0.72),
+        (-1.55, 0.56, -0.07, 0.68),
+        (-1.12, 0.70, -0.11, 0.65),
+        (-0.60, 0.77, -0.14, 0.63),
+        (-0.05, 0.78, -0.14, 0.62),
+        (0.50,  0.75, -0.13, 0.64),
+        (1.02,  0.65, -0.11, 0.68),
+        (1.48,  0.50, -0.07, 0.74),
+        (1.88,  0.31, -0.02, 0.81),
+        (2.16,  0.14,  0.03, 0.88),
+        (2.34,  0.035, 0.08, 0.94),
+    )
+    if y <= stations[0][0]:
+        return stations[0][1:]
+    if y >= stations[-1][0]:
+        return stations[-1][1:]
+    for a, b in zip(stations, stations[1:]):
+        if a[0] <= y <= b[0]:
+            t = (y - a[0]) / (b[0] - a[0])
+            return (a[1] + (b[1] - a[1]) * t,
+                    a[2] + (b[2] - a[2]) * t,
+                    a[3] + (b[3] - a[3]) * t)
+    return stations[-1][1:]
+
+
+def _oar(k, p_grip, p_blade, blade_roll_deg=0.0, wood="#8f633a", collar="#4e2e19", role="wood"):
+    """Build a realistic rowboat oar: tapered shaft, leather collar, rounded flat paddle blade."""
+    p0 = Vector(p_grip)
+    p1 = Vector(p_blade)
+    d = p1 - p0
+    L = d.length
+    if L < 0.2:
+        return
+    u = d.normalized()
+    p_neck = p0 + u * (L * 0.72)
+    p_col0 = p0 + u * (L * 0.24)
+    p_col1 = p0 + u * (L * 0.34)
+    k.tube([p0, p_neck], [0.026, 0.022], wood, segs=8, rough=0.62, role=role)
+    k.tube([p_col0, p_col1], [0.034, 0.034], collar, segs=8, rough=0.80, role="dark")
+    up = Vector((0, 0, 1)) if abs(u.z) < 0.92 else Vector((1, 0, 0))
+    right = u.cross(up).normalized()
+    normal = right.cross(u).normalized()
+    cr, sr = math.cos(math.radians(blade_roll_deg)), math.sin(math.radians(blade_roll_deg))
+    rx = right * cr + normal * sr
+    nx = -right * sr + normal * cr
+    b_len = L * 0.30
+    secs = []
+    for (t, hw, ht) in ((0.0, 0.026, 0.020), (0.18, 0.078, 0.017), (0.55, 0.135, 0.015),
+                        (0.86, 0.140, 0.013), (1.0, 0.088, 0.011)):
+        c = p_neck + u * (b_len * t)
+        sec = []
+        for j in range(10):
+            a = 2 * math.pi * j / 10
+            sec.append(tuple(c + rx * (hw * math.cos(a)) + nx * (ht * math.sin(a))))
+        secs.append(sec)
+    k.loft(secs, wood, closed_ring=True, cap_ends=True, rough=0.62, smooth=True, role=role)
+
+
 def _rowboat(k, hull, trim, man=False):
-    """Phewa Tal rowboat, bow = +y. ~4.6 long, 1.5 wide."""
-    wood, dark = "#8a5a32", "#3a2415"
-    k.box((1.15, 3.6, 0.20), (0, -0.05, 0.16), hull, bevel=0.06)
+    """Hero Phewa Tal wooden rowboat, bow = +y, origin at waterline z = 0. ~4.3 long, 1.56 beam."""
+    wood_in = "#744e30"
+    dark = "#472f1d"
+    stripe = "#efe6d4" if hull.lower() != "#d39a2c" else "#8e2f24"
+    rope = "#c4ad86"
+    brass = "#9c7a38"
+    HL = dict(rough=0.46, spec=0.45, coat=0.32)
+    TR = dict(rough=0.62, spec=0.35)
+    BR = dict(rough=0.34, spec=0.75, metal=0.82)
+
+    ys = [-1.85, -1.55, -1.12, -0.60, -0.05, 0.50, 1.02, 1.48, 1.88, 2.16, 2.34]
+    thick = 0.055
+    prof_u = (-1.0, -0.94, -0.78, -0.45, 0.0, 0.45, 0.78, 0.94, 1.0)
+
+    def _ring(y, inset=0.0, dz=0.0):
+        hw, zk, zs = _boat_station(y)
+        hw = max(0.012, hw - inset)
+        zk = zk + inset * 0.85 + dz
+        pts = []
+        for u in prof_u:
+            au = abs(u)
+            if au >= 0.99:
+                x, z = u * hw, zs + dz
+            else:
+                flare = 0.82 + 0.18 * (au ** 0.7)
+                x = u * hw * flare
+                z = zk + (zs - zk) * (au ** 2.35) + dz
+            pts.append((x, y, z))
+        return pts
+
+    # Outer painted hull shell + inner timber cavity shell
+    outer_secs = [_ring(y, 0.0, 0.0) for y in ys]
+    k.loft(outer_secs, hull, closed_ring=False, cap_ends=False, smooth=True, role="hull", **HL)
+    inner_secs = [list(reversed(_ring(y, thick, 0.025))) for y in ys]
+    k.loft(inner_secs, wood_in, closed_ring=False, cap_ends=False, rough=0.72, spec=0.25,
+           smooth=True, role="wood")
+
+    # Double-faced stern transom
+    r_out0 = _ring(ys[0], 0.0, 0.0)
+    r_in0 = _ring(ys[0], thick, 0.025)
+    bm_t = bmesh.new()
+    vo = [bm_t.verts.new(p) for p in r_out0]
+    vi = [bm_t.verts.new(p) for p in r_in0]
+    bm_t.faces.new(tuple(reversed(vo)))
+    bm_t.faces.new(tuple(vi))
+    for j in range(len(vo) - 1):
+        bm_t.faces.new((vo[j], vo[j + 1], vi[j + 1], vi[j]))
+    bmesh.ops.recalc_face_normals(bm_t, faces=bm_t.faces)
+    k._ob(bm_t, hull, (0, 0, 0), (0, 0, 0), bevel=0.0, emit=0.0, smooth=False, role="hull", **HL)
+
+    # Gunwale rails, smooth painted sheer stripe hugging hull flare, and curved stem post/prow cap
+    ys_fine = [-1.85 + (2.34 + 1.85) * i / 18.0 for i in range(19)]
+    for sgn in (-1, 1):
+        gun_pts = []
+        str_pts = []
+        for y in ys_fine:
+            hw, zk, zs = _boat_station(y)
+            gun_pts.append((sgn * max(0.012, hw - 0.022), y, zs + 0.024))
+            # Match hull outer flare at z = zs - 0.095 so the stripe sits flush on the painted skin
+            dz = max(0.0, zs - 0.095 - zk)
+            frac = min(1.0, dz / max(1e-4, zs - zk))
+            au = frac ** (1.0 / 2.35)
+            flare = 0.82 + 0.18 * (au ** 0.7)
+            sx_hull = sgn * (hw * au * flare + 0.010)
+            str_pts.append((sx_hull, y, zs - 0.095))
+        k.tube(gun_pts, 0.044, trim, segs=8, role="trim", **TR)
+        k.tube(str_pts, 0.024, stripe, segs=6, rough=0.42, coat=0.25, role="stripe")
+    hw0, _, zs0 = _boat_station(ys[0])
+    k.tube([(-hw0, ys[0], zs0 + 0.028), (0.0, ys[0], zs0 + 0.040), (hw0, ys[0], zs0 + 0.028)],
+           0.046, trim, segs=8, role="trim", **TR)
+    stem_pts = [(0.0, 2.18, 0.09), (0.0, 2.28, 0.36), (0.0, 2.34, 0.68), (0.0, 2.37, 0.91), (0.0, 2.40, 1.00)]
+    k.tube(stem_pts, [0.036, 0.040, 0.044, 0.048, 0.038], trim, segs=8, role="trim", **TR)
+    k.sphere(0.064, (0.0, 2.40, 1.01), trim, scale=(0.95, 1.15, 0.65), role="trim", u=12, v=8, **TR)
+
+    # Interior ribs (7 bent-wood U-ribs following inner hull curve)
+    for ry in (-1.34, -0.88, -0.40, 0.08, 0.56, 1.04, 1.48):
+        rib = _ring(ry, thick + 0.016, 0.038)
+        k.tube(rib, 0.023, dark, segs=6, rough=0.80, role="dark")
+
+    # Floorboards (slatted duckboards sitting cleanly above z = 0 waterline & well inside curved bilge)
+    for bx in (-0.24, -0.12, 0.0, 0.12, 0.24):
+        plen = 2.75 if abs(bx) < 0.18 else 2.25
+        k.box((0.10, plen, 0.034), (bx, -0.05, 0.090), dark, rough=0.80, bevel=0.0, role="dark")
+    for by in (-0.82, -0.05, 0.72):
+        hw_b, zk_b, zs_b = _boat_station(by)
+        u_b = min(0.75, (max(0.0, 0.062 - zk_b) / max(1e-4, zs_b - zk_b)) ** (1.0 / 2.35))
+        b_span = max(0.32, min(0.56, 2.0 * (hw_b - thick - 0.06) * u_b * 0.85))
+        k.box((b_span, 0.075, 0.026), (0.0, by, 0.062), dark, rough=0.80, bevel=0.0, role="dark")
+
+    # Thwarts (3 bench planks spanning cleanly inside the hull, knees tucked strictly inward)
+    for (ty, td, tz) in ((-1.18, 0.36, 0.49), (-0.05, 0.34, 0.45), (1.05, 0.30, 0.49)):
+        hw, zk, zs = _boat_station(ty)
+        frac = min(1.0, max(0.0, (tz - zk - 0.025) / max(1e-4, zs - zk)))
+        u_t = frac ** (1.0 / 2.35)
+        flare_t = 0.82 + 0.18 * (u_t ** 0.7)
+        in_hw = max(0.18, (hw - thick - 0.03) * u_t * flare_t)
+        span = 2.0 * in_hw
+        k.box((span, td, 0.058), (0.0, ty, tz), trim, bevel=0.0, role="trim", **TR)
+        for sx in (-1, 1):
+            k.box((0.055, 0.12, 0.060), (sx * max(0.10, in_hw - 0.095), ty, tz - 0.052),
+                  dark, rough=0.80, bevel=0.0, role="dark")
+
+    # Triangular foredeck at bow
+    deck_z = 0.72
+    bm_d = bmesh.new()
+    d_pts = [(-0.40, 1.56, deck_z), (0.40, 1.56, deck_z), (0.28, 1.88, deck_z + 0.04),
+             (0.0, 2.24, deck_z + 0.11), (-0.28, 1.88, deck_z + 0.04)]
+    vt = [bm_d.verts.new(p) for p in d_pts]
+    vb = [bm_d.verts.new((p[0], p[1], p[2] - 0.055)) for p in d_pts]
+    bm_d.faces.new(tuple(vt))
+    bm_d.faces.new(tuple(reversed(vb)))
+    for i in range(len(vt)):
+        j = (i + 1) % len(vt)
+        bm_d.faces.new((vt[i], vb[i], vb[j], vt[j]))
+    bmesh.ops.recalc_face_normals(bm_d, faces=bm_d.faces)
+    k._ob(bm_d, trim, (0, 0, 0), (0, 0, 0), emit=0.0, bevel=0.0, smooth=False, role="trim", **TR)
+
+    # Brass/iron mooring cleat on foredeck + bow ring + coiled bow rope
+    cz = deck_z + 0.068
+    k.box((0.18, 0.075, 0.022), (0.0, 1.94, cz), brass, bevel=0.0, role="metal", **BR)
+    for sx in (-0.045, 0.045):
+        k.cyl(0.015, 0.058, (sx, 1.94, cz + 0.032), brass, sides=8, bevel=0.0, role="metal", **BR)
+    k.tube([(-0.15, 1.94, cz + 0.058), (0.0, 1.94, cz + 0.064), (0.15, 1.94, cz + 0.058)],
+           0.018, brass, segs=6, role="metal", **BR)
+    k.torus(0.042, 0.011, (0.0, 2.38, 0.78), brass, rot=(0, 90, 0), seg=12, ring=6, role="metal", **BR)
+    coil_pts = []
+    for i in range(30):
+        t = i / 29.0
+        ang = t * 3.4 * 2 * math.pi
+        rad = 0.065 + 0.115 * t
+        coil_pts.append((rad * math.cos(ang), 1.72 + rad * math.sin(ang), deck_z + 0.042 + 0.018 * (1.0 - t)))
+    coil_pts.extend([(0.12, 1.84, deck_z + 0.062), (0.03, 1.94, cz + 0.046)])
+    k.tube(coil_pts, 0.019, rope, segs=6, rough=0.94, spec=0.18, role="rope")
+
+    # Metal oarlock sockets on both gunwales
     for sx in (-1, 1):
-        k.box((0.14, 3.6, 0.66), (sx * 0.66, -0.05, 0.48), hull, rot=(0, sx * -16, 0), bevel=0.05)
-        k.box((0.12, 3.7, 0.10), (sx * 0.80, -0.05, 0.86), trim, bevel=0.03)
-    k.box((1.30, 0.16, 0.66), (0, -1.78, 0.48), hull, bevel=0.05)
-    k.box((1.36, 0.24, 0.14), (0, -1.80, 0.86), trim, bevel=0.04)
-    k.box((1.05, 0.95, 0.44), (0, 1.86, 0.50), hull, rot=(24, 0, 0), bevel=0.08)
-    k.box((0.90, 0.60, 0.34), (0, 2.22, 0.72), hull, rot=(42, 0, 0), bevel=0.08)
-    k.box((0.72, 0.20, 0.56), (0, 2.36, 0.94), trim, rot=(22, 0, 0), bevel=0.05)
-    k.box((0.36, 0.90, 0.06), (0, 1.62, 0.86), "#c6392f", rot=(24, 0, 0), bevel=0.02)
-    for wy in (-1.15, -0.2, 0.75, 1.35):
-        k.box((1.22, 0.12, 0.10), (0, wy, 0.76), trim, bevel=0.03)
-    k.box((1.30, 0.42, 0.09), (0, -0.55, 0.70), wood, bevel=0.04)
-    k.box((1.15, 0.38, 0.09), (0, 0.55, 0.70), wood, bevel=0.04)
-    k.box((0.95, 2.9, 0.05), (0, 0.05, 0.28), dark, bevel=0.0)
-    for sx in (-0.28, 0.30):
-        k.cyl(0.035, 3.1, (sx, -0.1, 0.98), wood, rot=(80, 0, 8 if sx < 0 else -8), sides=8, rough=0.6, bevel=0.0)
-        k.box((0.30, 0.85, 0.05), (sx * 1.3, -1.45, 1.12), wood, rot=(80, 0, 8 if sx < 0 else -8), bevel=0.02)
+        hw, _, zs = _boat_station(-0.15)
+        ox = sx * (hw - 0.018)
+        k.cyl(0.016, 0.08, (ox, -0.15, zs + 0.075), brass, sides=6, bevel=0.0, role="metal", **BR)
+        k.torus(0.034, 0.010, (ox, -0.15, zs + 0.12), brass, rot=(90, 0, 0), seg=10, ring=6, role="metal", **BR)
+
     if man:
-        k.box((0.62, 0.42, 0.85), (0, -1.22, 1.24), "#e8e2d4", bevel=0.08)
-        k.box((0.58, 0.40, 0.55), (0, -1.22, 0.72), "#c9b18a", bevel=0.08)
-        k.sphere(0.27, (0, -1.22, 1.86), "#b9794f", scale=(1.0, 1.0, 1.1), rough=0.7)
-        k.cyl(0.29, 0.14, (0, -1.22, 2.06), "#8a5a32", sides=14, rough=0.8)
-        k.box((0.14, 0.14, 0.85), (0.42, -1.15, 1.45), "#b9794f", rot=(0, -32, 0), bevel=0.05)
-        k.box((0.14, 0.14, 0.85), (-0.42, -1.15, 1.45), "#b9794f", rot=(0, 32, 0), bevel=0.05)
-        k.cyl(0.04, 2.6, (0.62, -0.85, 1.30), wood, rot=(58, 0, 12), sides=8, rough=0.6, bevel=0.0)
-        k.box((0.34, 0.90, 0.06), (0.95, 0.25, 0.76), wood, rot=(58, 0, 12), bevel=0.02)
+        k.box((0.62, 0.42, 0.82), (0, -1.16, 1.08), "#e8e2d4", bevel=0.06, role="cloth")
+        k.box((0.58, 0.40, 0.48), (0, -1.16, 0.64), "#c9b18a", bevel=0.06, role="cloth")
+        k.sphere(0.26, (0, -1.16, 1.72), "#b9794f", scale=(1.0, 1.0, 1.08), rough=0.7, role="skin")
+        k.cyl(0.28, 0.14, (0, -1.16, 1.92), "#8a5a32", sides=14, rough=0.8, bevel=0.0, role="wood")
+        k.box((0.14, 0.14, 0.80), (0.40, -1.06, 1.28), "#b9794f", rot=(18, -28, 0), bevel=0.04, role="skin")
+        k.box((0.14, 0.14, 0.80), (-0.40, -1.06, 1.28), "#b9794f", rot=(18, 28, 0), bevel=0.04, role="skin")
+        _oar(k, (0.36, -0.78, 1.12), (1.18, -0.05, 0.04), blade_roll_deg=35.0, wood=trim, role="wood")
+        _oar(k, (-0.36, -1.15, 0.54), (-0.44, 1.28, 0.54), blade_roll_deg=8.0, wood=trim, role="wood")
+    else:
+        _oar(k, (-0.34, 1.32, 0.54), (-0.46, -1.48, 0.54), blade_roll_deg=6.0, wood=trim, role="wood")
+        _oar(k, (0.34, 1.32, 0.54), (0.46, -1.48, 0.54), blade_roll_deg=-6.0, wood=trim, role="wood")
+
+    k.merge_by_material()
 
 
 def rowboat(k):
