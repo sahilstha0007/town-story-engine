@@ -1,0 +1,22 @@
+{
+  "encoding": "16-bit grayscale height PNG, normalised to [zmin, zmax]; row 0 = y1 (north), col 0 = x0 (west)",
+  "height": 145,
+  "heightmap": "textures/pokhara_heightmap16.png",
+  "pixel_size": [
+    2.0,
+    2.0
+  ],
+  "splat": "textures/pokhara_splat.png",
+  "splat_channels": {
+    "b": "hill footpath corridor",
+    "g": "hillside meadow (y > 128)",
+    "r": "settlement (town ground, y <= 132)"
+  },
+  "width": 257,
+  "x0": -256.0,
+  "x1": 256.0,
+  "y0": -16.0,
+  "y1": 272.0,
+  "zmax": 40.0,
+  "zmin": -2.0
+}

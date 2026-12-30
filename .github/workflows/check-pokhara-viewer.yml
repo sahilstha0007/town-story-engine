@@ -1,0 +1,61 @@
+name: Check pokhara viewer
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "pokhara/viewer/**"
+      - "bounce/tools/export_town_web.py"
+      - "bounce/render/townplan.py"
+      - ".github/workflows/check-pokhara-viewer.yml"
+  push:
+    branches:
+      - main
+    paths:
+      - "pokhara/viewer/**"
+      - "bounce/tools/export_town_web.py"
+      - ".github/workflows/check-pokhara-viewer.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check-viewer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: pokhara/viewer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: pokhara/viewer/package-lock.json
+      - name: Check generated assets are present
+        run: |
+          test -f public/models/manifest.json
+          test -f public/textures/pokhara_heightmap16.png
+          test -f public/textures/pokhara_splat.png
+      - name: Export town layout and verify hill houses are grounded
+        run: |
+          python3 ../../bounce/tools/export_town_web.py --out public/town.json
+          python3 - <<'PY'
+          import json, sys
+          sys.path.insert(0, "../../bounce/render")
+          import townplan
+          t = json.load(open("public/town.json"))
+          assert len(t["hill_houses"]) == 220, len(t["hill_houses"])
+          worst = max(abs(h["z"] - townplan.hill_z(h["x"], h["y"])) for h in t["hill_houses"])
+          assert worst < 0.01, worst
+          assert len(t["houses"]) == 210 and len(t["trees"]) == 176
+          assert any(m["kit"] == "tal_barahi" for m in t["landmarks"])
+          print(f"town.json ok: 220 hill houses grounded, max z error {worst:.4f}")
+          PY
+      - name: Install dependencies
+        run: npm ci
+      - name: Build viewer
+        run: npm run build

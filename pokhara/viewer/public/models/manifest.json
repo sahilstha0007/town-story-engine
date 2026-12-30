@@ -1,0 +1,1025 @@
+{
+  "axes": "Blender +Z up, house front -Y -> glTF +Y up, front +Z",
+  "kits": {
+    "bazaar_arch": {
+      "bounds": {
+        "max": [
+          4.15,
+          0.95,
+          7.21
+        ],
+        "min": [
+          -4.15,
+          -0.95,
+          0.0
+        ]
+      },
+      "builder": "pokhara_props.bazaar_arch(0, 0, seed=0)",
+      "file": "models/bazaar_arch.glb",
+      "glb_bytes": 141112,
+      "glb_nodes": [
+        "bazaar_arch_LOD0",
+        "bazaar_arch_LOD1"
+      ],
+      "glb_tris": 1487,
+      "has_uv_normal": true,
+      "kind": "prop",
+      "lod0_tris": 1060,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 427,
+      "materials": [
+        "glb_pkp_moss_stone",
+        "glb_pkp_lightstone",
+        "glb_pkp_brick",
+        "glb_pkp_wood",
+        "glb_pkp_darkwood",
+        "glb_pkp_slate",
+        "glb_pkp_sign_cream",
+        "glb_pkp_canvas_red",
+        "glb_pkp_marigold",
+        "glb_pkp_rope",
+        "glb_pkp_flower_y"
+      ],
+      "verts": [
+        730,
+        406
+      ]
+    },
+    "broadleaf_tree": {
+      "bounds": {
+        "max": [
+          3.776,
+          2.877,
+          7.222
+        ],
+        "min": [
+          -3.436,
+          -3.615,
+          -0.094
+        ]
+      },
+      "builder": "pokhara_props.broadleaf_tree(0, 0, 0, scale=1.0, seed=31)",
+      "file": "models/broadleaf_tree.glb",
+      "glb_bytes": 169600,
+      "glb_nodes": [
+        "broadleaf_tree_LOD0",
+        "broadleaf_tree_LOD1"
+      ],
+      "glb_tris": 1664,
+      "has_uv_normal": true,
+      "kind": "prop",
+      "lod0_tris": 1173,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 491,
+      "materials": [
+        "glb_pkp_bark",
+        "glb_pkp_leaf_mid",
+        "glb_pkp_leaf_dark",
+        "glb_pkp_leaf_sun"
+      ],
+      "verts": [
+        629,
+        285
+      ]
+    },
+    "bus": {
+      "bounds": {
+        "max": [
+          4.38,
+          1.47,
+          3.25
+        ],
+        "min": [
+          -4.38,
+          -1.47,
+          0.0
+        ]
+      },
+      "builder": "pokhara_props.parked_bus(0, 0, seed=0)",
+      "file": "models/bus.glb",
+      "glb_bytes": 94080,
+      "glb_nodes": [
+        "bus_LOD0",
+        "bus_LOD1"
+      ],
+      "glb_tris": 1033,
+      "has_uv_normal": true,
+      "kind": "prop",
+      "lod0_tris": 736,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 297,
+      "materials": [
+        "glb_pkp_canvas_cream",
+        "glb_pkp_metal_dark",
+        "glb_pkp_tin",
+        "pkp_bus_livery_0_0_0_0_a_30_bus_livery",
+        "pkp_bus_livery_0_0_0_0_b_30_bus_livery",
+        "glb_pkp_glass_dark",
+        "glb_pkp_sign_cream",
+        "glb_pkp_rubber_dark",
+        "glb_pkp_bulb_warm",
+        "glb_pkp_vest_red"
+      ],
+      "verts": [
+        458,
+        242
+      ]
+    },
+    "chautari": {
+      "bounds": {
+        "max": [
+          3.348,
+          4.407,
+          8.85
+        ],
+        "min": [
+          -4.807,
+          -3.274,
+          -0.08
+        ]
+      },
+      "builder": "pokhara_props.chautari_platform(0, 0, size=4.6, seed=101)",
+      "file": "models/chautari.glb",
+      "glb_bytes": 249412,
+      "glb_nodes": [
+        "chautari_LOD0",
+        "chautari_LOD1"
+      ],
+      "glb_tris": 2524,
+      "has_uv_normal": true,
+      "kind": "prop",
+      "lod0_tris": 1780,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 744,
+      "materials": [
+        "glb_pkp_moss_stone",
+        "glb_pkp_lightstone",
+        "glb_pkp_bark",
+        "glb_pkp_grass_root",
+        "glb_pkp_grass_tip",
+        "glb_pkp_grass_straw",
+        "glb_pkp_leaf_mid",
+        "glb_pkp_leaf_dark",
+        "glb_pkp_leaf_sun"
+      ],
+      "verts": [
+        1256,
+        655
+      ]
+    },
+    "ghar_hill": {
+      "bounds": {
+        "max": [
+          3.22,
+          3.22,
+          7.29
+        ],
+        "min": [
+          -3.22,
+          -3.22,
+          0.0
+        ]
+      },
+      "builder": "nepalikit.ghar(kind=ghar, TEMPLATES['ghar_hill'])",
+      "file": "models/ghar_hill.glb",
+      "glb_bytes": 152184,
+      "glb_nodes": [
+        "ghar_hill_LOD0",
+        "ghar_hill_LOD1"
+      ],
+      "glb_tris": 1738,
+      "has_uv_normal": true,
+      "kind": "house_template",
+      "lod0_tris": 1236,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 502,
+      "materials": [
+        "glb_town_nstone",
+        "glb_town_nochre",
+        "glb_town_ntimber",
+        "glb_town_ntile",
+        "glb_town_nwin",
+        "glb_town_nwood",
+        "glb_town_ndark",
+        "glb_town_nred",
+        "glb_town_nmari2",
+        "glb_town_nmari1"
+      ],
+      "verts": [
+        824,
+        465
+      ]
+    },
+    "ghar_slate": {
+      "bounds": {
+        "max": [
+          3.72,
+          3.72,
+          7.63
+        ],
+        "min": [
+          -3.72,
+          -3.72,
+          0.0
+        ]
+      },
+      "builder": "nepalikit.ghar(kind=ghar, TEMPLATES['ghar_slate'])",
+      "file": "models/ghar_slate.glb",
+      "glb_bytes": 187172,
+      "glb_nodes": [
+        "ghar_slate_LOD0",
+        "ghar_slate_LOD1"
+      ],
+      "glb_tris": 2187,
+      "has_uv_normal": true,
+      "kind": "house_template",
+      "lod0_tris": 1548,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 639,
+      "materials": [
+        "glb_town_nstone",
+        "glb_town_nwhite",
+        "glb_town_ntimber",
+        "glb_town_nslate",
+        "glb_town_nwin",
+        "glb_town_nwood",
+        "glb_town_ndark",
+        "glb_town_nred",
+        "glb_town_nmari2",
+        "glb_town_nmari1"
+      ],
+      "verts": [
+        1032,
+        583
+      ]
+    },
+    "harley": {
+      "bounds": {
+        "max": [
+          0.819,
+          2.56,
+          2.707
+        ],
+        "min": [
+          -0.819,
+          -2.36,
+          0.0
+        ]
+      },
+      "builder": "proplib.build('harley')",
+      "file": "models/harley.glb",
+      "glb_bytes": 2703192,
+      "glb_nodes": [
+        "harley_LOD0",
+        "harley_LOD1"
+      ],
+      "glb_tris": 58401,
+      "has_uv_normal": true,
+      "kind": "prop",
+      "lod0_tris": 45738,
+      "lod1_ratio": 0.28,
+      "lod1_tris": 12663,
+      "materials": [
+        "prop_0c0d10_16",
+        "prop_111317_12",
+        "prop_191b1f_15",
+        "prop_9aa0a8_14",
+        "prop_15161a_34",
+        "prop_2b2e34_13",
+        "prop_0a0a0c_18",
+        "prop_15161a_19",
+        "prop_15161a_35",
+        "prop_fff0c8_36",
+        "prop_e8e4d4",
+        "prop_c62a1e",
+        "prop_ff8a1e_31",
+        "prop_1d1b19_28",
+        "prop_34373d_17",
+        "prop_111317_20",
+        "prop_08090b_21",
+        "prop_0f0f10_27",
+        "prop_c81a14_30",
+        "prop_d8d4c2_32",
+        "prop_fff0c8_33",
+        "prop_050506_22",
+        "prop_4a4844_29",
+        "prop_26292f_23",
+        "prop_8a9099_24"
+      ],
+      "verts": [
+        25547,
+        8731
+      ]
+    },
+    "harley_touring": {
+      "bounds": {
+        "max": [
+          0.819,
+          2.56,
+          2.707
+        ],
+        "min": [
+          -0.819,
+          -2.36,
+          0.0
+        ]
+      },
+      "builder": "proplib.build('harley_touring')",
+      "file": "models/harley_touring.glb",
+      "glb_bytes": 2816628,
+      "glb_nodes": [
+        "harley_touring_LOD0",
+        "harley_touring_LOD1"
+      ],
+      "glb_tris": 60800,
+      "has_uv_normal": true,
+      "kind": "prop",
+      "lod0_tris": 47612,
+      "lod1_ratio": 0.28,
+      "lod1_tris": 13188,
+      "materials": [
+        "prop_0c0d10_16",
+        "prop_111317_12",
+        "prop_191b1f_15",
+        "prop_9aa0a8_14",
+        "prop_15161a_34",
+        "prop_2b2e34_13",
+        "prop_0a0a0c_18",
+        "prop_15161a_19",
+        "prop_15161a_35",
+        "prop_fff0c8_36",
+        "prop_e8e4d4",
+        "prop_c62a1e",
+        "prop_ff8a1e_31",
+        "prop_0f0f10_27",
+        "prop_1d1b19_28",
+        "prop_34373d_17",
+        "prop_111317_20",
+        "prop_08090b_21",
+        "prop_c81a14_30",
+        "prop_d8d4c2_32",
+        "prop_fff0c8_33",
+        "prop_windshield",
+        "prop_050506_22",
+        "prop_4a4844_29",
+        "prop_26292f_23",
+        "prop_8a9099_24"
+      ],
+      "verts": [
+        26587,
+        9096
+      ]
+    },
+    "hill_a": {
+      "bounds": {
+        "max": [
+          1.45,
+          1.45,
+          3.026
+        ],
+        "min": [
+          -1.45,
+          -1.45,
+          0.0
+        ]
+      },
+      "builder": "nepalikit.far_house(white, slate, detail=False)",
+      "file": "models/hill_a.glb",
+      "glb_bytes": 11072,
+      "glb_nodes": [
+        "hill_a_LOD0",
+        "hill_a_LOD1"
+      ],
+      "glb_tris": 78,
+      "has_uv_normal": true,
+      "kind": "hill_house",
+      "lod0_tris": 48,
+      "lod1_ratio": 0.65,
+      "lod1_tris": 30,
+      "materials": [
+        "glb_town_nwhite",
+        "glb_town_nslate",
+        "glb_town_nwinlit"
+      ],
+      "verts": [
+        32,
+        23
+      ]
+    },
+    "hill_b": {
+      "bounds": {
+        "max": [
+          1.45,
+          1.45,
+          3.026
+        ],
+        "min": [
+          -1.45,
+          -1.45,
+          0.0
+        ]
+      },
+      "builder": "nepalikit.far_house(ochre, tile, detail=False)",
+      "file": "models/hill_b.glb",
+      "glb_bytes": 11076,
+      "glb_nodes": [
+        "hill_b_LOD0",
+        "hill_b_LOD1"
+      ],
+      "glb_tris": 78,
+      "has_uv_normal": true,
+      "kind": "hill_house",
+      "lod0_tris": 48,
+      "lod1_ratio": 0.65,
+      "lod1_tris": 30,
+      "materials": [
+        "glb_town_nochre",
+        "glb_town_ntile",
+        "glb_town_nwinlit"
+      ],
+      "verts": [
+        32,
+        23
+      ]
+    },
+    "hill_c": {
+      "bounds": {
+        "max": [
+          1.45,
+          1.45,
+          3.026
+        ],
+        "min": [
+          -1.45,
+          -1.45,
+          0.0
+        ]
+      },
+      "builder": "nepalikit.far_house(sand, slate, detail=True)",
+      "file": "models/hill_c.glb",
+      "glb_bytes": 18832,
+      "glb_nodes": [
+        "hill_c_LOD0",
+        "hill_c_LOD1"
+      ],
+      "glb_tris": 178,
+      "has_uv_normal": true,
+      "kind": "hill_house",
+      "lod0_tris": 108,
+      "lod1_ratio": 0.65,
+      "lod1_tris": 70,
+      "materials": [
+        "glb_town_nsand",
+        "glb_town_nslate",
+        "glb_town_nwinlit"
+      ],
+      "verts": [
+        72,
+        53
+      ]
+    },
+    "hill_d": {
+      "bounds": {
+        "max": [
+          1.45,
+          1.45,
+          3.026
+        ],
+        "min": [
+          -1.45,
+          -1.45,
+          0.0
+        ]
+      },
+      "builder": "nepalikit.far_house(teal, tile, detail=True)",
+      "file": "models/hill_d.glb",
+      "glb_bytes": 18836,
+      "glb_nodes": [
+        "hill_d_LOD0",
+        "hill_d_LOD1"
+      ],
+      "glb_tris": 178,
+      "has_uv_normal": true,
+      "kind": "hill_house",
+      "lod0_tris": 108,
+      "lod1_ratio": 0.65,
+      "lod1_tris": 70,
+      "materials": [
+        "glb_town_nteal",
+        "glb_town_ntile",
+        "glb_town_nwinlit"
+      ],
+      "verts": [
+        72,
+        53
+      ]
+    },
+    "hill_e": {
+      "bounds": {
+        "max": [
+          1.45,
+          1.45,
+          3.026
+        ],
+        "min": [
+          -1.45,
+          -1.45,
+          0.0
+        ]
+      },
+      "builder": "nepalikit.far_house(rose, tin, detail=True)",
+      "file": "models/hill_e.glb",
+      "glb_bytes": 18832,
+      "glb_nodes": [
+        "hill_e_LOD0",
+        "hill_e_LOD1"
+      ],
+      "glb_tris": 178,
+      "has_uv_normal": true,
+      "kind": "hill_house",
+      "lod0_tris": 108,
+      "lod1_ratio": 0.65,
+      "lod1_tris": 70,
+      "materials": [
+        "glb_town_nrose",
+        "glb_town_nslate",
+        "glb_town_nwinlit"
+      ],
+      "verts": [
+        72,
+        53
+      ]
+    },
+    "lamp_post": {
+      "bounds": {
+        "max": [
+          0.23,
+          0.23,
+          1.45
+        ],
+        "min": [
+          -0.23,
+          -0.23,
+          0.0
+        ]
+      },
+      "builder": "pokhara_props.lantern_bollard(0, 0)",
+      "file": "models/lamp_post.glb",
+      "glb_bytes": 27072,
+      "glb_nodes": [
+        "lamp_post_LOD0",
+        "lamp_post_LOD1"
+      ],
+      "glb_tris": 250,
+      "has_uv_normal": true,
+      "kind": "prop",
+      "lod0_tris": 152,
+      "lod1_ratio": 0.65,
+      "lod1_tris": 98,
+      "materials": [
+        "glb_pkp_moss_stone",
+        "glb_pkp_lightstone",
+        "glb_pkp_bulb_warm",
+        "glb_pkp_slate",
+        "glb_pkp_darkwood"
+      ],
+      "verts": [
+        100,
+        73
+      ]
+    },
+    "newari_tall": {
+      "bounds": {
+        "max": [
+          3.52,
+          3.52,
+          9.694
+        ],
+        "min": [
+          -3.52,
+          -3.52,
+          0.0
+        ]
+      },
+      "builder": "nepalikit.ghar(kind=newari, TEMPLATES['newari_tall'])",
+      "file": "models/newari_tall.glb",
+      "glb_bytes": 262812,
+      "glb_nodes": [
+        "newari_tall_LOD0",
+        "newari_tall_LOD1"
+      ],
+      "glb_tris": 3159,
+      "has_uv_normal": true,
+      "kind": "house_template",
+      "lod0_tris": 2232,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 927,
+      "materials": [
+        "glb_town_nstone",
+        "glb_town_nbrick",
+        "glb_town_ntimber",
+        "glb_town_nslate",
+        "glb_town_nwhite",
+        "glb_town_nwin",
+        "glb_town_nwood",
+        "glb_town_ndark",
+        "glb_town_nred",
+        "glb_town_nmari2",
+        "glb_town_nmari1"
+      ],
+      "verts": [
+        1488,
+        840
+      ]
+    },
+    "newari_wide": {
+      "bounds": {
+        "max": [
+          4.32,
+          4.32,
+          8.038
+        ],
+        "min": [
+          -4.32,
+          -4.32,
+          0.0
+        ]
+      },
+      "builder": "nepalikit.ghar(kind=newari, TEMPLATES['newari_wide'])",
+      "file": "models/newari_wide.glb",
+      "glb_bytes": 203044,
+      "glb_nodes": [
+        "newari_wide_LOD0",
+        "newari_wide_LOD1"
+      ],
+      "glb_tris": 2391,
+      "has_uv_normal": true,
+      "kind": "house_template",
+      "lod0_tris": 1692,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 699,
+      "materials": [
+        "glb_town_nstone",
+        "glb_town_nbrick",
+        "glb_town_ntimber",
+        "glb_town_nslate",
+        "glb_town_nwhite",
+        "glb_town_nwin",
+        "glb_town_nwood",
+        "glb_town_ndark",
+        "glb_town_nred",
+        "glb_town_nmari2",
+        "glb_town_nmari1"
+      ],
+      "verts": [
+        1128,
+        637
+      ]
+    },
+    "pine_tree": {
+      "bounds": {
+        "max": [
+          3.463,
+          3.31,
+          8.202
+        ],
+        "min": [
+          -4.012,
+          -4.296,
+          -0.163
+        ]
+      },
+      "builder": "pokhara_props.pine_tree(0, 0, 0, scale=1.0, seed=32)",
+      "file": "models/pine_tree.glb",
+      "glb_bytes": 118420,
+      "glb_nodes": [
+        "pine_tree_LOD0",
+        "pine_tree_LOD1"
+      ],
+      "glb_tris": 1250,
+      "has_uv_normal": true,
+      "kind": "prop",
+      "lod0_tris": 882,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 368,
+      "materials": [
+        "glb_pkp_bark",
+        "glb_pkp_pine_a",
+        "glb_pkp_pine_b"
+      ],
+      "verts": [
+        496,
+        237
+      ]
+    },
+    "rowboat": {
+      "bounds": {
+        "max": [
+          0.804,
+          2.474,
+          1.052
+        ],
+        "min": [
+          -0.804,
+          -1.896,
+          -0.14
+        ]
+      },
+      "builder": "proplib.build('rowboat')",
+      "file": "models/rowboat.glb",
+      "glb_bytes": 241284,
+      "glb_nodes": [
+        "rowboat_LOD0",
+        "rowboat_LOD1"
+      ],
+      "glb_tris": 5488,
+      "has_uv_normal": true,
+      "kind": "prop",
+      "lod0_tris": 3866,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 1622,
+      "materials": [
+        "prop_472f1d",
+        "prop_4e2e19",
+        "prop_2f6f8f_8",
+        "prop_9c7a38_5",
+        "prop_744e30_1",
+        "prop_c4ad86_6",
+        "prop_efe6d4_3",
+        "prop_8a5a32"
+      ],
+      "verts": [
+        2064,
+        935
+      ]
+    },
+    "shop_lakeside": {
+      "bounds": {
+        "max": [
+          3.62,
+          3.62,
+          7.562
+        ],
+        "min": [
+          -3.62,
+          -3.62,
+          0.0
+        ]
+      },
+      "builder": "nepalikit.ghar(kind=shop, TEMPLATES['shop_lakeside'])",
+      "file": "models/shop_lakeside.glb",
+      "glb_bytes": 175644,
+      "glb_nodes": [
+        "shop_lakeside_LOD0",
+        "shop_lakeside_LOD1"
+      ],
+      "glb_tris": 2031,
+      "has_uv_normal": true,
+      "kind": "house_template",
+      "lod0_tris": 1440,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 591,
+      "materials": [
+        "glb_town_nstone",
+        "glb_town_nwhite",
+        "glb_town_ntimber",
+        "glb_town_nslate",
+        "glb_town_nwin",
+        "glb_town_ndark",
+        "glb_town_nred",
+        "glb_town_nwood",
+        "glb_town_nmari2",
+        "glb_town_nmari1"
+      ],
+      "verts": [
+        960,
+        542
+      ]
+    },
+    "shop_small": {
+      "bounds": {
+        "max": [
+          2.92,
+          2.92,
+          4.886
+        ],
+        "min": [
+          -2.92,
+          -2.92,
+          0.0
+        ]
+      },
+      "builder": "nepalikit.ghar(kind=shop, TEMPLATES['shop_small'])",
+      "file": "models/shop_small.glb",
+      "glb_bytes": 78412,
+      "glb_nodes": [
+        "shop_small_LOD0",
+        "shop_small_LOD1"
+      ],
+      "glb_tris": 791,
+      "has_uv_normal": true,
+      "kind": "house_template",
+      "lod0_tris": 564,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 227,
+      "materials": [
+        "glb_town_nstone",
+        "glb_town_nochre",
+        "glb_town_ntimber",
+        "glb_town_ntile",
+        "glb_town_nslate",
+        "glb_town_ndark",
+        "glb_town_nred",
+        "glb_town_nwood",
+        "glb_town_nmari2",
+        "glb_town_nmari1",
+        "glb_town_nwin"
+      ],
+      "verts": [
+        376,
+        212
+      ]
+    },
+    "tal_barahi": {
+      "bounds": {
+        "max": [
+          13.128,
+          14.173,
+          14.42
+        ],
+        "min": [
+          -13.1,
+          -12.171,
+          -1.6
+        ]
+      },
+      "builder": "tal_barahi.build(0, 0)",
+      "file": "models/tal_barahi.glb",
+      "glb_bytes": 2520164,
+      "glb_nodes": [
+        "tal_barahi_LOD0",
+        "tal_barahi_LOD1"
+      ],
+      "glb_tris": 40625,
+      "has_uv_normal": true,
+      "kind": "prop",
+      "lod0_tris": 32414,
+      "lod1_ratio": 0.28,
+      "lod1_tris": 8415,
+      "materials": [
+        "tb_def_flag1",
+        "tb_def_flag2",
+        "tb_def_flag3",
+        "tb_def_flag4",
+        "tb_def_flag5",
+        "tb_def_trunk",
+        "tb_def_leaf",
+        "tb_def_leaf2",
+        "tb_def_white",
+        "tb_def_red",
+        "tb_def_timber",
+        "tb_gold_aged",
+        "tb_def_winlit",
+        "tb_def_win",
+        "tb_def_lampglow",
+        "tb_slate_aged",
+        "tb_stone_worn",
+        "tb_def_lightstone",
+        "tb_def_darkstone",
+        "tb_moss_worn"
+      ],
+      "verts": [
+        20000,
+        7868
+      ]
+    },
+    "tea_stall": {
+      "bounds": {
+        "max": [
+          1.954,
+          0.705,
+          1.131
+        ],
+        "min": [
+          -0.97,
+          -0.705,
+          0.0
+        ]
+      },
+      "builder": "pokhara_props.street_cart(0, 0)",
+      "file": "models/tea_stall.glb",
+      "glb_bytes": 155112,
+      "glb_nodes": [
+        "tea_stall_LOD0",
+        "tea_stall_LOD1"
+      ],
+      "glb_tris": 1686,
+      "has_uv_normal": true,
+      "kind": "prop",
+      "lod0_tris": 1196,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 490,
+      "materials": [
+        "glb_pkp_wood",
+        "glb_pkp_darkwood",
+        "glb_pkp_metal_dark",
+        "glb_pkp_vest_orange",
+        "glb_pkp_leaf_mid",
+        "glb_pkp_leaf_sun",
+        "glb_pkp_flower_y",
+        "glb_pkp_vest_red",
+        "glb_pkp_sign_cream"
+      ],
+      "verts": [
+        932,
+        501
+      ]
+    },
+    "ticket_kiosk": {
+      "bounds": {
+        "max": [
+          1.67,
+          1.31,
+          3.56
+        ],
+        "min": [
+          -1.67,
+          -1.49,
+          0.0
+        ]
+      },
+      "builder": "pokhara_props.ticket_kiosk(0, 0)",
+      "file": "models/ticket_kiosk.glb",
+      "glb_bytes": 60216,
+      "glb_nodes": [
+        "ticket_kiosk_LOD0",
+        "ticket_kiosk_LOD1"
+      ],
+      "glb_tris": 548,
+      "has_uv_normal": true,
+      "kind": "prop",
+      "lod0_tris": 391,
+      "lod1_ratio": 0.42,
+      "lod1_tris": 157,
+      "materials": [
+        "glb_pkp_moss_stone",
+        "glb_pkp_lightstone",
+        "glb_pkp_wood",
+        "glb_pkp_darkwood",
+        "glb_pkp_window_warm",
+        "glb_pkp_sign_cream",
+        "glb_pkp_bulb_warm",
+        "glb_pkp_metal_dark",
+        "glb_pkp_slate",
+        "glb_pkp_tin",
+        "pkp_kiosk_sign_0_0_0_0_26_sign_lodge"
+      ],
+      "verts": [
+        264,
+        149
+      ]
+    }
+  },
+  "lod": {
+    "method": "Decimate COLLAPSE",
+    "nodes": [
+      "<kit>_LOD0",
+      "<kit>_LOD1"
+    ],
+    "ratio": 0.42
+  },
+  "mappings": {
+    "hill_c/d/e": "new nepalikit.far_house variants (sand/slate, teal/tile, rose/slate, detail=True)",
+    "lamp_post": "no exact lamp_post builder (town lamps are inline boxes in pokhara_town.py) -> pokhara_props.lantern_bollard (1.45 m, recorded)",
+    "tea_stall": "no exact tea_stall builder in repo -> pokhara_props.street_cart (recorded)",
+    "tree_instances": "base kit built with scale=1, seed=31/32; viewer instances at per-spot scale",
+    "trees": "broadleaf_tree / pine_tree"
+  },
+  "materials": "simplified solid-colour Principled PBR (base colour / roughness / metal / emission), no textures",
+  "pivot": "ground centre (x=0, y=0, z=0); tal_barahi island centre at lake surface z=0",
+  "terrain": {
+    "encoding": "16-bit grayscale height PNG, normalised to [zmin, zmax]; row 0 = y1 (north), col 0 = x0 (west)",
+    "height": 145,
+    "heightmap": "textures/pokhara_heightmap16.png",
+    "pixel_size": [
+      2.0,
+      2.0
+    ],
+    "splat": "textures/pokhara_splat.png",
+    "splat_channels": {
+      "b": "hill footpath corridor",
+      "g": "hillside meadow (y > 128)",
+      "r": "settlement (town ground, y <= 132)"
+    },
+    "width": 257,
+    "x0": -256.0,
+    "x1": 256.0,
+    "y0": -16.0,
+    "y1": 272.0,
+    "zmax": 40.0,
+    "zmin": -2.0
+  },
+  "units": "1 unit = 1 stud (Blender unit)",
+  "uv": "box-projected, 1 UV unit = 1 stud, UVMap -> TEXCOORD_0",
+  "version": 1
+}
