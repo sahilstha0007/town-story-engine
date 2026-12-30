@@ -158,7 +158,7 @@ def aim(t):
     cam.location = eye
     cam.data.angle = math.radians(story.lens(t))
     cam.rotation_euler = (Vector(look) - Vector(eye)).to_track_quat("-Z", "Y").to_euler()
-    if lifelib is not None and lifelib.count():
+    if lifelib is not None and (lifelib.count() or lifelib.tick_count()):
         lifelib.update(t)
 
 

@@ -25,12 +25,16 @@ EXPECTED_KEYS = {
     "canvas_cream", "canvas_red", "canvas_teal", "canvas_blue", "canvas_white",
     "marigold", "terracotta", "kayak_red", "kayak_yellow", "kayak_teal",
     "vest_orange", "vest_red", "vest_blue", "cow_white", "cow_tan", "cow_dark", "rope",
+    # K3/K4 sacred / water palette
+    "stupa_white", "stupa_shade", "gold", "gold_bright", "brass", "flame", "diya_glow",
+    "lotus_pad", "lotus_pink", "lotus_lav", "willow_a", "willow_b",
 }
 
 NEW_BUILDERS = {
     "ticket_kiosk", "kayak_rack", "lifejacket_rack", "cafe_umbrella", "lantern_bollard",
     "signpost", "trash_bin", "bazaar_arch", "bus_shelter", "street_cart", "rooftop_kit",
     "paraglider_v2", "bird_flock", "cow_v2", "street_dog", "parked_bus",
+    "shanti_stupa", "aarati_pavilion", "weeping_willow", "lotus_patch", "floating_diya", "diyas",
 }
 
 
@@ -232,6 +236,34 @@ for nm, fn in (
         assert vhi[2] > 1.5, f"standing cow too short: {vhi[2]:.2f}"
     for ob in bv.build():
         bpy.data.objects.remove(ob, do_unlink=True)
+
+# ---- K3/K4 world landmark / water props ------------------------------------------------
+world_cases = [
+    ("shanti_stupa", lambda B, s: pkp.shanti_stupa(B, M, 0.0, 0.0, scale=1.0, seed=s), (-1e-4, 1e-4), (29.0, 29.6), 6000),
+    ("aarati_pavilion", lambda B, s: pkp.aarati_pavilion(B, M, 0.0, 0.0, seed=s), (-1e-4, 1e-4), (5.4, 5.8), 9000),
+    ("weeping_willow", lambda B, s: pkp.weeping_willow(B, M, 0.0, 0.0, scale=1.0, seed=s), (-0.15, 0.01), (6.0, 7.6), 1500),
+    ("lotus_patch", lambda B, s: pkp.lotus_patch(B, M, 0.0, 0.0, radius=3.0, seed=s), (0.02, 0.04), (0.2, 0.4), 1500),
+    ("floating_diya", lambda B, s: pkp.floating_diya(B, M, 0.0, 0.0, seed=s), (0.02, 0.05), (0.28, 0.38), 600),
+    ("diyas", lambda B, s: pkp.diyas(B, M, [(0.0, 0.0, s), (2.0, 1.0, s + 1)]), (0.02, 0.05), (0.28, 0.38), 1200),
+]
+world_rows = []
+for name, fn, (min_z_lo, min_z_hi), (max_z_lo, max_z_hi), tri_cap in world_cases:
+    b1 = Batch(f"w_{name}_1")
+    fn(b1, 42)
+    v, t, lo, hi = _batch_stats(b1)
+    assert min_z_lo <= lo[2] <= min_z_hi, f"{name} min z {lo[2]:.3f} outside [{min_z_lo}, {min_z_hi}]"
+    assert max_z_lo <= hi[2] <= max_z_hi, f"{name} max z {hi[2]:.3f} outside [{max_z_lo}, {max_z_hi}]"
+    assert t <= tri_cap, f"{name} tri budget exceeded: {t} > {tri_cap}"
+    b2 = Batch(f"w_{name}_2")
+    fn(b2, 42)
+    assert _signature(b1) == _signature(b2), f"{name} is not deterministic for fixed seed"
+    obs = b1.build()
+    assert len(obs) == len(b1.parts)
+    for ob in obs:
+        assert ob.type == "MESH" and len(ob.data.vertices) > 0 and len(ob.data.materials) == 1
+        bpy.data.objects.remove(ob, do_unlink=True)
+    world_rows.append(f"{name}:{v}v/{t}t/bbox[{hi[0]-lo[0]:.2f}x{hi[1]-lo[1]:.2f}x{hi[2]:.2f}]")
+print("world props | " + " | ".join(world_rows))
 
 # Guarded textures: kiosk sign + bus livery use flow images when present; missing livery falls back to paint.
 for nm in ("ticket_kiosk", "parked_bus"):

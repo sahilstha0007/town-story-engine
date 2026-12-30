@@ -5,10 +5,12 @@
     lifelib.update(t)   # t = seconds, e.g. (frame - 1) / fps
 
 Public API:
-    clear()                        forget every registration
+    clear()                        forget every registration and tick callback
     register(obj, kind, **params)  snapshot obj's rest transform, return obj
+    register_tick(fn)              register fn(t) called after object updates each update(t)
     update(t)                      set every registered object's transform for time t (seconds)
     count()                        number of registered objects
+    tick_count()                   number of registered tick callbacks
 
 Determinism: update(t) is a pure function of t. There is no random, no clock and no state carried between
 frames: register() snapshots the rest local transform (location, rotation_euler, scale) and light energy,
@@ -71,6 +73,7 @@ _DEFAULTS = {
 }
 
 _REG = []
+_TICKS = []
 
 
 def _frac_seed(seed):
@@ -107,13 +110,28 @@ def _rest(obj):
 
 
 def clear():
-    """Remove every registration."""
+    """Remove every registration and tick callback."""
     _REG.clear()
+    _TICKS.clear()
 
 
 def count():
     """Number of registered objects."""
     return len(_REG)
+
+
+def tick_count():
+    """Number of registered tick callbacks."""
+    return len(_TICKS)
+
+
+def register_tick(fn):
+    """Register a callback fn(t) for meshes/shaders/nodes that animate without an object transform."""
+    if not callable(fn):
+        raise TypeError("lifelib.register_tick: fn must be callable")
+    if fn not in _TICKS:
+        _TICKS.append(fn)
+    return fn
 
 
 def register(obj, kind, **params):
@@ -159,11 +177,13 @@ def register(obj, kind, **params):
 
 def update(t):
     """Apply the motion at time t (seconds). Pure deterministic; no-op when empty."""
-    if not _REG:
+    if not _REG and not _TICKS:
         return
     t = float(t)
     for it in _REG:
         _UPDATE[it["kind"]](it["obj"], it["rest"], it["p"], t)
+    for fn in _TICKS:
+        fn(t)
 
 
 def _sway(o, rest, p, t):

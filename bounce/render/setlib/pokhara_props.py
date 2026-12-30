@@ -31,6 +31,12 @@ Public API:
     cow_v2(B, M, x, y, z=0.0, yaw=0.0, pose="rest", variant="tan", seed=0)
     street_dog(B, M, x, y, z=0.0, yaw=0.0, pose="sit", seed=0)
     parked_bus(B, M, x, y, z=0.0, yaw=0.0, livery="flow/30_bus_livery.jpg", seed=0)
+    shanti_stupa(B, M, x, y, z=0.0, scale=1.0, seed=0)
+    aarati_pavilion(B, M, x, y, yaw=0.0, seed=0)
+    floating_diya(B, M, x, y, seed=0, z=0.03)
+    diyas(B, M, spots, z=0.03)
+    weeping_willow(B, M, x, y, z=0.0, scale=1.0, seed=0)
+    lotus_patch(B, M, x, y, z=0.03, radius=3.0, seed=0)
     BUILDERS: dict[str, callable] of all public builders above.
 """
 import math
@@ -101,6 +107,19 @@ PROP_PALETTE = {
     "cow_tan": ("#9a7452", 0.86, 0.18, 0.12, 2.0, False, 0.0),
     "cow_dark": ("#2e2621", 0.84, 0.18, 0.08, 2.0, False, 0.0),
     "rope": ("#8a7752", 0.90, 0.12, 0.14, 3.0, False, 0.0),
+    # shrine / aarati / aquatic flora
+    "stupa_white": ("#f4f1e8", 0.78, 0.22, 0.04, 1.8, False, 0.0),
+    "stupa_shade": ("#d8d2c2", 0.84, 0.20, 0.08, 2.0, False, 0.0),
+    "gold": ("#e6b43c", 0.34, 0.82, 0.04, 2.2, False, 0.28),
+    "gold_bright": ("#f6cd55", 0.28, 0.86, 0.02, 2.2, False, 0.55),
+    "brass": ("#b8862f", 0.36, 0.72, 0.07, 2.4, False, 0.0),
+    "flame": ("#ffc65a", 0.40, 0.30, 0.0, 1.5, False, 6.0),
+    "diya_glow": ("#ffd88a", 0.50, 0.25, 0.0, 1.5, False, 2.2),
+    "lotus_pad": ("#1f4a34", 0.70, 0.32, 0.12, 2.2, True, 0.0),
+    "lotus_pink": ("#e58fb0", 0.62, 0.26, 0.06, 3.0, True, 0.0),
+    "lotus_lav": ("#b295d4", 0.62, 0.26, 0.06, 3.0, True, 0.0),
+    "willow_a": ("#4f6f31", 0.80, 0.20, 0.14, 1.8, True, 0.0),
+    "willow_b": ("#7d9a45", 0.76, 0.22, 0.14, 1.8, True, 0.0),
 }
 
 
@@ -1901,6 +1920,543 @@ def parked_bus(B, M, x, y, z=0.0, yaw=0.0, livery="flow/30_bus_livery.jpg", seed
     _flush(B, L, x, y, z, yaw)
 
 
+# ------------------------------------------------------------------ landmarks & aarati / aquatic props
+
+def _scale_local(L, s):
+    if abs(s - 1.0) > 1e-9:
+        for mat in list(L.parts.keys()):
+            vs, fs = L.parts[mat]
+            L.parts[mat] = ([(vx * s, vy * s, vz * s) for vx, vy, vz in vs], fs)
+
+
+def _dome(B, mat, cx, cy, cz, radius, height, sides=24, rings=7):
+    """Smooth hemispherical dome sitting on z=cz, apex at cz+height."""
+    vs = []
+    for i in range(rings):
+        phi = (math.pi * 0.5) * (i / rings)
+        r = radius * math.cos(phi)
+        z = cz + height * math.sin(phi)
+        for k in range(sides):
+            a = 2.0 * math.pi * k / sides
+            vs.append((cx + r * math.cos(a), cy + r * math.sin(a), z))
+    top_i = len(vs)
+    vs.append((cx, cy, cz + height))
+    fs = []
+    for i in range(rings - 1):
+        b0, b1 = i * sides, (i + 1) * sides
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            fs.append((b0 + k, b0 + k2, b1 + k2, b1 + k))
+    b0 = (rings - 1) * sides
+    for k in range(sides):
+        fs.append((b0 + k, b0 + (k + 1) % sides, top_i))
+    _add(B, mat, vs, fs)
+
+
+def _prayer_flags(L, M, p0, p1, count, rng, sag=0.6, flag_h=0.44, flag_w=0.36):
+    """Rope line with alternating five-colour Tibetan prayer flags hanging along it."""
+    mats = (M["canvas_blue"], M["canvas_white"], M["canvas_red"], M["leaf_sun"], M["flower_y"])
+    pts = []
+    for i in range(count + 1):
+        t = i / count
+        pts.append((
+            p0[0] + (p1[0] - p0[0]) * t,
+            p0[1] + (p1[1] - p0[1]) * t,
+            p0[2] + (p1[2] - p0[2]) * t - sag * math.sin(math.pi * t),
+        ))
+    for i in range(count):
+        _add_tube(L, M["rope"], [pts[i], pts[i + 1]], [0.020, 0.020], sides=3, cap_bot=False, cap_top=False)
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    ln = max(1e-6, math.hypot(dx, dy))
+    nx, ny = -dy / ln, dx / ln
+    for i in range(count):
+        a, b = pts[i], pts[i + 1]
+        mx, my, mz = 0.5 * (a[0] + b[0]), 0.5 * (a[1] + b[1]), 0.5 * (a[2] + b[2]) - 0.02
+        hw = flag_w * 0.5
+        sway = rng.uniform(-0.07, 0.07)
+        v = [
+            (mx - nx * hw, my - ny * hw, mz),
+            (mx + nx * hw, my + ny * hw, mz),
+            (mx + nx * (hw + sway), my + ny * (hw + sway), mz - flag_h),
+            (mx - nx * (hw + sway), my - ny * (hw + sway), mz - flag_h),
+        ]
+        _add(L, mats[i % 5], v, [(0, 1, 2, 3)])
+
+
+def shanti_stupa(B, M, x, y, z=0.0, scale=1.0, seed=0):
+    """World Peace Pagoda: two-tier white stepped plinth, hemisphere dome, 4 gold Buddha niches, gilded spire.
+
+    Args: x,y,z base-centre origin; scale uniform (1.0 = ~29 m tall, 27 m base spread); seed varies flag flutter.
+    Local footprint: 27.0 x 27.0 m plinth + 4 corner flag poles, height ~29.3 m. Pivot: ground centre. Builds into B.
+    """
+    rng = random.Random(seed)
+    L = Batch("_shanti_stupa")
+    white, shade, stone = M["stupa_white"], M["stupa_shade"], M["lightstone"]
+    gold, bright, dark = M["gold"], M["gold_bright"], M["darkwood"]
+
+    # Base slab + two white tiers with wider circumambulation terrace floors
+    L.box((0, 0, 0.45), (27.0, 27.0, 0.90), shade)
+    L.box((0, 0, 1.90), (22.0, 22.0, 2.00), white)
+    L.box((0, 0, 3.10), (23.2, 23.2, 0.40), stone)
+    L.box((0, 0, 4.55), (17.2, 17.2, 2.50), white)
+    L.box((0, 0, 6.00), (18.4, 18.4, 0.40), stone)
+    # Low white parapet lips around both terraces
+    for sgn in (-1.0, 1.0):
+        L.box((0, sgn * 11.40, 3.52), (23.2, 0.36, 0.46), white)
+        L.box((sgn * 11.40, 0, 3.52), (0.36, 23.2, 0.46), white)
+        L.box((0, sgn * 9.02, 6.42), (18.4, 0.32, 0.46), white)
+        L.box((sgn * 9.02, 0, 6.42), (0.32, 18.4, 0.46), white)
+    # Cardinal stair flights up both tiers (local front = -Y, rotated 4 ways)
+    for k in range(4):
+        yaw = 90.0 * k
+        for i in range(6):
+            h = (i + 1) * 0.55
+            _pbox(L, shade, 0, 0, 0, yaw, 0.0, -13.15 + i * 0.43, h * 0.5, 2.6, 0.46, h)
+        for i in range(5):
+            h = (i + 1) * 0.58
+            _pbox(L, white, 0, 0, 0, yaw, 0.0, -10.30 + i * 0.36, 3.30 + h * 0.5, 2.0, 0.40, h)
+
+    # Cylindrical drum + moulding collar + smooth white dome
+    L.cone((0, 0, 6.20), 6.90, 6.90, 0.45, stone, sides=24)
+    L.cone((0, 0, 6.55), 6.40, 6.40, 1.65, white, sides=24)
+    L.cone((0, 0, 8.10), 6.58, 6.58, 0.30, white, sides=24)
+    _dome(L, white, 0.0, 0.0, 8.30, 6.25, 5.60, sides=24, rings=7)
+
+    # Four cardinal gilded Buddha niche recesses on the drum/dome face
+    for k in range(4):
+        N = Batch("_stupa_niche")
+        outer = [(-1.25, 0.0), (1.25, 0.0), (1.25, 2.30), (0.95, 2.95), (0.0, 3.45),
+                 (-0.95, 2.95), (-1.25, 2.30)]
+        inner = [(-0.95, 0.12), (0.95, 0.12), (0.95, 2.22), (0.70, 2.76), (0.0, 3.12),
+                 (-0.70, 2.76), (-0.95, 2.22)]
+        _prism_xz(N, gold, 0.0, -6.55, 6.75, outer, 0.40)
+        _prism_xz(N, dark, 0.0, -6.62, 6.75, inner, 0.10)
+        bz = 6.75
+        _ellipsoid(N, bright, (0.0, -6.86, bz + 0.38), 0.72, 0.30, 0.24, subdiv=1)   # lotus seat / lap
+        _ellipsoid(N, bright, (0.0, -6.86, bz + 1.40), 0.46, 0.28, 0.62, subdiv=1)   # torso
+        _ellipsoid(N, gold, (0.0, -6.84, bz + 2.28), 0.34, 0.06, 0.34, subdiv=0)     # halo
+        _ellipsoid(N, bright, (0.0, -6.88, bz + 2.28), 0.24, 0.22, 0.26, subdiv=1)   # head
+        _flush(L, N, 0.0, 0.0, 0.0, 90.0 * k)
+
+    # Gilded harmika on dome apex + stacked tiered golden spire + finial
+    L.box((0, 0, 13.82), (3.30, 3.30, 0.40), gold)
+    L.box((0, 0, 14.75), (2.40, 2.40, 1.70), gold)
+    for k in range(4):
+        for sgn in (-1.0, 1.0):
+            _pbox(L, dark, 0, 0, 0, 90.0 * k, sgn * 0.55, -1.21, 14.78, 0.42, 0.05, 0.80)
+    L.box((0, 0, 15.70), (3.05, 3.05, 0.34), bright)
+    zz = 15.88
+    for i in range(11):
+        t = i / 10.0
+        r = 1.68 * (1.0 - 0.80 * t)
+        L.cone((0, 0, zz), r, r * 0.82, 0.92, gold if i % 2 == 0 else bright, sides=14)
+        zz += 0.92 + 0.06
+        L.cone((0, 0, zz - 0.06), r * 0.95, r * 0.95, 0.09, bright, sides=14)
+    _ellipsoid(L, gold, (0.0, 0.0, zz + 0.28), 0.46, 0.46, 0.46, subdiv=1)
+    L.cone((0, 0, zz + 0.62), 0.24, 0.02, 1.85, bright, sides=8)
+    _ellipsoid(L, bright, (0.0, 0.0, zz + 2.55), 0.12, 0.12, 0.12, subdiv=0)
+
+    # Four corner poles with drooping prayer-flag lines from the spire
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            px, py = sx * 10.7, sy * 10.7
+            L.box((px, py, 6.35), (0.26, 0.26, 6.10), dark)          # pole z 3.30..9.40
+            _ellipsoid(L, gold, (px, py, 9.52), 0.17, 0.17, 0.17, subdiv=0)
+            _prayer_flags(L, M, (sx * 1.15, sy * 1.15, 18.70), (px, py, 9.55), 10, rng, sag=1.05)
+
+    _scale_local(L, float(scale))
+    _ground(L)
+    _flush(B, L, x, y, z, 0.0)
+
+
+def _bell(L, M, cx, cy, top_z, size=1.0, chain=0.30):
+    """Hanging ceremonial brass bell with dark clapper on a short chain."""
+    brass, gold, dark = M["brass"], M["gold"], M["metal_dark"]
+    zt = top_z - chain * size
+    _add_tube(L, dark, [(cx, cy, top_z), (cx, cy, zt)], [0.022 * size, 0.022 * size],
+              sides=4, cap_bot=True, cap_top=True)
+    L.cone((cx, cy, zt - 0.16 * size), 0.10 * size, 0.15 * size, 0.16 * size, brass, sides=8)
+    L.cone((cx, cy, zt - 0.44 * size), 0.24 * size, 0.11 * size, 0.28 * size, brass, sides=10)
+    L.cone((cx, cy, zt - 0.48 * size), 0.27 * size, 0.25 * size, 0.05 * size, gold, sides=10)
+    _ellipsoid(L, dark, (cx, cy, zt - 0.51 * size), 0.06 * size, 0.06 * size, 0.08 * size, subdiv=0)
+
+
+def _aarati_cup(L, M, ox, oy, tz):
+    """Small brass oil-lamp cup with teardrop flame and warm glow disc."""
+    brass, gold, flame, glow = M["brass"], M["gold"], M["flame"], M["diya_glow"]
+    L.cone((ox, oy, tz), 0.055, 0.115, 0.09, brass, sides=8)
+    L.cone((ox, oy, tz + 0.09), 0.118, 0.104, 0.028, gold, sides=8)
+    _ellipsoid(L, glow, (ox, oy, tz + 0.115), 0.090, 0.090, 0.045, subdiv=0)
+    L.cone((ox, oy, tz + 0.115), 0.036, 0.0, 0.19, flame, sides=5)
+    _ellipsoid(L, flame, (ox, oy, tz + 0.185), 0.050, 0.050, 0.105, subdiv=0)
+
+
+def _aarati_lamp(L, M, cx, cy, base_z, height=1.45):
+    """Multi-tiered brass aarati lamp stand: pedestal pole, 3 tiers of 7 flaming cups, finial."""
+    brass, gold, dark = M["brass"], M["gold"], M["darkwood"]
+    L.cone((cx, cy, base_z), 0.34, 0.30, 0.10, brass, sides=10)
+    L.cone((cx, cy, base_z + 0.10), 0.24, 0.16, 0.14, gold, sides=10)
+    L.cone((cx, cy, base_z + 0.24), 0.10, 0.068, height - 0.24, brass, sides=8)
+    top = base_z + height
+    tiers = (
+        (base_z + height * 0.60, 0.38, 3, 0.0),
+        (base_z + height * 0.80, 0.25, 3, math.pi / 3.0),
+        (base_z + height * 0.97, 0.0, 1, 0.0),
+    )
+    for tz, radius, count, phase in tiers:
+        if radius > 0.0:
+            for k in range(count):
+                a = phase + 2.0 * math.pi * k / count
+                ox, oy = cx + radius * math.cos(a), cy + radius * math.sin(a)
+                _add_tube(L, brass, [(cx, cy, tz - 0.10), (ox, oy, tz)], [0.024, 0.018],
+                          sides=4, cap_bot=False, cap_top=False)
+                _aarati_cup(L, M, ox, oy, tz)
+        else:
+            _aarati_cup(L, M, cx, cy, tz)
+    _add_tube(L, dark, [(cx, cy, top), (cx, cy, top + 0.16)], [0.032, 0.022], sides=5,
+              cap_bot=True, cap_top=True)
+    _ellipsoid(L, gold, (cx, cy, top + 0.22), 0.055, 0.055, 0.085, subdiv=0)
+
+
+def _garland_swag(L, M, p0, p1, sag=0.34, step=0.23):
+    """Marigold garland swag (rope + alternating orange/gold bloom balls)."""
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    ln = max(1e-6, math.hypot(dx, dy))
+    n = max(6, int(round(ln / step)))
+    pts = [(p0[0] + dx * i / n, p0[1] + dy * i / n,
+            p0[2] + (p1[2] - p0[2]) * i / n - sag * math.sin(math.pi * i / n)) for i in range(n + 1)]
+    for i in range(n):
+        _add_tube(L, M["rope"], [pts[i], pts[i + 1]], [0.018, 0.018], sides=4, cap_bot=False, cap_top=False)
+    for i in range(1, n):
+        p = pts[i]
+        m = (M["marigold"], M["flower_y"], M["marigold"], M["leaf_sun"])[i % 4]
+        r = 0.095 if m is not M["leaf_sun"] else 0.062
+        _ellipsoid(L, m, (p[0], p[1], p[2] - 0.075), r, r, r, subdiv=0)
+
+
+def _railing(L, M, p0, p1, z0, spacing=0.55):
+    """Brass railing segment with top/mid rails, balusters and gold ball finials."""
+    brass, gold = M["brass"], M["gold"]
+    dx, dy = p1[0] - p0[0], p1[1] - p0[1]
+    ln = math.hypot(dx, dy)
+    top = z0 + 0.95
+    for z, r in ((top, 0.046), (z0 + 0.58, 0.028), (z0 + 0.20, 0.028)):
+        _add_tube(L, brass, [(p0[0], p0[1], z), (p1[0], p1[1], z)], [r, r], sides=6, cap_bot=True, cap_top=True)
+    n = max(2, int(round(ln / spacing)))
+    for i in range(n + 1):
+        t = i / n
+        bx, by = p0[0] + dx * t, p0[1] + dy * t
+        _add_tube(L, brass, [(bx, by, z0 + 0.02), (bx, by, top - 0.04)], [0.028, 0.022], sides=5,
+                  cap_bot=True, cap_top=True)
+        if i in (0, n):
+            _ellipsoid(L, gold, (bx, by, top + 0.12), 0.075, 0.075, 0.085, subdiv=0)
+            _add_tube(L, brass, [(bx, by, top), (bx, by, top + 0.08)], [0.045, 0.035], sides=6,
+                      cap_bot=True, cap_top=True)
+
+
+def aarati_pavilion(B, M, x, y, z=0.0, yaw=0.0, seed=0):
+    """Carved stone lakeside aarati platform: open pillared pavilion, brass railings, bells, marigold toran, 3 flame lamps.
+
+    Args: x,y,z ground-centre origin; yaw degrees (front steps/lamps face -Y at 0); seed varies garland/gold accents.
+    Local footprint: 8.2 x 6.0 m roof (deck 7.8 x 5.6 + front steps), height ~5.4 m. Pivot: ground centre.
+    Lamps: 3 multi-tiered brass stands, 7 flaming cups each (21 flames). Builds into B.
+    """
+    L = Batch("_aarati_pavilion")
+    stone, stone2, slate = M["moss_stone"], M["lightstone"], M["slate"]
+    wood, dwood, brick = M["wood"], M["darkwood"], M["brick"]
+    brass, gold = M["brass"], M["gold"]
+    deck = 0.54
+    # Low carved stone deck: plinth body, overhanging dressed cap, front steps
+    L.box((0, 0, 0.11), (7.8, 5.6, 0.22), stone)
+    L.box((0, 0, 0.33), (7.4, 5.2, 0.22), stone)
+    L.box((0, 0, 0.49), (7.7, 5.5, 0.10), stone2)
+    # carved pilaster strips + corner quoins on deck face
+    for cx in (-3.55, -1.8, 0.0, 1.8, 3.55):
+        for sy in (-1.0, 1.0):
+            L.box((cx, sy * 2.62, 0.32), (0.22, 0.10, 0.38), stone2)
+    L.box((0, -2.98, 0.18), (2.4, 0.42, 0.36), stone2)
+    L.box((0, -3.40, 0.09), (2.7, 0.42, 0.18), stone)
+    # Four carved stone/wood posts with capitals and brackets
+    for px in (-3.20, 3.20):
+        for py in (-2.10, 2.10):
+            L.box((px, py, deck + 0.21), (0.60, 0.60, 0.42), stone2)
+            L.box((px, py, deck + 0.46), (0.50, 0.50, 0.08), stone)
+            L.box((px, py, deck + 1.64), (0.36, 0.36, 2.30), brick)
+            for sy in (-1.0, 1.0):
+                L.box((px, py + sy * 0.185, deck + 1.30), (0.42, 0.05, 0.18), stone2)
+            L.box((px, py, deck + 2.94), (0.48, 0.48, 0.36), dwood)
+            L.box((px, py, deck + 3.14), (0.62, 0.62, 0.12), stone2)
+    beam_z = deck + 2.96
+    L.box((0, -2.10, beam_z), (7.0, 0.30, 0.36), dwood)
+    L.box((0, 2.10, beam_z), (7.0, 0.30, 0.36), dwood)
+    for px in (-3.20, 3.20):
+        L.box((px, 0, beam_z), (0.30, 4.5, 0.36), dwood)
+    L.box((0, 0, beam_z + 0.12), (7.2, 4.9, 0.10), wood)
+    # Hipped slate roof with timber ridge and gold finial
+    _hip_roof(L, slate, 0, 0, beam_z + 0.20, 8.3, 6.0, 5.5, 1.28)
+    L.box((0, 0, beam_z + 1.52), (5.9, 0.18, 0.12), dwood)
+    L.cone((0, 0, beam_z + 1.56), 0.16, 0.04, 0.42, dwood, sides=6)
+    _ellipsoid(L, gold, (0, 0, beam_z + 2.04), 0.10, 0.10, 0.14, subdiv=0)
+
+    # Brass railings: back + both sides + short front returns flanking the steps
+    _railing(L, M, (-3.20, 2.10), (3.20, 2.10), deck)
+    _railing(L, M, (-3.20, -2.10), (-3.20, 2.10), deck)
+    _railing(L, M, (3.20, -2.10), (3.20, 2.10), deck)
+    _railing(L, M, (-3.20, -2.10), (-1.45, -2.10), deck)
+    _railing(L, M, (1.45, -2.10), (3.20, -2.10), deck)
+
+    # Hanging ceremonial brass bells under the front lintel
+    for bx in (-2.35, -0.80, 0.80, 2.35):
+        _bell(L, M, bx, -2.22, beam_z - 0.16, size=1.0, chain=0.22)
+
+    # Marigold toran swags across front lintel and both side beams
+    for a, b in ((-3.20, -1.08), (-1.08, 1.08), (1.08, 3.20)):
+        _garland_swag(L, M, (a, -2.28, beam_z - 0.10), (b, -2.28, beam_z - 0.10), sag=0.36)
+    for sx in (-1.0, 1.0):
+        _garland_swag(L, M, (sx * 3.28, -2.10, beam_z - 0.10), (sx * 3.28, 2.10, beam_z - 0.10), sag=0.32)
+
+    # Offering table with brass thali, kalash, vermilion bowls and marigold basket
+    ty = 1.15
+    L.box((0, ty, deck + 0.78), (1.95, 0.85, 0.11), wood)
+    L.box((0, ty, deck + 0.72), (1.85, 0.75, 0.05), dwood)
+    for lx in (-0.82, 0.82):
+        for ly in (ty - 0.31, ty + 0.31):
+            L.box((lx, ly, deck + 0.36), (0.11, 0.11, 0.72), dwood)
+    tz = deck + 0.84
+    L.cone((-0.55, ty, tz), 0.27, 0.27, 0.045, brass, sides=12)
+    L.cone((-0.55, ty, tz + 0.045), 0.21, 0.17, 0.05, gold, sides=10)
+    L.cone((-0.22, ty + 0.05, tz), 0.11, 0.07, 0.17, brass, sides=10)
+    _ellipsoid(L, gold, (-0.22, ty + 0.05, tz + 0.20), 0.045, 0.045, 0.06, subdiv=0)
+    for bx, by, bm in ((0.22, ty - 0.12, M["terracotta"]), (0.48, ty + 0.14, brass)):
+        L.cone((bx, by, tz), 0.085, 0.105, 0.085, bm, sides=10)
+        _ellipsoid(L, M["canvas_red"] if bm is M["terracotta"] else M["diya_glow"],
+                   (bx, by, tz + 0.095), 0.075, 0.075, 0.025, subdiv=0)
+    L.cone((0.72, ty - 0.10, tz), 0.16, 0.23, 0.14, wood, sides=10)
+    _ellipsoid(L, M["marigold"], (0.72, ty - 0.10, tz + 0.18), 0.23, 0.23, 0.12, subdiv=1)
+    for k in range(5):
+        a = 2.0 * math.pi * k / 5.0 + 0.4
+        _ellipsoid(L, M["flower_y"] if k % 2 == 0 else M["marigold"],
+                   (0.72 + 0.14 * math.cos(a), ty - 0.10 + 0.14 * math.sin(a), tz + 0.25),
+                   0.075, 0.075, 0.075, subdiv=0)
+
+    # Three multi-tiered flaming brass aarati lamp stands on the front deck
+    _aarati_lamp(L, M, -1.95, -0.75, deck, height=1.45)
+    _aarati_lamp(L, M, 0.0, -1.10, deck, height=1.58)
+    _aarati_lamp(L, M, 1.95, -0.75, deck, height=1.45)
+
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def _willow_frond(B, mat_a, mat_b, top, yaw, out, length, width, segs=4, sway=0.0):
+    """One drooping willow curtain ribbon: arcs outward from top then hangs straight down."""
+    bx, by, bz = top
+    dx, dy = math.cos(yaw), math.sin(yaw)
+    sx, sy = -dy, dx
+    rows = []
+    for i in range(segs + 1):
+        t = i / segs
+        h = out * (1.0 - (1.0 - t) ** 2.2)
+        px = bx + dx * h + sx * sway * math.sin(t * math.pi)
+        py = by + dy * h + sy * sway * math.sin(t * math.pi)
+        pz = bz + 0.05 * length * math.sin(math.pi * min(1.0, t * 1.4)) - length * (t ** 1.25)
+        w = width * (0.55 + 0.75 * math.sin(math.pi * min(1.0, t * 1.15))) * (1.0 - 0.90 * (t ** 2.0))
+        hw = 0.5 * max(w, 0.014)
+        rows.append(((px + sx * hw, py + sy * hw, pz), (px - sx * hw, py - sy * hw, pz)))
+    for i in range(segs):
+        m = mat_a if i < segs - 2 else mat_b
+        r0, r1 = rows[i], rows[i + 1]
+        _add(B, m, [r0[0], r0[1], r1[1], r1[0]], [(0, 1, 2, 3)])
+
+
+def weeping_willow(B, M, x, y, z=0.0, scale=1.0, seed=0):
+    """Graceful weeping willow: leaning furrowed trunk, arching boughs, crown clumps, drooping curtain fronds.
+
+    Args: x,y,z ground/water-edge origin; scale uniform (1.0 ~ 7.4 m tall, 6-7 m frond skirt); seed varies lean/fronds.
+    Frond tips stop ~0.1-1.5 m above z so they brush a water edge. Pivot: trunk base. Builds into B.
+    """
+    rng = random.Random(seed)
+    s = float(scale)
+    bark = M["bark"]
+    w_a, w_b = M["willow_a"], M["willow_b"]
+    l_dark, l_mid, l_sun = M["leaf_dark"], M["leaf_mid"], M["leaf_sun"]
+
+    trunk_h = s * rng.uniform(3.4, 4.0)
+    lean_a = rng.uniform(0.0, 2.0 * math.pi)
+    lean_m = s * rng.uniform(0.35, 0.70)
+    dx, dy = math.cos(lean_a), math.sin(lean_a)
+    trunk_pts = [
+        (x, y, z - 0.05 * s),
+        (x + dx * lean_m * 0.14, y + dy * lean_m * 0.14, z + trunk_h * 0.25),
+        (x + dx * lean_m * 0.52, y + dy * lean_m * 0.52, z + trunk_h * 0.58),
+        (x + dx * lean_m, y + dy * lean_m, z + trunk_h),
+    ]
+    _add_tube(B, bark, trunk_pts, [0.46 * s, 0.34 * s, 0.27 * s, 0.20 * s], sides=7,
+              cap_bot=True, cap_top=True)
+    n_roots = rng.randint(3, 4)
+    r0_ang = rng.uniform(0.0, 2.0 * math.pi)
+    for k in range(n_roots):
+        a = r0_ang + 2.0 * math.pi * k / n_roots + rng.uniform(-0.3, 0.3)
+        ca, sa = math.cos(a), math.sin(a)
+        _add_tube(
+            B, bark,
+            [
+                (x + ca * 0.24 * s, y + sa * 0.24 * s, z + rng.uniform(0.55, 0.90) * s),
+                (x + ca * 0.58 * s, y + sa * 0.58 * s, z + 0.22 * s),
+                (x + ca * rng.uniform(0.78, 1.02) * s, y + sa * rng.uniform(0.78, 1.02) * s, z - 0.04 * s),
+            ],
+            [0.15 * s, 0.12 * s, 0.07 * s], sides=5, cap_bot=True, cap_top=True,
+        )
+
+    # Arching boughs spreading into the crown
+    cx, cy, cz = trunk_pts[-1]
+    crown = (cx, cy, z + trunk_h + 0.85 * s)
+    n_br = 5
+    b0 = rng.uniform(0.0, 2.0 * math.pi)
+    tips = []
+    for k in range(n_br):
+        a = b0 + 2.0 * math.pi * k / n_br + rng.uniform(-0.28, 0.28)
+        ca, sa = math.cos(a), math.sin(a)
+        p_start = trunk_pts[2] if k % 2 == 0 else trunk_pts[3]
+        reach = s * rng.uniform(2.2, 3.1)
+        rise = s * rng.uniform(1.3, 2.0)
+        p_mid = (p_start[0] + ca * reach * 0.5, p_start[1] + sa * reach * 0.5, p_start[2] + rise * 0.85)
+        p_end = (p_start[0] + ca * reach, p_start[1] + sa * reach, p_start[2] + rise)
+        _add_tube(B, bark, [p_start, p_mid, p_end], [0.17 * s, 0.11 * s, 0.06 * s], sides=5, cap_top=True)
+        tips.append(p_end)
+
+    # Crown clumps
+    _organic_clump(B, l_mid, (crown[0], crown[1], crown[2] + 0.25 * s), 2.0 * s, 1.9 * s, 1.15 * s,
+                   rng, subdiv=1, lobe_amp=0.20)
+    for i, tp in enumerate(tips):
+        m = (l_dark, l_mid, l_sun, l_mid, l_sun)[i % 5]
+        _organic_clump(B, m, (tp[0], tp[1], tp[2] + 0.25 * s),
+                       s * rng.uniform(1.15, 1.55), s * rng.uniform(1.05, 1.45), s * rng.uniform(0.72, 0.95),
+                       rng, subdiv=1, lobe_amp=0.22)
+
+    # Drooping curtain fronds around the crown perimeter (fronds anchor at crown to branch tips)
+    n_curtain = 16
+    a0 = rng.uniform(0.0, 2.0 * math.pi)
+    for k in range(n_curtain):
+        a = a0 + 2.0 * math.pi * k / n_curtain + rng.uniform(-0.14, 0.14)
+        rad = s * rng.uniform(1.0, 2.75)
+        top_z = crown[2] + rng.uniform(-0.45, 0.45) * s
+        top = (crown[0] + math.cos(a) * rad, crown[1] + math.sin(a) * rad, top_z)
+        max_len = max(0.4 * s, top_z - (z + 0.08 * s))
+        base_len = min(s * rng.uniform(3.1, 5.0), max_len)
+        for j in (-1, 1):
+            fy = a + j * rng.uniform(0.16, 0.34)
+            length = base_len * rng.uniform(0.82, 1.0)
+            out = s * rng.uniform(0.22, 0.60)
+            width = s * rng.uniform(0.17, 0.25)
+            _willow_frond(B, w_a, w_b, top, fy, out, length, width, segs=4, sway=rng.uniform(-0.25, 0.25) * s)
+
+
+def _lotus_pad(B, mat, cx, cy, z, r, rng):
+    """Flat notched lily pad fan at water level (top faces up, slight centre dome)."""
+    sides = 9
+    notch = rng.uniform(0.45, 0.80)
+    a0 = rng.uniform(0.0, 2.0 * math.pi)
+    vs = [(cx, cy, z + 0.018 + r * 0.04)]
+    for k in range(sides + 1):
+        a = a0 + notch * 0.5 + (2.0 * math.pi - notch) * k / sides
+        rr = r * (1.0 + rng.uniform(-0.06, 0.06))
+        vs.append((cx + rr * math.cos(a), cy + rr * math.sin(a), z + rng.uniform(0.0, 0.012)))
+    fs = [(0, k + 1, k + 2) for k in range(sides)]
+    _add(B, mat, vs, fs)
+
+
+def _lotus_blossom(B, M, cx, cy, z, size, rng, mat):
+    """Cupped lotus blossom: 8 outer + 6 inner petals around a small gold seed pod."""
+    for ring_i, (count, tilt, length, width, dz) in enumerate(
+            ((8, 0.95, 0.26, 0.15, 0.0), (6, 0.48, 0.21, 0.12, 0.03))):
+        a0 = rng.uniform(0.0, 2.0 * math.pi)
+        for k in range(count):
+            a = a0 + 2.0 * math.pi * k / count + ring_i * 0.3
+            ca, sa = math.cos(a), math.sin(a)
+            tx, ty = -sa, ca
+            Ln = length * size
+            W = width * size
+            base = (cx + ca * 0.03 * size, cy + sa * 0.03 * size, z + 0.02 + dz)
+            out_r = Ln * math.sin(tilt)
+            up = Ln * math.cos(tilt)
+            mid = (base[0] + ca * out_r * 0.45, base[1] + sa * out_r * 0.45, base[2] + up * 0.55)
+            tip = (base[0] + ca * out_r, base[1] + sa * out_r, base[2] + up)
+            hw = 0.5 * W
+            v = [
+                (base[0] - tx * hw * 0.5, base[1] - ty * hw * 0.5, base[2]),
+                (base[0] + tx * hw * 0.5, base[1] + ty * hw * 0.5, base[2]),
+                (mid[0] + tx * hw, mid[1] + ty * hw, mid[2]),
+                tip,
+                (mid[0] - tx * hw, mid[1] - ty * hw, mid[2]),
+            ]
+            _add(B, mat, v, [(0, 1, 2, 3, 4)])
+    _ellipsoid(B, M["flower_y"], (cx, cy, z + 0.10 * size + 0.03), 0.055 * size, 0.055 * size, 0.06 * size, subdiv=0)
+
+
+def lotus_patch(B, M, x, y, z=0.03, radius=3.0, seed=0):
+    """Floating lily pads + pink/lavender lotus blossoms scattered deterministically inside radius.
+
+    Args: x,y patch centre; z water surface height; radius scatter radius (m); seed scatter/blossom variation.
+    Pivot: water-level centre. Builds into B.
+    """
+    rng = random.Random(seed)
+    r = max(0.4, float(radius))
+    pad_mats = (M["lotus_pad"], M["lotus_pad"], M["leaf_dark"])
+    n_pads = max(5, min(70, int(round(2.4 * r * r))))
+    for _ in range(n_pads):
+        a = rng.uniform(0.0, 2.0 * math.pi)
+        d = r * (rng.uniform(0.0, 1.0) ** 0.62)
+        pr = rng.uniform(0.20, 0.46) * (0.75 + 0.25 * min(1.5, r / 3.0))
+        _lotus_pad(B, pad_mats[rng.randrange(3)], x + math.cos(a) * d, y + math.sin(a) * d, z, pr, rng)
+    blossom_mats = (M["lotus_pink"], M["lotus_pink"], M["lotus_lav"], M["flower_w"])
+    n_bl = max(1, int(round(1.25 * r)))
+    for i in range(n_bl):
+        a = 2.0 * math.pi * i / n_bl + rng.uniform(-0.5, 0.5)
+        d = r * rng.uniform(0.15, 0.72)
+        cx, cy = x + math.cos(a) * d, y + math.sin(a) * d
+        _lotus_pad(B, M["lotus_pad"], cx, cy, z, rng.uniform(0.28, 0.42), rng)
+        _lotus_blossom(B, M, cx, cy, z + 0.02, rng.uniform(0.85, 1.25), rng,
+                       blossom_mats[(i + int(seed)) % len(blossom_mats)])
+
+
+def floating_diya(B, M, x, y, seed=0, z=0.03):
+    """Tiny leaf-boat diya: green hull, marigold petal ring, cream wick flower, emissive flame + warm glow disc.
+
+    Args: x,y water-level centre; seed sets drift yaw; z water surface height (default 0.03).
+    Local footprint: ~0.46 x 0.24 m, height ~0.30 m. Pivot: waterline centre. Builds into B.
+    """
+    rng = random.Random(seed)
+    L = Batch("_floating_diya")
+    leaf_a, leaf_b = M["willow_a"], M["leaf_mid"]
+    _kayak_hull(L, leaf_b, 0.0, 0.0, 0.042, length=0.46, width=0.24, height=0.085)
+    # pointed upturned leaf tips curling fore and aft
+    for sgn in (-1.0, 1.0):
+        _add_tube(L, leaf_a, [(sgn * 0.17, 0.0, 0.045), (sgn * 0.235, 0.0, 0.10)],
+                  [0.035, 0.012], sides=4, cap_bot=True, cap_top=True)
+    for k in range(6):
+        a = 2.0 * math.pi * k / 6.0 + rng.uniform(-0.15, 0.15)
+        px, py = 0.085 * math.cos(a), 0.060 * math.sin(a)
+        _ellipsoid(L, M["marigold"] if k % 2 == 0 else M["flower_y"], (px, py, 0.078),
+                   0.052, 0.032, 0.020, subdiv=0, yaw=math.degrees(a))
+    L.cone((0.0, 0.0, 0.074), 0.068, 0.055, 0.026, M["sign_cream"], sides=8)
+    L.cone((0.0, 0.0, 0.10), 0.014, 0.010, 0.045, M["darkwood"], sides=5)
+    _ellipsoid(L, M["diya_glow"], (0.0, 0.0, 0.12), 0.095, 0.095, 0.035, subdiv=0)
+    L.cone((0.0, 0.0, 0.14), 0.036, 0.0, 0.17, M["flame"], sides=5)
+    _ellipsoid(L, M["flame"], (0.0, 0.0, 0.205), 0.045, 0.045, 0.085, subdiv=0)
+    _flush(B, L, x, y, z, math.degrees(rng.uniform(0.0, 2.0 * math.pi)))
+
+
+def diyas(B, M, spots, z=0.03):
+    """Batched floating diyas merged by material into B.
+
+    Args: spots = iterable of (x, y) or (x, y, seed). Partners with lifelib drift animation.
+    """
+    for i, sp in enumerate(spots):
+        seed = int(sp[2]) if len(sp) > 2 else i
+        floating_diya(B, M, float(sp[0]), float(sp[1]), seed=seed, z=z)
+
+
 # ------------------------------------------------------------------ registry
 
 BUILDERS = {
@@ -1928,4 +2484,10 @@ BUILDERS = {
     "cow_v2": cow_v2,
     "street_dog": street_dog,
     "parked_bus": parked_bus,
+    "shanti_stupa": shanti_stupa,
+    "aarati_pavilion": aarati_pavilion,
+    "floating_diya": floating_diya,
+    "diyas": diyas,
+    "weeping_willow": weeping_willow,
+    "lotus_patch": lotus_patch,
 }

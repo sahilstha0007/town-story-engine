@@ -40,13 +40,22 @@ import aura as baura  # noqa: E402  (bounce/render/aura.py)
 import props as bprops  # noqa: E402
 import vfx as bvfx
 import manhwa_look  # noqa: E402
+try:
+    import lifelib  # noqa: E402  (optional deterministic set-motion hook)
+except Exception:
+    lifelib = None
 
 argv = sys.argv[sys.argv.index("--") + 1:]
 bake_path, outdir = os.path.abspath(argv[0]), os.path.abspath(argv[1])
 
 
 def opt(name, default):
-    return argv[argv.index(name) + 1] if name in argv else default
+    if name not in argv:
+        return default
+    i = argv.index(name)
+    if i + 1 >= len(argv) or argv[i + 1].startswith("--"):
+        return default
+    return argv[i + 1]
 
 
 # --- Draft (Workbench playblast) flags ---
@@ -135,9 +144,10 @@ else:
         except Exception:
             pass
     try:
-        ee.ray_tracing_options.resolution_scale = str(LOOK.get("rt_resolution", "2")) if REAL else "0.5"
-    except Exception:
-        pass
+        ee.ray_tracing_options.resolution_scale = str(LOOK.get("rt_resolution", "2")) if REAL else "1"
+    except TypeError:
+        # Valid enum strings are "1", "2", "4", "8", "16" (no "0.5").
+        ee.ray_tracing_options.resolution_scale = "1"
     # View transform comes from the look; old looks keep Standard/None
     try:
         scene.view_settings.view_transform = LOOK.get("view", "Standard")
@@ -925,6 +935,8 @@ def _apply_frame(scn, *_):
         scn.render.use_motion_blur = (scn.frame_current not in CUT_FRAMES)
     i = max(0, min(len(frames) - 1, scn.frame_current - 1))
     fr = frames[i]
+    if lifelib is not None and (lifelib.count() or lifelib.tick_count()):
+        lifelib.update((scn.frame_current - 1) / data["fps"])
     for name, st in fr["actors"].items():
         vis = st.get("vis", True)
         for ob in rigs[name]["collection"].objects:

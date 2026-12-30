@@ -34,6 +34,9 @@ import tal_barahi
 import pokhara_props
 import himalaya
 import himalaya_hills
+from phewa import buoyancy as _phewa_buoyancy, cloth as _phewa_cloth, lake as _phewa_lake
+from phewa import lightning as _phewa_lightning, particles as _phewa_particles, pbr as _phewa_pbr
+from phewa import sky as _phewa_sky, vegetation as _phewa_vegetation
 
 SHORE_Y = townplan.SHORE_Y
 TEMPLE = (-40.0, -95.0)
@@ -260,6 +263,40 @@ def _hill(name, cx, cy, rx, ry, h, seed, matl, rings=5, seg=20):
     me.update()
     me.materials.append(matl)
     bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, me))
+
+
+def _bank_strip(name, xs, ya, yb, z, material, rows=1):
+    """Quad strip following the shaped lake-side shoreline between y=ya(x, sy) and y=yb(x, sy)."""
+    sy = _phewa_lake.shore_y(xs)
+    n = len(xs)
+    verts = []
+    for r in range(rows + 1):
+        f = r / float(rows)
+        for i, x in enumerate(xs):
+            a, b = ya(x, sy[i]), yb(x, sy[i])
+            verts.append((float(x), float(a + (b - a) * f), z))
+    faces = [(r * n + i, r * n + i + 1, (r + 1) * n + i + 1, (r + 1) * n + i)
+             for r in range(rows) for i in range(n - 1)]
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.update()
+    me.materials.append(material)
+    return bpy.context.scene.collection.objects.link(bpy.data.objects.new(name, me))
+
+
+def _shaped_lake_banks(grass, sand, wetsand):
+    """Curved bays / rocky points / tree-lined banks on both sides, |x| 180..SHORE_BANK_END."""
+    half = _phewa_lake.SHORE_TOWN_HALF
+    end = _phewa_lake.SHORE_BANK_END
+    for sgn, tag in ((-1.0, "w"), (1.0, "e")):
+        span = [sgn * (half + (end - half) * i / 124.0) for i in range(125)]
+        xs = span if sgn > 0 else span[::-1]
+        _bank_strip("town_bank_grass_" + tag, xs, lambda x, sy: sy + 2.4, lambda x, sy: 300.0,
+                    0.012, grass, rows=5)
+        _bank_strip("town_bank_sand_" + tag, xs, lambda x, sy: sy + 0.7, lambda x, sy: sy + 3.0,
+                    0.024, sand)
+        _bank_strip("town_bank_wet_" + tag, xs, lambda x, sy: sy - 0.55, lambda x, sy: sy + 0.8,
+                    0.028, wetsand)
 
 
 _SKY_PALETTES = {
@@ -550,6 +587,8 @@ def build(rng, lk):
                      shore_y=SHORE_Y, bump=w.get("bump", 0.11), wind=w.get("wind", 1.0),
                      breeze=w.get("breeze", "#1d3d47"), breeze_rough=w.get("breeze_rough", (0.18, 0.32)),
                      fine=w.get("fine", 0.30), animate=w.get("animate", True))
+    # Haze must not wash the lake toward beige at the far shore (apply_haze runs in sets.finish after build).
+    water["no_haze"] = True
     grass = tex_mat("town_grass", "grass", tile=8.0, tint="#7c8f5e", tint_mix=0.38, bright=1.0, rough=0.95,
                     normal=0.5)
     sand = box_tex_mat("town_sand", "pebbles", tile=4.5, tint="#d6bf96", tint_mix=0.38, bright=1.08, rough=0.9,
@@ -589,9 +628,10 @@ def build(rng, lk):
 
     # ---- ground + water
     plane("town_lake", *townplan.LAKE, 0.02, water)
-    plane("town_ground", -240, SHORE_Y, 240, 260, 0.0, grass)
-    plane("town_sand", -240, SHORE_Y - 0.2, 240, SHORE_Y + 1.8, 0.024, sand)
-    plane("town_wetsand", -240, SHORE_Y - 0.6, 240, SHORE_Y + 0.5, 0.028, wetsand)
+    plane("town_ground", -180, SHORE_Y, 180, 260, 0.0, grass)
+    plane("town_sand", -180, SHORE_Y - 0.2, 180, SHORE_Y + 1.8, 0.024, sand)
+    plane("town_wetsand", -180, SHORE_Y - 0.6, 180, SHORE_Y + 0.5, 0.028, wetsand)
+    _shaped_lake_banks(grass, sand, wetsand)
     plane("town_prom", *townplan.PROMENADE, 0.040, pave)
     plane("town_road", *townplan.ROAD, 0.045, road)
     plane("town_foot", *townplan.FOOTPATH, 0.042, pave)
@@ -702,17 +742,24 @@ def build(rng, lk):
             Bnl.box((jx, jy, jz), (0.08, 0.08, 0.08), _junk)
         Bnl.build(shadows=False)
 
-    # ---- near layer: grassy headlands closing both ends of the lake, with dark pines
-    hills = [(-520.0, -150.0, 140.0, 120.0, 40.0, 5, 24), (-470.0, -320.0, 100.0, 90.0, 30.0, 9, 16),
-             (-610.0, -350.0, 120.0, 100.0, 36.0, 4, 16), (520.0, -160.0, 135.0, 115.0, 38.0, 7, 18),
-             (460.0, -330.0, 95.0, 88.0, 28.0, 3, 14)]
+    # ---- near layer: grassy headlands closing both ends of the widened lake, with dark pines
+    hills = [(-870.0, -140.0, 150.0, 125.0, 42.0, 5, 28), (-800.0, -330.0, 120.0, 95.0, 32.0, 9, 18),
+             (-930.0, -360.0, 135.0, 110.0, 38.0, 4, 18), (870.0, -150.0, 145.0, 120.0, 40.0, 7, 24),
+             (800.0, -340.0, 110.0, 92.0, 30.0, 3, 16)]
     hillm = _ridge_mat("town_hill_3d", "#0e181c", "#2b3c36", "#38452f", 0.50)
     for cx, cy, rx, ry, h, seed, _ in hills:
         _hill("town_hill", cx, cy, rx, ry, h, seed, hillm, rings=7, seg=26)
+    # low grassy mounds on the land behind the side banks
+    bank_hills = [(-360.0, 78.0, 95.0, 58.0, 15.0, 61, 10),
+                  (-545.0, 64.0, 110.0, 72.0, 22.0, 63, 14),
+                  (372.0, 82.0, 92.0, 56.0, 14.0, 65, 10),
+                  (552.0, 68.0, 105.0, 70.0, 20.0, 67, 14)]
+    for cx, cy, rx, ry, h, seed, _np in bank_hills:
+        _hill("town_bank_hill", cx, cy, rx, ry, h, seed, hillm, rings=6, seg=22)
     Bhp = Batch("town_headland_pines")
     hr = random.Random(41)
     hp_idx = 0
-    for cx, cy, rx, ry, h, seed, npines in hills:
+    for cx, cy, rx, ry, h, seed, npines in hills + bank_hills:
         for k in range(npines * 2):
             t, a = hr.uniform(0.22, 0.78), hr.uniform(0.0, 2 * math.pi)
             x, y, z = _hill_pt(cx, cy, rx, ry, h, seed, t, a)
@@ -723,6 +770,33 @@ def build(rng, lk):
                 pokhara_props.pine_tree(Bhp, PM, x, y, z - 0.5, scale=sc, seed=3000 + hp_idx)
             hp_idx += 1
     Bhp.build()
+
+    # ---- K3: Rani Ban ridge (SW across the lake) + World Peace Pagoda stupa on its crest
+    _rani = (-110.0, -335.0, 85.0, 64.0, 52.0, 71)
+    _hill("town_rani_hill", _rani[0], _rani[1], _rani[2], _rani[3], _rani[4], _rani[5],
+          hillm, rings=8, seg=30)
+    Brs = Batch("town_rani_trees")
+    _rr = random.Random(71)
+    for k in range(46):
+        t_, a_ = _rr.uniform(0.12, 0.94), _rr.uniform(0.0, 2.0 * math.pi)
+        if t_ < 0.25:
+            continue
+        # keep the front crest apron clear so the white dome and gold spire read from the town
+        if t_ < 0.55 and abs((a_ - math.pi / 2 + math.pi) % (2 * math.pi) - math.pi) < 0.8:
+            continue
+        x_, y_, z_ = _hill_pt(_rani[0], _rani[1], _rani[2], _rani[3], _rani[4], _rani[5], t_, a_)
+        sc = _rr.uniform(1.6, 2.5)
+        if k % 3 == 0:
+            pokhara_props.broadleaf_tree(Brs, PM, x_, y_, z_ - 0.7, scale=sc * 0.8, seed=7100 + k)
+        else:
+            pokhara_props.pine_tree(Brs, PM, x_, y_, z_ - 0.7, scale=sc, seed=7200 + k)
+    Brs.build()
+    Bst = Batch("town_rani_stupa")
+    sx_, sy_, sz_ = _rani[0], _rani[1], _rani[4]
+    Bst.box((sx_, sy_, sz_ - 4.2), (32.0, 32.0, 7.0), stone)       # stone podium grounds the plinth
+    Bst.box((sx_, sy_, sz_ - 0.55), (30.0, 30.0, 0.9), lightstone)
+    pokhara_props.shanti_stupa(Bst, PM, sx_, sy_, z=sz_ - 0.15, scale=0.82, seed=7)
+    Bst.build()
 
     # ---- ghat steps (x -22..22, promenade down to the water) + jetty + temple island
     Bg = Batch("town_ghat")
@@ -790,7 +864,8 @@ def build(rng, lk):
     # modestly enlarge the island/pagoda so it reads huge in the wide ghat reveal and hill overlook
     _temple_s = 1.22
     for _ob in tal_barahi.build(IX, IY, tal_pal,
-                                add_point=lambda x, y, z, c, e, r: point((x, y, z), c, e, r)) or ():
+                                add_point=lambda x, y, z, c, e, r: point((x, y, z), c, e, r),
+                                style="lush") or ():
         _m = _ob.matrix_world.copy()
         _ob.matrix_world = (Matrix.Translation((IX, IY, 0.0)) @ Matrix.Scale(_temple_s, 4)
                             @ Matrix.Translation((-IX, -IY, 0.0)) @ _m)
@@ -823,10 +898,19 @@ def build(rng, lk):
     # one boat actually rowing a slow loop across the lake (visible motion in the hero lake pan)
     _glider = _boat("rowboat_man_red", 0.0, 0.0, 0.0)
     lifelib.register(_glider, "cruise",
-                     points=((-220.0, -105.0, 0.0), (-190.0, -170.0, 0.0), (-110.0, -220.0, 0.0),
-                             (-28.0, -170.0, 0.0), (-20.0, -110.0, 0.0), (-70.0, -82.0, 0.0),
-                             (-160.0, -70.0, 0.0)),
+                     points=((-270.0, -110.0, 0.0), (-320.0, -185.0, 0.0), (-205.0, -245.0, 0.0),
+                             (-55.0, -215.0, 0.0), (-22.0, -128.0, 0.0), (-88.0, -84.0, 0.0),
+                             (-185.0, -72.0, 0.0)),
                      closed=True, speed=2.1, face=True, yaw_offset=0.0, phase=0.18)
+
+    # K4: two floating diyas drifting on the near water (small warm glows in the ghat reveal)
+    for di, (dx_, dy_, dseed) in enumerate(((-8.0, -44.0, 3), (-13.5, -49.5, 8))):
+        Ld = Batch("_diya_%d" % di)
+        pokhara_props.floating_diya(Ld, PM, 0.0, 0.0, seed=dseed, z=0.03)
+        for ob in Ld.build():
+            ob.location = (dx_, dy_, 0.0)
+            lifelib.register(ob, "bob", amp_z=0.018, amp_roll=3.0, amp_pitch=1.5,
+                             freq=0.5, seed=40 + di)
 
     # sun-glitter cards on open water (far-west glitter path toward the low sun, clear of boats/temple)
     glint_m = _glint_material("town_glint", strength=1.0, alpha=0.30)
@@ -882,14 +966,14 @@ def build(rng, lk):
         # north far haze ridge
         (-210.0, 480.0, 280.0, 140.0, 108.0, 31, valley_far_m),
         (180.0,  495.0, 290.0, 145.0, 114.0, 37, valley_far_m),
-        # east forested wing closing the bazaar east end (+X)
-        (335.0,   65.0, 125.0, 145.0, 48.0, 43, valley_m),
-        (365.0,  190.0, 135.0, 130.0, 60.0, 47, valley_m),
-        (455.0,  125.0, 160.0, 210.0, 78.0, 53, valley_far_m),
-        # west forested wing closing the bazaar west end (-X)
-        (-335.0,  65.0, 125.0, 145.0, 46.0, 59, valley_m),
-        (-365.0, 190.0, 135.0, 130.0, 58.0, 61, valley_m),
-        (-455.0, 125.0, 160.0, 210.0, 76.0, 67, valley_far_m),
+        # east forested wing closing the widened lake / bank east end (+X)
+        (675.0,   65.0, 125.0, 145.0, 48.0, 43, valley_m),
+        (705.0,  190.0, 135.0, 130.0, 60.0, 47, valley_m),
+        (795.0,  125.0, 160.0, 210.0, 78.0, 53, valley_far_m),
+        # west forested wing closing the widened lake / bank west end (-X)
+        (-675.0,   65.0, 125.0, 145.0, 46.0, 59, valley_m),
+        (-705.0,  190.0, 135.0, 130.0, 58.0, 61, valley_m),
+        (-795.0,  125.0, 160.0, 210.0, 76.0, 67, valley_far_m),
     ]
     for cx, cy, rx, ry, h, seed, vm in valley_hills:
         _hill("town_valley_hill", cx, cy, rx, ry, h, seed, vm, rings=6, seg=24)
@@ -1196,6 +1280,21 @@ def build(rng, lk):
             ob.location = (tx, ty, 0.04)
             lifelib.register(ob, "sway", amp=1.1, freq=0.29, axis="xy", gust=0.6, seed=60 + ti)
 
+    # K4: weeping willow row along the water edge (clear of the camera corridor, ghat and jetty)
+    for wi, (wx, wsc) in enumerate(((-140.0, 1.15), (-128.0, 1.05), (-118.0, 1.10),
+                                    (34.0, 1.15), (48.0, 1.05), (63.0, 1.12), (79.0, 1.02),
+                                    (96.0, 1.14), (112.0, 1.04), (128.0, 1.10), (144.0, 1.0))):
+        Lw = Batch("_willow_%d" % wi)
+        pokhara_props.weeping_willow(Lw, PM, 0.0, 0.0, 0.0, scale=wsc, seed=7600 + wi)
+        for ob in Lw.build():
+            ob.location = (wx, SHORE_Y + 1.15, 0.04)
+            lifelib.register(ob, "sway", amp=1.8, freq=0.36, axis="xy", gust=0.7, seed=80 + wi)
+
+    # aarati platform on the west promenade facing the lake (inside the jetty look-back)
+    Bap = Batch("town_aarati_pavilion")
+    pokhara_props.aarati_pavilion(Bap, PM, -106.0, -9.1, z=0.045, yaw=0.0, seed=3)
+    Bap.build()
+
     # swaying prayer-flag strings across the two cross-lanes (local X spans the lane, pivot at cord centre)
     for fi, (fx, fy) in enumerate(((-55.0, 8.5), (-55.0, 23.0), (55.0, 8.5), (55.0, 23.0))):
         Lf = Batch("_flag_string_%d" % fi)
@@ -1416,6 +1515,16 @@ def build(rng, lk):
 
     if os.environ.get("POKHARA_POPULATION", "").strip().lower() in ("1", "true", "yes", "on"):
         _population(Batch("town_population"), lk)
+
+    # ---- Phewa effects (12 core 3D keywords adapted to the lake town; all deterministic in lifelib t)
+    _phewa_vegetation.build(rng, lk)
+    _phewa_lake.build(rng, lk)
+    _phewa_sky.build(rng, lk)
+    _phewa_lightning.build(rng, lk)
+    _phewa_buoyancy.build(rng, lk, glider=_glider)
+    _phewa_cloth.build(rng, lk)
+    _phewa_particles.build(rng, lk)
+    _phewa_pbr.upgrade_materials(lk, rng)
 
 
 def _sahil_on_harley(harley_root, scale=0.68):
