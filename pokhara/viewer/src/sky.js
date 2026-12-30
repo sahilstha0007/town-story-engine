@@ -8,7 +8,7 @@ export const TODS = {
     skyTop: '#4d7fc4', skyHorizon: '#f3c99a', sunDir: [0.72, 0.34, 0.42],
     sunColor: '#ffcf9c', sunIntensity: 2.6,
     hemiSky: '#b7c8e4', hemiGround: '#5a4e42', hemiIntensity: 0.72,
-    fog: '#e2c6a4', fogNear: 150, fogFar: 820, exposure: 1.02,
+    fog: '#f3c99a', fogNear: 20, fogFar: 2300, exposure: 1.02,
     waterDeep: '#16323f', waterShallow: '#3f6d77', skyWater: '#e7c8a6',
     lampGlow: 0.15,
     mount: {
@@ -22,7 +22,7 @@ export const TODS = {
     skyTop: '#2f6fc4', skyHorizon: '#b8d4ea', sunDir: [0.22, 0.86, 0.42],
     sunColor: '#fff3dd', sunIntensity: 3.0,
     hemiSky: '#bcd7f2', hemiGround: '#6a5f4e', hemiIntensity: 0.9,
-    fog: '#c2d8ea', fogNear: 180, fogFar: 900, exposure: 1.0,
+    fog: '#b8d4ea', fogNear: 20, fogFar: 2400, exposure: 1.0,
     waterDeep: '#0d3345', waterShallow: '#2a6a74', skyWater: '#b8d4ea',
     lampGlow: 0.0,
     mount: {
@@ -36,7 +36,7 @@ export const TODS = {
     skyTop: '#2a2c63', skyHorizon: '#ff8e58', sunDir: [-0.82, 0.24, 0.32],
     sunColor: '#ff9a5e', sunIntensity: 2.3,
     hemiSky: '#8a7aa8', hemiGround: '#4a3a34', hemiIntensity: 0.55,
-    fog: '#c47860', fogNear: 130, fogFar: 760, exposure: 1.05,
+    fog: '#ff8e58', fogNear: 15, fogFar: 2200, exposure: 1.05,
     waterDeep: '#142a3c', waterShallow: '#7a5a5a', skyWater: '#ff9a66',
     lampGlow: 0.7,
     mount: {
@@ -50,7 +50,7 @@ export const TODS = {
     skyTop: '#050b1c', skyHorizon: '#14233f', sunDir: [0.35, 0.72, 0.45],
     sunColor: '#9fb8e8', sunIntensity: 0.55,
     hemiSky: '#2a3c60', hemiGround: '#14161e', hemiIntensity: 0.5,
-    fog: '#0d1729', fogNear: 100, fogFar: 620, exposure: 1.15,
+    fog: '#14233f', fogNear: 10, fogFar: 1600, exposure: 1.15,
     waterDeep: '#050f1c', waterShallow: '#13283e', skyWater: '#1c2c4a',
     lampGlow: 1.0,
     mount: {

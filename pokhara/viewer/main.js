@@ -35,7 +35,7 @@ function setStatus(t) {
 
 // ---------------------------------------------------------------- renderer
 const scene = new THREE.Scene();
-const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 4200);
+const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 12000);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
@@ -406,7 +406,7 @@ function step(dt) {
 async function main() {
   setStatus('Loading town data…');
   town = await (await fetch('town.json')).json();
-  scene.fog = new THREE.Fog('#c2d8ea', 180, 900);
+  scene.fog = new THREE.Fog('#b8d4ea', 20, 2400);
 
   const manifestRef = town.models;
   const { kits, manifest } = await loadKits('', manifestRef.manifest, (name) => setStatus(`Loading 3D kits… ${name}`));

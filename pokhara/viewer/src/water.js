@@ -1,4 +1,4 @@
-// Animated GLSL Phewa Lake water plane (town x [-900,900], y [-900, shore]).
+// Animated GLSL Phewa Lake water plane (town x/y rect exported from townplan.LAKE in town.json).
 import * as THREE from 'three';
 
 const VS = `
@@ -54,7 +54,7 @@ export function createWater(water) {
     uSunDir: { value: new THREE.Vector3(0, 1, 0) },
     uSunColor: { value: new THREE.Color('#fff3dd') },
     uFogColor: { value: new THREE.Color('#c2d8ea') },
-    uFogNear: { value: 180 }, uFogFar: { value: 900 },
+    uFogNear: { value: 20 }, uFogFar: { value: 2400 },
     uShoreZ: { value: -water.y1 }, // three z of the shore (town y1 = -12 -> z = +12)
     uSunPower: { value: 1 },
   };
