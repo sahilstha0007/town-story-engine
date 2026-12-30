@@ -1,0 +1,10 @@
+{
+  "use": "Pokhara Seti river gorge viewpoint: stone terrace and parapet on the rim, winding milky river between rocky banks, steel suspension footbridge with prayer flags, knoll houses, far-bank hamlets, Machhapuchhre backdrop, day",
+  "look": "day",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-12, -4.5, 12, 9],
+  "regions": [[[-70, -5.6, 70, 40], "concrete"]],
+  "lanes": [[-12, -1.8, 12, -1.8]],
+  "spots": [[-2.5, 1.5, 0], [4.2, 2.2, -60]]
+}

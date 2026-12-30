@@ -1,0 +1,10 @@
+{
+  "use": "World Peace Pagoda terrace: white stupa, terrace rail, prayer flags, lake and peaks panorama, day",
+  "look": "day",
+  "surface": "grass",
+  "ambience": null,
+  "stage": [-11, -6, 11, 8],
+  "regions": [[[-80, -95, 80, 40], "grass"]],
+  "lanes": [[-14, 3.0, 14, 3.0]],
+  "spots": [[-3, 3, 0], [4, 4, -60], [-8, 1.5, 120]]
+}

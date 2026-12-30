@@ -1,0 +1,10 @@
+{
+  "use": "Sarangkot sunrise deck: viewing rail, tea shelter, prayer flags, telescope, morning peaks panorama",
+  "look": "dusk",
+  "surface": "grass",
+  "ambience": null,
+  "stage": [-10, -4, 10, 5],
+  "regions": [[[-80, -60, 80, 40], "grass"]],
+  "lanes": [[-14, 2.0, 14, 2.0]],
+  "spots": [[-4, 1, 0], [3, 2, -90], [-8, 0, 120]]
+}
