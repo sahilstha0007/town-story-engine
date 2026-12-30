@@ -1,0 +1,211 @@
+diff --git a/pokhara/plan/POKHARA_MASTER_DEEPSEEK_PLAN.md b/pokhara/plan/POKHARA_MASTER_DEEPSEEK_PLAN.md
+index 62efefe..fa7c144 100644
+--- a/pokhara/plan/POKHARA_MASTER_DEEPSEEK_PLAN.md
++++ b/pokhara/plan/POKHARA_MASTER_DEEPSEEK_PLAN.md
+@@ -410,28 +410,187 @@ Execute strictly top-to-bottom (one task, one gate, one explicit-path commit).
+ - [x] **T14 (`bounce/render/lifelib.py`):** Implement deterministic pure-`t` engine (`sway`, `bob`, `flap`, `drift`, `spin`, `steam`, `pulse`, `cruise`); hook into `blender_render.py` (`_apply_frame`, no-op if empty) and `render_town_walk.py`; add `Camera.life()` in `bounce/core/anim.py`.
+ - [x] **T15 (Wire life & population in `pokhara_town.py`):** Register flags, awnings, clotheslines, trees, reeds, moored/gliding boats (parented empty!), kettle steam, clouds, paragliders, birds, cruising `harley_rider*` bikes, and opt-in `POKHARA_POPULATION=1` R6/R15 locals/tourists. Gate: **SHA-256 identical** across 2 separate processes on frame 24 + 6-frame motion strip + R6/R15 grounding check.
+ - [x] **T16 (`story.py` + `tests/test_pokhara_town_cam.py`):** Re-author 86 s route (ghat → jetty/kiosk/Harleys → lane → arch/bazaar/passing Harley → winding hill footpath → elevated south overlook!). Gate: `0.5 s` clearance test passes with zero clips.
+-- [ ] **T17 (`make_audio.py` — Harley V-twin + real beds):** Add `harley_pass()` 45° V-twin lope Doppler rumble + `assets/sfx/` beds, `-14 LUFS`, `-1.5 dBTP`. Also update `pokhara_ambience/make_audio.py` (`bullet_pass = harley_pass`). Ask user to listen. _Implemented (`harley_pass = bullet_pass` in place, audio measured via ffmpeg); user listen + decision on the 3 pass-bys while the bike is parked pending._
+-- [ ] **T18 (Draft + Storyboard QA):** Render 86 s `360×640` draft playblast + fresh `1080×1920` storyboard stills across all key beats; inspect every frame. _Not done since all-3D: only per-beat QA stills so far._
+-- [x] **T19 (Track G Batch 1):** Upgrade `pokhara_bench`, `pokhara_lakeside`, `pokhara_maidan` (water v2, `tal_barahi`, `proplib` boats, `harley*`, `pokhara_props`, `nepalikit` v2). Run `s_audit.py` + hero/R6/R15 sheets.
+-- [x] **T20 (Track G Batch 2):** Upgrade `pokhara_city`, `pokhara_stall`, `pokhara_village`, `pokhara_rooftop`. Run `s_audit.py` + sheets.
+-- [x] **T21 (Track G Batch 3):** Upgrade `pokhara_pagoda`, `pokhara_sarangkot`, `pokhara_seti`. Run `s_audit.py` -> confirm **0 flat-colour water planes across all 11 sets**.
+-- [x] **T22 (`export_town_glb.py`):** Export realized UV-mapped `LOD0/LOD1` `.glb` kits (`houses`, `hill_a..e`, `tal_barahi`, `harley`, `harley_touring`, `rowboat`, `tea_stall`, `ticket_kiosk`, `lamp_post`, `chautari`, `trees`, `bazaar_arch`, `bus`) + 16-bit heightmap & RGB splat PNGs (Roblox/Godot/Three.js ready).
+-- [x] **T23 (`export_town_web.py`):** Ground hill houses via `townplan.hill_z(x, y)`, export `face/yaw/side_open`, `harley*`, road markings, kerbs, boats, stalls, lamps, flags, chautaris, hill path.
+-- [x] **T24 (`pokhara/viewer/main.js`):** Instanced GLB templates, heightmap terrain + Jolt heightfield collider, skybox/Himalaya panorama, GLSL water, TOD toggle, mobile touch controls, Web Audio, `threejs-performance` optimizations (frozen static shadows, `matrixAutoUpdate = false`, KTX2/WebP ≤1024, `pixelRatio <= 2`, `compileAsync()`). Gate: desktop + mobile screenshots + `renderer.info` stats.
+-- [x] **T25 (`.github/workflows/check-pokhara-viewer.yml`):** Add web export + `npm run build` smoke CI workflow.
+-- [ ] **T26 (Blender version pin + smoke CI run):** Align `render-pokhara-town.yml` to local `5.3.1` (or pin local to `5.0.1`), add `--look`/`--population` inputs, push (with user OK) and pass 24-frame Actions smoke run. _Not done since all-3D: needs push + dispatch with user OK._
+-- [ ] **T27 (Final 86 s 1080p cloud walkthrough):** Dispatch 2064-frame `1080×1920` render on `sahilstha0007/town-story-render`, download `walkthrough_1080p.mp4`, verify via `ffprobe` + contact sheet (zero black frames). _Not done: needs push + dispatch with user OK (also blocked by T18 draft review)._
+-- [x] **T28 (Docs & handover):** Update `POKHARA_TOWN_LOG.md`, `POKHARA_TOWN_CHECKLIST.md`, `pokhara/README.md` with exact timings, object/tri counts, asset credits, commands, and limits.
++- [ ] **T17 (`make_audio.py` — Harley V-twin + real beds):** Add `harley_pass()` 45° V-twin lope Doppler rumble + `assets/sfx/` beds, `-14 LUFS`, `-1.5 dBTP`. Also update `pokhara_ambience/make_audio.py` (`bullet_pass = harley_pass`). Ask user to listen. _Updated 2026-12-30: `d44b886` dropped moving-Harley pass-bys (single bike is parked with Sahil); `cd3e4e8` broadened open-lake swell/ripple bed + tighter `-14 LUFS` correction. Only human listen check remains._
++- [ ] **T18 (Draft + Storyboard QA):** Render 86 s `360×640` draft playblast + fresh `1080×1920` storyboard stills across all key beats; inspect every frame. _9 stills rendered `2026-12-30 12:58` (`still_02s,15s,25s,29s,34s,45s,58s,70s,84s.png`); full 86 s draft playblast NOT rendered yet, and visual defects logged in §15.2 must be fixed first._
++- [x] **T19 (Track G Batch 1):** Upgrade `pokhara_bench`, `pokhara_lakeside`, `pokhara_maidan` (water v2, `tal_barahi`, `proplib` boats, `harley*`, `pokhara_props`, `nepalikit` v2). Run `s_audit.py` + hero/R6/R15 sheets. _(`93452cc`)_
++- [x] **T20 (Track G Batch 2):** Upgrade `pokhara_city`, `pokhara_stall`, `pokhara_village`, `pokhara_rooftop`. Run `s_audit.py` + sheets. _(`ab483a9`)_
++- [x] **T21 (Track G Batch 3):** Upgrade `pokhara_pagoda`, `pokhara_sarangkot`, `pokhara_seti`. Run `s_audit.py` -> confirm **0 flat-colour water planes across all 11 sets**. _(`d4e0c26`)_
++- [x] **T22 (`export_town_glb.py`):** Export realized UV-mapped `LOD0/LOD1` `.glb` kits (`houses`, `hill_a..e`, `tal_barahi`, `harley`, `harley_touring`, `rowboat`, `tea_stall`, `ticket_kiosk`, `lamp_post`, `chautari`, `trees`, `bazaar_arch`, `bus`) + 16-bit heightmap & RGB splat PNGs (Roblox/Godot/Three.js ready). _(`93cfc68`, `56ed054`, `f287cc2` — 24 GLBs incl. `himalaya.glb`!)_
++- [x] **T23 (`export_town_web.py`):** Ground hill houses via `townplan.hill_z(x, y)`, export `face/yaw/side_open`, `harley*`, road markings, kerbs, boats, stalls, lamps, flags, chautaris, hill path. _(`93cfc68`; has minor uncommitted edits on disk)_
++- [x] **T24 (`pokhara/viewer/main.js`):** Instanced GLB templates, heightmap terrain + Jolt heightfield collider, procedural sky + `himalaya.glb`, GLSL water, TOD toggle, mobile touch controls, Web Audio, `threejs-performance` optimizations. _(`93cfc68`, `56ed054`, `f287cc2`; has minor uncommitted edits in `main.js`, `src/sky.js`, `src/water.js`, `public/town.json`)_
++- [x] **T25 (`.github/workflows/check-pokhara-viewer.yml`):** Add web export + `npm run build` smoke CI workflow. _(`93cfc68`, `56ed054`)_
++- [ ] **T26 (Blender version pin + smoke CI run):** Align `render-pokhara-town.yml` to local `5.3.1` (or pin local to `5.0.1`), add `--look`/`--population` inputs (`f478bc7` already added strict all-3D asset fetch + inputs + `cine_real` + 2065-frame parity!), push (with user OK) and pass 24-frame Actions smoke run. _Needs push + dispatch with user OK._
++- [ ] **T27 (Final 86 s 1080p cloud walkthrough):** Dispatch 2065-frame `1080×1920` render on `sahilstha0007/town-story-render`, download `walkthrough_1080p.mp4`, verify via `ffprobe` + contact sheet (zero black frames). _Needs §15 polish + T18 draft review + user OK to push/dispatch._
++- [x] **T28 (Docs & handover):** Update `POKHARA_TOWN_LOG.md`, `POKHARA_TOWN_CHECKLIST.md`, `pokhara/README.md` with exact timings, object/tri counts, asset credits, commands, and limits. _(`f828bd9`, `9112f9b`)_
+ 
+ ---
+ 
+-## 14. Handover Prompt You Can Paste Directly to DeepSeek
++## 14. Status Sync — Verified State at `cd3e4e8` (2026-12-30 Night)
++
++Completed since the original `T01`–`T28` plan was written (**24+ commits**):
++- **All-3D directive enforced across all 12 Pokhara sets** (`b9d5ae3` → `d4e0c26`, `898eb89`, `9112f9b`): zero photo backdrop planes/sky/moon cards remain (shop signs stay as `pic_plane`).
++- **Single full-black Harley-Davidson + Sahil R6 avatar** (`e86333f`, `837babe`, `a384c25`, `d44b886`): `townplan.harley_spots()` holds 1 spot `("harley", -72.0, 4.7, -88.0)`; moving-Harley pass-bys removed from town/ambience audio; 0 extra Harleys across sibling sets.
++- **Big numeric lake + distant telephoto Himalaya** (`98ed0e7`, `townplan.py:10`): `LAKE = (-9000, -2800, 9000, -12)`, `_DEM_PEAK = (-1350, -3985, 1320)`, `_DEM_WIDTH = 2400`, `_RANGE_RADIUS = 4300`, Tal Barahi enlarged `1.22x`.
++- **Viewer all-3D** (`93cfc68`, `56ed054`, `f287cc2`): `24` GLBs in `pokhara/viewer/public/models/` incl. `himalaya.glb` (`2.08 MB`), `pokhara_heightmap16.png`, `pokhara_splat.png`, `sky.js`, `water.js`, `terrain.js`, `kits.js`, `npm run build` + headless Chromium verified.
++- **Latest polish** (`d2b9cbb`, `cd3e4e8`, `030258c`, `f478bc7`): unblocked cross-lane arches, solid hill stairs, lifted dusk foliage, textured lanes, full-summit overlook, Harley bay + `29s` still, CI asset/parity wiring, broader open-lake swell/ripple audio bed (`-14 LUFS`).
++- **Uncommitted working-tree edits on disk (inspect before starting `T29`):** `bounce/tools/export_town_web.py`, `pokhara/viewer/{main.js,public/town.json,src/sky.js,src/water.js}` (small 11-line diff) + unrelated pre-existing dirty files (never stage unrelated files!).
++
++---
++
++## 15. Phase 2 Expansion — Big Organic Phewa Tal, Realistic Vibes & Next-Gen World (`T29`–`T44`)
++
++> **Goal:** Upgrade the already-all-3D Pokhara from "good town + big flat rectangle of water" to an **unforgettable, vast, research-accurate, photoreal-vibe Pokhara & Phewa Tal** — real lake basin geography, Rani Ban + World Peace Pagoda, Pame wetlands, Damside, mirror reflections, evening *aarati*, colorful *dunga* boats, rich Lakeside street culture, authentic Nepali rooftop/urban clutter, and spatial audio. **100% ALL-3D** (per §0.0 — zero photo backdrops!).
++
++### 15.1 Real-World Phewa Tal & Lakeside Research Brief
++
++Verified real geography, dimensions, lighting & culture to drive geometry, shaders, props, and sound:
++
++| Feature | Real-World Fact | How to Translate Into World Studs (x east, y north, z up; lake on −y) |
++|---|---|---|
++| **Surface area & shape** | `4.43–6.34 km²`, **~4.0 km × 2.0 km**, irregular **~18 km shoreline**, `742 m` elevation, avg `8.6 m` / max `24 m` depth; semi-natural freshwater lake fed by **Harpan Khola** and regulated by a dam. | Keep `LAKE = (-9000, -2800, 9000, -12)` water plane, **carve organic shoreline coves, inlets, peninsulas, and headlands** across `x ∈ [-1800, +1800]` so it never reads as a straight box strip. |
++| **Rani Ban ("Queen's Forest")** | Steep, dense subtropical forest rising directly out of the south/southwest shore opposite Lakeside, with shaded hiking trails & lush biodiversity. | Towering irregular multi-band forested slope rising from `y ≈ -520..-1400` (`z` crest `180..420`), wrapping coves tightly down to the waterline with **weeping willows & dense sal/pine canopy**. |
++| **World Peace Pagoda (Shanti Stupa)** | Massive **white Buddhist stupa** perched on **Anadu Hill** (`~1,100 m`, ~358 m above lake!), with 4 outward-facing golden Buddha statues & golden spire overlooking Phewa Tal & Annapurna. | Hero landmark **`shanti_stupa`** placed high on the Rani Ban crest (`x ≈ -480..-280, y ≈ -820..-980, z ≈ 210..260`, scaled clearly readable as a crisp glowing white dome + gold pinnacle across the water!). |
++| **Tal Barahi & Barahi Ghat** | Oval island temple just off bustling **Barahi Ghat** (Baidam / Lakeside east shore), accessed exclusively by colorful wooden *dunga* boats. | Keep enlarged `1.22x` `tal_barahi` island; upgrade Barahi Ghat into a lively stone waterfront hub with evening ***aarati*** pavilion, boat-queue mooring bollards, and **fixed hero framing** so Tal Barahi is NEVER cropped off `still_02s.png`. |
++| **Pame Wetlands (NW / West end)** | Shallow marshy delta where **Harpan Khola** enters the lake: reedy banks, winding channels, rice-paddy terraces, rustic wooden fish shacks, migratory & native waterbirds. | West zone (`x ∈ [-1400, -450], y ∈ [-600, -30]`): low marsh islets, tall sedge/reed belts, braided inlet sandbars, tiny rustic wooden fish-shack silhouettes, water buffaloes/white egrets, lotus & hyacinth beds. |
++| **Damside (SE / East end)** | Concrete dam & spillway regulating lake outflow + rocky boulder embankment + open grassy park. | East bend (`x ∈ [+480, +1150], y ∈ [-420, -40]`): distant concrete spillway wall/weir hint + riprap boulders + curved embankment framing the east end of the lake. |
++| **Sarangkot Ridge (NW / North)** | Iconic viewpoint ridge behind Lakeside where paragliders launch over Phewa Tal toward Pame/Maidan. | North-west elevated ridge behind `town_hill_terrain` with subtle paraglider launch silhouette & **multi-cell paragliders gliding diagonally across the valley** (hidden at night). |
++| **Dusk / Morning / Blue-Hour Color Science** | *Blue Hour:* deep `#040e20`–`#14233f` indigo, cool steel-blue snow, calm mirror water. *Morning Golden Hour:* glassy mirror reflection of Machhapuchhre's double tip, **molten pink-orange-gold alpenglow** hitting high peaks *first*, cool shadowed lower valley, **white valley mist ribbons** hugging Rani Ban folds. *Evening / Dusk:* violet-blue → dusty rose → burnt apricot horizon, **warm amber tungsten pools** from cafés/fairy lights/lanterns reflecting as **broken vertical gold streaks** on dark indigo water. | Drive `sets.LOOKS` (`morning_real`, `day_real`, `dusk_real`, `night_real`), `himalaya.py`, `himalaya_hills.py`, `water.js`, and `sky.js` from these exact luminance/hue targets. |
++| **Evening *Aarati* & Lakeside Culture** | Hindu lakefront ritual: brass bells, chants, multi-tiered flaming brass *diyas*, floating flower-and-candle offerings drifting on dark water, incense smoke; acoustic guitar cafés, bakeries, trekking gear, singing bowls, pashmina, thangkas, fairy lights on trees/balconies, bougainvillea cascades, stray dogs curled warm by shop doors. | Build bespoke all-3D *aarati* ritual platform + drifting *diyas* (`lifelib`), specialty Lakeside shops, trunk-wrapped fairy lights, cascading bougainvillea, spinning prayer wheels, street dogs, and spatial *aarati* + acoustic guitar audio! |
++
++*Sources: Wikipedia Phewa Lake, Kathmandu Post 2024 boundary mapping, ILEC, Nepal Tourism Board (Shanti Stupa), Tal Barahi & Barahi Ghat guides, Pokhara Lakeside evening/aarati & Machhapuchhre reflection photography research.*
++
++### 15.2 Visual Defects Caught in `2026-12-30 12:58` Storyboard (FIX FIRST!)
++
++Verified by inspecting `still_02s.png`, `still_29s.png`, `still_58s.png`, `still_84s.png`, and `stills_sheet.jpg`:
++1. **`still_02s.png` — Tal Barahi cropped at right edge & smooth white left peak dome:** Hero camera framing pushes the right side of the pagoda out of frame; the supporting snow peak left of Machhapuchhre (`Annapurna South` dome) renders as a **smooth flat clay snow mound** with zero rock ribs, couloirs, or shader texture!
++2. **`still_29s.png` — Sahil-on-Harley leg intersection & speckled bay edge:** Sahil's rigid black R6 legs intersect slightly into the Harley engine/frame zone; the asphalt/paving in `town_harley_bay` shows noisy speckles instead of crisp wet stone/asphalt; `खाजा घर` text behind Sahil is slightly blocked by his head/arm edge.
++3. **`still_58s.png` — Bazaar arch placeholder squares & bare smooth valley hill:** The welcome arch center panel shows plain **black & gold squares** instead of a real carved Devanagari banner; the dark blue hill directly behind the bazaar arch reads as a smooth empty mound with only 3 tiny green blobs on top!
++4. **`still_84s.png` — Lake reads as a flat pale beige/tan strip:** From the elevated hill overlook, Phewa Tal loses all depth/blue/reflection and blends into a flat tan band behind the roofs — zero vastness, zero mirror sheen, zero far-shore coves or Shanti Stupa landmark!
++5. **`pokhara/viewer/src/water.js` & `sky.js`:** Viewer water uses a synthetic Fresnel sky tint with **no real inverted Machhapuchhre/pagoda reflection**, no boat wakes, no island foam, and no night *diya* glow reflections.
++
++### 15.3 Track J — Big Organic Phewa Tal Basin & Real Landmarks (`T29`–`T32`)
++
++- **T29 (Fix `12:58` visual defects immediately):**
++  - `bounce/clips/pokhara_town/story.py` / `townplan.py`: nudge hero lake reveal yaw/FOV slightly so **full Tal Barahi island + surrounding mirror water + Machhapuchhre** fit cleanly in `still_02s.png` with breathing room.
++  - `bounce/render/setlib/himalaya.py`: add world-space crag/couloir rock-rib shader relief + bimodal rock/snow noise to the supporting `_SKYLINE_PTS` domes (eliminating the smooth clay-white dome left of Machhapuchhre!). Keep `y_max` clean behind the town.
++  - `bounce/render/setlib/pokhara_town.py`: replace bazaar arch black/gold placeholder panel with crisp Devanagari welcome banner (`पोखरा • लेकसाइड` / `स्वागतम` PIL texture or `pic_plane`) + hanging brass arch bells + marigold swag. Scatter **dense layered forest treeline + ridge bump** across the dark hill behind the bazaar arch in `still_58s.png` (no bare smooth mound!).
++  - `bounce/render/setlib/pokhara_town.py` (`_sahil_on_harley` & `town_harley_bay`): widen/shift Sahil's hip/leg pose outward slightly to clear the V-twin/exhaust cleanly, swap speckled bay texture for crisp wet stone/asphalt, and shift/adjust framing at `t=29s` so `खाजा घर` reads beside Sahil rather than clipped behind his neck.
++  - **Gate:** Re-render `02s, 29s, 58s, 84s`; confirm all 4 fixes visually.
++
++- **T30 (Organic Phewa Tal Shoreline, Coves, Bays & Pame/Damside):**
++  - `bounce/render/townplan.py`: add pure-Python `shore_curve(x)` (gentle sweeping curved bays/headlands extending past `x = ±1800` beyond the `x = ±180` town promenade!), `raniban_coves()`, `pame_wetlands_rects()`, `damside_bounds()`, and `shanti_stupa_pos()`.
++  - `bounce/render/setlib/pokhara_town.py`: carve irregular sandy/pebbly/rocky cove edges along east/west shores, **low marsh islands + braided Harpan Khola sandbars + dense sedge/reed belts + rustic wooden fish shacks** in the **Pame wetlands** (west `-X` overlook sightline!), and a subtle **Damside concrete spillway weir + riprap boulder bank** at the east `+X` end.
++  - **Gate:** Elevated overlook still (`84s` + high wide probe camera at `z=95`) proves the lake reads as a **vast multi-kilometer organic Himalayan basin**, NOT a flat straight-edged rectangle!
++
++- **T31 (Rani Ban Steep Jungle Shore & World Peace Pagoda / Shanti Stupa):**
++  - `bounce/render/setlib/pokhara_props.py`: add **`shanti_stupa(B, M, x, y, z, scale=1.0)`** — iconic bright white two-tier plinth, stepped circumambulation terraces, smooth hemispherical white dome, golden Buddha niche recesses on 4 cardinal faces, gilded *harmika* & tiered spire pinnacle, fluttering prayer-flag lines!
++  - `bounce/render/setlib/himalaya_hills.py` + `pokhara_town.py`: sculpt steep lush **Rani Ban** forested slopes rising directly out of the far curved coves (`z = 0 → 260`), **denser multi-tone canopy speckle + deep shadow gullies + drifting mist pockets nestled BETWEEN ridges** (not a horizontal slab), and seat `shanti_stupa` proudly on **Anadu Hill** so its white dome + golden spire catches morning/dusk alpenglow across Phewa Tal in `still_02s`, `15s`, `25s`, AND `84s`!
++  - **Gate:** `shanti_stupa` self-check + zoomed crop across lake + `84s` overlook showing Rani Ban + white stupa reflected/framed over the vast lake.
++
++- **T32 (Color-Rich Vast Lake Fix for Overlook & Mid-Lake Views):**
++  - Fix the `still_84s.png` flat beige/tan lake bug! Root cause: high-angle viewing hits `town_lake` warm dusk sky haze / `_lake_reflection()` peach band across the whole lake face. Tune `town_lake` + `_lake_reflection()` viewing-angle Fresnel (`Layer Weight -> Facing`) so steep angles (`84s` overlook!) show **rich deep Phewa emerald-teal → sapphire-indigo water** with realistic cove shallows, subtle cloud/mountain reflection bands, and NO flat beige wash!
++  - **Gate:** Side-by-side `still_84s.png` (before vs after) + `still_02s.png` + `still_15s.png`.
++
++### 15.4 Track K — True Mirror Water, Boat Wakes & Aquatic Ecology (`T33`–`T35`)
++
++- **T33 (Blender EEVEE Mirror Reflection & Multi-Octave Water):**
++  - Test EEVEE Raytracing / **Light Probe Plane (Reflection Plane)** at `z=0.025` covering Phewa Tal (benchmark solo `540×960` frame time; tune capillary ripple normal distortion so the **inverted silhouette of Machhapuchhre, Tal Barahi, Rani Ban & Shanti Stupa** reads unmistakably on calm morning/golden-hour dusk water!). If Reflection Plane exceeds `+25%` render time, keep optimized glossy SSR/raytrace + improved Fresnel gradient fallback and document the exact trade-off.
++  - Add **depth-based shallow emerald/teal absorption** along curved shores, Tal Barahi island drum, and Pame sandbars + **soft drifting foam lace**.
++- **T34 (Boat Wakes, Ripples & Moving *Dunga* Polish):**
++  - Add procedural translucent **V-wake + concentric oar-ring ripple decals** trailing any gliding `rowboat_man*` (driven smoothly via `lifelib`!).
++  - Upgrade `proplib.py` with **`dunga_canopy`** variants (colorful striped sunshade awnings, painted Nepali name-stripes on bow/sides, stacked bright orange/teal life vests, wooden cushion seats, bamboo punting poles).
++- **T35 (Aquatic Flora & Shore Ecology):**
++  - In `pokhara_props.py`: add **`weeping_willow`** (graceful drooping curtain fronds brushing the water edge along Lakeside coves!), **`lotus_patch`** / **`water_hyacinth`** (floating dark-green lily pads + delicate pink/lavender blossoms in sheltered Pame & cove pockets), **submerged mossy shore pebbles/boulders**, and **weathered driftwood logs**.
++  - **Gate (Track K):** Shore/cove close-up + `still_02s` inverted-reflection check + gliding-boat wake check + `f1 vs f25` animation diff verified!
++
++### 15.5 Track L — Realistic Vibes: Evening *Aarati*, Mist, Fairy Lights & Color Science (`T36`–`T38`)
++
++- **T36 (Barahi Ghat Evening *Aarati* Ritual Centerpiece):**
++  - In `pokhara_props.py`: add **`aarati_pavilion`** (carved stone lakeside platform beside Barahi Ghat, brass railings, hanging ceremonial brass bells, marigold toran drapes, offering table w/ vermilion bowls & marigold baskets, **`3` multi-tiered flaming brass *aarati* lamp stands**) + **`floating_diya`** (tiny leaf-boat holding marigold petals + warm glowing flame + shimmering point/emission glow).
++  - Place at Barahi Ghat flank (`x ≈ +14..+21, y ≈ -11.5..-7.0`, keeping central hero stairs walkable) + **`18–26` floating *diyas*** drifting gently across the dark indigo water toward Tal Barahi via `lifelib` `drift` + gentle flame `pulse` + **rising incense/camphor smoke wisps** (`lifelib` `steam`!).
++- **T37 (Photography-Grade Lighting, Mist & Sky Across All 4 TODs):**
++  - Refine `morning_real`, `day_real`, `dusk_real`, `night_real` in `sets.py` + `pokhara_town.py` using §15.1 research palettes:
++    - *Morning:* glassy steel-blue lake, **molten rose-orange peak-only alpenglow**, cool indigo valley shadows, multi-layer drifting **white valley-mist ribbons pooled inside Rani Ban folds**.
++    - *Dusk / Golden Hour:* deep violet-blue zenith → rose → burnt apricot horizon, **warm amber tungsten pools** from lamps/cafés spilling onto damp stone paving, broken vertical **golden shimmer streaks** in dark indigo lake!
++    - *Night / Blue Hour:* deep `#040e20` navy sky + subtle **3D Milky Way star-band points** + glowing 3D moon + cool silver moon-path reflection + **orange floating *diyas*** & warm lakeside lantern reflections!
++  - Replace uniform horizontal mist strip with **clustered, noise-feathered 3D valley-mist ribbons** drifting slowly between Rani Ban folds (`lifelib` `drift`, `no_haze=True`).
++- **T38 (Fairy Lights, Lanterns & Lakeside Glow):**
++  - Wrap **tiny warm Edison fairy-light coils** around `chautari` pipal/banyan trunks, lakeside weeping willows, and café railings (`Batch` emissive spheres — low poly, huge emotional warmth at dusk/night!).
++  - Hang **soft glowing paper/brass lanterns** under wooden café terrace decks overlooking the lake.
++  - **Gate (Track L):** Dusk + Night + Morning 3-TOD lakeside strip (`Barahi Ghat Aarati` close-up + `hero` reflection view + `floating_diyas` reflection check).
++
++### 15.6 Track M — "So Much More": Lakeside Culture, Rooftops, Wildlife & Real Soundscape (`T39`–`T41`)
++
++- **T39 (Specialty Lakeside Strip Storefronts & Real Chowk Wayfinding):**
++  - Dress hero Lakeside & Bazaar shops with **5 distinct Nepali shopfront prop packages** (reusable in `pokhara_props.py`):
++    1. **Trekking & Outdoor Gear Shop** (hanging backpacks, trekking poles, colorful windbreakers, trail map board).
++    2. **Singing Bowl & Tibetan Craft Stall** (glinting brass bowls, colorful thangka wall hangings, **spinnable brass *mani* prayer-wheel row** spun by `lifelib` `spin`!).
++    3. **Pashmina & Souvenir Boutique** (draped jewel-tone scarf rack on street stand).
++    4. **Bakery & Live-Music Wooden Deck Café** (candlelit lakeside tables, chalkboard menu, small **acoustic-guitar corner stand**, hanging Edison bulbs, espresso steam wisp).
++    5. **Adventure Booking Kiosk** (paragliding/kayak/SUP booking sign, folded glider pack, **wooden directional chowk signpost** reading real hubs: `BARAHI CHOWK`, `HALLAN CHOWK`, `GAURIGHAT`, `KHAHARE`, `PAME`, `DAMSIDE`, `SHANTI STUPA`, `SARANGKOT`).
++- **T40 (Authentic Nepali Urban, Rooftop, Courtyard & Wildlife Details):**
++  - **Rooftops (`rooftop_kit` v2):** add iconic **black corrugated Syntex plastic water tanks** on steel stands + **glass-tube solar water heaters** angled south on flat roofs across the town (unmistakable real Pokhara skyline!).
++  - **Flora & Walls:** cascading **magenta/crimson bougainvillea vines** spilling over brick balconies & courtyard compound walls; potted green ferns at café thresholds.
++  - **Traditional *Dhunge Dhara* (Stone Water Spout):** carved sunken stone courtyard fountain near the lower chautari with wet mossy stones, running water trickle, and bronze *gagri* water pitcher.
++  - **Overhead Telecom Realism:** bundle secondary black droop lines + coiled reserve loops on utility poles (`pokhara_town.py`).
++  - **Living Wildlife:** **sleeping street dogs** curled beside warm lit shop doorways, **water buffaloes + white egrets** wading at Pame wetlands, **circling hawks/kingfishers** over Phewa coves (`lifelib` `flap` + `cruise`), **bamboo ladders + stacked firewood** in village courtyards.
++- **T41 (Signature Pokhara Spatial Soundscape in `make_audio.py`):**
++  - Keep `cd3e4e8`'s open-lake swell/ripple bed + `-14 LUFS` target, and layer subtle location-cued realism:
++    - **Barahi Ghat (`0–18 s`):** distant rhythmic *aarati* brass bell + soft resonant temple conch swell (optional gentle hummed ambient drone).
++    - **Lakeside Café Decks (`18–32 s`):** soft distant **acoustic guitar arpeggio** fading smoothly as the walker turns inland.
++    - **Water/Boats:** gentle wooden *dunga* hull creak + slow rhythmic oar dips + soft cove water laps.
++    - **Bazaar (`40–65 s`):** lively soft chatter + faint brass singing-bowl resonance + distant laughter/cutlery.
++    - **Pame / Hillside Dusk (`65–86 s`):** warm **subtle crickets + occasional distant frogs + soft wind chimes**!
++  - Verify with `ffmpeg` (`ebur128`, duration `86.0 s`, true peak `<= -1.5 dBTP`, zero clipping) and ask the user to listen!
++
++### 15.7 Track N — Big Phewa Tal Cross-Platform Viewer & Final Cloud Delivery (`T42`–`T44`)
++
++- **T42 (Export New Hero Landmarks & Expanded Basin Terrain):**
++  - Update `bounce/tools/export_town_glb.py` + `export_town_web.py` to export:
++    - New GLBs: `shanti_stupa.glb`, `aarati_pavilion.glb`, `dunga_canopy.glb`, `weeping_willow.glb`, `bougainvillea.glb`, `syntex_solar_kit.glb`, `dhunge_dhara.glb`, `bazaar_arch_v2.glb` (with real Devanagari banner texture!).
++    - Updated `terrain.json` + `pokhara_heightmap16.png` + `pokhara_splat.png` covering **Rani Ban steep coves, Pame wetlands, and Damside**.
++- **T43 (Photoreal Web Viewer Water, Sky & Teleport Presets):**
++  - `pokhara/viewer/src/water.js`: upgrade GLSL plane to **planar mirror `Reflector` (or inverted sky+Himalaya+pagoda envMap with ripple distortion)**, Beer-Lambert shallow-to-deep absorption, soft contact foam around shores/island/jetty, boat wakes, floating lotus pads, and **night *diya* glow reflections**!
++  - `pokhara/viewer/src/sky.js`: fix `him_range` material mapping (`him_range` → rock/snow haze correctly, not pale blanket), add **soft procedural cumulus cloud layer + Milky Way band at night + drifting Rani Ban mist ribbons**.
++  - `pokhara/viewer/main.js`: add **HUD camera/teleport presets**: *Barahi Ghat Aarati*, *Tal Barahi Island*, *Sahil Harley Bay*, *Bazaar Arch*, *Hill Overlook*, *Pame Wetlands*, *Shanti Stupa Overlook* — plus floating *diyas*, glowing fairy lights, and `threejs-performance` budget report (`calls`, `tris`, `textures`).
++- **T44 (Final Verification, Cloud Render & Docs):**
++  - Re-run `T18` (**full 86 s `360×640` draft playblast** + fresh `1080×1920` storyboard stills inspecting every second!).
++  - Complete `T26` (pin Blender `5.3.1` or `5.0.1` in `render-pokhara-town.yml` + 24-frame smoke test on `sahilstha0007/town-story-render` with user OK) and `T27` (full `2065`-frame `1080×1920` cloud render + `ffprobe` + contact sheet!).
++  - Sync `POKHARA_TOWN_LOG.md`, `POKHARA_TOWN_CHECKLIST.md`, `pokhara/README.md`, and run `pokhara_version.py` snapshot v3!
++
++### 15.8 New Checklist (`T29`–`T44`)
++
++- [ ] **T29:** Fix `12:58` visual defects (`02s` Tal Barahi crop + smooth left peak dome, `29s` Sahil leg/bay/`खाजा घर`, `58s` bazaar arch Devanagari banner + forested ridge behind arch).
++- [ ] **T30:** Carve organic Phewa Tal shoreline (`shore_curve`, coves, bays, **Pame wetlands** west delta + fish shacks, **Damside** east weir embankment).
++- [ ] **T31:** Build **Rani Ban** steep jungle shore + **`shanti_stupa` (World Peace Pagoda)** on Anadu Hill visible across the lake.
++- [ ] **T32:** Fix `84s` overlook flat beige lake → rich deep emerald/sapphire/indigo Fresnel mountain mirror.
++- [ ] **T33:** Blender EEVEE Reflection Plane / raytrace mirror check (`<= +25%` gate) + depth absorption + shore foam lace.
++- [ ] **T34:** Procedural boat V-wakes/oar rings + **`dunga_canopy`** colorful striped boats with names & life vests.
++- [ ] **T35:** Aquatic flora & shore ecology (**`weeping_willow`**, **`lotus_patch`/`water_hyacinth`**, submerged shore boulders, driftwood).
++- [ ] **T36:** **Barahi Ghat evening *aarati*** pavilion + brass lamp stands + bells + **`18–26` drifting floating *diyas*** + incense wisps.
++- [ ] **T37:** Photography-grade `morning_real`/`day_real`/`dusk_real`/`night_real` palettes + Rani Ban ridge-pooled drifting mist + night Milky Way & moon path.
++- [ ] **T38:** Trunk-wrapped **fairy lights** + lakeside wooden-deck paper/Edison lanterns.
++- [ ] **T39:** **5 specialty Lakeside shop packages** (Trekking Gear, Singing Bowls + spinning *mani* wheels, Pashmina, Bakery/Live-Music Deck Café, Adventure Kiosk + real chowk signpost).
++- [ ] **T40:** **Syntex rooftop water tanks + solar heaters**, cascading **bougainvillea**, carved ***dhunge dhara*** water spout, tangled telecom coils, sleeping dogs, Pame buffaloes/egrets, circling birds, firewood/ladders.
++- [ ] **T41:** Upgraded **spatial soundscape** (*aarati* bell/conch, distant café guitar, boat creak/oar dips, Pame dusk crickets/frogs, `-14 LUFS`, user listen check).
++- [ ] **T42:** Export new GLBs (`shanti_stupa`, `aarati_pavilion`, `dunga_canopy`, `weeping_willow`, `bougainvillea`, `syntex_solar_kit`, `dhunge_dhara`, `bazaar_arch_v2`) + expanded basin heightmap/splat.
++- [ ] **T43:** Upgrade Three.js `water.js` (mirror reflection, wakes, *diya* glow), `sky.js` (`him_range` fix, cumulus, Milky Way, mist), and `main.js` (7 teleport presets + `threejs-performance` stats).
++- [ ] **T44:** Re-run `T18` full 86 s draft + fresh storyboard, `T26` Blender pin + Actions smoke test, `T27` final `2065`-frame 1080p cloud walkthrough, update docs + snapshot v3.
++
++---
++
++## 16. Updated Handover Prompt for DeepSeek
+ 
+ ```text
+-Read /home/sahil/town-story-engine/pokhara/plan/POKHARA_MASTER_DEEPSEEK_PLAN.md first.
+-Follow §0 (Hard Rules) strictly: one Blender render at a time, opt-in only, never run `git add -A`,
+-never touch unrelated dirty files, and inspect rendered PNG/JPG proofs visually before marking any task done.
+-Start at T01 and proceed sequentially through T02–T05 (Harley-Davidson conversion + rowboat stripe fix),
+-reporting test outputs and rendered proof paths at each gate. Stop and ask before any `git push` or
+-GitHub Actions dispatch.
++Read /home/sahil/town-story-engine/pokhara/plan/POKHARA_MASTER_DEEPSEEK_PLAN.md first — especially §0 (Hard Rules),
++§0.0 (ALL-3D DIRECTIVE), §14 (Status Sync at cd3e4e8), and §15 (Big Organic Phewa Tal, Realistic Vibes & Next-Gen World).
++Remember: ALL-3D everywhere (no photo backdrops/sky cards), ONLY ONE full-black Harley-Davidson with Sahil's R6 avatar,
++ONE Blender render at a time, explicit-path git commits only, never touch unrelated dirty files, and visually inspect
++every rendered PNG/JPG proof before marking a task done.
++
++Check `git status` on the 5 modified viewer/export files first, then start at T29 (fix the 4 visual defects from the
++12:58 storyboard: 02s Tal Barahi framing + smooth left peak dome, 29s Sahil leg/bay/sign, 58s bazaar arch banner +
++forested ridge behind arch), and proceed sequentially through T30–T32 (organic vast Phewa Tal coves, Pame wetlands,
++Damside, Rani Ban + World Peace Pagoda, deep blue-emerald overlook lake fix). Report test outputs, frame times, and
++proof paths at each gate. Stop and ask before any `git push` or GitHub Actions dispatch.
+ ```

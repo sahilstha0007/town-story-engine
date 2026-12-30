@@ -4,7 +4,7 @@ Everything for the Pokhara Blender town and viewer lives here from 2026-12-29 (m
 
 ```
 ~/town-story-engine/pokhara/
-  plan/     POKHARA_MASTER_DEEPSEEK_PLAN.md (only active plan; old 2.5D / S00-S16 plans deleted)
+  plan/     v3/README.md (only active plan, 2026-12-30); archive/v2-master-2026-12-30/ = frozen old master plan; old 2.5D / S00-S16 plans archived
   notes/    mirror of the OneDrive notes folder .../pokhara-25d (MEASURE, FLOW_QUEUE, refs, blend, proofs mirror)
   tools/    reusable scripts (audit / render probe / swatch / proofs / commit gate)
   proofs/   mirror of ~/town-story-engine/proofs/realism (s00, s01, ...)
@@ -88,11 +88,11 @@ python3 bounce/tools/grade.py ~/town-story-engine/pokhara/tmp/renders/<tag>/fram
 
 ## Section workflow (repeated per section)
 
-1. Read `plan/POKHARA_MASTER_DEEPSEEK_PLAN.md` (T01–T28 tracks); code in `~/town-story-engine/bounce/render/...` (opt-in only).
+1. Read `plan/v3/README.md` (active plan; old master plan frozen under `plan/archive/v2-master-2026-12-30/`); code in `~/town-story-engine/bounce/render/...` (opt-in only).
 2. `blender -b --python tools/s_audit.py -- ~/town-story-engine/pokhara/tmp/audit/pokhara_audit.json` → `tools/s_audit_report.py` → `notes/MEASURE_...`.
 3. Solo render proofs into `~/town-story-engine/pokhara/tmp/renders/<section>_*` → grade → compose small JPEG sheet in `~/town-story-engine/proofs/realism/<section>/` + `REPORT.md`.
 4. Commit only that section's files (`s00_commit.sh` pattern), mirror `proofs/` → `~/town-story-engine/pokhara/proofs/` and notes → `~/town-story-engine/pokhara/notes/` + the Windows notes mirror.
-5. Update status checkboxes in `plan/POKHARA_MASTER_DEEPSEEK_PLAN.md`.
+5. Update status in `notes/TRUTH_2026-12-30.md` and the active `plan/v3/` docs (never edit the archived v2 plan).
 
 ## Blender installs (WSL)
 
