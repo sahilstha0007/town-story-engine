@@ -15,6 +15,26 @@ const CYL_H = 1.2; // capsule cylinder height; total height = CYL_H + 2*RADIUS
 const EYE = 1.55;
 const CAM_DIST = 6.5;
 const TOD_ORDER = ['morning', 'day', 'dusk', 'night'];
+// HUD teleport / camera presets (town x/y coords unless free: true uses Three x/y/z)
+const PRESET_KEYS = ['Digit5', 'Digit6', 'Digit7', 'Digit8', 'Digit9', 'Digit0', 'Minus'];
+const PRESETS = [
+  { id: 'aarati', label: 'Barahi Ghat Aarati', x: 16, y: -8.6, yaw: Math.PI, pitch: 0.02 },
+  { id: 'tal_barahi', label: 'Tal Barahi Island', free: true, pos: [-62, 15, 56], look: [-40, 10, 95] },
+  { id: 'harley', label: 'Sahil Harley Bay', x: -63, y: 5.2, yaw: Math.PI / 2, pitch: 0.03 },
+  { id: 'bazaar', label: 'Bazaar Arch', x: -55, y: 46, yaw: 0, pitch: 0.02 },
+  { id: 'hill', label: 'Hill Overlook', x: 71, y: 199, yaw: 2.78, pitch: -0.02 },
+  { id: 'pame', label: 'Pame Wetlands', free: true, pos: [-1300, 30, 430], look: [-160, 18, 90] },
+  { id: 'shanti', label: 'Shanti Stupa Overlook', free: true, pos: [-340, 165, 760], look: [-30, 25, -40] },
+];
+const presetEl = document.getElementById('presets');
+PRESETS.forEach((p, i) => {
+  const b = document.createElement('button');
+  b.dataset.preset = p.id;
+  b.textContent = p.label;
+  b.title = `Key ${PRESET_KEYS[i].replace('Digit', '').replace('Minus', '-')}`;
+  b.addEventListener('click', () => window.__viewer?.gotoPreset(p.id));
+  presetEl.appendChild(b);
+});
 const LOD_DIST = {
   harley: 28, harley_touring: 28, rowboat: 45, tea_stall: 50, ticket_kiosk: 60, lamp_post: 55,
   chautari: 65, bazaar_arch: 120, bus: 120, broadleaf_tree: 80, pine_tree: 80,
@@ -75,6 +95,8 @@ const keys = new Set();
 let jumpQueued = false;
 let camYaw = 0;
 let camPitch = 0.0;
+let freeCam = null; // { pos, look } for presets outside the walkable terrain
+let activePreset = null;
 const joy = { active: false, id: -1, ox: 0, oy: 0, x: 0, y: 0 };
 const joyEl = document.getElementById('joy'), joyKnob = document.getElementById('joy-knob');
 const look = { id: null, x: 0, y: 0, touch: false };
@@ -82,6 +104,7 @@ const isTouch = (e) => e.pointerType === 'touch';
 const clamp = THREE.MathUtils.clamp;
 
 function applyLook(dx, dy, sens) {
+  if (freeCam) return;
   camYaw -= dx * sens;
   camPitch = clamp(camPitch + dy * sens * 0.85, -0.15, 0.9);
 }
@@ -137,9 +160,15 @@ window.addEventListener('pointercancel', endPointer);
 
 window.addEventListener('keydown', (e) => {
   keys.add(e.code);
+  if (freeCam && (/^Key[WASD]$/.test(e.code) || /^Arrow/.test(e.code) || e.code === 'Space')) {
+    freeCam = null; activePreset = null; syncPresetButtons();
+  }
   if (e.code === 'Space') { if (!e.repeat) jumpQueued = true; e.preventDefault(); }
   if (e.code === 'KeyR') window.dispatchEvent(new Event('reset-player'));
+  if (e.code === 'KeyP') { statsEl.classList.toggle('hidden'); e.preventDefault(); }
   if (/^Digit[1-4]$/.test(e.code)) setTOD(TOD_ORDER[Number(e.code.slice(5)) - 1]);
+  const pk = PRESET_KEYS.indexOf(e.code);
+  if (pk >= 0 && window.__viewer) { window.__viewer.gotoPreset(PRESETS[pk].id); e.preventDefault(); }
 });
 window.addEventListener('keyup', (e) => keys.delete(e.code));
 window.addEventListener('blur', () => keys.clear());
@@ -328,6 +357,11 @@ let startCamYaw = 0;
 const lastShadowPos = new THREE.Vector3(1e9, 1e9, 1e9);
 
 function updateCamera() {
+  if (freeCam) {
+    camera.position.copy(freeCam.pos);
+    camera.lookAt(freeCam.look);
+    return;
+  }
   const camTarget = _p.set(player.position.x, player.position.y + EYE, player.position.z);
   const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
   camera.position.set(
@@ -350,11 +384,33 @@ function respawn() {
   vy = 0;
   camYaw = startCamYaw;
   camPitch = 0.0;
+  freeCam = null;
+  activePreset = null;
+  syncPresetButtons();
   shadowDirty = true;
 }
 window.addEventListener('reset-player', respawn);
 
 const fwd = new THREE.Vector3(), right = new THREE.Vector3(), wish = new THREE.Vector3();
+
+function syncPresetButtons() {
+  document.querySelectorAll('[data-preset]').forEach((b) => b.classList.toggle('active', b.dataset.preset === activePreset));
+}
+
+function gotoPreset(id) {
+  const p = PRESETS.find((q) => q.id === id);
+  if (!p || !character) return null;
+  activePreset = p.id;
+  syncPresetButtons();
+  if (p.free) {
+    freeCam = { pos: new THREE.Vector3(...p.pos), look: new THREE.Vector3(...p.look) };
+    updateCamera();
+    refreshLods(true);
+    return { preset: p.id, free: true, cam: camera.position.toArray().map((n) => +n.toFixed(2)) };
+  }
+  freeCam = null;
+  return { preset: p.id, ...window.__viewer.teleport(p.x, p.y, p.yaw, p.pitch) };
+}
 
 function step(dt) {
   const pos = character.GetPosition();
@@ -656,6 +712,7 @@ async function main() {
 
   // ---- initial TOD + camera + LODs
   water.update(0);
+  sky.update(0);
   setTOD('day');
   updateCamera();
   updateSun();
@@ -681,9 +738,11 @@ async function main() {
     scene, camera, renderer, town, terrain, sky, water, character, jolt, instancers, heroLods,
     get pos() { return player.position.clone(); },
     get tod() { return currentTOD; },
+    get preset() { return activePreset; },
     get audioOn() { return audio.on; },
     get audioState() { return audio.ctx ? audio.ctx.state : 'none'; },
-    setTOD, setSound,
+    setTOD, setSound, gotoPreset,
+    presets: PRESETS.map((p) => ({ id: p.id, label: p.label })),
     // camYaw convention: 0 faces north (-Z), +90deg faces west (-X), -90deg faces east (+X)
     setLook(yawRad, pitchRad) {
       if (yawRad !== undefined) camYaw = yawRad;
@@ -747,6 +806,7 @@ function frame(now) {
     elapsed += dt;
   }
   water.update(elapsed);
+  sky.update(elapsed);
   refreshLods();
   if (audio.on && audio.ctx && audio.ctx.currentTime > audio.nextHarley) {
     playHarley();

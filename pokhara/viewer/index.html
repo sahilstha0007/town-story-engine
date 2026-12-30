@@ -23,10 +23,17 @@
         font: 12px/1 system-ui, sans-serif; padding: 6px 10px; border-radius: 999px; cursor: pointer;
       }
       #controls button.active { background: #ffd9a8; color: #1c2430; border-color: #ffd9a8; font-weight: 600; }
+      #presets { margin-top: 6px; display: flex; gap: 5px; flex-wrap: wrap; pointer-events: auto; }
+      #presets button {
+        border: 1px solid rgba(255, 255, 255, 0.22); background: rgba(255, 255, 255, 0.08); color: #f3eee6;
+        font: 11px/1 system-ui, sans-serif; padding: 5px 8px; border-radius: 999px; cursor: pointer;
+      }
+      #presets button.active { background: #ffd9a8; color: #1c2430; border-color: #ffd9a8; font-weight: 600; }
       #stats {
         right: 12px; top: 12px; padding: 7px 10px; font: 11px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace;
         white-space: pre; pointer-events: none; text-align: right; opacity: 0.92;
       }
+      #stats.hidden { display: none; }
       #status {
         position: fixed; left: 50%; bottom: 22px; transform: translateX(-50%);
         padding: 8px 16px; border-radius: 999px; background: rgba(14, 20, 30, 0.72);
@@ -55,8 +62,9 @@
       body.touch #hud .touch-only { display: block; }
       body.touch #status { bottom: 122px; }
       @media (max-width: 520px) {
-        #hud { max-width: 72vw; padding: 8px 10px; font-size: 12px; }
-        #stats { display: none; }
+        #hud { max-width: 46vw; padding: 8px 10px; font-size: 12px; }
+        #presets button { font-size: 10px; padding: 4px 7px; }
+        #stats { top: 8px; right: 8px; padding: 5px 7px; font-size: 9px; line-height: 1.35; opacity: 0.88; }
       }
     </style>
   </head>
@@ -64,7 +72,7 @@
     <div id="app"></div>
     <div id="hud" class="panel">
       <b>Pokhara Town</b>
-      <div class="keys">WASD move · Shift run · Space jump · R reset<br />Click the view to look around (Esc frees the mouse)</div>
+      <div class="keys">WASD move · Shift run · Space jump · R reset · P stats<br />Click the view to look around (Esc frees the mouse)<br />1-4 time of day · 5-9,0,- view presets</div>
       <div class="touch-only">Left thumb: walk · Drag right side: look · Jump button: hop</div>
       <div id="controls">
         <button data-tod="morning">Morning</button>
@@ -73,6 +81,7 @@
         <button data-tod="night">Night</button>
         <button id="btn-sound" aria-pressed="false">Sound: off</button>
       </div>
+      <div id="presets"></div>
     </div>
     <div id="stats" class="panel"></div>
     <div id="joy-zone"></div>
