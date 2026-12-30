@@ -683,7 +683,7 @@ def build(rng, lk):
     if look_name == "night":
         try:
             moon_m = pic_mat("town_moon", "flow/02b_moon_halo.png", 2.2)
-            _pic_card("town_moon", (-340.0, -820.0, 650.0), 44.0, 44.0, moon_m, yaw_deg=0.0)
+            _pic_card("town_moon", (-789.0, -1900.0, 1508.0), 102.0, 102.0, moon_m, yaw_deg=0.0)
         except Exception:
             pass
         Bnl = Batch("town_night_lights")
@@ -691,9 +691,9 @@ def build(rng, lk):
         _junk = emit_mat("town_junkiri", "#e6ffa0", 4.0)
         _nr = random.Random(77)
         for i in range(46):
-            lx = -560.0 + i * 25.0 + _nr.uniform(-7.0, 7.0)
-            ly = -640.0 + _nr.uniform(-14.0, 14.0)
-            lz = 1.2 + _nr.uniform(0.0, 3.2)
+            lx = -900.0 + i * 40.0 + _nr.uniform(-10.0, 10.0)
+            ly = -760.0 + _nr.uniform(-18.0, 18.0)
+            lz = 1.4 + _nr.uniform(0.0, 3.4)
             Bnl.box((lx, ly, lz), (1.1, 1.1, 1.1), _warm)
         for i in range(48):
             jx = _nr.uniform(-130.0, 130.0)
@@ -703,9 +703,9 @@ def build(rng, lk):
         Bnl.build(shadows=False)
 
     # ---- near layer: grassy headlands closing both ends of the lake, with dark pines
-    hills = [(-298.0, -72.0, 118.0, 96.0, 34.0, 5, 22), (-252.0, -188.0, 74.0, 66.0, 27.0, 9, 16),
-             (-336.0, -222.0, 84.0, 74.0, 32.0, 4, 16), (304.0, -84.0, 104.0, 92.0, 30.0, 7, 16),
-             (256.0, -194.0, 68.0, 62.0, 24.0, 3, 14)]
+    hills = [(-520.0, -150.0, 140.0, 120.0, 40.0, 5, 24), (-470.0, -320.0, 100.0, 90.0, 30.0, 9, 16),
+             (-610.0, -350.0, 120.0, 100.0, 36.0, 4, 16), (520.0, -160.0, 135.0, 115.0, 38.0, 7, 18),
+             (460.0, -330.0, 95.0, 88.0, 28.0, 3, 14)]
     hillm = _ridge_mat("town_hill_3d", "#0e181c", "#2b3c36", "#38452f", 0.50)
     for cx, cy, rx, ry, h, seed, _ in hills:
         _hill("town_hill", cx, cy, rx, ry, h, seed, hillm, rings=7, seg=26)
@@ -823,16 +823,19 @@ def build(rng, lk):
     # one boat actually rowing a slow loop across the lake (visible motion in the hero lake pan)
     _glider = _boat("rowboat_man_red", 0.0, 0.0, 0.0)
     lifelib.register(_glider, "cruise",
-                     points=((-152.0, -64.0, 0.0), (-78.0, -78.0, 0.0), (-24.0, -100.0, 0.0),
-                             (-70.0, -116.0, 0.0), (-148.0, -100.0, 0.0)),
+                     points=((-220.0, -105.0, 0.0), (-190.0, -170.0, 0.0), (-110.0, -220.0, 0.0),
+                             (-28.0, -170.0, 0.0), (-20.0, -110.0, 0.0), (-70.0, -82.0, 0.0),
+                             (-160.0, -70.0, 0.0)),
                      closed=True, speed=2.1, face=True, yaw_offset=0.0, phase=0.18)
 
     # sun-glitter cards on open water (far-west glitter path toward the low sun, clear of boats/temple)
     glint_m = _glint_material("town_glint", strength=1.0, alpha=0.30)
     for gi, (gx0, gy0, gx1, gy1) in enumerate((
-            (-320.0, -150.0, -220.0, -116.0), (-210.0, -136.0, -108.0, -104.0),
-            (-100.0, -168.0, -8.0, -140.0), (20.0, -156.0, 120.0, -130.0),
-            (-420.0, -112.0, -330.0, -84.0))):
+            (-620.0, -320.0, -380.0, -200.0), (-560.0, -190.0, -380.0, -140.0),
+            (-420.0, -150.0, -260.0, -112.0), (-300.0, -260.0, -150.0, -150.0),
+            (-260.0, -130.0, -110.0, -104.0), (-100.0, -168.0, -8.0, -140.0),
+            (20.0, -156.0, 120.0, -130.0), (60.0, -300.0, 240.0, -210.0),
+            (-520.0, -112.0, -400.0, -84.0))):
         _uv_plane("town_glint_%d" % gi, gx0, gy0, gx1, gy1, 0.045, glint_m)
 
     # ---- town house templates + instances (all-sides lane windows via side_windows=True)
@@ -928,7 +931,7 @@ def build(rng, lk):
         if any(abs(x - p["x"]) < 5.5 and abs(y - p["y"]) < 5.0 for p in hill_plots):
             continue
         sc = hpr.uniform(1.3, 2.5)
-        if _polyline_dist(x, y, townplan.hill_path_points()) < 9.0:
+        if _polyline_dist(x, y, townplan.hill_path_points()) < 15.0:
             continue
         hz = townplan.hill_z(x, y) - 0.25
         if placed % 3 == 0:
@@ -1574,8 +1577,8 @@ def _lake_reflection():
         return maprange(nn.outputs["Fac"], 0.32, 0.70, lo, hi)
 
     # far-shore weights: 0 at camera -> 1 at the far shore; extra warm band right at the shore
-    w_far = math("POWER", maprange(py, -55.0, -425.0, 0.0, 1.0), 1.15)
-    w_shore = maprange(py, -210.0, -425.0, 0.0, 1.0)
+    w_far = math("POWER", maprange(py, -70.0, -700.0, 0.0, 1.0), 1.15)
+    w_shore = maprange(py, -340.0, -700.0, 0.0, 1.0)
     # tall vertical smears (noise stretched along world y = depth) + long calm horizontal bands
     sv = streak(0.24, 0.013, 1.0, 3.0, 0.55, 1.30)
     sv2 = streak(0.09, 0.045, 1.6, 2.0, 0.70, 1.20)
@@ -1613,7 +1616,7 @@ def _lake_reflection():
     # strength: subtle dark foreground, sky lift mid-far, strongest warm sheen at the far shore;
     # the temple glow is broken by the vertical streaks so it shimmers instead of reading as a blob
     str_sky = math("MULTIPLY", math("MULTIPLY", w_far, tex_soft), 0.12)
-    str_shore = math("MULTIPLY", math("MULTIPLY", maprange(py, -250.0, -425.0, 0.0, 1.0), tex), 0.23)
+    str_shore = math("MULTIPLY", math("MULTIPLY", maprange(py, -390.0, -700.0, 0.0, 1.0), tex), 0.23)
     str_t = math("MULTIPLY", math("MULTIPLY", w_t, maprange(sv, 0.55, 1.30, 0.40, 1.25)), 0.36)
     strength = math("ADD", math("ADD", str_sky, str_shore), math("ADD", str_t, 0.035))
     L(col, b.inputs["Emission Color"])

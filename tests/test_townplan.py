@@ -11,8 +11,8 @@ import townplan as tp
 class TestTownplan(unittest.TestCase):
     def test_lake_is_vast(self):
         x0, y0, x1, y1 = tp.LAKE
-        assert (x1 - x0) * (y1 - y0) >= 300000
-        assert x0 <= -300 and x1 >= 300 and y0 <= -480 and y1 == tp.SHORE_Y
+        assert (x1 - x0) * (y1 - y0) >= 40000000
+        assert x0 <= -8000 and x1 >= 8000 and y0 <= -2400 and y1 == tp.SHORE_Y
 
     def test_house_plots_full_and_non_overlapping(self):
         plots = tp.house_plots()

@@ -3,10 +3,10 @@
 All-3D layer used by pokhara_town.py and the sibling sets.  Three ridge bands of
 displaced heightfield meshes fill the horizon between the far shore and the mountain foot:
 
-    near  y -430..-720   dark blue-green old-growth foothills rising out of the lake, warm sunlit crown stands
-    mid   y -560..-705   dark indigo/plum forested ridges tucked in front of the mountain apron (more haze)
-    far   y -640..-755   sunlit warm rose-brown strata ridge behind mid, toe softened by valley mist
-    fog   y > -430       4 soft alpha mist banks in front of the hills (cool blue-lavender shore mist, faint rose top)
+    near  y -720..-1250   dark blue-green old-growth foothills rising out of the lake, warm sunlit crown stands
+    mid   y -950..-1580   dark indigo/plum forested ridges tucked in front of the mountain apron (more haze)
+    far   y -1350..-1950  sunlit warm rose-brown strata ridge behind mid, toe softened by valley mist
+    fog   y -540..-665   4 soft alpha mist banks in front of the hills (cool blue-lavender shore mist, faint rose top)
 
 Materials follow the photo/terrain principles from the pokhara-layers reference:
 elevation ramp (darker at the waterline -> lighter at the crest), world-space multi-scale canopy
@@ -75,22 +75,22 @@ def _ridged(x, y, seed, octaves=3):
 # so the near band is kept lower there and rises on the screen-left flank.
 
 _BANDS = [
-    dict(name="him_hills_near", mat="near", seed=13, front_y=-430.0, crest_y=-575.0, back_y=-720.0,
-         base=20.0, bumps=[(-460.0, 58.0, 105.0), (-360.0, 18.0, 100.0), (-265.0, 12.0, 100.0),
+    dict(name="him_hills_near", mat="near", seed=13, front_y=-720.0, crest_y=-1000.0, back_y=-1250.0,
+         hscale=1.20, base=20.0, bumps=[(-460.0, 58.0, 105.0), (-360.0, 18.0, 100.0), (-265.0, 12.0, 100.0),
                            (-195.0, 44.0, 90.0), (-125.0, 52.0, 100.0), (-600.0, 30.0, 90.0),
                            (-700.0, 62.0, 120.0), (-850.0, 30.0, 130.0), (-1080.0, 26.0, 150.0),
                            (-1280.0, 52.0, 170.0), (-1520.0, 40.0, 160.0), (40.0, 28.0, 170.0),
                            (150.0, 16.0, 130.0), (300.0, 18.0, 170.0), (430.0, 28.0, 170.0),
                            (640.0, 42.0, 250.0), (900.0, 28.0, 180.0), (1120.0, 34.0, 200.0), (1450.0, 28.0, 240.0)],
          noise=7.0, wiggle=4.0, spur=0.50, gully=0.30, depth_wiggle=0.75, roll=7.0),
-    dict(name="him_hills_mid", mat="mid", seed=47, front_y=-560.0, crest_y=-645.0, back_y=-705.0,
-         base=70.0, bumps=[(-610.0, 40.0, 80.0), (-480.0, 46.0, 80.0), (-350.0, 38.0, 75.0),
+    dict(name="him_hills_mid", mat="mid", seed=47, front_y=-950.0, crest_y=-1330.0, back_y=-1580.0,
+         hscale=1.35, base=70.0, bumps=[(-610.0, 40.0, 80.0), (-480.0, 46.0, 80.0), (-350.0, 38.0, 75.0),
                            (-205.0, 62.0, 75.0), (-90.0, 58.0, 80.0), (280.0, 60.0, 170.0),
                            (560.0, 44.0, 130.0), (900.0, 70.0, 300.0), (-1050.0, 64.0, 300.0),
                            (-1500.0, 66.0, 320.0), (1400.0, 70.0, 320.0)],
          noise=14.0, wiggle=6.0, spur=0.50, gully=0.36, depth_wiggle=0.45, roll=10.0),
-    dict(name="him_hills_far", mat="far", seed=83, front_y=-640.0, crest_y=-700.0, back_y=-755.0,
-         base=85.0, bumps=[(-720.0, 60.0, 90.0), (-600.0, 75.0, 85.0), (-450.0, 105.0, 85.0),
+    dict(name="him_hills_far", mat="far", seed=83, front_y=-1350.0, crest_y=-1680.0, back_y=-1950.0,
+         hscale=1.55, base=85.0, bumps=[(-720.0, 60.0, 90.0), (-600.0, 75.0, 85.0), (-450.0, 105.0, 85.0),
                            (-300.0, 60.0, 90.0), (-160.0, 95.0, 85.0), (-40.0, 80.0, 90.0),
                            (260.0, 84.0, 160.0), (560.0, 86.0, 200.0), (1020.0, 80.0, 300.0),
                            (-1150.0, 78.0, 300.0), (-1500.0, 66.0, 300.0), (1420.0, 80.0, 320.0)],
@@ -121,13 +121,13 @@ def _crest_h(x, band):
     # ragged treetop line: small 10-25 m undulation along the crest (reads as forest silhouette)
     h += 2.2 * (0.6 * _vnoise(x * 0.045, 1.7, s + 33) + 0.4 * _vnoise(x * 0.12, 3.1, s + 37) - 0.5)
     h = max(8.0, h)
-    return 8.0 + (h - 8.0) * _HEIGHT_SCALE
+    return 8.0 + (h - 8.0) * _HEIGHT_SCALE * band["hscale"]
 
 
 def _crest_y(x, band):
     s, dw = band["seed"], band["depth_wiggle"]
-    return band["crest_y"] + dw * (48.0 * math.sin(x * 0.0021 + s)
-                                   + 20.0 * math.sin(x * 0.0053 + s * 1.9))
+    return band["crest_y"] + dw * (72.0 * math.sin(x * 0.0021 + s)
+                                   + 30.0 * math.sin(x * 0.0053 + s * 1.9))
 
 
 def _edge_taper(x, z, w=320.0):
@@ -266,22 +266,22 @@ class _NT:
 _PALETTE = {
     # near: dark blue-green old-growth forest at the far shore, muted sunlit warm/gold crown stands
     "near": dict(low="#051318", high="#0c2420", meadow="#183a32", rock="#0c211f", dark="#030c0c",
-                 shadow="#0c2030", strata="#2a4440", warm="#5a4638", haze=0.05, y_near=-480.0, y_far=-760.0,
-                 haze_span=(0.26, 0.09), haze_col="#8e9ab2", mist=0.17, mist_span=(0.0, 34.0),
+                 shadow="#0c2030", strata="#2a4440", warm="#5a4638", haze=0.06, y_near=-780.0, y_far=-1350.0,
+                 haze_span=(0.30, 0.10), haze_col="#8e9ab2", mist=0.17, mist_span=(0.0, 42.0),
                  rock_lo=0.66, rock_hi=0.93, emis=0.74,
                  contrast=1.30, strata_amt=0.0, gully_amt=0.50, shade=1.32,
                  tex=(0.060, 0.28, 0.022, 0.18)),
     # mid: dark indigo/blue-green forested ridges tucked behind, hazier than near
     "mid": dict(low="#08121f", high="#12283a", meadow="#1a3340", rock="#142836", dark="#050d18",
-                shadow="#16244a", strata="#546284", warm="#5c4a52", haze=0.13, y_near=-650.0, y_far=-950.0,
-                haze_span=(0.28, 0.12), haze_col="#8f91b0", mist=0.14, mist_span=(35.0, 120.0),
+                shadow="#16244a", strata="#546284", warm="#5c4a52", haze=0.15, y_near=-1000.0, y_far=-1620.0,
+                haze_span=(0.32, 0.12), haze_col="#8f91b0", mist=0.14, mist_span=(42.0, 150.0),
                 rock_lo=0.68, rock_hi=0.93, emis=0.78,
                 contrast=1.50, strata_amt=0.0, gully_amt=0.50, shade=1.30,
                 tex=(0.060, 0.12, 0.020, 0.08)),
     # far: sunlit warm dusty-rose ridge with strata + violet gullies, bowls of valley fog at its foot
     "far": dict(low="#3d3550", high="#8f6a5c", meadow="#83645a", rock="#a67a5e", dark="#3a2f4c",
-                shadow="#5c5170", strata="#c49a7c", warm="#a87a62", haze=0.18, y_near=-830.0, y_far=-1120.0,
-                haze_span=(0.34, 0.14), haze_col="#bda6b4", mist=0.24, mist_span=(55.0, 135.0),
+                shadow="#5c5170", strata="#c49a7c", warm="#a87a62", haze=0.21, y_near=-1400.0, y_far=-1980.0,
+                haze_span=(0.36, 0.15), haze_col="#bda6b4", mist=0.24, mist_span=(75.0, 185.0),
                 rock_lo=0.58, rock_hi=0.92, emis=0.82,
                 contrast=1.15, strata_amt=0.50, gully_amt=0.46, shade=1.15,
                 tex=(0.045, 0.15, 0.020, 0.12)),
@@ -316,7 +316,7 @@ def _hill_mat(key, pal):
 
     # elevation ramp, jittered by large noise so the treeline/crest colour breaks out of even bands
     enoise = h.noise(h.offset(pos, 11.0, 3.0, 7.0), 0.007, 4.0, 0.6, 0.3)
-    elev = h.maprange(pz, 0.0, 53.0 if key == "near" else (95.0 if key == "mid" else 134.0), 0.0, 1.0)
+    elev = h.maprange(pz, 0.0, 64.0 if key == "near" else (128.0 if key == "mid" else 208.0), 0.0, 1.0)
     elev_j = h.math("ADD", elev, h.math("MULTIPLY", h.math("SUBTRACT", enoise, 0.5), 0.42), clamp=True)
     col = h.mixc(elev_j, hexcol(pal["low"]), hexcol(pal["high"]))
 
@@ -410,7 +410,7 @@ def _hill_mat(key, pal):
         wp = h.noise(h.offset(pos, 4.0, -11.0, 6.0), 0.013, 3.0, 0.65, 0.4)
         wm = h.math("MULTIPLY", h.maprange(ldot.outputs["Value"], 0.15, 0.78, 0.0, 1.0),
                     h.maprange(wp, 0.52, 0.72, 0.0, 1.0))
-        wm = h.math("MULTIPLY", wm, h.maprange(pz, 10.0 if key == "near" else 14.0, 40.0, 0.15, 1.0))
+        wm = h.math("MULTIPLY", wm, h.maprange(pz, 12.0 if key == "near" else 17.0, 48.0, 0.15, 1.0))
         wm = h.math("MULTIPLY", wm, h.maprange(speck, 0.36, 0.68, 0.35, 1.0))
         col = h.mixc(h.math("MULTIPLY", wm, 0.55 if key == "near" else 0.34), col, hexcol(pal["warm"]))
 
@@ -482,14 +482,14 @@ def _hill_mat(key, pal):
 
 # ------------------------------------------------------------------ valley fog cards
 
-# Soft mist banks in free air IN FRONT of the hills (y > -430) so no card ever cuts through terrain;
+# Soft mist banks in free air IN FRONT of the hills (y -720) so no card ever cuts through terrain;
 # one extra bank floats just above the near crest in the saddle between the near and mid ridges.
 # (x, y, z, width, height, seed, opacity, c_low, c_high)
 _FOG_CARDS = [
-    (-180.0, -340.0, 15.0, 700.0, 64.0, 3, 0.15, "#96a0b8", "#b0adc0"),   # cool far-shore mist veil
-    (-345.0, -368.0, 26.0, 440.0, 72.0, 7, 0.10, "#8e99b4", "#a6a6be"),   # gully bank on screen-right
-    (-95.0, -392.0, 32.0, 420.0, 68.0, 11, 0.09, "#8e99b4", "#aaa8be"),   # gully bank on screen-left
-    (-250.0, -416.0, 16.0, 580.0, 46.0, 17, 0.13, "#9aa4bc", "#c6b4b8"),  # low calm band: cool -> rose top
+    (-180.0, -540.0, 22.0, 1150.0, 96.0, 3, 0.16, "#96a0b8", "#b0adc0"),   # cool far-shore mist veil
+    (-345.0, -590.0, 40.0, 720.0, 108.0, 7, 0.11, "#8e99b4", "#a6a6be"),   # gully bank on screen-right
+    (-95.0, -625.0, 48.0, 680.0, 102.0, 11, 0.10, "#8e99b4", "#aaa8be"),   # gully bank on screen-left
+    (-250.0, -665.0, 26.0, 950.0, 72.0, 17, 0.14, "#9aa4bc", "#c6b4b8"),   # low calm band: cool -> rose top
 ]
 
 
