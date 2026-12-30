@@ -4,7 +4,10 @@ Layers (numpy synth + real assets/sfx beds, fixed seed 42, deterministic):
 lake swells/laps, light breeze, real street/park/bazaar beds when present
 (amb_street, amb_park, amb_basantapur), sparse birds (bird_0..3), soft temple
 bell + chimes, bus_pass pass-bys, subtle footsteps, bazaar swell peaking
-~46-66 s. The town has one parked Harley with Sahil seated on it, so there
+~46-66 s, plus low-level location cues fitted to story.py beats (ghat
+aarati bell + laps, jetty oar dips + boat creaks, bazaar singing-bowl
+resonance, hill dusk crickets + distant frog + wind-chime shimmer).
+The town has one parked Harley with Sahil seated on it, so there
 are no moving-engine cues (HARLEY_PASSES is empty).
 Writes audio/final_audio.wav. Run from any cwd:
     python3 bounce/clips/pokhara_town/make_audio.py
@@ -104,6 +107,39 @@ def _splash(n, rs, decay=7.0):
     x /= (np.abs(x).max() + 1e-9)
     tt = np.arange(n) / SR
     return x * np.exp(-tt * decay) * (1 - np.exp(-tt * 50))
+
+
+def _creak(dur=0.45, f0=170.0, f1=235.0, seed=0):
+    """Gentle wooden boat creak: grainy pitch-rising low harmonics, normalised."""
+    n = max(int(dur * SR), 1)
+    tt = np.arange(n) / SR
+    u = tt / dur
+    rs = np.random.RandomState(700 + int(seed))
+    f = f0 + (f1 - f0) * u + 18.0 * np.sin(2 * np.pi * 11.0 * tt)
+    ph = 2 * np.pi * np.cumsum(f) / SR
+    x = np.sin(ph) + 0.5 * np.sin(2 * ph) + 0.25 * np.sin(3 * ph)
+    grain = 0.55 + 0.45 * np.sin(2 * np.pi * 27.0 * tt + rs.uniform(0, 6.28))
+    x = _smooth(x * grain * np.sin(np.pi * u) ** 1.5, 12)
+    return x / (np.abs(x).max() + 1e-9)
+
+
+def _croak(f0=145.0, dur=0.30, pulses=3, seed=0):
+    """Distant frog croak: a few soft low pulses with a little grit."""
+    n = max(int(dur * SR), 1)
+    rs = np.random.RandomState(900 + int(seed))
+    x = np.zeros(n)
+    for p in range(pulses):
+        i = int(p * dur / pulses * SR)
+        m = min(int(0.075 * SR), n - i)
+        if m <= 0:
+            continue
+        tp = np.arange(m) / SR
+        f = f0 * (1.0 - 0.25 * tp / 0.075)
+        tone = np.sin(2 * np.pi * np.cumsum(f) / SR) + 0.35 * np.sin(4 * np.pi * np.cumsum(f) / SR)
+        grit = _smooth(rs.randn(m), 4) * 0.5
+        x[i:i + m] += (tone + grit) * np.sin(np.pi * np.arange(m) / m) ** 0.7
+    x = _smooth(x, 30)
+    return x / (np.abs(x).max() + 1e-9)
 
 
 def _smoothstep(u):
@@ -308,6 +344,44 @@ def build(out=OUT):
     while to < DUR - 3.0:
         place(_splash(int(0.55 * SR), rs, 6.5) * 0.075, to, 1.0, rs.uniform(-0.5, 0.5))
         to += rs.uniform(6.5, 12.0)
+
+    # ---------------- location-cued whispers fitted to story.py beats (very low level)
+    rc = np.random.RandomState(420)  # own RNG so the beds above stay bit-identical
+
+    # 0-18 s ghat: rhythmic distant aarati brass bell + soft water laps
+    for k, tb in enumerate((1.3, 3.2, 5.1, 7.0, 9.6, 11.5, 13.4, 15.3, 17.0)):
+        place(_bell(659.25, 2.8, 0.050 - 0.003 * k, decay=1.25), tb, 1.0, -0.30 + 0.08 * (k % 3))
+    for j in range(9):
+        tc = 0.6 + j * 1.95 + rc.uniform(-0.25, 0.25)
+        place(_splash(int(rc.uniform(0.3, 0.5) * SR), rc, 6.0) * 0.045, tc, 1.0, rc.uniform(-0.65, 0.65))
+
+    # 18-32 s lakeside/jetty: slow oar dips + gentle wooden boat creaks
+    for tb, pan in ((20.4, 0.25), (23.1, -0.15), (25.8, 0.35), (28.4, -0.20), (30.9, 0.15)):
+        place(_splash(int(0.42 * SR), rc, 6.5) * 0.040, tb, 1.0, pan)
+    for k, tb in enumerate((19.6, 22.3, 24.9, 27.4, 29.8)):
+        place(_creak(0.42 + 0.05 * (k % 2), 165.0 + 8 * (k % 3), 225.0 + 6 * (k % 2), seed=k) * 0.020,
+              tb, 1.0, 0.20 if k % 2 else -0.18)
+
+    # 45-62 s bazaar: soft singing-bowl resonance under the swell
+    for tb, f, pan in ((48.6, 440.0, 0.20), (53.8, 523.25, -0.25), (58.0, 587.33, 0.15)):
+        place(_bell(f, 5.0, 0.045, decay=0.45), tb, 1.0, pan)
+
+    # 65-86 s hill climb: dusk crickets, occasional distant frog, wind-chime shimmer
+    climb = _smoothstep((t - 64.5) / 10.0)
+    for ch, (fc, fp, g) in enumerate(((4100.0, 27.0, 0.010), (4550.0, 31.0, 0.008))):
+        band = _smooth(rc.randn(N), 3) - _smooth(rc.randn(N), 16)
+        band /= (np.abs(band).max() + 1e-9)
+        gate = (0.5 + 0.5 * np.sin(2 * np.pi * fp * t + ch * 1.3)) ** 4
+        swellc = 0.55 + 0.45 * np.sin(2 * np.pi * (0.09 + 0.02 * ch) * t + ch)
+        chirp = np.sin(2 * np.pi * fc * t + 0.08 * np.sin(2 * np.pi * fp * t))
+        buf[ch] += ((band * 0.65 + chirp * 0.35) * gate * swellc * climb * g).astype(np.float32)
+    place(_croak(145.0, 0.32, 3, 0) * 0.045, 70.4, 1.0, -0.40)
+    place(_croak(165.0, 0.28, 2, 1) * 0.032, 79.2, 1.0, 0.45)
+    for tb, f, g, pan in ((66.5, 1568.0, 0.010, -0.4), (68.9, 2093.0, 0.008, 0.35),
+                          (71.6, 1318.5, 0.012, 0.15), (74.2, 1760.0, 0.009, -0.25),
+                          (76.8, 2093.0, 0.008, 0.4), (79.5, 1568.0, 0.010, -0.3),
+                          (82.0, 1760.0, 0.008, 0.25)):
+        place(_bell(f, 1.6, g, decay=3.0), tb, 1.0, pan)
 
     # ---------------- master: peak normalise, then ffmpeg loudnorm + fades
     buf /= (np.abs(buf).max() + 1e-9)
