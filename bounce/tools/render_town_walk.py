@@ -21,6 +21,10 @@ import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 import sets  # noqa: E402
 import story  # noqa: E402
+try:
+    import lifelib  # noqa: E402
+except Exception:
+    lifelib = None
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 
@@ -64,7 +68,27 @@ else:
 
 os.makedirs(out, exist_ok=True)
 
-LOOK = sets.apply_tod_style(sets.look_for("pokhara_town", "dusk_real"), tod=None, style="cinematic_real")
+look_name = opt("--look", "dusk_real")
+if look_name not in ("dusk_real", "morning_real", "day_real", "night_real"):
+    sys.exit("error: --look must be one of: dusk_real, morning_real, day_real, night_real")
+himalaya = opt("--himalaya")
+if himalaya is not None:
+    if himalaya not in ("photo", "3d"):
+        sys.exit("error: --himalaya must be photo or 3d")
+    if himalaya == "3d":
+        os.environ["POKHARA_HIMALAYA"] = "1"
+    else:
+        os.environ.pop("POKHARA_HIMALAYA", None)
+population = opt("--population")
+if population is not None:
+    if population not in ("1", "0", "on", "off"):
+        sys.exit("error: --population must be 1, 0, on or off")
+    if population in ("1", "on"):
+        os.environ["POKHARA_POPULATION"] = "1"
+    else:
+        os.environ.pop("POKHARA_POPULATION", None)
+
+LOOK = sets.apply_tod_style(sets.look_for("pokhara_town", look_name), tod=None, style="cinematic_real")
 sets.EMIT_GAIN = float(LOOK.get("emit_gain", 1.0))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -140,7 +164,10 @@ if engine == "workbench":
 def aim(t):
     eye, look = story.eye_look(t)
     cam.location = eye
+    cam.data.angle = math.radians(story.lens(t) if hasattr(story, "lens") else 55.0)
     cam.rotation_euler = (Vector(look) - Vector(eye)).to_track_quat("-Z", "Y").to_euler()
+    if lifelib is not None and lifelib.count():
+        lifelib.update(t)
 
 
 jobs = ([(t, story.still_name(t)) for t in times] if frames is None

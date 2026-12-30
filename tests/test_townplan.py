@@ -136,10 +136,8 @@ class TestTownplan(unittest.TestCase):
 
     def test_harley_spots(self):
         spots = tp.harley_spots()
-        assert isinstance(spots, tuple) and len(spots) == 7
-        legacy = ((18.0, 4.7, -84), (24.0, 4.75, -80), (-72.0, 4.7, -88),
-                  (-18.0, 61.8, -12), (36.0, 68.1, 168))
-        assert tuple((x, y, yaw) for _, x, y, yaw in spots[:5]) == legacy
+        # only one Harley in Pokhara: Sahil's bike at the lakeside pullout bay
+        assert spots == (("harley", -72.0, 4.7, -88.0),)
         for name, x, y, yaw in spots:
             assert isinstance(name, str) and name.startswith("harley")
             assert all(math.isfinite(v) for v in (x, y, yaw))

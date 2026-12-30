@@ -55,6 +55,16 @@ class TestPokharaTownCam(unittest.TestCase):
         # stills span the beats: lakeside, lane, bazaar, lane/hill, overlook
         for lo, hi in ((0, 14), (14, 28), (28, 38), (38, 62), (62, 74), (74, 86)):
             self.assertTrue(any(lo <= x <= hi for x in story.STILL_TIMES), (lo, hi))
+        # telephoto lens on the Himalaya reveals, wider in lanes/bazaar
+        self.assertLessEqual(story.lens(2.0), 34.0)
+        self.assertLessEqual(story.lens(85.0), 34.0)
+        self.assertGreaterEqual(story.lens(48.0), 45.0)
+        for _, eye, look in self.samples:
+            pass
+        t = 0.0
+        while t <= story.DUR:
+            self.assertTrue(24.0 <= story.lens(t) <= 60.0, (t, story.lens(t)))
+            t += STEP
         self.assertEqual(story.still_name(2), "still_02s.png")
         self.assertEqual(story.still_name(2.5), "still_02.5s.png")
         self.assertEqual(story.eye_look(0.0), story.eye_look(-5.0))

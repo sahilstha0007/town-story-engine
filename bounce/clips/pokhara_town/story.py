@@ -90,6 +90,31 @@ LOOK_KEYS = (
 )
 
 
+# vertical camera FOV (degrees) keys: telephoto on the Himalaya reveals, wider in lanes/bazaar
+LENS_KEYS = (
+    (0.0, 30.0),     # telephoto lake + Machhapuchhre reveal
+    (14.0, 34.0),    # lakeside glide
+    (20.0, 44.0),    # jetty / kiosk
+    (29.0, 40.0),    # Sahil's Harley pullout bay
+    (33.0, 52.0),    # lane x=-55
+    (42.0, 54.0),    # bazaar arches + stalls
+    (62.0, 50.0),    # lane x=+55
+    (70.0, 44.0),    # hill footpath
+    (80.0, 32.0),    # elevated south overlook, telephoto Himalaya
+    (86.0, 30.0),
+)
+
+
+def lens(t):
+    """Vertical camera FOV in degrees at global time t (telephoto where the Himalaya is the subject)."""
+    t = max(0.0, min(float(t), DUR))
+    for a, b in zip(LENS_KEYS, LENS_KEYS[1:]):
+        if t <= b[0]:
+            u = (t - a[0]) / (b[0] - a[0]) if b[0] > a[0] else 1.0
+            return a[1] + (b[1] - a[1]) * _ease(u)
+    return LENS_KEYS[-1][1]
+
+
 def still_name(t):
     """Output file name for a still at global time t (2 -> still_02s.png, 2.5 -> still_02.5s.png)."""
     return "still_%ss.png" % (("%05.2f" % float(t)).rstrip("0").rstrip("."))

@@ -135,15 +135,9 @@ def bazaar_arch_xs():
 
 
 def harley_spots():
-    """Parked Harleys as a tuple of (prop_name, x, y, yaw_deg): 5 legacy spots + 2 lakeside pullout bays."""
+    """The single Harley-Davidson in Pokhara: Sahil's bike at the lakeside pullout bay (seen at t=29 s)."""
     return (
-        ("harley", 18.0, 4.7, -84.0),
-        ("harley_red", 24.0, 4.75, -80.0),
-        ("harley_orange", -72.0, 4.7, -88.0),
-        ("harley_blue", -18.0, 61.8, -12.0),
-        ("harley_touring", 36.0, 68.1, 168.0),
-        ("harley_chrome", 12.0, 4.7, -82.0),
-        ("harley_olive", 40.0, 4.7, -84.0),
+        ("harley", -72.0, 4.7, -88.0),
     )
 
 
