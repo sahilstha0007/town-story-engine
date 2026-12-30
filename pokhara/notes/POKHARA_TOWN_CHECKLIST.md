@@ -153,3 +153,9 @@ Blocked by: nothing
 - [x] `tests/test_himalaya.py` passes (5 meshes, 404,625 verts, 790,200 tris, peak (-360, 820)); full-res hero/pan/jetty stills inspected
 - [x] Default path: change lives only in 3D-gated `himalaya.py`; concurrent edits to `pokhara_town.py`/`tal_barahi.py` in the working tree are not part of this commit
 - [x] Commit `49fec0f` pushed to fork + render; short cloud run dispatched
+
+## 3-D Pokhara boats/temple/props update (pass 8, 2026-12-30)
+
+- [x] Audited uncommitted town update (18 files, incl. new `pokhara_props.py` + 8 sign/poster textures); tests + local 3D stills OK
+- [x] Committed `874ef35`, pushed fork + render; cloud run `52686747253` dispatched
+- [ ] Download run `52686747253` artifact, verify ffprobe/contact sheet, replace `out/walkthrough_1080p.mp4`

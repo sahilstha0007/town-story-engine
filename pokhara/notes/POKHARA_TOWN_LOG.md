@@ -253,3 +253,13 @@ Autoresearch loop (geometry-only silhouette evaluator: projects range crest into
 - Default photo path: our change touches only `himalaya.py` (3D-gated in `pokhara_town.py`); however the working tree now has concurrent edits to `pokhara_town.py`/`tal_barahi.py` from another session, so a fresh default hero no longer matches `task3_check.png` (diff in boats/temple/sky corner) — that diff is from those edits, not from pass 7.
 - Commit `49fec0f` pushed to fork + render; short cloud run dispatched.
 - Remaining weak spots: right massif is somewhat steep/dark-faced at the col and its rock faces still a bit blotchy; foreground brown ridges hide the lower flanks; Annapurna II/IV/Lamjung/Manaslu/Himalchuli/Dhaulagiri only show in wider views, not checked in stills beyond the arc bounds.
+
+## 3-D Pokhara boats/temple/props update included in render (pass 8, 2026-12-30)
+
+Previous pass-7 clip came from commit 49fec0f and missed the uncommitted town update from another session. Audited and committed them as `874ef35` (18 files): `pokhara_town.py`, `tal_barahi.py`, new `pokhara_props.py` (vegetation/props library), `proplib.py` (unified rowboat fleet, Kit lathe/tube/loft/merge, Bullet spokes/fenders), `nepalikit.py`, `townkit.py`, `townplan.py`, their self-check tests, and the 8 hard-loaded sign/poster textures under `assets/textures/flow/` (23-28, 32-33).
+
+Checks before commit: `test_townplan.py` PASS (5 tests), Blender `test_townkit.py` / `test_pokhara_props.py` / `test_himalaya.py` self-checks OK, `py_compile` clean, local 540x960 3D hero/pan/jetty stills rendered with no errors (pan/jetty Blender exit 139 after saving images — benign shutdown crash, images written and fine). Audit confirmed all local imports resolved and untracked `pokhara_props.py` was the only new module; backdrop `01_peak_dusk.jpg` is not needed in 3D mode.
+
+Cloud short render dispatched: run `52686747253` (commit `874ef35`, 16 s/384 frames, 1080x1920, eevee 8 samples, 3D Himalaya, auto-join); watcher agent delivering to `bounce/clips/pokhara_town/out/walkthrough_1080p.mp4`.
+
+Still not committed: `assets/textures/flow/` remainder (other 38 flow plates, 40 MB total, mostly backdrop/sky/sprites unused by 3D path), `pokhara-backdrop.jpg`, and the ~450 unrelated dirty files.
