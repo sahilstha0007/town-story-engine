@@ -106,6 +106,56 @@ LOOKS["dusk_real"] = dict(     # opt-in photoreal dusk: AgX, raytraced EEVEE, HD
     sky_hdri="skies/kloofendal_48d_partly_cloudy_puresky_2k.hdr", sky_hdri_strength=1.15,
     sky_hdri_rot=-52.0, sky_hdri_tint="#d6d8ec",
     style_patch=dict(sat=1.17, contrast=0.055, bloom=0.24, bloom_threshold=1.25, bloom_size=0.65))
+LOOKS["morning_real"] = dict(   # opt-in photoreal sunrise: pink-apricot key, blue-lavender fill, warm-pink haze
+    name="morning",            # sets read the look name; morning/day = daylight, dusk/night = lit windows
+    exposure=0.58, sat=1.13, contrast=0.06, lift=(0.0, 0.0, 0.0),
+    bloom=0.26, bloom_threshold=1.20, bloom_size=0.65, emit_gain=1.3,
+    haze=dict(color="#f3c2ad", start=45.0, scale=150.0, max=0.34),
+    dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
+    sun=dict(energy=4.60, elev=14.0, az=-48.0, color="#ffd0a8", angle=2.6),
+    ambient=dict(color="#aab6e8", strength=0.66),
+    sky=[(0.00, "#ffd1a8"), (0.05, "#ffbf9c"), (0.12, "#e8a9b0"), (0.24, "#b7a6cf"), (0.40, "#8a9bd0"), (1.00, "#4e6aa6")],
+    clouds=[(0.50, "#ffc9b4"), (0.75, "#ffe3c8")],
+    view="AgX", agx_look="AgX - Punchy",
+    rt=True, rt_resolution="2",
+    sky_hdri="skies/kloofendal_48d_partly_cloudy_puresky_2k.hdr", sky_hdri_strength=1.05,
+    sky_hdri_rot=-48.0, sky_hdri_tint="#e6d6e6",
+    style_patch=dict(sat=1.13, contrast=0.06, bloom=0.26, bloom_threshold=1.20, bloom_size=0.65))
+LOOKS["day_real"] = dict(       # opt-in photoreal midday: clear blue sky, white cumulus, crisp shadows, turquoise lake
+    name="day",
+    exposure=0.52, sat=1.14, contrast=0.06, lift=(0.0, 0.0, 0.0),
+    bloom=0.20, bloom_threshold=1.35, bloom_size=0.60, emit_gain=1.1,
+    haze=dict(color="#cfe4f4", start=70.0, scale=190.0, max=0.32),
+    dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
+    sun=dict(energy=6.20, elev=55.0, az=-30.0, color="#fff8ee", angle=1.6),
+    ambient=dict(color="#b6c8ff", strength=0.55),
+    sky=[(0.00, "#cfe8fb"), (0.06, "#9fd0f5"), (0.22, "#5fa8ea"), (0.55, "#2f7fd8"), (1.00, "#1b55b0")],
+    clouds=[(0.50, "#ffffff"), (0.75, "#f2f7ff")],
+    water=dict(deep="#0a3f58", shallow="#1a8f9e", rough_far=0.05, rough_near=0.20, bump=0.10,
+               wind=1.1, breeze="#2aa3ad", breeze_rough=(0.16, 0.30), fine=0.36, animate=True),
+    view="AgX", agx_look="AgX - Punchy",
+    rt=True, rt_resolution="2",
+    sky_hdri="skies/kloofendal_48d_partly_cloudy_puresky_2k.hdr", sky_hdri_strength=1.35,
+    sky_hdri_rot=-30.0, sky_hdri_tint="#eaf2ff",
+    style_patch=dict(sat=1.14, contrast=0.06, bloom=0.20, bloom_threshold=1.35, bloom_size=0.60))
+LOOKS["night_real"] = dict(     # opt-in photoreal night: deep navy sky #040e20 -> #0e1f39, moon halo, lit windows
+    name="night",
+    exposure=0.35, sat=1.06, contrast=0.06, lift=(0.0, 0.0, 0.0),
+    bloom=0.30, bloom_threshold=1.10, bloom_size=0.70, emit_gain=2.6,
+    haze=dict(color="#0a1628", start=40.0, scale=140.0, max=0.12),
+    dof=((18.0, 0.0), (10.0, 3.0), (5.5, 6.0)),
+    sun=dict(energy=1.90, elev=38.0, az=35.0, color="#bcd0ff", angle=2.0),
+    ambient=dict(color="#4a5f9e", strength=0.42),
+    sky=[(0.00, "#0e1f39"), (0.10, "#0b1a31"), (0.35, "#081529"), (0.70, "#061020"), (1.00, "#040e20")],
+    clouds=[(0.50, "#16243c"), (0.75, "#263a5c")],
+    moon=dict(tex="flow/02b_moon_halo.png", color="#dce8ff", strength=2.4, size=0.16, uv=(0.78, 0.80), no_haze=True),
+    paragliders=False,         # town set gates paragliders off when look.get("paragliders") is False
+    junkiri=True,              # town set may add subtle fireflies when look.get("junkiri")
+    view="AgX", agx_look="AgX - Punchy",
+    rt=True, rt_resolution="2",
+    sky_hdri="skies/kloofendal_48d_partly_cloudy_puresky_2k.hdr", sky_hdri_strength=0.55,
+    sky_hdri_rot=35.0, sky_hdri_tint="#8fa4d8",
+    style_patch=dict(sat=1.06, contrast=0.06, bloom=0.30, bloom_threshold=1.10, bloom_size=0.70))
 LOOKS["aerial"] = dict(LOOKS["day"], haze=None,
                        dof=((18.0, 0.0), (10.0, 0.0), (5.5, 0.0)))     # high aerials: no haze wash, no blur
 SET_LOOK = {"baseplate": "day", "baseplate_night": "night", "driveway": "day", "interior": "interior",

@@ -26,6 +26,10 @@ PRESETS = {
     # opt-in finishing grade for AgX/EEVEE photoreal frames (pokhara_town walkthrough)
     "cinematic": dict(clarity=0.12, clarity_sigma=0.030, contrast=0.10, black=0.006, gamma=0.98, vibrance=0.18,
                       sat=0.98, warm=0.02, shadow_cool=0.04, green_damp=0.15, green_warm=0.05),
+    # opt-in photoreal finishing grade: subtle contrast, gentle highlight shoulder (snow/lanterns), mild vibrance
+    "cine_real": dict(clarity=0.10, clarity_sigma=0.028, contrast=0.06, black=0.004, gamma=0.975, vibrance=0.14,
+                      sat=0.99, warm=0.015, shadow_cool=0.035, green_damp=0.12, green_warm=0.04,
+                      highlight_rolloff=0.35),
 }
 
 
@@ -43,6 +47,11 @@ def grade(rgb, p):
     x = x + p["contrast"] * (s - x)
     x = (x - p["black"]) / (1 - p["black"])
     x = np.clip(x, 0, 1) ** p.get("gamma", 1.0)          # gamma < 1 lifts the mids (brighter, no clipping)
+    hr = p.get("highlight_rolloff", 0.0)
+    if hr > 0:                                           # optional gentle shoulder above 0.78 (protects snow/lanterns)
+        knee = 0.78
+        u = np.clip((x - knee) / (1 - knee), 0, 1)
+        x = np.where(x > knee, knee + (1 - knee) * (1 - (1 - u) ** (1 + hr)), x)
     # 3. vibrance + saturation
     L = (x @ np.array([0.2126, 0.7152, 0.0722], np.float32))[..., None]
     mx, mn = x.max(2, keepdims=True), x.min(2, keepdims=True)
@@ -64,7 +73,10 @@ def grade(rgb, p):
 
 def _one(job):
     src, dst, preset = job
-    im = cv2.imread(src, cv2.IMREAD_COLOR)[..., ::-1].astype(np.float32) / 255
+    im = cv2.imread(src, cv2.IMREAD_COLOR)
+    if im is None:
+        raise RuntimeError(f"frame missing/corrupt: {src}")
+    im = im[..., ::-1].astype(np.float32) / 255
     out = grade(im, PRESETS[preset])
     cv2.imwrite(dst, (out[..., ::-1] * 255 + 0.5).astype(np.uint8))
 

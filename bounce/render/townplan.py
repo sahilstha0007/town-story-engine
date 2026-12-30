@@ -20,6 +20,7 @@ BAZAAR = (-180.0, 61.0, 180.0, 69.0)
 ROWS = (10.0, 32.0, 54.0, 76.0, 98.0, 120.0)
 # North hillside rising behind the town rows (shared by Blender + web viewer).
 HILL_Y0, HILL_Y1, HILL_RISE = 128.0, 256.0, 0.22
+HILL_PATH_WIDTH = 2.4
 
 HOUSE_X0, HOUSE_X1 = -175.0, 175.0
 HOUSE_GAP = (1.6, 3.2)
@@ -93,6 +94,57 @@ def hill_z(x, y):
     t = min(1.0, dy / (HILL_Y1 - HILL_Y0))
     ridge = (1.6 * math.sin(x * 0.021 + 0.4) + 1.1 * math.cos(x * 0.047 + y * 0.028)) * t
     return max(0.0, dy * HILL_RISE + ridge)
+
+
+def hill_path_points():
+    """Ordered (x, y) waypoints of the winding stone hill footpath.
+
+    Returns a tuple of 12 float (x, y) pairs from the north end of lane
+    x = 55 at y = 140, climbing north over the hill; ground height at each
+    point is hill_z(x, y). The HILL_PATH_WIDTH corridor stays clear of every
+    house plot and lane.
+    """
+    return (
+        (55.0, 140.0),
+        (55.0, 152.0),
+        (61.0, 164.0),
+        (67.0, 177.0),
+        (70.0, 189.0),
+        (71.0, 199.0),
+        (72.0, 210.0),
+        (48.0, 214.0),
+        (42.0, 222.0),
+        (46.0, 233.0),
+        (48.5, 243.0),
+        (52.0, 252.0),
+    )
+
+
+def chautari_spots():
+    """Existing 3 chautari squares as a tuple of (x, y, size, seed) tuples."""
+    return (
+        (-42.0, 47.4, 4.6, 101),
+        (67.0, 82.6, 4.6, 102),
+        (42.0, 104.6, 4.6, 103),
+    )
+
+
+def bazaar_arch_xs():
+    """Returns a tuple of the 2 bazaar arch x positions at BAZAAR center y = 65.0 (clearance z >= 5.2)."""
+    return (-55.0, 55.0)
+
+
+def harley_spots():
+    """Parked Harleys as a tuple of (prop_name, x, y, yaw_deg): 5 legacy spots + 2 lakeside pullout bays."""
+    return (
+        ("harley", 18.0, 4.7, -84.0),
+        ("harley_red", 24.0, 4.75, -80.0),
+        ("harley_orange", -72.0, 4.7, -88.0),
+        ("harley_blue", -18.0, 61.8, -12.0),
+        ("harley_touring", 36.0, 68.1, 168.0),
+        ("harley_chrome", 12.0, 4.7, -82.0),
+        ("harley_olive", 40.0, 4.7, -84.0),
+    )
 
 
 def house_plots(seed=7):

@@ -15,6 +15,23 @@ Public API:
     reeds(B, M, x, y, z=-0.08, count=18, height=1.25, seed=0)
     wildflower_patch(B, M, x, y, z=0.0, radius=0.9, count=8, seed=0)
     chautari_platform(B, M, x, y, z=0.0, size=5.2, seed=0)
+    ticket_kiosk(B, M, x, y, z=0.0, yaw=0.0, seed=0)
+    kayak_rack(B, M, x, y, z=0.0, yaw=0.0, seed=0)
+    lifejacket_rack(B, M, x, y, z=0.0, yaw=0.0, seed=0)
+    cafe_umbrella(B, M, x, y, z=0.0, yaw=0.0, color="red", table=True, chairs=2, seed=0)
+    lantern_bollard(B, M, x, y, z=0.0, yaw=0.0, seed=0)
+    signpost(B, M, x, y, z=0.0, yaw=0.0, seed=0)
+    trash_bin(B, M, x, y, z=0.0, yaw=0.0, seed=0)
+    bazaar_arch(B, M, x, y, z=0.0, yaw=0.0, seed=0)
+    bus_shelter(B, M, x, y, z=0.0, yaw=0.0, seed=0)
+    street_cart(B, M, x, y, z=0.0, yaw=0.0, seed=0)
+    rooftop_kit(B, M, x, y, z=0.0, yaw=0.0, seed=0, crates=True, laundry_B=None)
+    paraglider_v2(B, M, x, y, z=0.0, yaw=0.0, colors=("red", "gold"), seed=0)
+    bird_flock(B, M, x, y, z=0.0, yaw=0.0, count=7, spread=5.0, seed=0)
+    cow_v2(B, M, x, y, z=0.0, yaw=0.0, pose="rest", variant="tan", seed=0)
+    street_dog(B, M, x, y, z=0.0, yaw=0.0, pose="sit", seed=0)
+    parked_bus(B, M, x, y, z=0.0, yaw=0.0, livery="flow/30_bus_livery.jpg", seed=0)
+    BUILDERS: dict[str, callable] of all public builders above.
 """
 import math
 import os
@@ -27,7 +44,9 @@ _HERE = os.path.dirname(os.path.abspath(__file__))
 _RENDER = os.path.abspath(os.path.join(_HERE, ".."))
 if _RENDER not in sys.path:
     sys.path.insert(0, _RENDER)
-from sets import hexcol  # noqa: E402
+from sets import Batch, hexcol  # noqa: E402
+
+_ROOT = os.path.abspath(os.path.join(_RENDER, "..", ".."))
 
 
 # ------------------------------------------------------------------ materials
@@ -52,12 +71,44 @@ PALETTE = {
     "lightstone": ("#9b9384", 0.86, 0.25, 0.18, 1.8, False),
 }
 
+# Built/man-made prop palette: (color, rough, spec, noise_var, noise_scale, two_sided, emit)
+PROP_PALETTE = {
+    "wood": ("#7a5433", 0.78, 0.22, 0.16, 2.2, False, 0.0),
+    "darkwood": ("#3c2919", 0.74, 0.25, 0.14, 2.4, False, 0.0),
+    "sign_cream": ("#d8c59a", 0.80, 0.18, 0.10, 1.8, False, 0.0),
+    "brick": ("#8f4a35", 0.90, 0.16, 0.20, 2.0, False, 0.0),
+    "slate": ("#4e5660", 0.82, 0.25, 0.16, 2.0, False, 0.0),
+    "tin": ("#7c8896", 0.55, 0.50, 0.14, 1.8, False, 0.0),
+    "metal_dark": ("#2c3038", 0.48, 0.55, 0.10, 2.0, False, 0.0),
+    "rubber_dark": ("#1d2024", 0.82, 0.18, 0.06, 2.5, False, 0.0),
+    "glass_dark": ("#1e2a2e", 0.18, 0.75, 0.05, 1.5, False, 0.0),
+    "bulb_warm": ("#ffb45e", 0.40, 0.30, 0.0, 1.5, False, 3.2),
+    "window_warm": ("#e8a95a", 0.60, 0.30, 0.08, 1.5, False, 0.9),
+    "canvas_cream": ("#cbbd9c", 0.88, 0.15, 0.12, 1.8, True, 0.0),
+    "canvas_red": ("#9c3b2e", 0.88, 0.15, 0.12, 1.8, True, 0.0),
+    "canvas_teal": ("#2f6a66", 0.88, 0.15, 0.12, 1.8, True, 0.0),
+    "canvas_blue": ("#38557a", 0.88, 0.15, 0.12, 1.8, True, 0.0),
+    "canvas_white": ("#ddd6c4", 0.88, 0.15, 0.10, 1.8, True, 0.0),
+    "marigold": ("#d98a1f", 0.78, 0.20, 0.10, 2.5, False, 0.0),
+    "terracotta": ("#9a5433", 0.84, 0.20, 0.14, 2.0, False, 0.0),
+    "kayak_red": ("#a8372c", 0.45, 0.50, 0.08, 2.0, False, 0.0),
+    "kayak_yellow": ("#c9a22e", 0.45, 0.50, 0.08, 2.0, False, 0.0),
+    "kayak_teal": ("#26706b", 0.45, 0.50, 0.08, 2.0, False, 0.0),
+    "vest_orange": ("#d4661c", 0.78, 0.20, 0.10, 2.0, False, 0.0),
+    "vest_red": ("#a8322a", 0.78, 0.20, 0.10, 2.0, False, 0.0),
+    "vest_blue": ("#2f5d8a", 0.78, 0.20, 0.10, 2.0, False, 0.0),
+    "cow_white": ("#d6cdb8", 0.86, 0.18, 0.12, 2.0, False, 0.0),
+    "cow_tan": ("#9a7452", 0.86, 0.18, 0.12, 2.0, False, 0.0),
+    "cow_dark": ("#2e2621", 0.84, 0.18, 0.08, 2.0, False, 0.0),
+    "rope": ("#8a7752", 0.90, 0.12, 0.14, 3.0, False, 0.0),
+}
+
 
 def _scale_rgba(rgba, k):
     return (min(1.0, rgba[0] * k), min(1.0, rgba[1] * k), min(1.0, rgba[2] * k), 1.0)
 
 
-def _cached_mat(name, color, rough=0.85, spec=0.2, noise_var=0.14, noise_scale=1.6, two_sided=False):
+def _cached_mat(name, color, rough=0.85, spec=0.2, noise_var=0.14, noise_scale=1.6, two_sided=False, emit=0.0):
     m = bpy.data.materials.get(name)
     if m is not None:
         return m
@@ -74,6 +125,12 @@ def _cached_mat(name, color, rough=0.85, spec=0.2, noise_var=0.14, noise_scale=1
         b.inputs["Specular IOR Level"].default_value = spec
     except KeyError:
         pass
+    if emit > 0.0:
+        try:
+            b.inputs["Emission Color"].default_value = base
+            b.inputs["Emission Strength"].default_value = emit
+        except KeyError:
+            pass
     if noise_var > 0.0:
         tc = nt.nodes.new("ShaderNodeTexCoord")
         nz = nt.nodes.new("ShaderNodeTexNoise")
@@ -100,10 +157,12 @@ def _cached_mat(name, color, rough=0.85, spec=0.2, noise_var=0.14, noise_scale=1
 
 
 def props_materials(pfx="pkp"):
-    """Return a cached dict of vegetation/chautari materials prefixed with ``pfx``."""
+    """Return a cached dict of vegetation, chautari and street-prop materials prefixed with ``pfx``."""
     out = {}
     for key, (col, rough, spec, nvar, nscale, two_sided) in PALETTE.items():
         out[key] = _cached_mat(f"{pfx}_{key}", col, rough, spec, nvar, nscale, two_sided)
+    for key, (col, rough, spec, nvar, nscale, two_sided, emit) in PROP_PALETTE.items():
+        out[key] = _cached_mat(f"{pfx}_{key}", col, rough, spec, nvar, nscale, two_sided, emit)
     return out
 
 
@@ -801,3 +860,1059 @@ def chautari_platform(B, M, x, y, z=0.0, size=5.2, seed=0):
 
     tree_scale = 1.18 * (s / 5.2) * rng.uniform(0.95, 1.06)
     broadleaf_tree(B, M, x, y, z + 1.08, scale=tree_scale, seed=seed + 31)
+
+
+# ------------------------------------------------------------------ prop helpers
+
+def _xf_pt(x, y, z, yaw, lx, ly, lz):
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    return (x + lx * c - ly * s, y + lx * s + ly * c, z + lz)
+
+
+def _pbox(L, mat, ox, oy, oz, yaw_deg, lx, ly, lz, sx, sy, sz):
+    """Box at rotated-local offset (lx, ly, lz) around (ox, oy, oz), oriented to yaw_deg."""
+    c, s = math.cos(math.radians(yaw_deg)), math.sin(math.radians(yaw_deg))
+    L.box((ox + lx * c - ly * s, oy + lx * s + ly * c, oz + lz), (sx, sy, sz), mat, yaw=yaw_deg)
+
+
+def _ground(L):
+    """Shift a local Batch so its lowest vertex sits at exactly z=0."""
+    mz = min(v[2] for vs, _fs in L.parts.values() for v in vs)
+    if abs(mz) > 1e-9:
+        for mat in list(L.parts.keys()):
+            vs, fs = L.parts[mat]
+            L.parts[mat] = ([(vx, vy, vz - mz) for vx, vy, vz in vs], fs)
+
+
+def _flush(B, L, x, y, z, yaw):
+    """Merge local-coordinate Batch ``L`` into world Batch ``B`` (translated + rotated about Z)."""
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    for mat, (vs, fs) in L.parts.items():
+        wvs = [(x + vx * c - vy * s, y + vx * s + vy * c, z + vz) for vx, vy, vz in vs]
+        _add(B, mat, wvs, fs)
+
+
+def _ellipsoid(L, mat, center, rx, ry, rz, subdiv=1, yaw=0.0):
+    base_v, base_f = (_ICO1_V, _ICO1_F) if subdiv >= 1 else (_ICO0_V, _ICO0_F)
+    cx, cy, cz = center
+    c, s = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    vs = []
+    for vx, vy, vz in base_v:
+        sx, sy, sz = vx * rx, vy * ry, vz * rz
+        vs.append((cx + sx * c - sy * s, cy + sx * s + sy * c, cz + sz))
+    _add(L, mat, vs, base_f)
+
+
+def _quad(L, mat, pts):
+    _add(L, mat, list(pts), [(0, 1, 2, 3)])
+
+
+def _prism_xz(L, mat, cx, cy, cz, pts, thick):
+    """Extruded polygon in local X-Z plane, thickness along Y (polygon CCW viewed from -Y)."""
+    n = len(pts)
+    y0, y1 = cy - thick * 0.5, cy + thick * 0.5
+    vs = [(cx + p[0], y0, cz + p[1]) for p in pts] + [(cx + p[0], y1, cz + p[1]) for p in pts]
+    fs = [tuple(range(n)), tuple(range(2 * n - 1, n - 1, -1))]
+    for i in range(n):
+        j = (i + 1) % n
+        fs.append((i, n + i, n + j, j))
+    _add(L, mat, vs, fs)
+
+
+def _hip_roof(L, mat, cx, cy, z_eave, w, d, ridge_len, ridge_h):
+    """Four-face hipped roof centered at (cx, cy), ridge along local X."""
+    hw, hd, hr = w * 0.5, d * 0.5, ridge_len * 0.5
+    v = [
+        (cx - hw, cy - hd, z_eave), (cx + hw, cy - hd, z_eave),
+        (cx + hw, cy + hd, z_eave), (cx - hw, cy + hd, z_eave),
+        (cx - hr, cy, z_eave + ridge_h), (cx + hr, cy, z_eave + ridge_h),
+    ]
+    f = [(0, 1, 5, 4), (2, 3, 4, 5), (1, 2, 5), (3, 0, 4), (3, 2, 1, 0)]
+    _add(L, mat, v, f)
+
+
+def _sloped_slab(L, mat, x0, x1, y0, y1, z_back, z_front, thick=0.08):
+    """Thin sloped roof slab: +Y (back) edge at z_back, -Y (front) edge at z_front."""
+    vs = [
+        (x0, y0, z_front), (x1, y0, z_front), (x1, y1, z_back), (x0, y1, z_back),
+        (x0, y0, z_front - thick), (x1, y0, z_front - thick),
+        (x1, y1, z_back - thick), (x0, y1, z_back - thick),
+    ]
+    fs = [(0, 1, 2, 3), (7, 6, 5, 4), (0, 4, 5, 1), (1, 5, 6, 2), (2, 6, 7, 3), (3, 7, 4, 0)]
+    _add(L, mat, vs, fs)
+
+
+def _wheel_y(L, mat_tyre, mat_hub, cx, cz, y0, y1, r, sides=12, hub_r=0.22):
+    """Solid disc wheel, axle along local Y, bottom at z=0 when cz == r."""
+    ring = [(cx + r * math.cos(-math.pi * 0.5 + 2.0 * math.pi * k / sides),
+             cz + r * math.sin(-math.pi * 0.5 + 2.0 * math.pi * k / sides)) for k in range(sides)]
+    vs = [(px, y0, pz) for px, pz in ring] + [(px, y1, pz) for px, pz in ring]
+    fs = []
+    for k in range(sides):
+        k2 = (k + 1) % sides
+        fs.append((k, k2, sides + k2, sides + k))
+    fs.append(tuple(reversed(range(sides))))
+    fs.append(tuple(sides + k for k in range(sides)))
+    _add(L, mat_tyre, vs, fs)
+    if mat_hub is not None and hub_r > 0.0:
+        hv = []
+        for yy in (y0 - 0.02, y1 + 0.02):
+            for k in range(8):
+                a = 2.0 * math.pi * k / 8
+                hv.append((cx + hub_r * math.cos(a), yy, cz + hub_r * math.sin(a)))
+        hf = []
+        for k in range(8):
+            k2 = (k + 1) % 8
+            hf.append((k, k2, 8 + k2, 8 + k))
+        hf.append(tuple(reversed(range(8))))
+        hf.append(tuple(8 + k for k in range(8)))
+        _add(L, mat_hub, hv, hf)
+
+
+def _spoked_wheel_y(L, mat_rim, mat_spoke, mat_hub, cx, cz, y, r, width=0.10, spokes=10, tube_r=0.045):
+    """Spoked cart wheel in local X-Z plane at y, bottom at z=0 when cz == r."""
+    ring_r = r - tube_r
+    n = 16
+    pts = [(cx + ring_r * math.cos(-math.pi * 0.5 + 2.0 * math.pi * i / n), y,
+            cz + ring_r * math.sin(-math.pi * 0.5 + 2.0 * math.pi * i / n)) for i in range(n)]
+    for i in range(n):
+        _add_tube(L, mat_rim, [pts[i], pts[(i + 1) % n]], [tube_r, tube_r], sides=5, cap_bot=False, cap_top=False)
+    _add_tube(L, mat_hub, [(cx, y - width * 0.65, cz), (cx, y + width * 0.65, cz)],
+              [0.075, 0.075], sides=7, cap_bot=True, cap_top=True)
+    for i in range(spokes):
+        a = -math.pi * 0.5 + 2.0 * math.pi * i / spokes
+        p1 = (cx + (ring_r - 0.01) * math.cos(a), y, cz + (ring_r - 0.01) * math.sin(a))
+        _add_tube(L, mat_spoke, [(cx, y, cz), p1], [0.022, 0.018], sides=4, cap_bot=False, cap_top=False)
+
+
+def _qname(prefix, x, y, z, yaw):
+    return f"{prefix}_{int(round(x * 10))}_{int(round(y * 10))}_{int(round(z * 10))}_{int(round(yaw)) % 360}"
+
+
+def _world_tex_mat(name, rel, fallback, center, right, up, width, height, rough=0.74):
+    """Planar world-position-mapped texture material for a Batch quad (no UV layer needed).
+
+    Returns ``fallback`` material unchanged when ``rel`` is missing under assets/textures/.
+    """
+    name = f"{name}_{os.path.splitext(os.path.basename(rel))[0]}"
+    m = bpy.data.materials.get(name)
+    if m is not None:
+        return m
+    path = rel if os.path.isabs(rel) else os.path.join(_ROOT, "assets", "textures", rel)
+    if not os.path.exists(path):
+        return fallback
+    try:
+        img = bpy.data.images.load(path, check_existing=True)
+    except Exception:
+        return fallback
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    m.use_backface_culling = False
+    nt = m.node_tree
+    nt.nodes.clear()
+    L = nt.links.new
+    out = nt.nodes.new("ShaderNodeOutputMaterial")
+    bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
+    bsdf.inputs["Roughness"].default_value = rough
+    try:
+        bsdf.inputs["Specular IOR Level"].default_value = 0.25
+    except KeyError:
+        pass
+    L(bsdf.outputs[0], out.inputs["Surface"])
+    geo = nt.nodes.new("ShaderNodeNewGeometry")
+    sub = nt.nodes.new("ShaderNodeVectorMath")
+    sub.operation = "SUBTRACT"
+    sub.inputs[1].default_value = center
+    L(geo.outputs["Position"], sub.inputs[0])
+
+    def axis_uv(vec, span):
+        dot = nt.nodes.new("ShaderNodeVectorMath")
+        dot.operation = "DOT_PRODUCT"
+        dot.inputs[1].default_value = vec
+        L(sub.outputs["Vector"], dot.inputs[0])
+        div = nt.nodes.new("ShaderNodeMath")
+        div.operation = "DIVIDE"
+        div.inputs[1].default_value = float(span)
+        L(dot.outputs["Value"], div.inputs[0])
+        add = nt.nodes.new("ShaderNodeMath")
+        add.operation = "ADD"
+        add.inputs[1].default_value = 0.5
+        L(div.outputs[0], add.inputs[0])
+        return add.outputs[0]
+
+    comb = nt.nodes.new("ShaderNodeCombineXYZ")
+    L(axis_uv(up, height), comb.inputs[1])
+    L(axis_uv(right, width), comb.inputs[0])
+    tex = nt.nodes.new("ShaderNodeTexImage")
+    tex.image = img
+    tex.extension = "CLIP"
+    tex.interpolation = "Linear"
+    L(comb.outputs[0], tex.inputs["Vector"])
+    L(tex.outputs["Color"], bsdf.inputs["Base Color"])
+    return m
+
+
+def _kayak_hull(L, mat, cx, cy, cz, length=3.0, width=0.58, height=0.30):
+    """Lofted rounded kayak hull along local X centered at (cx, cy, cz)."""
+    stations = [(-0.50, 0.10, 0.08), (-0.36, 0.72, 0.72), (-0.18, 0.94, 0.94),
+                (0.02, 1.0, 1.0), (0.22, 0.94, 0.94), (0.38, 0.72, 0.72), (0.50, 0.10, 0.08)]
+    sides = 6
+    rings = []
+    for sx, wf, hf in stations:
+        x = cx + sx * length
+        ring = []
+        for k in range(sides):
+            a = 2.0 * math.pi * k / sides
+            yy = math.cos(a) * (width * 0.5) * wf
+            zz = math.sin(a) * (height * 0.5) * hf
+            if zz > 0.0:
+                zz *= 0.82
+            ring.append((x, cy + yy, cz + zz))
+        rings.append(ring)
+    vs = [p for ring in rings for p in ring]
+    fs = []
+    for i in range(len(rings) - 1):
+        b0, b1 = i * sides, (i + 1) * sides
+        for k in range(sides):
+            k2 = (k + 1) % sides
+            fs.append((b0 + k, b0 + k2, b1 + k2, b1 + k))
+    fs.append(tuple(range(sides - 1, -1, -1)))
+    top = (len(rings) - 1) * sides
+    fs.append(tuple(top + k for k in range(sides)))
+    _add(L, mat, vs, fs)
+
+
+# ------------------------------------------------------------------ street / lakeside prop builders
+
+def ticket_kiosk(B, M, x, y, z=0.0, yaw=0.0, seed=0):
+    """Boat-rental ticket kiosk: wooden cabin, hipped slate/tin roof, service window, sign board, warm bulb.
+
+    Args: x,y,z ground-centre origin (z=0 ground); yaw degrees (front = -Y at yaw=0).
+    Local footprint: 3.34 x 2.80 m incl. front step (3.34 x 2.52 m roof, 2.9 x 2.1 m base), height 3.56 m.
+    Pivot: ground centre.
+    Sign uses flow/26_sign_lodge.jpg when present, else cream painted board. Builds into B.
+    """
+    L = Batch("_kiosk")
+    wood, dwood = M["wood"], M["darkwood"]
+    stone, stone2 = M["moss_stone"], M["lightstone"]
+    slate, tin, bulb, warm = M["slate"], M["tin"], M["bulb_warm"], M["window_warm"]
+    # stone plinth + front step
+    L.box((0, 0, 0.14), (3.0, 2.3, 0.28), stone)
+    L.box((0, 0, 0.29), (3.06, 2.36, 0.05), stone2)
+    L.box((0, -1.28, 0.09), (1.2, 0.42, 0.18), stone2)
+    # cabin walls + corner posts
+    L.box((0, 0.05, 1.30), (2.62, 1.92, 1.98), wood)
+    for sx in (-1.28, 1.28):
+        for sy in (-0.93, 1.03):
+            L.box((sx, sy, 1.34), (0.16, 0.16, 2.12), dwood)
+    # wainscot trim + service window front (-Y): warm recessed panel, mullions, frame, open shutters
+    L.box((0, -0.93, 0.72), (2.62, 0.08, 0.72), dwood)
+    L.box((0, -0.925, 1.54), (1.50, 0.03, 0.78), warm)
+    for mx in (-0.50, 0.0, 0.50):
+        L.box((mx, -0.95, 1.54), (0.045, 0.05, 0.78), dwood)
+    L.box((0, -0.95, 1.54), (1.50, 0.05, 0.045), dwood)
+    for (bx, bz, sx_, sz_) in ((0, 1.95, 1.86, 0.09), (0, 1.13, 1.86, 0.09),
+                               (-0.88, 1.54, 0.09, 0.95), (0.88, 1.54, 0.09, 0.95)):
+        L.box((bx, -0.96, bz), (sx_, 0.10, sz_), dwood)
+    L.box((0, -1.12, 1.05), (2.0, 0.36, 0.08), wood)       # service counter shelf
+    for sgn in (-1.0, 1.0):
+        L.box((sgn * 1.07, -0.97, 1.54), (0.34, 0.05, 0.90), dwood, yaw=sgn * 18.0)
+    # side window (+X) with warm glow
+    L.box((1.325, 0.05, 1.60), (0.05, 0.74, 0.64), dwood)
+    L.box((1.345, 0.05, 1.60), (0.04, 0.58, 0.48), warm)
+    # sign board above window front and hanging warm bulb under eave
+    L.box((0, -0.99, 2.16), (1.90, 0.10, 0.54), dwood)
+    L.box((0, -1.05, 2.16), (1.74, 0.04, 0.42), M["sign_cream"])
+    _add_tube(L, dwood, [(0.58, -0.86, 2.30), (0.58, -1.04, 2.12)], [0.025, 0.02], sides=5)
+    _ellipsoid(L, bulb, (0.58, -1.04, 2.03), 0.09, 0.09, 0.11, subdiv=0)
+    L.box((0.58, -1.04, 2.15), (0.13, 0.13, 0.05), M["metal_dark"])
+    # hipped slate roof with overhanging eaves, tin ridge cap and finial
+    L.box((0, 0.05, 2.31), (3.16, 2.34, 0.12), dwood)
+    _hip_roof(L, slate, 0, 0.05, 2.36, 3.34, 2.52, 1.45, 0.98)
+    L.box((0, 0.05, 3.355), (1.50, 0.14, 0.10), tin)
+    L.cone((0, 0.05, 3.40), 0.09, 0.02, 0.16, dwood, sides=4, rot=math.pi / 4)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+    # textured sign card mounted on the sign board front (guarded fallback when texture missing)
+    cr, sr = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    cw = _xf_pt(x, y, z, yaw, 0.0, -1.085, 2.16)
+    sm = _world_tex_mat(_qname("pkp_kiosk_sign", x, y, z, yaw), "flow/26_sign_lodge.jpg",
+                        M["sign_cream"], cw, (cr, sr, 0.0), (0.0, 0.0, 1.0), 1.66, 0.38, rough=0.70)
+    Ls = Batch("_kiosk_sign")
+    _quad(Ls, sm, [(-0.83, -1.085, 1.97), (0.83, -1.085, 1.97),
+                   (0.83, -1.085, 2.35), (-0.83, -1.085, 2.35)])
+    _flush(B, Ls, x, y, z, yaw)
+
+
+def kayak_rack(B, M, x, y, z=0.0, yaw=0.0, seed=0):
+    """Three stacked kayaks resting on timber A-frames.
+
+    Args: x,y,z ground-centre origin; yaw degrees; seed rotates kayak colour order.
+    Local footprint: 3.30 x 1.31 m, height 2.66 m; kayaks run along local X. Pivot: ground centre. Builds into B.
+    """
+    L = Batch("_kayak_rack")
+    wood, dwood, dark = M["wood"], M["darkwood"], M["rubber_dark"]
+    for ax in (-1.25, 1.25):
+        for sy in (-1.0, 1.0):
+            _add_tube(L, dwood, [(ax, sy * 0.60, 0.0), (ax, 0.0, 2.62)],
+                      [0.065, 0.055], sides=5, cap_bot=True, cap_top=True)
+        L.box((ax, 0.0, 0.07), (0.12, 1.30, 0.10), wood)
+        for rz in (0.72, 1.50, 2.28):
+            L.box((ax, 0.0, rz), (0.10, 0.86, 0.09), wood)
+    for rz in (0.72, 1.50, 2.28):
+        for ry in (-0.21, 0.21):
+            L.box((0.0, ry, rz - 0.02), (3.30, 0.09, 0.08), dwood)
+    cols = [M["kayak_red"], M["kayak_teal"], M["kayak_yellow"]]
+    for i, rz in enumerate((0.72, 1.50, 2.28)):
+        km = cols[(i + int(seed)) % 3]
+        kx = 0.06 if i % 2 == 0 else -0.06
+        cz = rz + 0.02 + 0.17
+        _kayak_hull(L, km, kx, 0.0, cz, length=3.0, width=0.58, height=0.32)
+        _ellipsoid(L, dark, (kx - 0.15, 0.0, cz + 0.135), 0.36, 0.20, 0.04, subdiv=0)
+        for strap_x in (-0.72, 0.72):
+            L.box((kx + strap_x, 0.0, cz + 0.155), (0.05, 0.54, 0.035), dark)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def lifejacket_rack(B, M, x, y, z=0.0, yaw=0.0, seed=0):
+    """Timber rack of orange/red/blue life jackets hung from a horizontal bar.
+
+    Args: x,y,z ground-centre origin; yaw degrees (front = -Y at 0); seed shifts vest colour cycle.
+    Local footprint: 2.44 x 0.46 m, height 1.69 m. Pivot: ground centre. Builds into B.
+    """
+    L = Batch("_lifejacket_rack")
+    wood, dwood, dark = M["wood"], M["darkwood"], M["rubber_dark"]
+    for px in (-1.05, 1.05):
+        L.box((px, 0.0, 0.07), (0.34, 0.46, 0.14), dwood)
+        L.box((px, 0.0, 0.86), (0.11, 0.11, 1.62), dwood)
+    L.box((0.0, 0.0, 1.64), (2.36, 0.10, 0.11), wood)
+    L.box((0.0, 0.0, 0.56), (2.20, 0.07, 0.07), wood)
+    vests = [M["vest_orange"], M["vest_red"], M["vest_blue"]]
+    for i, vx in enumerate((-0.86, -0.52, -0.17, 0.17, 0.52, 0.86)):
+        vm = vests[(i + int(seed)) % 3]
+        L.box((vx, 0.0, 1.59), (0.07, 0.14, 0.10), dark)
+        for sgn in (-1.0, 1.0):
+            L.box((vx + sgn * 0.10, -0.02, 1.47), (0.055, 0.05, 0.16), vm)
+        L.box((vx, -0.02, 1.11), (0.42, 0.17, 0.62), vm)
+        L.box((vx, -0.11, 1.01), (0.44, 0.05, 0.07), dark)
+        L.box((vx, -0.11, 1.15), (0.06, 0.04, 0.50), dark)
+        L.box((vx, -0.03, 0.80), (0.36, 0.15, 0.08), vm)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def cafe_umbrella(B, M, x, y, z=0.0, yaw=0.0, color="red", table=True, chairs=2, seed=0):
+    """Lakeside café terrace umbrella with pole, octagonal canopy, optional table and chairs.
+
+    Args: x,y,z ground-centre at pole base; yaw degrees; color in red|teal|blue|cream|yellow;
+    table adds pedestal table; chairs = 0..4 chairs around table. seed rotates panel accent order.
+    Local footprint: 2.77 x 2.77 m across (canopy 3.0 m diagonal, chairs to ~2.6 m), height 2.98 m.
+    Pivot: pole base. Builds into B.
+    """
+    L = Batch("_cafe_umbrella")
+    wood, dwood, metal = M["wood"], M["darkwood"], M["metal_dark"]
+    cmap = {"red": M["canvas_red"], "teal": M["canvas_teal"], "blue": M["canvas_blue"],
+            "cream": M["canvas_cream"], "yellow": M["flower_y"]}
+    cmat = cmap.get(color, M["canvas_red"])
+    c2 = M["canvas_cream"] if cmat != M["canvas_cream"] else M["canvas_red"]
+    # weighted base + pole
+    L.box((0, 0, 0.06), (0.58, 0.58, 0.12), dwood)
+    L.box((0, 0, 0.14), (0.42, 0.42, 0.06), metal)
+    _add_tube(L, metal, [(0, 0, 0.12), (0, 0, 2.78)], [0.038, 0.032], sides=6, cap_bot=True, cap_top=True)
+    # octagonal canopy: alternating panels, hanging valance, underside ribs
+    n = 8
+    apex = (0.0, 0.0, 2.85)
+    for k in range(n):
+        a0 = 2.0 * math.pi * k / n + math.pi / 8.0
+        a1 = 2.0 * math.pi * (k + 1) / n + math.pi / 8.0
+        r = 1.50
+        p0 = (r * math.cos(a0), r * math.sin(a0), 2.30)
+        p1 = (r * math.cos(a1), r * math.sin(a1), 2.30)
+        q0 = (1.47 * math.cos(a0), 1.47 * math.sin(a0), 2.14)
+        q1 = (1.47 * math.cos(a1), 1.47 * math.sin(a1), 2.14)
+        mp = cmat if ((k + int(seed)) % 2 == 0) else c2
+        _add(L, mp, [apex, p0, p1], [(0, 1, 2)])
+        _add(L, mp, [p0, q0, q1, p1], [(0, 1, 2, 3)])
+        _add_tube(L, dwood, [(0.0, 0.0, 2.80), (r * 0.98 * math.cos(a0), r * 0.98 * math.sin(a0), 2.29)],
+                  [0.018, 0.014], sides=4, cap_bot=False, cap_top=False)
+    L.cone((0, 0, 2.84), 0.075, 0.02, 0.14, dwood, sides=6)
+    if table:
+        _add_tube(L, wood, [(0, 0, 0.72), (0, 0, 0.78)], [0.52, 0.52], sides=10, cap_bot=True, cap_top=True)
+        _add_tube(L, metal, [(0, 0, 0.06), (0, 0, 0.72)], [0.045, 0.045], sides=6)
+        _add_tube(L, metal, [(0, 0, 0.0), (0, 0, 0.06)], [0.30, 0.28], sides=10, cap_bot=True, cap_top=True)
+    n_ch = max(0, min(4, int(chairs)))
+    for j in range(n_ch):
+        if n_ch == 1:
+            ang = 0.0
+        elif n_ch == 2:
+            ang = 0.0 if j == 0 else math.pi
+        elif n_ch == 3:
+            ang = math.pi * 0.5 * (j * 2 + 0.5)
+        else:
+            ang = math.pi * 0.5 * j + math.pi * 0.25
+        rr = 1.02
+        ox, oy = rr * math.cos(ang), rr * math.sin(ang)
+        cyaw = math.degrees(math.atan2(-ox, oy))
+        for lx, ly in ((-0.17, -0.17), (0.17, -0.17), (-0.17, 0.17), (0.17, 0.17)):
+            _pbox(L, dwood, ox, oy, 0.0, cyaw, lx, ly, 0.225, 0.05, 0.05, 0.45)
+        _pbox(L, wood, ox, oy, 0.0, cyaw, 0.0, 0.0, 0.47, 0.42, 0.42, 0.06)
+        _pbox(L, wood, ox, oy, 0.0, cyaw, 0.0, 0.20, 0.72, 0.42, 0.06, 0.46)
+        for lx in (-0.17, 0.17):
+            _pbox(L, dwood, ox, oy, 0.0, cyaw, lx, 0.20, 0.62, 0.05, 0.05, 0.30)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def lantern_bollard(B, M, x, y, z=0.0, yaw=0.0, seed=0):
+    """Low warm stone lantern bollard with emissive lantern housing and hipped stone cap.
+
+    Args: x,y,z ground-centre origin; yaw degrees.
+    Local footprint: 0.46 x 0.46 m, height 1.45 m. Pivot: ground centre. Builds into B.
+    """
+    L = Batch("_lantern_bollard")
+    stone, stone2, slate = M["moss_stone"], M["lightstone"], M["slate"]
+    bulb, dwood = M["bulb_warm"], M["darkwood"]
+    L.box((0, 0, 0.08), (0.46, 0.46, 0.16), stone)
+    L.box((0, 0, 0.20), (0.36, 0.36, 0.10), stone2)
+    L.box((0, 0, 0.52), (0.26, 0.26, 0.56), stone)
+    L.box((0, 0, 0.84), (0.42, 0.42, 0.09), stone2)
+    L.box((0, 0, 1.02), (0.22, 0.22, 0.28), bulb)
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            L.box((sx * 0.145, sy * 0.145, 1.02), (0.06, 0.06, 0.32), stone2)
+    L.box((0, 0, 1.19), (0.42, 0.42, 0.08), stone2)
+    L.cone((0, 0, 1.23), 0.31, 0.03, 0.17, slate, sides=4, rot=math.pi / 4)
+    L.cone((0, 0, 1.39), 0.045, 0.012, 0.06, dwood, sides=6)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def signpost(B, M, x, y, z=0.0, yaw=0.0, seed=0):
+    """Wooden directional signpost with three arrow boards (Tal Barahi / Jetty / Bazaar).
+
+    Args: x,y,z ground-centre origin; yaw degrees (boards face -Y at 0).
+    Local footprint: 0.88 x 0.50 m, height 2.26 m. Pivot: ground centre.
+    Boards carry painted colour pictograms (saffron=temple/Tal Barahi, blue=jetty, red=bazaar), no text geometry.
+    """
+    L = Batch("_signpost")
+    wood, dwood, stone = M["wood"], M["darkwood"], M["moss_stone"]
+    cream = M["sign_cream"]
+    L.box((0, 0, 0.09), (0.50, 0.50, 0.18), stone)
+    L.box((0, 0, 0.20), (0.36, 0.36, 0.06), M["lightstone"])
+    L.box((0, 0, 1.16), (0.14, 0.14, 1.94), dwood)
+    L.cone((0, 0, 2.10), 0.11, 0.02, 0.16, M["slate"], sides=4, rot=math.pi / 4)
+    boards = [
+        (1.94, -1.0, M["marigold"]),
+        (1.60, 1.0, M["canvas_blue"]),
+        (1.26, 1.0, M["vest_red"]),
+    ]
+    h = 0.22
+    for cz, direction, paint in boards:
+        Lb = 0.44
+        tip = 0.16
+        pts = [(-Lb, -h * 0.5), (Lb - tip, -h * 0.5), (Lb, 0.0), (Lb - tip, h * 0.5), (-Lb, h * 0.5)]
+        if direction < 0.0:
+            pts = [(-px_, pz_) for (px_, pz_) in pts]
+            pts.reverse()
+        _prism_xz(L, cream, 0.0, -0.10, cz, pts, 0.06)
+        # painted pictogram chips on board face (-Y)
+        for k in range(3):
+            px_ = direction * (-0.24 + k * 0.22)
+            L.box((px_, -0.135, cz), (0.13, 0.012, 0.07), paint if k == 0 else dwood)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def trash_bin(B, M, x, y, z=0.0, yaw=0.0, seed=0):
+    """Wooden slatted barrel trash bin with dark metal hoops and open dark interior.
+
+    Args: x,y,z ground-centre origin; yaw degrees.
+    Local footprint: 0.62 x 0.64 m, height 0.90 m. Pivot: ground centre. Builds into B.
+    """
+    L = Batch("_trash_bin")
+    wood, dwood, dark = M["wood"], M["darkwood"], M["rubber_dark"]
+    _add_tube(L, dark, [(0, 0, 0.05), (0, 0, 0.84)], [0.22, 0.23], sides=10, cap_bot=True, cap_top=True)
+    _add_tube(L, dwood, [(0, 0, 0.0), (0, 0, 0.06)], [0.27, 0.27], sides=10, cap_bot=True, cap_top=True)
+    n_slats = 10
+    for k in range(n_slats):
+        a = 2.0 * math.pi * k / n_slats
+        rr = 0.265
+        L.box((rr * math.cos(a), rr * math.sin(a), 0.46), (0.15, 0.045, 0.80), wood,
+              yaw=math.degrees(a) + 90.0)
+    for hz in (0.24, 0.68):
+        for k in range(n_slats):
+            a = 2.0 * math.pi * k / n_slats
+            rr = 0.295
+            L.box((rr * math.cos(a), rr * math.sin(a), hz), (0.165, 0.028, 0.055), dwood,
+                  yaw=math.degrees(a) + 90.0)
+    _add_tube(L, M["metal_dark"], [(0, 0, 0.86), (0, 0, 0.90)], [0.27, 0.26], sides=10, cap_bot=False)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def bazaar_arch(B, M, x, y, z=0.0, yaw=0.0, seed=0):
+    """Carved Nepali timber/brick welcome arch spanning ~7 m with welcome board and marigold garland.
+
+    Args: x,y,z ground-centre origin; yaw degrees. Local beam spans X (legs at x=±3.35); passage runs along Y.
+    Local footprint: 8.30 m roof span (X, legs at ±3.35) x 1.90 m depth (Y), height 7.21 m. Pivot: ground centre.
+    Clearance: beam underside z=5.35 m; garland lowest point >= 5.26 m (>= 5.2 m clear). Builds into B.
+    For a bazaar street running along X, place with yaw=90 so span is across Y.
+    """
+    L = Batch("_bazaar_arch")
+    wood, dwood, brick = M["wood"], M["darkwood"], M["brick"]
+    stone, slate, cream = M["moss_stone"], M["slate"], M["sign_cream"]
+    red, mar, mar_y, rope = M["canvas_red"], M["marigold"], M["flower_y"], M["rope"]
+    for sgn in (-1.0, 1.0):
+        px = sgn * 3.35
+        L.box((px, 0, 0.275), (0.96, 0.96, 0.55), stone)
+        L.box((px, 0, 0.33), (0.86, 0.86, 0.10), M["lightstone"])
+        L.box((px, 0, 2.55), (0.78, 0.78, 4.00), brick)
+        # carved timber capital block + carved diamond accents
+        L.box((px, 0, 4.95), (0.86, 0.86, 0.80), wood)
+        for sy in (-1.0, 1.0):
+            L.box((px, sy * 0.40, 4.95), (0.56, 0.06, 0.22), dwood)
+            L.box((px, sy * 0.40, 4.95), (0.22, 0.07, 0.56), dwood)
+        # timber corbel bracket under beam
+        L.box((px - sgn * 0.42, 0, 5.275), (0.50, 0.34, 0.15), dwood)
+        # small brick crenellations on pier top under roof
+        L.box((px, 0, 6.42), (0.50, 0.50, 0.30), brick)
+    # main carved timber lintel beam (underside 5.35)
+    L.box((0, 0, 5.66), (7.8, 0.72, 0.62), wood)
+    for bx in (-3.84, -1.30, 0.0, 1.30, 3.84):
+        L.box((bx, 0, 5.66), (0.16 if bx != 0.0 else 0.22, 0.80, 0.66), dwood)
+    for sy in (-1.0, 1.0):
+        L.box((0, sy * 0.37, 5.49), (7.3, 0.06, 0.10), dwood)
+        L.box((0, sy * 0.37, 5.83), (7.3, 0.06, 0.10), dwood)
+    # frieze + hipped slate roof
+    L.box((0, 0, 6.12), (7.4, 0.80, 0.30), brick)
+    _hip_roof(L, slate, 0, 0, 6.27, 8.30, 1.90, 6.50, 0.88)
+    L.box((0, 0, 7.16), (6.55, 0.16, 0.10), dwood)
+    # welcome board mounted on both faces of the beam (within beam height, no headroom loss)
+    for sy in (-1.0, 1.0):
+        yb = sy * 0.385
+        L.box((0, yb, 5.66), (2.90, 0.06, 0.52), cream)
+        L.box((0, yb + sy * 0.02, 5.92), (2.96, 0.05, 0.07), red)
+        L.box((0, yb + sy * 0.02, 5.40), (2.96, 0.05, 0.07), red)
+        for k in range(7):
+            L.box((-1.14 + k * 0.38, yb + sy * 0.045, 5.66), (0.17, 0.025, 0.22),
+                  dwood if k % 2 == 0 else mar)
+    # marigold garland strung on the front (-Y) face with clearance >= 5.2 m
+    nseg = 16
+    pts = []
+    for i in range(nseg + 1):
+        t = i / nseg
+        gx = -3.0 + 6.0 * t
+        gz = 5.60 - 0.16 * math.sin(math.pi * t)
+        pts.append((gx, -0.45, gz))
+    for i in range(nseg):
+        _add_tube(L, rope, [pts[i], pts[i + 1]], [0.018, 0.018], sides=4, cap_bot=False, cap_top=False)
+    for i in range(1, nseg):
+        p = pts[i]
+        _ellipsoid(L, mar if i % 2 == 0 else mar_y, (p[0], p[1], p[2] - 0.09),
+                   0.085, 0.085, 0.085, subdiv=0)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def bus_shelter(B, M, x, y, z=0.0, yaw=0.0, seed=0):
+    """Roadside bus shelter: four posts, tin roof, wooden bench back, route sign board.
+
+    Args: x,y,z ground-centre origin; yaw degrees (open front faces -Y at 0).
+    Local footprint: 4.90 x 2.28 m, height 2.58 m. Pivot: ground centre. Builds into B.
+    """
+    L = Batch("_bus_shelter")
+    wood, dwood, stone = M["wood"], M["darkwood"], M["moss_stone"]
+    tin, cream, blue, metal = M["tin"], M["sign_cream"], M["canvas_blue"], M["metal_dark"]
+    for px in (-2.15, 2.15):
+        for py in (-0.75, 0.75):
+            L.box((px, py, 0.06), (0.28, 0.28, 0.12), stone)
+            L.box((px, py, 1.28), (0.12, 0.12, 2.40), dwood)
+    # back wall lower wood + slatted upper panel; half side walls
+    L.box((0, 0.78, 0.62), (4.18, 0.08, 1.10), wood)
+    L.box((0, 0.78, 1.45), (4.18, 0.06, 0.44), wood)
+    for k in range(6):
+        L.box((-1.75 + k * 0.70, 0.79, 1.45), (0.05, 0.08, 0.52), dwood)
+    for sgn in (-1.0, 1.0):
+        L.box((sgn * 2.15, 0.0, 0.62), (0.08, 1.45, 1.10), wood)
+        L.box((sgn * 2.15, 0.0, 1.22), (0.10, 1.52, 0.07), dwood)
+    # bench seat, backrest slats, legs
+    L.box((0, 0.34, 0.48), (3.60, 0.46, 0.08), wood)
+    for bz in (0.68, 0.88):
+        L.box((0, 0.65, bz), (3.60, 0.06, 0.16), wood)
+    for bx in (-1.55, 0.0, 1.55):
+        L.box((bx, 0.34, 0.24), (0.12, 0.42, 0.48), dwood)
+    # roof slab (back slightly higher) + fascia + cross beams
+    _sloped_slab(L, tin, -2.45, 2.45, -1.12, 1.12, 2.58, 2.42, thick=0.07)
+    for py in (-0.75, 0.75):
+        L.box((0, py, 2.40), (4.55, 0.10, 0.10), dwood)
+    L.box((0, -1.12, 2.38), (4.90, 0.07, 0.14), dwood)
+    # roof route sign board (front edge) + small timetable board on back wall
+    L.box((-1.15, -1.10, 2.10), (1.55, 0.07, 0.46), cream)
+    L.box((-1.15, -1.14, 2.22), (1.43, 0.03, 0.07), blue)
+    for k in range(3):
+        L.box((-1.62 + k * 0.46, -1.14, 2.03), (0.26, 0.03, 0.10), metal)
+    L.box((2.0, -0.90, 2.02), (0.58, 0.06, 0.62), dwood)
+    for k in range(3):
+        L.box((2.0, -0.935, 2.20 - k * 0.16), (0.46, 0.02, 0.06), cream)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def street_cart(B, M, x, y, z=0.0, yaw=0.0, seed=0):
+    """Wooden handcart with two spoked wheels, pull handles, and vegetable crates.
+
+    Args: x,y,z ground-centre origin; yaw degrees (cart length along local X, handles at +X).
+    Local footprint: 2.92 x 1.41 m, height 1.13 m. Pivot: ground centre. Builds into B.
+    """
+    L = Batch("_street_cart")
+    wood, dwood, metal = M["wood"], M["darkwood"], M["metal_dark"]
+    cream, leaf = M["sign_cream"], M["leaf_mid"]
+    # cart bed + side/end boards + undercarriage
+    L.box((0.05, 0.0, 0.72), (2.00, 0.95, 0.10), wood)
+    for sy in (-1.0, 1.0):
+        L.box((0.05, sy * 0.47, 0.82), (2.00, 0.06, 0.22), dwood)
+        L.box((0.05, sy * 0.34, 0.62), (1.90, 0.08, 0.10), dwood)
+    L.box((-0.94, 0.0, 0.82), (0.06, 0.95, 0.22), dwood)
+    L.box((1.04, 0.0, 0.82), (0.06, 0.95, 0.22), dwood)
+    # axle + two spoked wheels (rims bottom at z=0)
+    _add_tube(L, metal, [(0.12, -0.68, 0.48), (0.12, 0.68, 0.48)], [0.04, 0.04], sides=6,
+              cap_bot=True, cap_top=True)
+    for sy in (-0.64, 0.64):
+        _spoked_wheel_y(L, dwood, wood, metal, 0.12, 0.48, sy, 0.48, width=0.10, spokes=10, tube_r=0.045)
+    # pull handles + prop legs grounded at z=0
+    for sy in (-0.40, 0.40):
+        _add_tube(L, wood, [(1.0, sy, 0.80), (1.95, sy, 0.92)], [0.04, 0.035], sides=6,
+                  cap_bot=True, cap_top=True)
+        L.box((1.03, sy * 0.80, 0.30), (0.08, 0.08, 0.60), dwood, yaw=0.0)
+        L.box((1.02, sy * 0.80, 0.03), (0.16, 0.12, 0.06), dwood)
+    _add_tube(L, wood, [(1.85, -0.42, 0.91), (1.85, 0.42, 0.91)], [0.035, 0.035], sides=6,
+              cap_bot=True, cap_top=True)
+    # three wooden crates of vegetables on the bed (top of bed z=0.77)
+    crate_xs = (-0.62, 0.0, 0.62)
+    veg_sets = [
+        [("vest_orange", 0.07), ("vest_orange", -0.05), ("leaf_mid", 0.04), ("vest_orange", 0.0)],
+        [("leaf_sun", 0.0), ("leaf_mid", 0.06), ("leaf_sun", -0.05), ("flower_y", 0.03)],
+        [("vest_red", 0.04), ("vest_red", -0.06), ("vest_red", 0.01), ("vest_orange", 0.0)],
+    ]
+    for ci, cx0 in enumerate(crate_xs):
+        cz0 = 0.77
+        L.box((cx0, 0.02, cz0 + 0.03), (0.54, 0.54, 0.06), dwood)
+        for sy in (-0.25, 0.25):
+            L.box((cx0, 0.02 + sy, cz0 + 0.17), (0.56, 0.045, 0.26), wood)
+        for sx in (-0.25, 0.25):
+            L.box((cx0 + sx, 0.02, cz0 + 0.17), (0.045, 0.54, 0.26), wood)
+        for k, (mk, off) in enumerate(veg_sets[ci]):
+            ox = -0.13 + (k % 2) * 0.26
+            oy = -0.11 + (k // 2) * 0.24 + off
+            _ellipsoid(L, M[mk], (cx0 + ox, 0.02 + oy, cz0 + 0.28), 0.105, 0.105, 0.095, subdiv=0)
+    # small price board on front side
+    L.box((0.55, -0.505, 0.86), (0.42, 0.035, 0.28), cream)
+    for k in range(2):
+        L.box((0.55, -0.53, 0.92 - k * 0.11), (0.32, 0.02, 0.045), dwood)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def rooftop_kit(B, M, x, y, z=0.0, yaw=0.0, seed=0, crates=True, laundry_B=None):
+    """Courtyard/rooftop cluster: water tank on stand, clothesline with laundry quads, terracotta pots, crates.
+
+    Args: x,y,z ground-centre origin; yaw degrees; seed shifts laundry colours/positions;
+    crates adds two stacked wooden crates; laundry_B optional separate Batch for the clothesline+laundry
+    (for lifelib sway); when None laundry merges into B like everything else.
+    Local footprint: 3.80 x 1.97 m, height 2.11 m. Pivot: ground centre. Builds into B (and optional laundry_B).
+    """
+    L = Batch("_rooftop_core")
+    LL = Batch("_rooftop_laundry")
+    wood, dwood, stone = M["wood"], M["darkwood"], M["moss_stone"]
+    tank, metal, tin, terra = M["rubber_dark"], M["metal_dark"], M["tin"], M["terracotta"]
+    rope = M["rope"]
+    # --- water tank on timber stand (left)
+    tx, ty = -1.35, 0.12
+    for sx in (-1.0, 1.0):
+        for sy in (-1.0, 1.0):
+            _add_tube(L, dwood, [(tx + sx * 0.36, ty + sy * 0.36, 0.0), (tx + sx * 0.24, ty + sy * 0.24, 1.02)],
+                      [0.045, 0.040], sides=5, cap_bot=True, cap_top=True)
+    for bz, sp in ((0.30, 0.335), (0.76, 0.295)):
+        for sy in (-1.0, 1.0):
+            _add_tube(L, wood, [(tx - sp, ty + sy * sp, bz), (tx + sp, ty + sy * sp, bz)],
+                      [0.028, 0.028], sides=4, cap_bot=False, cap_top=False)
+        for sx in (-1.0, 1.0):
+            _add_tube(L, wood, [(tx + sx * sp, ty - sp, bz), (tx + sx * sp, ty + sp, bz)],
+                      [0.028, 0.028], sides=4, cap_bot=False, cap_top=False)
+    L.box((tx, ty, 1.06), (0.74, 0.74, 0.09), wood)
+    _add_tube(L, tank, [(tx, ty, 1.10), (tx, ty, 1.98)], [0.35, 0.35], sides=10, cap_bot=True, cap_top=False)
+    _add_tube(L, tank, [(tx, ty, 1.98), (tx, ty, 2.10)], [0.35, 0.14], sides=10, cap_bot=False, cap_top=True)
+    for bz in (1.25, 1.74):
+        _add_tube(L, tin, [(tx, ty, bz), (tx, ty, bz + 0.06)], [0.365, 0.365], sides=10,
+                  cap_bot=False, cap_top=False)
+    L.box((tx + 0.37, ty, 1.20), (0.10, 0.10, 0.16), metal)
+    # --- terracotta water pots
+    pots = ((0.18, -0.58, 1.0), (0.58, -0.34, 0.82), (-0.22, -0.78, 0.72))
+    for pi, (px, py, s) in enumerate(pots):
+        prof = [(0.0, 0.12), (0.04, 0.17), (0.24, 0.235), (0.40, 0.17), (0.44, 0.155)]
+        pts = [(px, py, pz * s) for pz, _r in prof]
+        rad = [r * s for _pz, r in prof]
+        _add_tube(L, terra, pts, rad, sides=8, cap_bot=True, cap_top=False)
+        _add_tube(L, M["rubber_dark"], [(px, py, 0.38 * s), (px, py, 0.40 * s)], [0.145 * s, 0.145 * s],
+                  sides=8, cap_bot=False, cap_top=True)
+        if pi == 0:
+            _ellipsoid(L, M["leaf_mid"], (px, py, 0.50 * s), 0.19 * s, 0.19 * s, 0.14 * s, subdiv=0)
+    # --- clothesline with laundry (optional separate batch for lifelib sway)
+    cl_img = LL if laundry_B is not None else L
+    p0 = (0.42, 0.92, 1.74)
+    p1 = (1.95, 0.92, 1.74)
+    for (pole_x, pole_y) in ((p0[0], p0[1]), (p1[0], p1[1])):
+        _add_tube(L, wood, [(pole_x, pole_y, 0.0), (pole_x, pole_y, 1.80)], [0.045, 0.038],
+                  sides=5, cap_bot=True, cap_top=True)
+        L.box((pole_x, pole_y, 0.05), (0.20, 0.20, 0.10), stone)
+    nseg = 8
+    rpts = []
+    for i in range(nseg + 1):
+        t = i / nseg
+        rpts.append((p0[0] + (p1[0] - p0[0]) * t, p0[1], p0[2] - 0.14 * math.sin(math.pi * t)))
+    for i in range(nseg):
+        _add_tube(cl_img, rope, [rpts[i], rpts[i + 1]], [0.014, 0.014], sides=4,
+                  cap_bot=False, cap_top=False)
+    laundry_mats = [M["canvas_blue"], M["canvas_red"], M["canvas_white"],
+                    M["flower_y"], M["canvas_teal"], M["vest_orange"]]
+    for i, t in enumerate((0.14, 0.32, 0.50, 0.68, 0.86)):
+        lx = p0[0] + (p1[0] - p0[0]) * t
+        lz = p0[2] - 0.14 * math.sin(math.pi * t)
+        w = 0.34 + (0.04 if i % 2 == 0 else 0.0)
+        h = 0.46 + (0.10 if i % 2 == 0 else 0.0)
+        lm = laundry_mats[(i + int(seed)) % len(laundry_mats)]
+        yq = p0[1] - 0.02
+        _quad(cl_img, lm, [(lx - w * 0.5, yq, lz - 0.015), (lx + w * 0.5, yq, lz - 0.015),
+                           (lx + w * 0.5, yq, lz - h), (lx - w * 0.5, yq, lz - h)])
+        for sgn in (-1.0, 1.0):
+            cl_img.box((lx + sgn * w * 0.44, yq - 0.01, lz + 0.01), (0.035, 0.035, 0.07), dwood)
+    # --- optional crates
+    if crates:
+        for (cx, cy, cz, cyaw, cs) in ((1.72, -0.55, 0.17, 0.0, 0.56), (1.66, -0.48, 0.48, 14.0, 0.52)):
+            L.box((cx, cy, cz), (cs, cs, 0.32 if cz < 0.4 else 0.30), wood, yaw=cyaw)
+            for sy in (-1.0, 1.0):
+                L.box((cx, cy + sy * (cs * 0.5 - 0.015), cz + 0.02), (cs + 0.02, 0.04, 0.06), dwood, yaw=cyaw)
+            L.box((cx, cy, cz + 0.16), (cs * 0.72, cs * 0.72, 0.02), dwood, yaw=cyaw)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+    if laundry_B is not None:
+        _flush(laundry_B, LL, x, y, z, yaw)
+
+
+def paraglider_v2(B, M, x, y, z=0.0, yaw=0.0, colors=("red", "gold"), seed=0):
+    """Multi-cell curved paraglider canopy with suspension lines and seated pilot.
+
+    Args: x,y,z pilot feet/base origin (place at flight height); yaw degrees (heading = local -Y at 0);
+    colors = two palette names in red|gold|blue|white|teal|ochre|orange; seed shifts cell striping phase.
+    Local footprint: 6.00 m span (X) x 1.60 m chord (Y), height 3.49 m; pilot sits at origin z=0. Builds into B.
+    """
+    L = Batch("_paraglider")
+    cmap = {"red": M["canvas_red"], "gold": M["flower_y"], "blue": M["canvas_blue"],
+            "white": M["canvas_white"], "teal": M["canvas_teal"],
+            "ochre": M["marigold"], "orange": M["vest_orange"]}
+    c0 = cmap.get(colors[0] if len(colors) > 0 else "red", M["canvas_red"])
+    c1 = cmap.get(colors[1] if len(colors) > 1 else "gold", M["flower_y"])
+    dark = M["rubber_dark"]
+    # canopy: 12 chordwise cells, each 3 spanwise stations with mid-cell bulge (scalloped multi-cell arc)
+    cells = 12
+    half_span = 3.0
+    base_z = 3.25
+    profile = [(-0.82, 0.02), (-0.38, 0.20), (0.10, 0.22), (0.78, 0.06), (0.10, 0.00), (-0.38, 0.02)]
+    np_ = len(profile)
+
+    def ring(x, bulge):
+        arc = -0.55 * (x / half_span) ** 2
+        out = []
+        for (py, pz) in profile:
+            out.append((x, py, base_z + arc + pz * (1.0 + bulge)))
+        return out
+
+    for ci in range(cells):
+        xa = -half_span + 6.0 * ci / cells
+        xb = -half_span + 6.0 * (ci + 1) / cells
+        xm = 0.5 * (xa + xb)
+        ra, rm, rb = ring(xa, 0.0), ring(xm, 0.10), ring(xb, 0.0)
+        cm = c0 if ((ci + int(seed)) % 2 == 0) else c1
+        for rr0, rr1 in ((ra, rm), (rm, rb)):
+            vs = rr0 + rr1
+            fs = []
+            for k in range(np_):
+                k2 = (k + 1) % np_
+                fs.append((k, k2, np_ + k2, np_ + k))
+            _add(L, cm, vs, fs)
+        # end cell caps at the two wingtips
+        if ci == 0:
+            _add(L, cm, ra, [tuple(reversed(range(np_)))])
+        if ci == cells - 1:
+            _add(L, cm, rb, [tuple(range(np_))])
+    # suspension lines: 4 stations per side down to harness shoulders
+    for sgn in (-1.0, 1.0):
+        for ax in (1.05, 2.45):
+            for ay in (-0.36, 0.24):
+                wx = sgn * ax
+                wz = base_z - 0.55 * (wx / half_span) ** 2 - 0.02
+                _add_tube(L, dark, [(wx, ay, wz), (sgn * 0.23, 0.0, 0.96)],
+                          [0.011, 0.011], sides=4, cap_bot=False, cap_top=False)
+        # brake line to hand
+        wx = sgn * 2.9
+        _add_tube(L, dark, [(wx, 0.72, base_z - 0.55 * (wx / half_span) ** 2 + 0.02),
+                              (sgn * 0.44, -0.06, 1.18)], [0.010, 0.010], sides=4,
+                  cap_bot=False, cap_top=False)
+    # pilot: seated harness, legs/boots, torso, raised arms, head + helmet + visor
+    L.box((0.0, 0.16, 0.52), (0.42, 0.46, 0.42), dark)
+    L.box((0.0, 0.26, 0.80), (0.36, 0.12, 0.46), dark)
+    for sgn in (-1.0, 1.0):
+        L.box((sgn * 0.14, -0.24, 0.30), (0.16, 0.42, 0.14), M["canvas_teal"])
+        L.box((sgn * 0.14, -0.50, 0.08), (0.16, 0.24, 0.16), dark)
+        _add_tube(L, M["vest_red"], [(sgn * 0.25, 0.02, 0.98), (sgn * 0.44, -0.06, 1.18)],
+                  [0.065, 0.055], sides=5, cap_bot=True, cap_top=True)
+        _ellipsoid(L, M["cow_tan"], (sgn * 0.46, -0.07, 1.18), 0.06, 0.06, 0.06, subdiv=0)
+    L.box((0.0, 0.02, 0.80), (0.42, 0.26, 0.52), M["vest_red"])
+    L.box((0.0, -0.115, 0.82), (0.30, 0.04, 0.30), M["canvas_white"])
+    _ellipsoid(L, M["cow_tan"], (0.0, -0.03, 1.28), 0.13, 0.14, 0.15, subdiv=1)
+    _ellipsoid(L, M["canvas_white"], (0.0, -0.01, 1.34), 0.155, 0.165, 0.13, subdiv=1)
+    L.box((0.0, -0.155, 1.28), (0.22, 0.045, 0.10), M["glass_dark"])
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def bird_flock(B, M, x, y, z=0.0, yaw=0.0, count=7, spread=5.0, seed=0):
+    """Small dark V-wing bird flock flying in loose V formation.
+
+    Args: x,y,z formation-base origin (z=0 is lowest bird tip); yaw degrees (heading = local -Y at 0);
+    count birds; spread formation width scale (m); seed jitters offsets & wing angles deterministically.
+    Local footprint: ~spread x (spread*0.3) m, height up to ~1.0 m (count=7, spread=5: 4.81 x 1.36 x 0.78 m).
+    Pivot: formation base. Builds into B.
+    """
+    rng = random.Random(seed)
+    L = Batch("_bird_flock")
+    mat = M["rubber_dark"]
+    n = max(1, int(count))
+    sp = float(spread)
+    for i in range(n):
+        k = (i + 1) // 2
+        side = 0.0 if i == 0 else (1.0 if i % 2 == 1 else -1.0)
+        bx = side * k * sp * 0.14 + rng.uniform(-0.22, 0.22)
+        by = -k * sp * 0.075 + rng.uniform(-0.18, 0.18)
+        bz = 0.10 + (i % 3) * 0.22 + k * 0.07 + rng.uniform(0.0, 0.10)
+        span = rng.uniform(0.62, 0.84)
+        tip_lift = rng.uniform(0.08, 0.16)
+        _ellipsoid(L, mat, (bx, by, bz + 0.045), 0.048, 0.15, 0.045, subdiv=0)
+        for sgn in (-1.0, 1.0):
+            # swept V wing: front root -> mid leading -> tip -> rear root
+            vr = [
+                (bx, by - 0.10, bz + 0.04),
+                (bx + sgn * span * 0.26, by - 0.01, bz + 0.03 + tip_lift * 0.4),
+                (bx + sgn * span * 0.50, by + 0.07, bz + 0.03 + tip_lift),
+                (bx, by + 0.11, bz + 0.03),
+            ]
+            if sgn < 0.0:
+                vr.reverse()
+            _add(L, mat, vr, [(0, 1, 2), (0, 2, 3)])
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def cow_v2(B, M, x, y, z=0.0, yaw=0.0, pose="rest", variant="tan", seed=0):
+    """Rounded Nepali street cow (resting or standing) with hump, horns, ears, tail and colour patches.
+
+    Args: x,y,z ground-centre origin; yaw degrees (head toward -Y at 0);
+    pose = "rest" (folded legs) | "stand"; variant = "tan" | "white"; seed varies nothing heavy (deterministic).
+    Local footprint: rest 1.20 x 2.35 m, height 1.16 m; stand ~0.95 x 2.30 m, height ~1.86 m. Pivot: ground centre.
+    Builds into B.
+    """
+    rng = random.Random(seed)  # noqa: F841 - reserved for deterministic variation
+    L = Batch("_cow")
+    if variant == "white":
+        base, patch, muzzle = M["cow_white"], M["cow_tan"], M["cow_tan"]
+    else:
+        base, patch, muzzle = M["cow_tan"], M["cow_white"], M["cow_white"]
+    dark, horn = M["cow_dark"], M["sign_cream"]
+    if pose == "stand":
+        _ellipsoid(L, base, (0, 0.0, 1.04), 0.45, 0.90, 0.45, subdiv=1)
+        _ellipsoid(L, base, (0, -0.42, 1.38), 0.20, 0.30, 0.16, subdiv=1)
+        _ellipsoid(L, patch, (0.30, 0.24, 1.16), 0.18, 0.34, 0.22, subdiv=1)
+        _ellipsoid(L, patch, (-0.28, -0.20, 1.12), 0.16, 0.28, 0.18, subdiv=1)
+        for sy in (-0.55, 0.62):
+            for sx in (-0.27, 0.27):
+                L.box((sx, sy, 0.36), (0.17, 0.17, 0.72), base)
+                L.box((sx, sy, 0.05), (0.19, 0.19, 0.10), dark)
+        _ellipsoid(L, muzzle, (0, 0.30, 0.64), 0.16, 0.20, 0.14, subdiv=0)
+        _ellipsoid(L, base, (0, -0.82, 1.20), 0.22, 0.32, 0.26, subdiv=1)
+        _ellipsoid(L, base, (0, -1.10, 1.38), 0.21, 0.25, 0.23, subdiv=1)
+        _ellipsoid(L, muzzle, (0, -1.31, 1.28), 0.16, 0.14, 0.12, subdiv=1)
+        for sgn in (-1.0, 1.0):
+            L.box((sgn * 0.165, -1.20, 1.48), (0.05, 0.05, 0.05), dark)
+            L.box((sgn * 0.26, -1.02, 1.50), (0.15, 0.07, 0.08), base, yaw=sgn * 20.0)
+            _add_tube(L, horn, [(sgn * 0.11, -1.06, 1.58), (sgn * 0.20, -1.06, 1.76),
+                                (sgn * 0.28, -1.04, 1.81)], [0.045, 0.032, 0.012], sides=5, cap_top=True)
+        _add_tube(L, base, [(0.0, 0.86, 1.28), (0.0, 1.00, 0.86), (0.0, 1.02, 0.50)],
+                  [0.04, 0.03, 0.02], sides=5, cap_top=True)
+        _ellipsoid(L, dark, (0.0, 1.02, 0.46), 0.055, 0.06, 0.10, subdiv=0)
+    else:
+        _ellipsoid(L, base, (0, 0.08, 0.54), 0.50, 0.86, 0.42, subdiv=1)
+        _ellipsoid(L, base, (0, -0.42, 0.86), 0.22, 0.30, 0.18, subdiv=1)
+        _ellipsoid(L, patch, (0.30, 0.28, 0.76), 0.20, 0.34, 0.17, subdiv=1)
+        _ellipsoid(L, patch, (-0.24, -0.30, 0.80), 0.18, 0.26, 0.14, subdiv=1)
+        _ellipsoid(L, patch, (0.12, 0.72, 0.62), 0.20, 0.20, 0.16, subdiv=1)
+        for sx in (-0.40, 0.40):
+            _ellipsoid(L, base, (sx, -0.50, 0.12), 0.16, 0.22, 0.12, subdiv=0)
+            _ellipsoid(L, base, (sx, 0.48, 0.14), 0.16, 0.24, 0.14, subdiv=0)
+        _ellipsoid(L, base, (0, -0.78, 0.74), 0.24, 0.30, 0.27, subdiv=1)
+        _ellipsoid(L, base, (0, -1.06, 0.76), 0.21, 0.25, 0.23, subdiv=1)
+        _ellipsoid(L, muzzle, (0, -1.27, 0.66), 0.16, 0.14, 0.12, subdiv=1)
+        for sgn in (-1.0, 1.0):
+            L.box((sgn * 0.165, -1.16, 0.86), (0.05, 0.05, 0.05), dark)
+            L.box((sgn * 0.26, -0.98, 0.87), (0.15, 0.07, 0.08), base, yaw=sgn * 20.0)
+            _add_tube(L, horn, [(sgn * 0.11, -1.02, 0.94), (sgn * 0.20, -1.02, 1.12),
+                                (sgn * 0.28, -1.00, 1.17)], [0.045, 0.032, 0.012], sides=5, cap_top=True)
+        _add_tube(L, base, [(0.44, 0.76, 0.42), (0.58, 0.84, 0.18), (0.62, 0.60, 0.08)],
+                  [0.04, 0.032, 0.02], sides=5, cap_top=True)
+        _ellipsoid(L, dark, (0.62, 0.55, 0.09), 0.055, 0.09, 0.05, subdiv=0)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def street_dog(B, M, x, y, z=0.0, yaw=0.0, pose="sit", seed=0):
+    """Small street dog (sitting or standing) with tan coat, dark ears, pale muzzle and red collar.
+
+    Args: x,y,z ground-centre origin; yaw degrees (head toward -Y at 0); pose = "sit" | "stand".
+    Local footprint: sit 0.39 x 0.88 m, height 0.72 m; stand ~0.30 x 0.90 m, height ~0.70 m. Pivot: ground centre.
+    Builds into B.
+    """
+    rng = random.Random(seed)  # noqa: F841 - reserved
+    L = Batch("_street_dog")
+    base, dark, pale, collar = M["cow_tan"], M["cow_dark"], M["cow_white"], M["vest_red"]
+    if pose == "stand":
+        _ellipsoid(L, base, (0, 0.02, 0.36), 0.13, 0.32, 0.15, subdiv=1)
+        _ellipsoid(L, base, (0, -0.22, 0.38), 0.14, 0.15, 0.16, subdiv=1)
+        for sx in (-0.085, 0.085):
+            for sy in (-0.25, 0.28):
+                L.box((sx, sy, 0.15), (0.06, 0.07, 0.30), base)
+                L.box((sx, sy - 0.02, 0.025), (0.075, 0.12, 0.05), base)
+        _ellipsoid(L, base, (0, -0.40, 0.53), 0.12, 0.14, 0.12, subdiv=1)
+        _ellipsoid(L, pale, (0, -0.53, 0.49), 0.065, 0.10, 0.06, subdiv=0)
+        L.box((0, -0.62, 0.50), (0.05, 0.04, 0.04), dark)
+        for sgn in (-1.0, 1.0):
+            L.box((sgn * 0.09, -0.37, 0.63), (0.075, 0.045, 0.13), dark, yaw=sgn * 14.0)
+            L.box((sgn * 0.075, -0.495, 0.57), (0.035, 0.035, 0.035), dark)
+        L.box((0, -0.29, 0.44), (0.24, 0.09, 0.05), collar)
+        _add_tube(L, base, [(0.0, 0.33, 0.43), (0.0, 0.46, 0.52), (0.0, 0.52, 0.64)],
+                  [0.03, 0.025, 0.02], sides=5, cap_top=True)
+    else:
+        _ellipsoid(L, base, (0, 0.14, 0.24), 0.17, 0.22, 0.23, subdiv=1)
+        _ellipsoid(L, base, (0, -0.06, 0.36), 0.14, 0.16, 0.21, subdiv=1)
+        for sgn in (-1.0, 1.0):
+            L.box((sgn * 0.085, -0.16, 0.17), (0.07, 0.08, 0.34), base)
+            L.box((sgn * 0.085, -0.20, 0.025), (0.09, 0.14, 0.05), base)
+            L.box((sgn * 0.15, -0.02, 0.035), (0.09, 0.20, 0.07), base)
+        _ellipsoid(L, base, (0, -0.16, 0.55), 0.125, 0.14, 0.125, subdiv=1)
+        _ellipsoid(L, pale, (0, -0.29, 0.51), 0.065, 0.11, 0.06, subdiv=0)
+        L.box((0, -0.395, 0.52), (0.05, 0.04, 0.04), dark)
+        for sgn in (-1.0, 1.0):
+            L.box((sgn * 0.095, -0.13, 0.65), (0.075, 0.045, 0.13), dark, yaw=sgn * 14.0)
+            L.box((sgn * 0.08, -0.255, 0.59), (0.035, 0.035, 0.035), dark)
+        L.box((0, -0.05, 0.455), (0.25, 0.20, 0.045), collar)
+        _add_tube(L, base, [(0.0, 0.34, 0.16), (0.13, 0.44, 0.20), (0.18, 0.42, 0.36)],
+                  [0.035, 0.028, 0.02], sides=5, cap_top=True)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+def parked_bus(B, M, x, y, z=0.0, yaw=0.0, livery="flow/30_bus_livery.jpg", seed=0):
+    """Parked intercity tourist bus with rounded roof, grounded wheels, lamps and side livery.
+
+    Args: x,y,z ground-centre origin; yaw degrees (bus length along local X, front = +X at yaw=0;
+    aligns with ROAD X axis at yaw=0); livery = texture path under assets/textures/ (missing file falls back
+    to red painted sides); seed reserved.
+    Local footprint: 8.76 m long incl. bumpers (X, 8.40 m body) x 2.60 m wide (Y, 2.94 m incl. mirrors),
+    height 3.25 m; wheels touch z=0. Pivot: ground centre.
+    Builds into B.
+    """
+    L = Batch("_parked_bus")
+    cream, red, dark, metal = M["canvas_cream"], M["canvas_red"], M["rubber_dark"], M["metal_dark"]
+    tin, glass, bulb, tail = M["tin"], M["glass_dark"], M["bulb_warm"], M["vest_red"]
+    # livery side cards (world-mapped planar texture; guarded fallback material)
+    cr, sr = math.cos(math.radians(yaw)), math.sin(math.radians(yaw))
+    axis_x = (cr, sr, 0.0)
+    center_w = _xf_pt(x, y, z, yaw, 0.0, 0.0, 1.87)
+    bname = _qname("pkp_bus_livery", x, y, z, yaw)
+    mat_ny = _world_tex_mat(bname + "_a", livery, red, center_w, axis_x, (0.0, 0.0, 1.0),
+                            8.36, 1.82, rough=0.48)
+    mat_py = _world_tex_mat(bname + "_b", livery, red, center_w, (-axis_x[0], -axis_x[1], 0.0),
+                            (0.0, 0.0, 1.0), 8.36, 1.82, rough=0.48)
+    # main body + rounded roof + skirt/chassis
+    L.box((0, 0, 1.85), (8.40, 2.40, 2.00), cream)
+    _ellipsoid(L, cream, (0, 0, 2.82), 4.28, 1.22, 0.42, subdiv=1)
+    L.box((0, 0, 0.70), (8.28, 2.34, 0.44), metal)
+    L.box((0, 0, 0.94), (8.44, 2.44, 0.07), tin)
+    L.box((0, 0, 2.81), (8.44, 2.44, 0.07), tin)
+    L.box((-1.15, 0, 3.20), (0.62, 0.62, 0.10), tin)
+    # livery cards on both flanks (normals outward)
+    _quad(L, mat_ny, [(-4.18, -1.208, 0.96), (4.18, -1.208, 0.96),
+                      (4.18, -1.208, 2.78), (-4.18, -1.208, 2.78)])
+    _quad(L, mat_py, [(4.18, 1.208, 0.96), (-4.18, 1.208, 0.96),
+                      (-4.18, 1.208, 2.78), (4.18, 1.208, 2.78)])
+    # windshield, destination board, headlights, grille, front bumper (+X)
+    L.box((4.215, 0, 2.15), (0.05, 1.94, 0.92), glass)
+    for sy in (-0.50, 0.0, 0.50):
+        L.box((4.235, sy, 2.15), (0.03, 0.06, 0.94), cream)
+    L.box((4.235, 0, 2.70), (0.055, 1.40, 0.26), M["sign_cream"])
+    for k in range(4):
+        L.box((4.266, -0.45 + k * 0.30, 2.70), (0.012, 0.18, 0.09), dark)
+    for sy in (-0.82, 0.82):
+        L.box((4.24, sy, 1.16), (0.07, 0.34, 0.20), bulb)
+    L.box((4.235, 0, 1.14), (0.06, 1.05, 0.26), metal)
+    L.box((4.30, 0, 0.72), (0.16, 2.46, 0.26), metal)
+    # rear window, tail lamps, plate, bumper (-X)
+    L.box((-4.215, 0, 2.12), (0.05, 1.88, 0.82), glass)
+    for sy in (-0.94, 0.94):
+        L.box((-4.24, sy, 1.18), (0.06, 0.20, 0.28), tail)
+    L.box((-4.235, 0, 1.55), (0.05, 0.52, 0.17), M["sign_cream"])
+    L.box((-4.30, 0, 0.72), (0.16, 2.46, 0.26), metal)
+    # side door seams + mirrors (front +X)
+    for sx in (2.95, 3.55):
+        L.box((sx, -1.215, 1.82), (0.035, 0.02, 1.78), dark)
+        L.box((sx, 1.215, 1.82), (0.035, 0.02, 1.78), dark)
+    for sy in (-1.0, 1.0):
+        _add_tube(L, dark, [(4.05, sy * 1.18, 2.26), (4.12, sy * 1.38, 2.34)],
+                  [0.025, 0.025], sides=4, cap_bot=False, cap_top=False)
+        L.box((4.12, sy * 1.40, 2.22), (0.09, 0.14, 0.30), dark)
+    # four wheels, bottoms exactly at z=0
+    for wx in (2.65, -2.55):
+        for sgn in (-1.0, 1.0):
+            y0, y1 = (1.02, 1.30) if sgn > 0 else (-1.30, -1.02)
+            _wheel_y(L, dark, tin, wx, 0.52, y0, y1, 0.52, sides=12, hub_r=0.22)
+    _ground(L)
+    _flush(B, L, x, y, z, yaw)
+
+
+# ------------------------------------------------------------------ registry
+
+BUILDERS = {
+    "broadleaf_tree": broadleaf_tree,
+    "pine_tree": pine_tree,
+    "shrub": shrub,
+    "grass_clump": grass_clump,
+    "grass_field": grass_field,
+    "reeds": reeds,
+    "wildflower_patch": wildflower_patch,
+    "chautari_platform": chautari_platform,
+    "ticket_kiosk": ticket_kiosk,
+    "kayak_rack": kayak_rack,
+    "lifejacket_rack": lifejacket_rack,
+    "cafe_umbrella": cafe_umbrella,
+    "lantern_bollard": lantern_bollard,
+    "signpost": signpost,
+    "trash_bin": trash_bin,
+    "bazaar_arch": bazaar_arch,
+    "bus_shelter": bus_shelter,
+    "street_cart": street_cart,
+    "rooftop_kit": rooftop_kit,
+    "paraglider_v2": paraglider_v2,
+    "bird_flock": bird_flock,
+    "cow_v2": cow_v2,
+    "street_dog": street_dog,
+    "parked_bus": parked_bus,
+}

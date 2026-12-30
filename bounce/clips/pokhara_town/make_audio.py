@@ -1,15 +1,19 @@
-"""Dusk Phewa lake ambience for pokhara_town: 86.0 s stereo 48 kHz, ~-14 LUFS.
+"""Dusk Phewa lake / Pokhara town ambience: 86.0 s stereo 48 kHz, ~-14 LUFS.
 
-Layers (all numpy, fixed seed 42, deterministic): gentle lake swells and small
-laps, light breeze, sparse birds from assets/sfx, occasional soft temple bell
-and distant chimes, faint bazaar murmur (grows as the walk enters the bazaar),
-and a distant boat oar now and then. Writes audio/final_audio.wav.
-Run standalone from any cwd: python3 bounce/clips/pokhara_town/make_audio.py
+Layers (numpy synth + real assets/sfx beds, fixed seed 42, deterministic):
+lake swells/laps, light breeze, real street/park/bazaar beds when present
+(amb_street, amb_park, amb_basantapur), sparse birds (bird_0..3), soft temple
+bell + chimes, bus_pass pass-bys, subtle footsteps, bazaar swell peaking
+~46-66 s, and deep Harley-Davidson 45-degree V-twin pass-bys (harley_pass).
+HARLEY_PASSES below is the shared cue sheet for Track F camera/visual passes.
+Writes audio/final_audio.wav. Run from any cwd:
+    python3 bounce/clips/pokhara_town/make_audio.py
 """
 import json
 import os
 import re
 import subprocess
+import sys
 import wave
 
 import numpy as np
@@ -23,6 +27,17 @@ TARGET_LUFS = -14.0
 FADE_IN = 0.5
 FADE_OUT = 1.5
 OUT = os.path.join(HERE, "audio", "final_audio.wav")
+
+# Shared cue sheet: keep visual Harley rider passes (Track F story/camera/lifelib)
+# aligned with these times. t is seconds from the start of the 86 s walk.
+#   13.5 s -> ghat promenade / lakeside road (0-28 s section)
+#   30.5 s -> cross-lane turn x=-55 (28-38 s section), distant
+#   54.0 s -> bazaar entry/cruise (38-62 s section), inside the bazaar swell
+HARLEY_PASSES = [
+    dict(t=13.5, dur=3.6, f0=19.0, gain=0.42, pan_from=-0.65, pan_to=0.65, distant=False),
+    dict(t=30.5, dur=3.2, f0=20.5, gain=0.26, pan_from=0.55, pan_to=-0.55, distant=True),
+    dict(t=54.0, dur=3.8, f0=18.0, gain=0.44, pan_from=0.62, pan_to=-0.68, distant=False),
+]
 
 
 def _smooth(x, n):
@@ -49,6 +64,40 @@ def _load_wav(path):
     return x
 
 
+def _load_sfx(name):
+    """Load assets/sfx/<name>, or None when the file is absent/unreadable."""
+    p = os.path.join(SFX, name)
+    if not os.path.exists(p):
+        return None
+    try:
+        return _load_wav(p)
+    except Exception:
+        return None
+
+
+def _bed(n, x, xf=0.6):
+    """Tile mono loop x to n samples with equal-power crossfades (deterministic)."""
+    x = np.asarray(x, dtype=np.float32)
+    if len(x) == 0:
+        return np.zeros(n, dtype=np.float32)
+    if len(x) >= n:
+        return x[:n].copy()
+    xf_n = min(int(xf * SR), len(x) // 4)
+    out = np.zeros(n + len(x), dtype=np.float32)
+    pos = 0
+    idx = 0
+    while pos < n:
+        seg = x.copy()
+        if idx > 0 and xf_n:
+            ramp = np.linspace(0.0, 1.0, xf_n, dtype=np.float32)
+            seg[:xf_n] *= np.sqrt(ramp)
+            out[pos:pos + xf_n] *= np.sqrt(1.0 - ramp)
+        out[pos:pos + len(seg)] += seg
+        pos += len(x) - xf_n
+        idx += 1
+    return out[:n]
+
+
 def _bell(f0, dur, gain, decay=1.5):
     tt = np.arange(int(dur * SR)) / SR
     parts = [(1.0, 1.0, 1.5), (2.02, 0.5, 2.2), (2.76, 0.34, 3.0), (4.10, 0.20, 4.2), (5.43, 0.12, 5.5)]
@@ -63,6 +112,90 @@ def _splash(n, rs, decay=7.0):
     x /= (np.abs(x).max() + 1e-9)
     tt = np.arange(n) / SR
     return x * np.exp(-tt * decay) * (1 - np.exp(-tt * 50))
+
+
+def _smoothstep(u):
+    u = np.clip(u, 0.0, 1.0)
+    return u * u * (3.0 - 2.0 * u)
+
+
+def harley_pass(dur=3.4, f0=19.0, gain=0.42, pan_from=-0.65, pan_to=0.65,
+                distant=False, peak=0.45, doppler=0.14, seed=0):
+    """Harley-Davidson 45-degree V-twin pass-by, stereo float32 (2, n) at SR.
+
+    Crank phase advances at f0 (avg firing Hz, 16-22 Hz lope) with a Doppler
+    sweep. Firings sit at 0 and 315 deg of each 720 deg cycle (0.875 and 1.125
+    crank revs apart -> uneven 'potato-potato' rhythm). Each firing is a short
+    exhaust burst (sub thump + harmonic grit), panned equal-power from pan_from
+    to pan_to. Deterministic, fades cleanly to zero at both ends.
+    """
+    n = max(int(dur * SR), 1)
+    tt = np.arange(n, dtype=np.float64) / SR
+    u = tt / dur
+    rs = np.random.RandomState(1000 + int(seed))
+    pk = float(np.clip(peak, 0.15, 0.85))
+
+    # Doppler: higher firing rate approaching, lower after the pass.
+    fdop = f0 * (1.0 + doppler * np.tanh((pk - u) * 4.5))
+    rev = np.cumsum(fdop) / SR  # crank revolutions; 2 revs = one 720 deg cycle
+    total_revs = rev[-1] + 0.2
+    burst_n = max(int(0.11 * SR), 1)
+    tb = np.arange(burst_n, dtype=np.float64) / SR
+    atk = 1.0 - np.exp(-tb / 0.0016)
+    body_env = atk * np.exp(-tb / 0.026)
+    grit_env = atk * np.exp(-tb / 0.013)
+    buf = np.zeros(n, dtype=np.float64)
+
+    cyc = 0
+    while cyc * 2.0 < total_revs:
+        for off, cyl in ((0.0, 0), (0.875, 1)):
+            r = cyc * 2.0 + off
+            i = int(np.searchsorted(rev, r))
+            if i >= n:
+                continue
+            fscale = float(fdop[i]) / f0
+            # Exhaust body: low resonance, slightly different per cylinder.
+            fb = 3.4 * f0 * fscale * (1.0 if cyl == 0 else 1.03)
+            thump = np.zeros(burst_n, dtype=np.float64)
+            for k in range(1, 11):
+                thump += np.sin(2 * np.pi * k * fb * tb + rs.uniform(0, 2 * np.pi)) / (k ** 0.65)
+            thump += 0.55 * np.sin(2 * np.pi * 0.5 * fb * tb)
+            thump *= body_env
+            # Exhaust pipe grit: band-limited noise burst.
+            grit = _smooth(rs.randn(burst_n), 8) - _smooth(rs.randn(burst_n), 80)
+            grit /= (np.abs(grit).max() + 1e-9)
+            burst = thump / (np.abs(thump).max() + 1e-9) + 0.42 * grit * grit_env
+            burst *= atk
+            burst *= 1.0 if cyl == 0 else 0.93  # front/rear cylinder mismatch
+            m = min(burst_n, n - i)
+            buf[i:i + m] += burst[:m]
+        cyc += 1
+
+    buf = np.tanh(buf * 1.35) / np.tanh(1.35)  # exhaust growl / soft clip
+    if distant:
+        buf = _smooth(_smooth(buf, 22), 9)  # air absorption / muffle
+    # Pass-by amplitude envelope: fade in, peak at pk, exponential fall, clean tail.
+    env = np.where(u < pk,
+                   np.sin(0.5 * np.pi * np.clip(u / pk, 0.0, 1.0)) ** 1.4,
+                   np.exp(-(u - pk) * 2.8))
+    tail_n = min(int(0.12 * SR), n)
+    env[-tail_n:] *= np.linspace(1.0, 0.0, tail_n) ** 2
+    head_n = min(int(0.008 * SR), n)
+    env[:head_n] *= np.linspace(0.0, 1.0, head_n)
+    x = buf * env
+    x /= (np.abs(x).max() + 1e-9)
+
+    pan = pan_from + (pan_to - pan_from) * u
+    l = np.sqrt(0.5 * (1.0 - pan))
+    r = np.sqrt(0.5 * (1.0 + pan))
+    out = np.zeros((2, n), dtype=np.float32)
+    out[0] = (x * l * gain).astype(np.float32)
+    out[1] = (x * r * gain).astype(np.float32)
+    return out
+
+
+# Legacy name used by older Pokhara clips.
+bullet_pass = harley_pass
 
 
 def build(out=OUT):
@@ -88,12 +221,12 @@ def build(out=OUT):
         brown = _smooth(brown, 60)
         brown /= (np.abs(brown).max() + 1e-9)
         swell = 0.55 + 0.45 * np.sin(2 * np.pi * (0.11 * t + 0.17 * ch) + rs.uniform(0, 6.28))
-        buf[ch] += brown * swell * 0.13
-    for _ in range(170):
+        buf[ch] += brown * swell * 0.11
+    for _ in range(150):
         tc = rs.uniform(0.0, DUR - 0.7)
         d = rs.uniform(0.25, 0.6)
         x = _splash(int(d * SR), rs, 5.5)
-        place(x * 0.085, tc, 1.0, rs.uniform(-0.8, 0.8))
+        place(x * 0.075, tc, 1.0, rs.uniform(-0.8, 0.8))
 
     # ---------------- light breeze, slow gusts
     for ch in range(2):
@@ -103,38 +236,84 @@ def build(out=OUT):
         gust = 0.45 + 0.35 * np.sin(2 * np.pi * 0.07 * t + ch * 1.7) + 0.20 * np.sin(2 * np.pi * 0.19 * t + 0.6 * ch)
         buf[ch] += w * gust * 0.05
 
+    # ---------------- real street/park beds (looped, stereo-decorrelated)
+    street = _load_sfx("amb_street.wav")
+    if street is not None:
+        # busier near the road/bazaar, quieter up the hill lane
+        lvl = 0.11 + 0.05 * (1.0 - _smoothstep((t - 66.0) / 12.0))
+        buf[0] += _bed(N, street) * lvl
+        buf[1] += _bed(N, np.roll(street, int(0.011 * SR))) * lvl
+    park = _load_sfx("amb_park.wav")
+    if park is not None:
+        # lakeside greenery at the start, fades out as the walk leaves the shore
+        lvl = 0.055 * (1.0 - _smoothstep((t - 24.0) / 16.0))
+        for ch in range(2):
+            x = np.roll(park, int((0.007 + 0.009 * ch) * SR))
+            buf[ch] += _bed(N, x) * lvl
+
     # ---------------- sparse birds (real sfx clips when present)
-    birds = []
-    for k in range(4):
-        p = os.path.join(SFX, "bird_%d.wav" % k)
-        if os.path.exists(p):
-            birds.append(_load_wav(p))
+    birds = [b for b in (_load_sfx("bird_%d.wav" % k) for k in range(4)) if b is not None]
     if birds:
         tb = 2.4
         while tb < DUR - 4.0:
             b = birds[int(rs.randint(0, len(birds)))].copy()
-            place(b, tb, rs.uniform(0.045, 0.095), rs.uniform(-0.75, 0.75))
+            place(b, tb, rs.uniform(0.040, 0.085), rs.uniform(-0.75, 0.75))
             tb += rs.uniform(5.5, 13.0)
 
     # ---------------- soft temple bell (twice) + distant chimes
-    for tb, gain, pan in [(7.8, 0.20, -0.35), (52.0, 0.16, 0.30)]:
+    for tb, gain, pan in [(7.8, 0.20, -0.35), (52.0, 0.14, 0.30)]:
         place(_bell(523.25, 4.2, gain), tb, 1.0, pan)
     chime_notes = [784.0, 880.0, 1046.5, 1174.7, 1318.5, 1568.0]
     tc = 15.0
     while tc < DUR - 5.0:
         for j in range(int(rs.randint(2, 5))):
             f = chime_notes[int(rs.randint(0, len(chime_notes)))]
-            place(_bell(f, rs.uniform(1.1, 1.8), rs.uniform(0.014, 0.032), decay=3.2),
+            place(_bell(f, rs.uniform(1.1, 1.8), rs.uniform(0.012, 0.028), decay=3.2),
                   tc + j * rs.uniform(0.35, 0.7), 1.0, rs.uniform(-0.7, 0.7))
         tc += rs.uniform(9.0, 17.0)
 
-    # ---------------- faint bazaar murmur: grows as the walk turns into the bazaar (~50 s)
-    bazaar_env = np.clip((t - 40.0) / 16.0, 0.0, 1.0)
+    # ---------------- bazaar swell: peaks ~46-66 s (ramp 38-46, fall 66-76)
+    bazaar_env = _smoothstep((t - 38.0) / 8.0) * (1.0 - _smoothstep((t - 66.0) / 10.0))
     for ch in range(2):
         m = _smooth(rs.randn(N), 70) - _smooth(rs.randn(N), 520)
         m /= (np.abs(m).max() + 1e-9)
         flutter = 0.55 + 0.45 * np.sin(2 * np.pi * 0.23 * t + rs.uniform(0, 6.28))
-        buf[ch] += m * flutter * (0.012 + 0.032 * bazaar_env)
+        buf[ch] += m * flutter * (0.010 + 0.030 * bazaar_env)
+    crowd = _load_sfx("amb_basantapur.wav")
+    if crowd is not None:
+        for ch in range(2):
+            c = _bed(N, np.roll(crowd, int((0.0 + 0.13 * ch) * SR)), xf=0.4)
+            buf[ch] += c * (0.14 + 0.24 * bazaar_env)
+
+    # ---------------- bus pass-bys (real clip, distant)
+    bus = _load_sfx("bus_pass.wav")
+    if bus is not None:
+        place(_smooth(bus, 8), 29.2, 0.15, -0.45)
+        place(_smooth(bus, 20), 67.5, 0.075, 0.5)
+
+    # ---------------- subtle footsteps along the walk
+    step_files = [("step_tile_0.wav", 0.0, 30.0), ("footstep_asphalt.wav", 28.0, 64.0),
+                  ("footstep_brick.wav", 60.0, DUR + 1.0)]
+    steps = [(n, a, b, _load_sfx(n)) for n, a, b in step_files]
+    steps = [s for s in steps if s[3] is not None]
+    if steps:
+        tf, k = 0.35, 0
+        while tf < DUR - 2.0:
+            cand = [s[3] for s in steps if s[1] <= tf < s[2]] or [s[3] for s in steps]
+            x = cand[k % len(cand)]
+            place(x, tf, rs.uniform(0.038, 0.055), 0.10 if k % 2 else -0.10)
+            k += 1
+            tf += 0.53 + rs.uniform(-0.025, 0.035)
+
+    # ---------------- Harley-Davidson V-twin pass-bys (see HARLEY_PASSES)
+    for h in HARLEY_PASSES:
+        p = dict(h)
+        t0 = p.pop("t")
+        y = harley_pass(**p)
+        i = int(t0 * SR)
+        if 0 <= i < N:
+            m = min(y.shape[1], N - i)
+            buf[:, i:i + m] += y[:, :m]
 
     # ---------------- distant boat oar splashes
     to = 9.0
@@ -160,9 +339,15 @@ def build(out=OUT):
     fade_out_st = DUR - FADE_OUT
     chain = (f"highpass=f=30,loudnorm=I={TARGET_LUFS}:TP=-1.5:LRA=11,"
              f"afade=t=in:st=0:d={FADE_IN},afade=t=out:st={fade_out_st}:d={FADE_OUT}")
+    mid = out + ".loudnorm.wav"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", chain,
-                    "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", out], check=True)
+                    "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", mid], check=True)
     os.remove(raw)
+    # separate pass at final 48 kHz so the limiter catches inter-sample peaks (<= -1.5 dBTP)
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", mid, "-af",
+                    "alimiter=limit=0.78:level=disabled",
+                    "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", out], check=True)
+    os.remove(mid)
 
     # verify loudness; one corrective linear gain if single-pass loudnorm is off by > 0.5 LU
     lufs = measure_loudness(out)
@@ -170,7 +355,7 @@ def build(out=OUT):
         diff = TARGET_LUFS - lufs
         tmp = out + ".tmp.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-af",
-                        f"volume={diff:.2f}dB,alimiter=limit=0.84:level=disabled",
+                        f"volume={diff:.2f}dB,alimiter=limit=0.78:level=disabled",
                         "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", tmp], check=True)
         os.replace(tmp, out)
         lufs = measure_loudness(out)
@@ -189,4 +374,4 @@ def measure_loudness(path):
 
 
 if __name__ == "__main__":
-    build()
+    build(sys.argv[1] if len(sys.argv) > 1 else OUT)
