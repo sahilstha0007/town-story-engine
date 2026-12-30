@@ -4,8 +4,8 @@ Layers (numpy synth + real assets/sfx beds, fixed seed 42, deterministic):
 lake swells/laps, light breeze, real street/park/bazaar beds when present
 (amb_street, amb_park, amb_basantapur), sparse birds (bird_0..3), soft temple
 bell + chimes, bus_pass pass-bys, subtle footsteps, bazaar swell peaking
-~46-66 s, and deep Harley-Davidson 45-degree V-twin pass-bys (harley_pass).
-HARLEY_PASSES below is the shared cue sheet for Track F camera/visual passes.
+~46-66 s. The town has one parked Harley with Sahil seated on it, so there
+are no moving-engine cues (HARLEY_PASSES is empty).
 Writes audio/final_audio.wav. Run from any cwd:
     python3 bounce/clips/pokhara_town/make_audio.py
 """
@@ -28,16 +28,8 @@ FADE_IN = 0.5
 FADE_OUT = 1.5
 OUT = os.path.join(HERE, "audio", "final_audio.wav")
 
-# Shared cue sheet: keep visual Harley rider passes (Track F story/camera/lifelib)
-# aligned with these times. t is seconds from the start of the 86 s walk.
-#   13.5 s -> ghat promenade / lakeside road (0-28 s section)
-#   30.5 s -> cross-lane turn x=-55 (28-38 s section), distant
-#   54.0 s -> bazaar entry/cruise (38-62 s section), inside the bazaar swell
-HARLEY_PASSES = [
-    dict(t=13.5, dur=3.6, f0=19.0, gain=0.42, pan_from=-0.65, pan_to=0.65, distant=False),
-    dict(t=30.5, dur=3.2, f0=20.5, gain=0.26, pan_from=0.55, pan_to=-0.55, distant=True),
-    dict(t=54.0, dur=3.8, f0=18.0, gain=0.44, pan_from=0.62, pan_to=-0.68, distant=False),
-]
+# No engine pass-by cues: the only Harley in the town is parked (Sahil seated on it).
+HARLEY_PASSES = []
 
 
 def _smooth(x, n):
@@ -304,16 +296,6 @@ def build(out=OUT):
             place(x, tf, rs.uniform(0.038, 0.055), 0.10 if k % 2 else -0.10)
             k += 1
             tf += 0.53 + rs.uniform(-0.025, 0.035)
-
-    # ---------------- Harley-Davidson V-twin pass-bys (see HARLEY_PASSES)
-    for h in HARLEY_PASSES:
-        p = dict(h)
-        t0 = p.pop("t")
-        y = harley_pass(**p)
-        i = int(t0 * SR)
-        if 0 <= i < N:
-            m = min(y.shape[1], N - i)
-            buf[:, i:i + m] += y[:, :m]
 
     # ---------------- distant boat oar splashes
     to = 9.0
