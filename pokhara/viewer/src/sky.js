@@ -122,8 +122,8 @@ const HIM_SHIFT_Z = 1000;
 const himMats = new Map(); // material name -> { material, u, kind }
 
 function himKind(name) {
-  if (/snow|machhapuchhre|range|east_ridge/.test(name)) return 'snow';
-  if (/rock|him_mid|foothills/.test(name)) return 'rock';
+  if (/snow|machhapuchhre|east_ridge/.test(name)) return 'snow';
+  if (/rock|range|him_mid|foothills/.test(name)) return 'rock';
   return 'forest';
 }
 
@@ -145,12 +145,34 @@ function himMaterial(srcName) {
 
 const loader = new GLTFLoader();
 
+// The Blender export writes extra colour layers: COLOR_0 is a white placeholder while the baked
+// palette lives in COLOR_1 (COLOR_2 on him_machhapuchhre, after its grayscale skirt mask). GLTFLoader
+// only points the shader's `color` at COLOR_0, so bind the most chromatic layer instead.
+function bakedColor(geo) {
+  let best = null, bestSpread = 0;
+  for (const [key, a] of Object.entries(geo.attributes)) {
+    if (key !== 'color' && !key.startsWith('color_')) continue;
+    const step = Math.max(1, Math.floor(a.count / 512));
+    let spread = 0, n = 0;
+    for (let i = 0; i < a.count; i += step) {
+      const r = a.getX(i), g = a.getY(i), b = a.getZ(i);
+      spread += Math.abs(r - g) + Math.abs(g - b);
+      n++;
+    }
+    spread /= n;
+    if (spread > bestSpread) { bestSpread = spread; best = a; }
+  }
+  return best;
+}
+
 export async function loadHimalaya(base, file) {
   const gltf = await loader.loadAsync(base + file);
   const root = gltf.scene;
   root.name = 'himalaya';
   root.traverse((o) => {
     if (!o.isMesh) return;
+    const col = bakedColor(o.geometry);
+    if (col) o.geometry.setAttribute('color', col);
     o.material = himMaterial(o.name || o.material?.name || 'him_forest');
     o.castShadow = false;
     o.receiveShadow = false;
