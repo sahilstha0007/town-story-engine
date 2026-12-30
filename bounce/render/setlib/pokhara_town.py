@@ -534,8 +534,9 @@ def build(rng, lk):
 
 def _lake_reflection():
     """3D-path only: fake sky/mist reflection on the calm far water so the lake reads as a reflecting pond.
-    Fresnel-ish emission gradient: slate-blue sky reflection fading in from mid-lake, rose-mauve to peach
-    horizon band hugging the far shore, broken by depth-stretched (vertical) streak noise + calm bands."""
+    Fresnel-ish emission gradient: deep blue in the foreground fading to hazy sky blue mid-lake and a rose/
+    peach reflection band hugging the far shore, plus a soft warm temple/lit-shore glow under the pagoda,
+    broken by depth-stretched (vertical) streak noise + calm bands."""
     m = bpy.data.materials.get("town_lake")
     if m is None or not m.use_nodes:
         return
@@ -547,7 +548,7 @@ def _lake_reflection():
     geo = nt.nodes.new("ShaderNodeNewGeometry")
     sep = nt.nodes.new("ShaderNodeSeparateXYZ")
     L(geo.outputs["Position"], sep.inputs[0])
-    py = sep.outputs["Y"]
+    px, py = sep.outputs["X"], sep.outputs["Y"]
 
     def math(op, a, c=None, clamp=False):
         n = nt.nodes.new("ShaderNodeMath")
@@ -585,15 +586,16 @@ def _lake_reflection():
         return maprange(nn.outputs["Fac"], 0.32, 0.70, lo, hi)
 
     # far-shore weights: 0 at camera -> 1 at the far shore; extra warm band right at the shore
-    w_far = math("POWER", maprange(py, -25.0, -410.0, 0.0, 1.0), 1.35)
-    w_mid = maprange(py, -60.0, -415.0, 0.0, 1.0)
+    w_far = math("POWER", maprange(py, -55.0, -425.0, 0.0, 1.0), 1.15)
+    w_shore = maprange(py, -210.0, -425.0, 0.0, 1.0)
     # tall vertical smears (noise stretched along world y = depth) + long calm horizontal bands
     sv = streak(0.24, 0.013, 1.0, 3.0, 0.55, 1.30)
     sv2 = streak(0.09, 0.045, 1.6, 2.0, 0.70, 1.20)
     sh = streak(0.020, 0.55, 1.0, 2.0, 0.72, 1.16)
     tex = math("MULTIPLY", math("MULTIPLY", sv, sv2), sh)
+    tex_soft = maprange(tex, 0.55, 1.45, 0.62, 1.22)
 
-    # reflection colour: slate-blue sky -> mauve -> peach horizon mist
+    # reflection colour: deep blue foreground -> hazy sky blue -> warm rose/peach band at the far shore
     def mixc(fac, a, c):
         n = nt.nodes.new("ShaderNodeMix")
         n.data_type = "RGBA"
@@ -612,11 +614,19 @@ def _lake_reflection():
                 L(v, n.inputs[idx])
         return n.outputs[2]
 
-    col = mixc(w_far, hexcol("#5d76a0"), hexcol("#c8a8b8"))
-    col = mixc(w_mid, col, hexcol("#f2c6a6"))
-    # strength: blue sky lift strongest mid-far, warm/shore sheen strongest at the far shore
-    str_sky = math("MULTIPLY", math("MULTIPLY", w_far, tex), 0.38)
-    str_warm = math("MULTIPLY", math("MULTIPLY", w_mid, tex), 0.80)
-    strength = math("ADD", math("ADD", str_sky, str_warm), 0.07)
+    col = mixc(w_far, hexcol("#27466b"), hexcol("#8fa9c6"))
+    col = mixc(math("MULTIPLY", w_shore, 0.78), col, hexcol("#e2b4ae"))
+    # pagoda + lit shore glow: soft warm vertical column on the water below the temple island
+    dx = math("ABSOLUTE", math("SUBTRACT", px, TEMPLE[0]))
+    w_ty = math("MULTIPLY", maprange(py, -12.0, -78.0, 0.0, 1.0),
+                maprange(py, -230.0, -120.0, 0.0, 1.0))
+    w_t = math("MULTIPLY", maprange(dx, 46.0, 4.0, 0.0, 1.0), w_ty)
+    col = mixc(math("MULTIPLY", w_t, 0.62), col, hexcol("#d99c94"))
+    # strength: subtle dark foreground, sky lift mid-far, strongest warm sheen at the far shore;
+    # the temple glow is broken by the vertical streaks so it shimmers instead of reading as a blob
+    str_sky = math("MULTIPLY", math("MULTIPLY", w_far, tex_soft), 0.12)
+    str_shore = math("MULTIPLY", math("MULTIPLY", maprange(py, -250.0, -425.0, 0.0, 1.0), tex), 0.23)
+    str_t = math("MULTIPLY", math("MULTIPLY", w_t, maprange(sv, 0.55, 1.30, 0.40, 1.25)), 0.36)
+    strength = math("ADD", math("ADD", str_sky, str_shore), math("ADD", str_t, 0.035))
     L(col, b.inputs["Emission Color"])
     L(strength, b.inputs["Emission Strength"])
