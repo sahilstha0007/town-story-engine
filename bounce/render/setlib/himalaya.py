@@ -7,9 +7,20 @@ procedural foothill apron (`_apron_z`, from the reference `_apron_z2`) and the s
 to a camera-only emission (HSV 0.62 + warm multiply, low-sun alpenglow, aerial haze). Missing GLB ->
 the previous procedural ridge-strip massif is kept as fallback.
 
-    import himalaya
-    objs = himalaya.build()       # adds meshes to the current scene, returns objects
-    himalaya.build_sky()          # rewrites the camera-ray background of scene.world
+Using from other sets:
+    import himalaya, himalaya_hills
+    himalaya.build(origin=(0, 0, 0), scale=1.0, yaw=0.0)  # defaults = pokhara_town framing
+    himalaya.build_sky(tod="dusk")        # "dusk" | "day" | "morning" | "night" (moon halo)
+    himalaya.build_sky(palette={"ramp": [...], "warm_col": "#ffbe86"})  # override preset keys
+    himalaya_hills.build(origin=(0, 0, 0), scale=1.0, yaw=0.0)
+
+    Default build_sky() is the warm dusk palette used by pokhara_town (pass palette={"strength": s}
+    to change camera-sky exposure; night preset defaults to a low strength so the navy stays dark).
+    A sibling set can place the whole assembly from its own hero camera via
+    build(origin=..., scale=..., yaw=...), where yaw is degrees about +Z and origin is the new world
+    position of the original layout origin. Default layout is the far telephoto massif: summit around
+    (-1350, -3985, 1320), sized for a 30-degree vertical lens from the town hero eye; himalaya_hills
+    provides the low dark foothills in front so the snow base stays hidden.
 """
 import math
 import os
@@ -211,47 +222,10 @@ _SKYLINE_PTS = [
     (65.00, 0.2820), (65.05, 0.2800), (65.25, 0.2790), (65.50, 0.2777), (65.75, 0.2765),
     (66.00, 0.2752), (66.25, 0.2740), (66.50, 0.2727), (66.75, 0.2715), (67.00, 0.2702),
     (67.05, 0.2700), (67.25, 0.2709), (67.50, 0.2720), (67.75, 0.2732), (68.00, 0.2743),
-    (68.25, 0.2755), (68.50, 0.2766), (68.75, 0.2777), (69.00, 0.2789), (69.25, 0.2800),
-    (69.50, 0.2903), (69.75, 0.3005), (70.00, 0.3108), (70.25, 0.3210), (70.50, 0.3313),
-    (70.75, 0.3415), (71.00, 0.3518), (71.20, 0.3600), (71.25, 0.3619), (71.50, 0.3711),
-    (71.75, 0.3804), (72.00, 0.3896), (72.05, 0.4000), (72.25, 0.4070), (72.50, 0.4157),
-    (72.55, 0.4174), (72.75, 0.4243), (73.00, 0.4330), (73.20, 0.4400), (73.25, 0.4421),
-    (73.50, 0.4525), (73.75, 0.4629), (74.00, 0.4733), (74.25, 0.4837), (74.40, 0.4900),
-    (74.50, 0.4923), (74.75, 0.4981), (75.00, 0.5040), (75.25, 0.5098), (75.50, 0.5156),
-    (75.56, 0.5170), (75.75, 0.5115), (76.00, 0.5044), (76.25, 0.4972), (76.50, 0.4900),
-    (76.75, 0.4825), (77.00, 0.4750), (77.05, 0.4735), (77.25, 0.4675), (77.50, 0.4600),
-    (77.75, 0.4528), (78.00, 0.4456), (78.25, 0.4383), (78.40, 0.4340), (78.50, 0.4395),
-    (78.75, 0.4534), (79.00, 0.4672), (79.05, 0.4700), (79.25, 0.4932), (79.43, 0.5140),
-    (79.50, 0.5119), (79.75, 0.5042), (80.00, 0.4965), (80.05, 0.4950), (80.25, 0.4875),
-    (80.50, 0.4781), (80.75, 0.4687), (80.85, 0.4650), (81.00, 0.4605), (81.25, 0.4530),
-    (81.50, 0.4455), (81.75, 0.4380), (81.85, 0.4350), (82.00, 0.4325), (82.25, 0.4283),
-    (82.50, 0.4242), (82.75, 0.4200), (83.00, 0.4158), (83.05, 0.4150), (83.25, 0.4175),
-    (83.50, 0.4206), (83.75, 0.4238), (84.00, 0.4269), (84.25, 0.4300), (84.50, 0.4329),
-    (84.75, 0.4357), (85.00, 0.4386), (85.25, 0.4414), (85.30, 0.4420), (85.50, 0.4415),
-    (85.75, 0.4409), (86.00, 0.4404), (86.15, 0.4400), (86.25, 0.4426), (86.50, 0.4490),
-    (86.75, 0.4555), (86.81, 0.4570), (87.00, 0.4652), (87.25, 0.4759), (87.50, 0.4867),
-    (87.75, 0.4794), (88.00, 0.4696), (88.25, 0.4598), (88.45, 0.4520), (88.50, 0.4507),
-    (88.75, 0.4440), (89.00, 0.4373), (89.25, 0.4307), (89.50, 0.4240), (89.65, 0.4200),
-    (89.75, 0.4172), (90.00, 0.4102), (90.25, 0.4031), (90.50, 0.3961), (90.75, 0.3891),
-    (91.00, 0.3820), (91.25, 0.3750), (91.50, 0.3707), (91.75, 0.3663), (92.00, 0.3620),
-    (92.25, 0.3576), (92.50, 0.3533), (92.75, 0.3489), (93.00, 0.3446), (93.25, 0.3402),
-    (93.50, 0.3359), (93.55, 0.3350), (93.75, 0.3314), (94.00, 0.3269), (94.25, 0.3224),
-    (94.50, 0.3179), (94.75, 0.3134), (95.00, 0.3089), (95.25, 0.3044), (95.50, 0.2999),
-    (95.75, 0.2954), (96.00, 0.2909), (96.05, 0.2900), (96.25, 0.2864), (96.50, 0.2818),
-    (96.75, 0.2773), (97.00, 0.2727), (97.25, 0.2682), (97.50, 0.2636), (97.75, 0.2591),
-    (98.00, 0.2545), (98.25, 0.2500), (98.50, 0.2464), (98.75, 0.2429), (99.00, 0.2393),
-    (99.25, 0.2357), (99.50, 0.2321), (99.75, 0.2286), (100.00, 0.2250), (100.25, 0.2214),
-    (100.50, 0.2179), (100.75, 0.2143), (101.00, 0.2107), (101.05, 0.2100), (101.25, 0.2073),
-    (101.50, 0.2039), (101.75, 0.2005), (102.00, 0.1970), (102.25, 0.1936), (102.50, 0.1902),
-    (102.75, 0.1868), (103.00, 0.1834), (103.25, 0.1800), (103.50, 0.1772), (103.75, 0.1744),
-    (104.00, 0.1717), (104.25, 0.1689), (104.50, 0.1661), (104.75, 0.1633), (105.00, 0.1606),
-    (105.05, 0.1600), (105.25, 0.1580), (105.50, 0.1555), (105.75, 0.1530), (106.00, 0.1505),
-    (106.25, 0.1480), (106.50, 0.1455), (106.75, 0.1430), (107.00, 0.1405), (107.05, 0.1400),
-    (107.25, 0.1360), (107.50, 0.1310), (107.75, 0.1260), (108.00, 0.1210),
 ]
 _RANGE_EYE = (-14.0, -9.0, 3.6)     # midpoint of hero/pan camera positions
 _RANGE_LOOK = (-40.0, -95.0, 22.0)
-_RANGE_RADIUS = 1450.0              # horizontal distance to the crest (keeps peaks under DEM summit z)
+_RANGE_RADIUS = 4300.0              # horizontal distance to the crest (far telephoto wall behind the DEM)
 _RANGE_CAMS = ((0.0, -9.0, 1.0), (-28.0, -9.0, 0.25))   # hero/pan eye x,y + error weight
 
 
@@ -338,7 +312,7 @@ def _range_ref():
 
 def _skyline_layer(name, segs, pts, matl, seed, radius=_RANGE_RADIUS, nv=33,
                    depth_front=420.0, depth_back=430.0, sharp=1.22, taper=1.05,
-                   face_noise=0.18, crag=0.15):
+                   face_noise=0.18, crag=0.15, spur_amp=0.36, gully_amp=0.13):
     """Polar far-range wall: crest profile given directly as elevation ratio vs bearing offset.
 
     The crest sits on an arc of `radius` around the lakeside camera so every massif keeps its
@@ -384,7 +358,7 @@ def _skyline_layer(name, segs, pts, matl, seed, radius=_RANGE_RADIUS, nv=33,
             spur = _ridged(sx * 0.50, w * 1.1, seed + 11, 4)
             gx = d - 0.45 * w + 0.35 * math.sin(w * 3.7 + seed * 0.3)
             gully = _ridged(gx * 1.5, w * 2.8, seed + 17, 3)
-            z = zc * prof * nf * (1.0 + env * (0.36 * (spur - 0.45) + 0.13 * (gully - 0.45)))
+            z = zc * prof * nf * (1.0 + env * (spur_amp * (spur - 0.45) + gully_amp * (gully - 0.45)))
             verts.append((x, y, max(-8.0, z)))
     faces = []
     for j in range(nv - 1):
@@ -707,42 +681,41 @@ def _materials():
         _finish_principled(nt, out_n, base, 0.52, base_mul=0.45)
     out["foothill"] = m
 
-    # ---- far Annapurna skyline: cool hazy blue-lavender snow/rock, low contrast (sits far back)
-    # ---- far Himalayan skyline: hazy cool blue-lavender snow, dark rock ribs, warm top light
+    # ---- far Himalayan skyline: pale hazy blue-lavender snow, soft rock ribs, strong aerial haze
     m, fresh = _new_mat("him_range_far")
     if fresh:
         nt = _NT(m.node_tree)
         out_n = nt.node("ShaderNodeOutputMaterial")
         geo, sp, sn, lam = _geo_inputs(nt, sun=(-0.68, 0.40, 0.28))
         pos, alt, nz = geo.outputs["Position"], sp.outputs["Z"], sn.outputs["Z"]
-        alt01 = nt.maprange(alt, 90.0, 700.0, 0.0, 1.0)
+        alt01 = nt.maprange(alt, 140.0, 1120.0, 0.0, 1.0)
         steep = nt.maprange(nz, 0.72, 0.30, 0.0, 1.0)
         n_big = nt.noise(pos, 0.012, 5.0, 0.64)
         _, n_streak = nt.streak(pos, 0.020, 0.014, 0.032, 4.0, 0.62)
         _, n_fine = nt.streak(pos, 0.075, 0.045, 0.075, 3.0, 0.62)
         lam01 = nt.maprange(lam, -0.22, 0.55, 0.0, 1.0)
-        # snow-dominant upper faces; rock ribs on steep walls and vertical streak shadows
-        sm = nt.math("ADD", nt.math("MULTIPLY", alt01, 0.40),
-                     nt.math("ADD", nt.math("MULTIPLY", nt.math("SUBTRACT", n_streak, 0.5), 1.55),
-                             nt.math("MULTIPLY", nt.math("SUBTRACT", n_big, 0.5), 0.70)))
-        sm = nt.math("ADD", sm, 0.27)
-        sm = nt.math("SUBTRACT", sm, nt.math("MULTIPLY", steep, 0.20))
-        sm = nt.math("ADD", sm, nt.math("MULTIPLY", nt.math("SUBTRACT", n_fine, 0.5), 0.45))
-        snow = nt.maprange(sm, 0.38, 0.52, 0.0, 1.0)
-        # rock: dark slate-violet in shade -> warm rose on lit faces
-        rock = nt.mixc(lam01, hexcol("#343a58"), hexcol("#7d7a98"))
-        rock = nt.mixc(nt.math("MULTIPLY", lam01, 0.38), rock, hexcol("#a77a68"))
-        # snow: periwinkle shadow -> warm cream-pink sunlit face
-        snow_col = nt.mixc(nt.math("POWER", lam01, 0.9), hexcol("#8d9bcc"), hexcol("#fdeee2"))
-        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(n_streak, 0.56, 0.34, 0.0, 1.0), 0.50),
-                           snow_col, hexcol("#7481b4"))
-        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(n_fine, 0.42, 0.68, 0.0, 1.0), 0.22),
-                           snow_col, hexcol("#aeb8da"))
+        # snow-dominant upper faces; low-contrast rock ribs (no harsh vertical streak shadows)
+        sm = nt.math("ADD", nt.math("MULTIPLY", alt01, 0.42),
+                     nt.math("ADD", nt.math("MULTIPLY", nt.math("SUBTRACT", n_streak, 0.5), 0.55),
+                             nt.math("MULTIPLY", nt.math("SUBTRACT", n_big, 0.5), 0.45)))
+        sm = nt.math("ADD", sm, 0.31)
+        sm = nt.math("SUBTRACT", sm, nt.math("MULTIPLY", steep, 0.10))
+        sm = nt.math("ADD", sm, nt.math("MULTIPLY", nt.math("SUBTRACT", n_fine, 0.5), 0.32))
+        snow = nt.maprange(sm, 0.36, 0.56, 0.0, 1.0)
+        # rock: soft periwinkle-slate -> pale rose on lit faces
+        rock = nt.mixc(lam01, hexcol("#5d6694"), hexcol("#9aa0c0"))
+        rock = nt.mixc(nt.math("MULTIPLY", lam01, 0.22), rock, hexcol("#b59398"))
+        # snow: periwinkle shadow -> pale warm cream-pink sunlit face
+        snow_col = nt.mixc(nt.math("POWER", lam01, 0.9), hexcol("#9aa6d2"), hexcol("#f5eef0"))
+        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(n_streak, 0.56, 0.34, 0.0, 1.0), 0.22),
+                           snow_col, hexcol("#8f9bc9"))
+        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(n_fine, 0.42, 0.68, 0.0, 1.0), 0.14),
+                           snow_col, hexcol("#b7c0de"))
         base = nt.mixc(snow, rock, snow_col)
-        # atmospheric haze: stronger low down so saddles recede, light veil on peaks
-        haze = nt.maprange(alt, 680.0, 230.0, 0.10, 0.44)
-        base = nt.mixc(haze, base, hexcol("#9aa2c6"))
-        _finish_principled(nt, out_n, base, 0.64)
+        # aerial haze: cool blue-lavender veil, stronger low down -> reads clearly behind Machhapuchhre
+        haze = nt.maprange(alt, 1120.0, 320.0, 0.38, 0.74)
+        base = nt.mixc(haze, base, hexcol("#9ba7ce"))
+        _finish_principled(nt, out_n, base, 0.60)
     out["range"] = m
     return out
 
@@ -752,8 +725,8 @@ def _materials():
 # z x1.5, tile-edge skirt fade into the apron, fork saddle. Placement: summit (-360,-1380,730),
 # footprint 950 — apex ~21% down-frame in hero/pan/jetty, flanks inside the frame.
 
-_DEM_PEAK = (-360.0, -1380.0, 820.0)   # highest DEM vertex (world x, y, z): fishtail apex ~26% x, ~11% y in hero
-_DEM_WIDTH = 1500.0                     # footprint width in world units (source tile is 100 wide)
+_DEM_PEAK = (-1350.0, -3985.0, 1320.0)  # far telephoto placement: big massif, summit ~17 deg above the hero eye
+_DEM_WIDTH = 2400.0                     # footprint width in world units (source tile is 100 wide)
 _DEM_ZEXAG = 1.5
 _DEM_YAW = 150.0                        # rotate mesh about the summit to show the Pokhara fishtail profile
 _DEM_CACHE = {}
@@ -777,12 +750,26 @@ def _hm_tex(name):
 
 def _find_glb():
     dirs = []
+    glb = os.environ.get("POKHARA_DEM_GLB", "").strip()
+    if glb:
+        if os.path.isfile(glb):
+            return glb
+        if os.path.isdir(glb):
+            dirs.append(glb)
     ea = os.environ.get("POKHARA_ASSETS", "")
     if ea:
         dirs.append(ea)
     strict = os.environ.get("POKHARA_ASSETS_STRICT", "").strip().lower() in ("1", "true", "yes", "on")
     if not (strict and ea):
-        dirs += ["/mnt/c/Users/gauta/Downloads/", "C:\\Users\\gauta\\Downloads\\"]
+        dirs.append(os.path.expanduser("~/Downloads"))
+        userprof = os.environ.get("USERPROFILE")
+        if userprof:
+            dirs.append(os.path.join(userprof, "Downloads"))
+        if os.name != "nt":  # WSL: Windows user Downloads folders
+            try:
+                dirs += [os.path.join("/mnt/c/Users", u, "Downloads") for u in sorted(os.listdir("/mnt/c/Users"))]
+            except OSError:
+                pass
     for d in dirs:
         if not d or not os.path.isdir(d):
             continue
@@ -1012,11 +999,35 @@ def _dem_material(img):
     R3 = _rib(0.120, 0.022, 0.022, 2.0, 0.55, power=1.6)    # fine strata / gully lines
     R3X = _rib(0.120, 0.022, 0.022, 2.0, 0.55, ox=0.45, power=1.6)
 
+    # fine diagonal crag / rock-rib streaks across the Fishtail face (XZ rotated projection)
+    def _rib_diag(angle, sx, sy, sz, detail, rough, ox=0.0, oz=0.0, power=3.0):
+        ca, sa = math.cos(angle), math.sin(angle)
+        cv = nt.node("ShaderNodeCombineXYZ")
+        nt.L(nt.math("ADD", nt.math("ADD", nt.math("MULTIPLY", px_, sx * ca),
+                                    nt.math("MULTIPLY", pz_, sx * sa)), ox), cv.inputs["X"])
+        nt.L(nt.math("MULTIPLY", py_, sy), cv.inputs["Y"])
+        nt.L(nt.math("ADD", nt.math("ADD", nt.math("MULTIPLY", px_, -sz * sa),
+                                    nt.math("MULTIPLY", pz_, sz * ca)), oz), cv.inputs["Z"])
+        cn = nt.node("ShaderNodeTexNoise", noise_dimensions="3D")
+        nt.L(cv.outputs[0], cn.inputs["Vector"])
+        cn.inputs["Scale"].default_value = 1.0
+        cn.inputs["Detail"].default_value = detail
+        cn.inputs["Roughness"].default_value = rough
+        cn.inputs["Distortion"].default_value = 0.28
+        r = nt.math("SUBTRACT", 1.0, nt.math("ABSOLUTE", nt.math("SUBTRACT", nt.math("MULTIPLY", cn.outputs["Fac"], 2.0), 1.0)))
+        return nt.math("POWER", r, power)
+
+    _da = 0.38
+    D0 = _rib_diag(_da, 0.017, 0.0035, 0.0034, 4.0, 0.58, power=2.3)
+    D0X = _rib_diag(_da, 0.017, 0.0035, 0.0034, 4.0, 0.58, ox=0.30, power=2.3)
+    D1 = _rib_diag(_da, 0.052, 0.0085, 0.0095, 3.0, 0.58, power=2.0)
+    D1X = _rib_diag(_da, 0.052, 0.0085, 0.0095, 3.0, 0.58, ox=0.30, power=2.0)
+
     # rock vs snow: snow dominates; rock shows where the satellite is dark (rock fields), on steep
     # walls and along the down-slope rib crests, while gentle low flanks stay a broad glacier field.
     sn = nt.node("ShaderNodeSeparateXYZ")
     nt.L(geo.outputs["Normal"], sn.inputs[0])
-    alt01 = nt.maprange(alt, 60.0, 620.0, 0.0, 1.0)
+    alt01 = nt.maprange(alt, 100.0, 1000.0, 0.0, 1.0)
     steep = nt.maprange(sn.outputs["Z"], 0.62, 0.24, 0.0, 1.0)
     rk = nt.math("MULTIPLY", nt.math("SUBTRACT", 0.70, lum), 0.40)
     rk = nt.math("ADD", rk, nt.math("MULTIPLY", nt.math("SUBTRACT", alt01, 0.50), 0.18))
@@ -1025,6 +1036,8 @@ def _dem_material(img):
     rk = nt.math("ADD", rk, nt.math("MULTIPLY", nt.math("SUBTRACT", R1, 0.48), 0.45))
     rk = nt.math("ADD", rk, nt.math("MULTIPLY", nt.math("SUBTRACT", R2, 0.44), 0.45))
     rk = nt.math("ADD", rk, nt.math("MULTIPLY", nt.math("SUBTRACT", R3, 0.44), 0.25))
+    rk = nt.math("ADD", rk, nt.math("MULTIPLY", nt.math("SUBTRACT", D0, 0.50), 0.34))
+    rk = nt.math("ADD", rk, nt.math("MULTIPLY", nt.math("SUBTRACT", D1, 0.46), 0.26))
     if grain is not None:
         rk = nt.math("ADD", rk, nt.math("MULTIPLY", grain, 0.65))
     rock = nt.maprange(rk, 0.80, 0.90, 0.0, 1.0)
@@ -1037,13 +1050,15 @@ def _dem_material(img):
     nt.L(geo.outputs["Normal"], dotn.inputs[0])
     dotn.inputs[1].default_value = _norm3(_DEM_SUN)
     lam = nt.math("ADD", 0.02, nt.math("MULTIPLY", dotn.outputs["Value"], 0.50))
-    lam = nt.math("ADD", lam, nt.math("MULTIPLY", nt.maprange(px_, -800.0, 200.0, -1.0, 1.0), 0.22))
+    lam = nt.math("ADD", lam, nt.math("MULTIPLY", nt.maprange(px_, -2050.0, -450.0, -1.0, 1.0), 0.22))
     lam = nt.math("ADD", lam, nt.maprange(lum, 0.45, 0.72, -0.10, 0.08))
     lam = nt.math("SUBTRACT", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", R1X, R1), 0.32))
     lam = nt.math("SUBTRACT", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", RX, R0), 0.38))
     lam = nt.math("SUBTRACT", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", RZ, R0), 0.10))
     lam = nt.math("SUBTRACT", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", R2X, R2), 0.20))
     lam = nt.math("SUBTRACT", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", R3X, R3), 0.10))
+    lam = nt.math("SUBTRACT", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", D0X, D0), 0.34))
+    lam = nt.math("SUBTRACT", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", D1X, D1), 0.22))
     lit = nt.maprange(lam, 0.32, 0.86, 0.0, 1.0)   # pale blue shadow -> sunlit (broad smooth ramp)
     gold = nt.maprange(lam, 0.60, 1.00, 0.0, 1.0)  # hottest left faces take a pink-gold cast
 
@@ -1056,6 +1071,10 @@ def _dem_material(img):
                            snow_col, hexcol("#8390bf"))
         snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(grain, -0.10, 0.10, 1.0, 0.0), 0.14),
                            snow_col, hexcol("#fffbf4"))
+    # crisp diagonal rock-rib streaks cut through the snow
+    dstreak = nt.math("MULTIPLY", nt.maprange(D0, 0.60, 0.92, 0.0, 1.0),
+                      nt.maprange(lit, 0.05, 0.65, 0.55, 1.0))
+    snow_col = nt.mixc(nt.math("MULTIPLY", dstreak, 0.34), snow_col, hexcol("#7d86b2"))
 
     # rock: dark slate-violet shadow -> warm rose-tan lit faces; crag highlights only where lit
     rock_col = nt.mixc(lit, hexcol("#34334a"), hexcol("#bd8060"))
@@ -1075,9 +1094,10 @@ def _dem_material(img):
     attr = nt.node("ShaderNodeAttribute")
     attr.attribute_type = "GEOMETRY"
     attr.attribute_name = "skirt"
-    col = nt.mixc(nt.math("MULTIPLY", attr.outputs["Fac"], 0.88), col, hexcol("#9aa1bd"))
-    haze = nt.maprange(alt, 20.0, 210.0, 0.10, 0.0)
-    col = nt.mixc(haze, col, hexcol("#8c8eab"))
+    col = nt.mixc(nt.math("MULTIPLY", attr.outputs["Fac"], 0.88), col, hexcol("#9ba8cc"))
+    # far aerial perspective: cool blue-lavender haze, strongest low on the hidden base
+    haze = nt.maprange(alt, 40.0, 980.0, 0.54, 0.20)
+    col = nt.mixc(haze, col, hexcol("#97a6cc"))
     em = nt.node("ShaderNodeEmission")
     nt.L(col, em.inputs["Color"])
     em.inputs["Strength"].default_value = 1.30
@@ -1129,8 +1149,26 @@ def _build_dem(glb):
 # ------------------------------------------------------------------ build
 
 
-def build():
-    """Create the 3D Himalaya layers in the current scene. Returns the mesh objects."""
+def _apply_xform(objs, origin, scale, yaw):
+    """Transform standalone mesh objects as one assembly (identity defaults are a no-op)."""
+    if tuple(origin) == (0.0, 0.0, 0.0) and scale == 1.0 and yaw == 0.0:
+        return
+    if scale <= 0.0:
+        raise ValueError("himalaya: scale must be > 0")
+    xf = (Matrix.Translation(origin) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+          @ Matrix.Scale(scale, 4))
+    bpy.context.view_layer.update()
+    for ob in objs:
+        ob.matrix_world = xf @ ob.matrix_world.copy()
+    bpy.context.view_layer.update()
+
+
+def build(origin=(0.0, 0.0, 0.0), scale=1.0, yaw=0.0):
+    """Create the 3D Himalaya layers in the current scene. Returns the mesh objects.
+
+    origin/scale/yaw transform the whole assembly rigidly+uniformly (yaw in degrees about +Z);
+    the defaults leave the pokhara_town framing untouched.
+    """
     objs = []
     glb = _find_glb()
     grafted = False
@@ -1159,40 +1197,83 @@ def build():
     # supporting Himalaya skyline encircling Machhapuchhre: Annapurna South + Hiunchuli left,
     # Annapurna III + Gangapurna right, Annapurna IV/II + Lamjung wider right, Dhaulagiri left,
     # Manaslu + Himalchuli far right
+    # +68 deg end: any wider and the polar arc wraps to y > 0, poking behind the north town hill.
     objs.append(_skyline_layer(
-        "him_range", [(-30.0, -13.0, 0.45), (-13.0, 28.0, 0.10), (28.0, 108.0, 0.45)],
-        _SKYLINE_PTS, mats["range"], seed=59))
+        "him_range", [(-30.0, -13.0, 0.45), (-13.0, 28.0, 0.10), (28.0, 68.0, 0.45)],
+        _SKYLINE_PTS, mats["range"], seed=59,
+        face_noise=0.10, crag=0.07, spur_amp=0.14, gully_amp=0.05))
 
-    # hazy snow/rock east spur: masks the low hidden gap and the base of the right-hand massifs
-    east_pts = [(-860, 110), (-820, 230), (-780, 320), (-720, 355), (-660, 362), (-600, 350),
-                (-540, 334), (-480, 320), (-420, 302), (-360, 250), (-300, 170), (-250, 95), (-220, 40)]
-    xs_e = _xs_grid([(-860.0, -600.0, 6.0), (-600.0, -420.0, 3.0), (-420.0, -220.0, 6.0)])
-    ys_e = [-1100.0 + i * (330.0 / 12.0) for i in range(13)]
-    objs.append(_ridge_layer(
-        "him_east_ridge", xs_e, ys_e, -880.0, east_pts, mats["shoulder"], seed=137,
-        noise_amp=0.10, crest_freq=0.024, wobble=12.0, sharp=1.22, taper=1.06, crag=0.11, x_taper=90.0))
-
-    # warm middle ridges
-    xs_mid = _xs_grid([(-1560.0, -900.0, 15.0), (-900.0, 420.0, 8.5), (420.0, 980.0, 15.0)])
-    ys_mid = [-860.0 + i * (400.0 / 34.0) for i in range(35)]
-    objs.append(_ridge_layer(
-        "him_mid", xs_mid, ys_mid, -620.0, _MID_PTS, mats["mid"], seed=73,
-        noise_amp=0.17, crest_freq=0.028, wobble=20.0, sharp=1.30, taper=1.05))
-
-    # dark forested foothills at the far shore
-    xs_ft = _xs_grid([(-1560.0, -900.0, 17.0), (-900.0, 420.0, 10.0), (420.0, 980.0, 17.0)])
-    ys_ft = [-730.0 + i * (310.0 / 28.0) for i in range(29)]
-    objs.append(_ridge_layer(
-        "him_foothills", xs_ft, ys_ft, -520.0, _FOOT_PTS, mats["foothill"], seed=101,
-        noise_amp=0.22, crest_freq=0.034, wobble=18.0, sharp=1.35, taper=1.04))
+    # Old flat foothill/mid/east-spur strips are retired: himalaya_hills supplies the textured
+    # layered foothills in front, and keeping stale objects here breaks pokhara_town's backdrop loop.
+    _apply_xform(objs, origin, scale, yaw)
     return objs
 
 
-# ------------------------------------------------------------------ procedural dusk sky
+# ------------------------------------------------------------------ procedural sky
+
+# Preset sky palettes for build_sky(tod=..., palette=...). "dusk" matches the original pokhara_town
+# sky; any key can be overridden through build_sky(palette={...}).
+SKY_PRESETS = {
+    "dusk": dict(
+        ramp=[(0.0, "#fbc7a0"), (0.08, "#f6b795"), (0.16, "#eca59b"),
+              (0.24, "#d39eb0"), (0.32, "#ada0c2"), (0.42, "#9696c4"),
+              (0.55, "#868cc0"), (0.75, "#7c83b8"), (1.0, "#6f78b0")],
+        warm_col="#ffbe86", core_col="#ffe3b6", horizon_col="#fbb88a", left_col="#c9928f",
+        rays_col="#ffe0b4", rays_w=1.0,
+        veil_col="#eeb2a4", veil_w=0.15,
+        cum_under="#a9869f", cum_lit="#ffd9b0", cum_low="#9f87a2", cum_w=1.0,
+        wisp_col="#dfb8c4", wisp_w=0.32,
+        moon=None,
+    ),
+    "morning": dict(
+        ramp=[(0.0, "#ffd8b2"), (0.08, "#ffd1bc"), (0.16, "#f8c6c8"),
+              (0.24, "#e2c4d8"), (0.32, "#c2cbe6"), (0.42, "#aac4e6"),
+              (0.55, "#96bade"), (0.75, "#83abda"), (1.0, "#6f99ce")],
+        warm_col="#ffd5a2", core_col="#fff0d2", horizon_col="#ffcf9f", left_col="#e8b6b8",
+        rays_col="#ffe6c2", rays_w=0.7,
+        veil_col="#f2c2b8", veil_w=0.20,
+        cum_under="#c99aa6", cum_lit="#ffe0bd", cum_low="#b694a8", cum_w=0.95,
+        wisp_col="#eed0d8", wisp_w=0.34,
+        moon=None,
+    ),
+    "day": dict(
+        ramp=[(0.0, "#d6e5f2"), (0.08, "#c6dced"), (0.16, "#b2cfe9"),
+              (0.24, "#9cc2e5"), (0.32, "#88b4de"), (0.42, "#75a5d6"),
+              (0.55, "#6496cd"), (0.75, "#5283bc"), (1.0, "#4171a8")],
+        warm_col="#fff6e0", core_col="#fffdf4", horizon_col="#eef5fa", left_col="#dbe8f2",
+        rays_col="#fff6dc", rays_w=0.15,
+        veil_col="#f4f8fc", veil_w=0.12,
+        cum_under="#b9c8da", cum_lit="#ffffff", cum_low="#a9bdd4", cum_w=0.85,
+        wisp_col="#f2f7fc", wisp_w=0.35,
+        moon=None,
+    ),
+    "night": dict(
+        ramp=[(0.0, "#1c2a4c"), (0.08, "#192644"), (0.16, "#161f3c"),
+              (0.24, "#121b34"), (0.32, "#0f172d"), (0.42, "#0c1327"),
+              (0.55, "#0a1020"), (0.75, "#080c19"), (1.0, "#050812")],
+        warm_col="#6e84b8", core_col="#9fb2dc", horizon_col="#26365c", left_col="#1d2b4e",
+        rays_col="#8fa4d0", rays_w=0.35,
+        veil_col="#203055", veil_w=0.18,
+        cum_under="#2a3658", cum_lit="#aebfe0", cum_low="#233050", cum_w=0.75,
+        wisp_col="#52648c", wisp_w=0.30,
+        strength=0.38,
+        moon=dict(dir=(-0.55, -0.72, 0.42), halo_col="#9db2e0", halo_w=0.55, halo_pow=11.0,
+                  disc_col="#f0f4ff", disc_lo=0.9991, disc_hi=0.9997),
+    ),
+}
 
 
-def build_sky(scene=None):
-    """Rewrite the camera-ray background of scene.world into a procedural dusk gradient sky."""
+def build_sky(scene=None, tod="dusk", palette=None):
+    """Rewrite the camera-ray background of scene.world into a procedural gradient sky.
+
+    tod: "dusk" (default, pokhara_town look), "day", "morning" or "night" (navy + moon halo).
+    palette: optional dict overriding any key of SKY_PRESETS[tod] (colours, ramp, cloud weights...).
+    """
+    if tod not in SKY_PRESETS:
+        raise ValueError(f"build_sky: tod must be one of {sorted(SKY_PRESETS)}, got {tod!r}")
+    pal = dict(SKY_PRESETS[tod])
+    if palette:
+        pal.update(palette)
     scene = scene or bpy.context.scene
     w = scene.world
     if w is None:
@@ -1220,7 +1301,7 @@ def build_sky(scene=None):
         nt.links.new(bg.outputs[0], outw.inputs["Surface"])
     for l in list(bg.inputs["Color"].links):
         nt.links.remove(l)
-    bg.inputs["Strength"].default_value = 1.15
+    bg.inputs["Strength"].default_value = float(pal.get("strength", 1.15))
 
     h = _NT(nt)
     tc = h.node("ShaderNodeTexCoord")
@@ -1234,9 +1315,7 @@ def build_sky(scene=None):
     # Vertical dusk gradient, compressed into the ray heights the cameras actually see
     # (frame-top rays sit at z~=0.55-0.62, so pale blue-violet must arrive by z~=0.35):
     # warm apricot horizon -> warm rose -> mauve -> pale blue-violet zenith.
-    sky = h.ramp(zc, [(0.0, "#fbc7a0"), (0.08, "#f6b795"), (0.16, "#eca59b"),
-                      (0.24, "#d39eb0"), (0.32, "#ada0c2"), (0.42, "#9696c4"),
-                      (0.55, "#868cc0"), (0.75, "#7c83b8"), (1.0, "#6f78b0")])
+    sky = h.ramp(zc, pal["ramp"])
     # Directional warm glow low on the sunset side: frame-right in hero/pan is SW (-x,-y),
     # in jetty it is NW (-x,+y); a tight core gives the cream-gold pool over the lake side.
     def _glow(direction, power, weight, z0, z1):
@@ -1255,15 +1334,33 @@ def build_sky(scene=None):
     warm = h.math("ADD", _glow((-0.70, -0.66, 0.05), 2.2, 0.85, 0.04, 0.46),
                   _glow((-0.85, 0.50, 0.05), 2.2, 0.50, 0.04, 0.40))
     warm = h.math("MINIMUM", warm, 0.85)
-    sky = h.mixc(warm, sky, hexcol("#ffbe86"))
+    sky = h.mixc(warm, sky, hexcol(pal["warm_col"]))
     core = h.math("ADD", _glow((-0.72, -0.62, 0.03), 7.0, 0.80, 0.0, 0.22),
                   _glow((-0.88, 0.48, 0.03), 7.0, 0.50, 0.0, 0.20))
-    sky = h.mixc(h.math("MINIMUM", core, 0.80), sky, hexcol("#ffe3b6"))
+    sky = h.mixc(h.math("MINIMUM", core, 0.80), sky, hexcol(pal["core_col"]))
     horizon = h.maprange(zc, 0.04, 0.34, 1.0, 0.0)
-    sky = h.mixc(h.math("MULTIPLY", horizon, 0.42), sky, hexcol("#fbb88a"))
+    sky = h.mixc(h.math("MULTIPLY", horizon, 0.42), sky, hexcol(pal["horizon_col"]))
     # low dusty-rose warmth low on the left horizon only (top stays pale blue-violet)
     leftw = _glow((0.92, -0.40, 0.05), 1.4, 0.34, 0.0, 0.40)
-    sky = h.mixc(leftw, sky, hexcol("#c9928f"))
+    sky = h.mixc(leftw, sky, hexcol(pal["left_col"]))
+    # optional moon halo + disc (night preset)
+    moon = pal.get("moon")
+    if moon:
+        md = h.node("ShaderNodeCombineXYZ")
+        mv = _norm3(moon["dir"])
+        md.inputs["X"].default_value = mv[0]
+        md.inputs["Y"].default_value = mv[1]
+        md.inputs["Z"].default_value = mv[2]
+        mdot = h.node("ShaderNodeVectorMath", operation="DOT_PRODUCT")
+        h.L(nrm.outputs[0], mdot.inputs[0])
+        h.L(md.outputs[0], mdot.inputs[1])
+        mf = h.math("MAXIMUM", mdot.outputs["Value"], 0.0)
+        mhalo = h.math("MULTIPLY", h.math("POWER", mf, moon.get("halo_pow", 11.0)), moon.get("halo_w", 0.55))
+        mouter = h.math("MULTIPLY", h.math("POWER", mf, 3.0), moon.get("halo_w", 0.55) * 0.35)
+        mhalo = h.math("MINIMUM", h.math("ADD", mhalo, mouter), 0.85)
+        sky = h.mixc(mhalo, sky, hexcol(moon["halo_col"]))
+        mdisc = h.maprange(mf, moon.get("disc_lo", 0.9991), moon.get("disc_hi", 0.9997), 0.0, 1.0)
+        sky = h.mixc(mdisc, sky, hexcol(moon["disc_col"]))
 
     # 3 soft painted cloud bands on a dome projection (stretched horizontally, warm-lit)
     zden = h.math("ADD", zc, 0.20)
@@ -1309,52 +1406,57 @@ def build_sky(scene=None):
         return h.math("MULTIPLY", h.math("MULTIPLY", shaft, mask), weight)
 
     # faint sun-shafts behind the right flank (kept subtle so the gradient stays smooth)
+    rw = pal["rays_w"]
     rays = h.math("ADD",
-                  _rays(-0.70, -0.66, 0.10, 1.7, freq=44.0, lo=0.53, hi=0.66, z_hi=0.42),
-                  _rays(-0.62, -0.74, 0.05, 3.3, freq=64.0, lo=0.56, hi=0.68, z_hi=0.34))
-    rays = h.math("ADD", rays, _rays(-0.85, 0.50, 0.06, 4.3, freq=42.0, lo=0.53, hi=0.65, z_hi=0.40))
+                  _rays(-0.70, -0.66, 0.10 * rw, 1.7, freq=44.0, lo=0.53, hi=0.66, z_hi=0.42),
+                  _rays(-0.62, -0.74, 0.05 * rw, 3.3, freq=64.0, lo=0.56, hi=0.68, z_hi=0.34))
+    rays = h.math("ADD", rays, _rays(-0.85, 0.50, 0.06 * rw, 4.3, freq=42.0, lo=0.53, hi=0.65, z_hi=0.40))
     rays = h.math("MINIMUM", rays, 0.18)
-    sky = h.mixc(rays, sky, hexcol("#ffe0b4"))
+    sky = h.mixc(rays, sky, hexcol(pal["rays_col"]))
 
-    # low warm-lit band just above the horizon (right of the peak in the photo)
-    cl = _cloud(0.40, 0.40, 2.6, 1.4, 6.0, 0.58, 0.4, 0.48, 0.66, _band(0.05, 0.20, 0.05), 0.60, off=1.7)
-    sky = h.mixc(cl, sky, hexcol("#ffd9ae"))
+    # thin rose horizon veil (subtle; the main low cloud is sculpted cumulus puffs below)
+    cm = _cloud(0.55, 0.55, 3.4, 1.8, 6.0, 0.60, 0.5, 0.54, 0.72, _band(0.30, 0.40, 0.04),
+                pal["veil_w"], off=4.1)
+    sky = h.mixc(cm, sky, hexcol(pal["veil_col"]))
 
-    # localized peach cumulus bank low screen-right (hero/pan/jetty: sits just right of the peak flank)
+    # localized dusk cumulus puffs screen-right (hero/pan/jetty: right of the peak flank).
+    # Overlapping round lobes with a crisp noise edge instead of one wide horizontal smear.
     def _cumulus(cx, cy, rx, ry, lo_z, hi_z, fade, scale, seed, alpha):
         dx = h.math("DIVIDE", h.math("SUBTRACT", px, cx), rx)
         dy = h.math("DIVIDE", h.math("SUBTRACT", py, cy), ry)
         r2 = h.math("ADD", h.math("MULTIPLY", dx, dx), h.math("MULTIPLY", dy, dy))
-        fall = h.maprange(r2, 1.0, 0.12, 0.0, 1.0)
+        fall = h.maprange(r2, 1.0, 0.18, 0.0, 1.0)
         dom = h.node("ShaderNodeCombineXYZ")
-        h.L(h.math("ADD", h.math("MULTIPLY", px, 1.5), seed), dom.inputs["X"])
-        h.L(h.math("MULTIPLY", py, 1.5), dom.inputs["Y"])
-        h.L(h.math("MULTIPLY", zc, 7.5), dom.inputs["Z"])
+        h.L(h.math("ADD", h.math("MULTIPLY", px, 2.4), seed), dom.inputs["X"])
+        h.L(h.math("MULTIPLY", py, 2.4), dom.inputs["Y"])
+        h.L(h.math("MULTIPLY", h.math("SUBTRACT", zc, lo_z), 7.0), dom.inputs["Z"])
         cn = h.node("ShaderNodeTexNoise", noise_dimensions="3D")
         h.L(dom.outputs[0], cn.inputs["Vector"])
         cn.inputs["Scale"].default_value = scale
-        cn.inputs["Detail"].default_value = 2.2
-        cn.inputs["Roughness"].default_value = 0.50
-        cn.inputs["Distortion"].default_value = 0.30
-        puff = h.maprange(cn.outputs["Fac"], 0.36, 0.54, 0.0, 1.0)
+        cn.inputs["Detail"].default_value = 3.6
+        cn.inputs["Roughness"].default_value = 0.58
+        cn.inputs["Distortion"].default_value = 0.42
+        v = cn.outputs["Fac"]
+        puff = h.maprange(v, 0.43, 0.58, 0.0, 1.0)
         shape = h.math("MULTIPLY", h.math("MULTIPLY", fall, puff), _band(lo_z, hi_z, fade))
-        # sun-lit peach crown, dusty mauve underside
-        lit = h.maprange(cn.outputs["Fac"], 0.36, 0.56, 0.0, 1.0)
-        up = h.maprange(zc, lo_z + fade, hi_z - fade, 0.55, 1.0)
-        col = h.mixc(lit, hexcol("#b98d9d"), hexcol("#ffd6ab"))
-        col = h.mixc(up, hexcol("#a98a9f"), col)
-        return h.math("MULTIPLY", shape, alpha), col
+        # sun-lit peach crown on the noise crest, dusty mauve underside
+        lit = h.maprange(v, 0.44, 0.60, 0.0, 1.0)
+        up = h.maprange(zc, lo_z + fade * 0.5, hi_z - fade, 0.35, 1.0)
+        col = h.mixc(lit, hexcol(pal["cum_under"]), hexcol(pal["cum_lit"]))
+        col = h.mixc(up, hexcol(pal["cum_low"]), col)
+        return h.math("MULTIPLY", shape, alpha * pal["cum_w"]), col
 
-    cb, cb_col = _cumulus(-0.90, -1.32, 0.46, 0.20, 0.26, 0.44, 0.035, 1.7, 6.7, 1.0)
-    sky = h.mixc(cb, sky, cb_col)
-    cb2, cb2_col = _cumulus(-1.06, -1.10, 0.26, 0.11, 0.30, 0.42, 0.03, 2.6, 2.3, 0.75)
-    sky = h.mixc(cb2, sky, cb2_col)
-    # mid rose band (z .28-.44 lands on the open sky right of the peak)
-    cm = _cloud(0.55, 0.55, 3.4, 1.8, 6.0, 0.60, 0.5, 0.52, 0.70, _band(0.28, 0.42, 0.05), 0.42, off=4.1)
-    sky = h.mixc(cm, sky, hexcol("#eeb2a4"))
+    for _cx, _cy, _rx, _ry, _lo, _hi, _fd, _sc, _sd, _al in (
+            (-0.85, -1.45, 0.36, 0.34, 0.255, 0.400, 0.028, 1.55, 7.3, 0.95),
+            (-1.16, -1.62, 0.34, 0.30, 0.225, 0.355, 0.026, 1.85, 2.1, 0.90),
+            (-0.60, -1.36, 0.24, 0.24, 0.300, 0.420, 0.025, 2.25, 4.7, 0.82),
+            (-1.38, -1.42, 0.24, 0.22, 0.270, 0.400, 0.030, 2.55, 9.1, 0.62)):
+        cb, cb_col = _cumulus(_cx, _cy, _rx, _ry, _lo, _hi, _fd, _sc, _sd, _al)
+        sky = h.mixc(cb, sky, cb_col)
     # thin high wisps catching the last light against the violet
-    cw = _cloud(0.80, 0.80, 4.8, 2.2, 5.0, 0.60, 0.9, 0.56, 0.72, _band(0.44, 0.62, 0.06), 0.32, off=8.3)
-    sky = h.mixc(cw, sky, hexcol("#dfb8c4"))
+    cw = _cloud(0.80, 0.80, 4.8, 2.2, 5.0, 0.60, 0.9, 0.56, 0.72, _band(0.44, 0.62, 0.06),
+                pal["wisp_w"], off=8.3)
+    sky = h.mixc(cw, sky, hexcol(pal["wisp_col"]))
 
     h.L(sky, bg.inputs["Color"])
     return w

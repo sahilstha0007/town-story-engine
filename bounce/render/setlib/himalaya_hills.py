@@ -33,6 +33,7 @@ from sets import hexcol  # noqa: E402
 HAZE = "#8e7f95"          # photo/backdrop horizon haze
 HAZE_FAR = "#c2a4ae"      # warm dusty-rose horizon air (aerial perspective)
 X0, X1 = -1700.0, 1700.0
+_HEIGHT_SCALE = 0.56      # foothills stay low in the 30 deg telephoto frame so the far snow peaks dominate
 
 
 # ------------------------------------------------------------------ deterministic noise
@@ -119,7 +120,8 @@ def _crest_h(x, band):
     h += band["roll"] * (2.0 * _vnoise(x * 0.028, 2.3, s + 21) - 1.0)
     # ragged treetop line: small 10-25 m undulation along the crest (reads as forest silhouette)
     h += 2.2 * (0.6 * _vnoise(x * 0.045, 1.7, s + 33) + 0.4 * _vnoise(x * 0.12, 3.1, s + 37) - 0.5)
-    return max(8.0, h)
+    h = max(8.0, h)
+    return 8.0 + (h - 8.0) * _HEIGHT_SCALE
 
 
 def _crest_y(x, band):
@@ -263,17 +265,17 @@ class _NT:
 # palette per band: waterline/top colour, meadow/light-forest, rock, haze strength & y range
 _PALETTE = {
     # near: dark blue-green old-growth forest at the far shore, muted sunlit warm/gold crown stands
-    "near": dict(low="#0e1f29", high="#17333d", meadow="#234440", rock="#182d36", dark="#050f18",
-                 shadow="#122a44", strata="#344c4c", warm="#6a5347", haze=0.05, y_near=-480.0, y_far=-760.0,
-                 haze_span=(0.28, 0.09), haze_col="#96a1ba", mist=0.30, mist_span=(0.0, 18.0),
-                 rock_lo=0.66, rock_hi=0.93, emis=0.76,
+    "near": dict(low="#051318", high="#0c2420", meadow="#183a32", rock="#0c211f", dark="#030c0c",
+                 shadow="#0c2030", strata="#2a4440", warm="#5a4638", haze=0.05, y_near=-480.0, y_far=-760.0,
+                 haze_span=(0.26, 0.09), haze_col="#8e9ab2", mist=0.17, mist_span=(0.0, 34.0),
+                 rock_lo=0.66, rock_hi=0.93, emis=0.74,
                  contrast=1.30, strata_amt=0.0, gully_amt=0.50, shade=1.32,
-                 tex=(0.060, 0.30, 0.022, 0.20)),
+                 tex=(0.060, 0.28, 0.022, 0.18)),
     # mid: dark indigo/blue-green forested ridges tucked behind, hazier than near
-    "mid": dict(low="#0d1828", high="#1d3349", meadow="#274054", rock="#22364e", dark="#07111f",
-                shadow="#1e2a52", strata="#5c6a8a", warm="#66535a", haze=0.14, y_near=-650.0, y_far=-950.0,
-                haze_span=(0.30, 0.12), haze_col="#9794b2", mist=0.22, mist_span=(35.0, 100.0),
-                rock_lo=0.68, rock_hi=0.93, emis=0.80,
+    "mid": dict(low="#08121f", high="#12283a", meadow="#1a3340", rock="#142836", dark="#050d18",
+                shadow="#16244a", strata="#546284", warm="#5c4a52", haze=0.13, y_near=-650.0, y_far=-950.0,
+                haze_span=(0.28, 0.12), haze_col="#8f91b0", mist=0.14, mist_span=(35.0, 120.0),
+                rock_lo=0.68, rock_hi=0.93, emis=0.78,
                 contrast=1.50, strata_amt=0.0, gully_amt=0.50, shade=1.30,
                 tex=(0.060, 0.12, 0.020, 0.08)),
     # far: sunlit warm dusty-rose ridge with strata + violet gullies, bowls of valley fog at its foot
@@ -314,7 +316,7 @@ def _hill_mat(key, pal):
 
     # elevation ramp, jittered by large noise so the treeline/crest colour breaks out of even bands
     enoise = h.noise(h.offset(pos, 11.0, 3.0, 7.0), 0.007, 4.0, 0.6, 0.3)
-    elev = h.maprange(pz, 0.0, 95.0 if key == "near" else (170.0 if key == "mid" else 240.0), 0.0, 1.0)
+    elev = h.maprange(pz, 0.0, 53.0 if key == "near" else (95.0 if key == "mid" else 134.0), 0.0, 1.0)
     elev_j = h.math("ADD", elev, h.math("MULTIPLY", h.math("SUBTRACT", enoise, 0.5), 0.42), clamp=True)
     col = h.mixc(elev_j, hexcol(pal["low"]), hexcol(pal["high"]))
 
@@ -408,7 +410,7 @@ def _hill_mat(key, pal):
         wp = h.noise(h.offset(pos, 4.0, -11.0, 6.0), 0.013, 3.0, 0.65, 0.4)
         wm = h.math("MULTIPLY", h.maprange(ldot.outputs["Value"], 0.15, 0.78, 0.0, 1.0),
                     h.maprange(wp, 0.52, 0.72, 0.0, 1.0))
-        wm = h.math("MULTIPLY", wm, h.maprange(pz, 18.0 if key == "near" else 25.0, 70.0, 0.15, 1.0))
+        wm = h.math("MULTIPLY", wm, h.maprange(pz, 10.0 if key == "near" else 14.0, 40.0, 0.15, 1.0))
         wm = h.math("MULTIPLY", wm, h.maprange(speck, 0.36, 0.68, 0.35, 1.0))
         col = h.mixc(h.math("MULTIPLY", wm, 0.55 if key == "near" else 0.34), col, hexcol(pal["warm"]))
 
@@ -484,10 +486,10 @@ def _hill_mat(key, pal):
 # one extra bank floats just above the near crest in the saddle between the near and mid ridges.
 # (x, y, z, width, height, seed, opacity, c_low, c_high)
 _FOG_CARDS = [
-    (-180.0, -340.0, 15.0, 700.0, 44.0, 3, 0.24, "#96a0b8", "#b0adc0"),   # cool far-shore mist veil
-    (-345.0, -368.0, 24.0, 440.0, 52.0, 7, 0.16, "#8e99b4", "#a6a6be"),   # gully bank on screen-right
-    (-95.0, -392.0, 30.0, 420.0, 48.0, 11, 0.14, "#8e99b4", "#aaa8be"),   # gully bank on screen-left
-    (-250.0, -416.0, 12.0, 580.0, 30.0, 17, 0.22, "#9aa4bc", "#c6b4b8"),  # low calm band: cool -> rose top
+    (-180.0, -340.0, 15.0, 700.0, 64.0, 3, 0.15, "#96a0b8", "#b0adc0"),   # cool far-shore mist veil
+    (-345.0, -368.0, 26.0, 440.0, 72.0, 7, 0.10, "#8e99b4", "#a6a6be"),   # gully bank on screen-right
+    (-95.0, -392.0, 32.0, 420.0, 68.0, 11, 0.09, "#8e99b4", "#aaa8be"),   # gully bank on screen-left
+    (-250.0, -416.0, 16.0, 580.0, 46.0, 17, 0.13, "#9aa4bc", "#c6b4b8"),  # low calm band: cool -> rose top
 ]
 
 
@@ -508,14 +510,14 @@ def _fog_card_mat(k):
     u, v = sep.outputs["X"], sep.outputs["Y"]
     # edge fade left/right (1 in the middle, 0 at the ends)
     ex = h.math("SUBTRACT", 1.0, h.math("ABSOLUTE", h.math("MULTIPLY", h.math("SUBTRACT", u, 0.5), 2.0)))
-    env_x = h.maprange(ex, 0.0, 0.42, 0.0, 1.0)
-    # soft bottom edge, wispy top: rises quickly, long tail off toward the top
-    env_v = h.math("MULTIPLY", h.maprange(v, 0.0, 0.24, 0.0, 1.0), h.maprange(v, 0.32, 1.0, 1.0, 0.0))
-    # anisotropic billow noise in uv space (wide horizontal wisps)
+    env_x = h.maprange(ex, 0.0, 0.62, 0.0, 1.0)
+    # soft bottom edge, wispy top: rises gently, long tail off toward the top (no hard stripe)
+    env_v = h.math("MULTIPLY", h.maprange(v, 0.0, 0.38, 0.0, 1.0), h.maprange(v, 0.30, 1.0, 1.0, 0.0))
+    # anisotropic billow noise in uv space (broken wisps, not wide flat ribbons)
     seed = _FOG_CARDS[k][5]
     vec = h.node("ShaderNodeCombineXYZ")
     h.L(h.math("ADD", h.math("MULTIPLY", u, 2.6), seed * 0.37), vec.inputs["X"])
-    h.L(h.math("MULTIPLY", v, 4.8), vec.inputs["Y"])
+    h.L(h.math("MULTIPLY", v, 6.5), vec.inputs["Y"])
     vec.inputs["Z"].default_value = seed * 0.61
     n = h.node("ShaderNodeTexNoise", noise_dimensions="3D")
     h.L(vec.outputs[0], n.inputs["Vector"])
@@ -596,8 +598,12 @@ def _fog_cards():
     return objs
 
 
-def build():
-    """Add the layered foothill / ridge meshes and pooled valley fog cards. Returns the created objects."""
+def build(origin=(0.0, 0.0, 0.0), scale=1.0, yaw=0.0):
+    """Add the layered foothill / ridge meshes and pooled valley fog cards. Returns the created objects.
+
+    origin/scale/yaw transform the whole band set (yaw in degrees about +Z); defaults leave the
+    pokhara_town placement untouched.
+    """
     objs = []
     for band in _BANDS:
         key = band["mat"]
@@ -611,4 +617,14 @@ def build():
         bpy.context.scene.collection.objects.link(ob)
         objs.append(ob)
     objs.extend(_fog_cards())
+    if tuple(origin) != (0.0, 0.0, 0.0) or scale != 1.0 or yaw != 0.0:
+        if scale <= 0.0:
+            raise ValueError("himalaya_hills: scale must be > 0")
+        from mathutils import Matrix
+        xf = (Matrix.Translation(origin) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
+              @ Matrix.Scale(scale, 4))
+        bpy.context.view_layer.update()
+        for ob in objs:
+            ob.matrix_world = xf @ ob.matrix_world.copy()
+        bpy.context.view_layer.update()
     return objs

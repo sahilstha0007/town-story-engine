@@ -13,6 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, "bounce", "render"))
 sys.path.insert(0, os.path.join(ROOT, "bounce", "render", "setlib"))
 
 import bpy
+from mathutils import Vector
 import himalaya
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -22,7 +23,7 @@ objs = himalaya.build()
 meshes = [o for o in objs if o.type == "MESH"]
 assert objs and len(objs) == len(set(objs)), "build must return distinct objects"
 assert len(meshes) == len(objs), "all returned objects must be meshes"
-assert len(meshes) >= 3, f"expected layered ranges, got {len(meshes)}"
+assert len(meshes) >= 2, f"expected DEM + far skyline layers, got {len(meshes)}"
 assert set(bpy.data.objects) == set(objs), "created objects must all be returned"
 
 lo = [1e9, 1e9, 1e9]
@@ -64,11 +65,15 @@ assert tris < (900000 if has_dem else 400000), f"triangle count {tris} too high"
 assert hi[0] - lo[0] >= 1200.0, f"x span {hi[0] - lo[0]:.1f} narrower than 1200"
 assert hi[2] >= 250.0, f"z top {hi[2]:.1f} too low"
 assert lo[1] <= -700.0, f"range not far behind the lake (min y {lo[1]:.1f})"
-assert abs(peak_x - (-250.0)) <= 160.0, f"peak x {peak_x:.1f} not near -250"
+assert hi[1] <= 0.0, f"skyline pokes behind the north town hill (max y {hi[1]:.1f})"
 assert peak_z >= 520.0, f"peak apex {peak_z:.1f} too low to fill the 9:16 frame"
 if has_dem:
-    assert 700.0 <= peak_z <= 860.0, f"DEM summit z {peak_z:.1f} outside 700-860"
-    assert lo[1] >= -2500.0, f"DEM extends too far back (min y {lo[1]:.1f})"
+    # far telephoto placement: summit ~4.2 km out, ~1.3 km high; ~17 deg above the hero eye
+    assert abs(peak_x - (-1350.0)) <= 120.0, f"peak x {peak_x:.1f} not near -1350"
+    assert 1180.0 <= peak_z <= 1450.0, f"DEM summit z {peak_z:.1f} outside 1180-1450"
+    assert lo[1] >= -6200.0, f"DEM extends too far back (min y {lo[1]:.1f})"
+else:
+    assert abs(peak_x - (-250.0)) <= 160.0, f"fallback peak x {peak_x:.1f} not near -250"
 
 # rebuild in the same file reuses the procedural materials (no .001 duplicates)
 n_mats = len(bpy.data.materials)
@@ -86,6 +91,38 @@ himalaya.build_sky()
 ws = [n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND"]
 assert ws and any(n.inputs["Color"].is_linked for n in ws), "sky background has no procedural gradient"
 assert all(n.inputs["Color"].is_linked for n in ws if n.inputs["Strength"].default_value > 1.0)
+
+# sky presets + palette override (default dusk must stay the default)
+for _tod in ("day", "morning", "night"):
+    himalaya.build_sky(tod=_tod)
+    _bgs = [n for n in scene.world.node_tree.nodes if n.type == "BACKGROUND"]
+    assert _bgs and any(n.inputs["Color"].is_linked for n in _bgs), f"sky preset {_tod} has no linked background"
+himalaya.build_sky(palette={"warm_col": "#ffbe86"})
+assert any(n.inputs["Color"].is_linked for n in scene.world.node_tree.nodes if n.type == "BACKGROUND")
+try:
+    himalaya.build_sky(tod="not_a_tod")
+    raise AssertionError("build_sky must reject unknown tod")
+except ValueError:
+    pass
+himalaya.build_sky()  # restore default dusk
+
+# reusable placement API: origin/scale/yaw transform the whole assembly, defaults are identity
+for _ob in list(objs2):
+    bpy.data.objects.remove(_ob, do_unlink=True)
+_objs3 = himalaya.build(origin=(100.0, 0.0, 0.0), scale=1.0, yaw=90.0)
+assert len(_objs3) == len(objs2) and all(o.type == "MESH" for o in _objs3)
+bpy.context.view_layer.update()
+_pts = [o.matrix_world @ Vector(c) for o in _objs3 for c in o.bound_box]
+_xlo, _xhi = min(p.x for p in _pts), max(p.x for p in _pts)
+_ylo, _yhi = min(p.y for p in _pts), max(p.y for p in _pts)
+# yaw 90: x' = 100 - y -> [100 - hi_y, 100 - lo_y]; y' = x
+assert abs(_xlo - (100.0 - hi[1])) <= 12.0 and abs(_xhi - (100.0 - lo[1])) <= 12.0, (_xlo, _xhi, lo[1], hi[1])
+assert abs(_ylo - lo[0]) <= 12.0 and abs(_yhi - hi[0]) <= 12.0, (_ylo, _yhi, lo[0], hi[0])
+try:
+    himalaya.build(scale=0.0)
+    raise AssertionError("build must reject scale <= 0")
+except ValueError:
+    pass
 
 # relief smoothing guardrail: must trim small spikes without flattening crests/ramps
 _N = 24
