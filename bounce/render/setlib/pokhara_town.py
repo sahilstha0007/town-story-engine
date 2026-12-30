@@ -771,33 +771,6 @@ def build(rng, lk):
             hp_idx += 1
     Bhp.build()
 
-    # ---- K3: Rani Ban ridge (SW across the lake) + World Peace Pagoda stupa on its crest
-    _rani = (-110.0, -335.0, 85.0, 64.0, 52.0, 71)
-    _hill("town_rani_hill", _rani[0], _rani[1], _rani[2], _rani[3], _rani[4], _rani[5],
-          hillm, rings=8, seg=30)
-    Brs = Batch("town_rani_trees")
-    _rr = random.Random(71)
-    for k in range(46):
-        t_, a_ = _rr.uniform(0.12, 0.94), _rr.uniform(0.0, 2.0 * math.pi)
-        if t_ < 0.25:
-            continue
-        # keep the front crest apron clear so the white dome and gold spire read from the town
-        if t_ < 0.55 and abs((a_ - math.pi / 2 + math.pi) % (2 * math.pi) - math.pi) < 0.8:
-            continue
-        x_, y_, z_ = _hill_pt(_rani[0], _rani[1], _rani[2], _rani[3], _rani[4], _rani[5], t_, a_)
-        sc = _rr.uniform(1.6, 2.5)
-        if k % 3 == 0:
-            pokhara_props.broadleaf_tree(Brs, PM, x_, y_, z_ - 0.7, scale=sc * 0.8, seed=7100 + k)
-        else:
-            pokhara_props.pine_tree(Brs, PM, x_, y_, z_ - 0.7, scale=sc, seed=7200 + k)
-    Brs.build()
-    Bst = Batch("town_rani_stupa")
-    sx_, sy_, sz_ = _rani[0], _rani[1], _rani[4]
-    Bst.box((sx_, sy_, sz_ - 4.2), (32.0, 32.0, 7.0), stone)       # stone podium grounds the plinth
-    Bst.box((sx_, sy_, sz_ - 0.55), (30.0, 30.0, 0.9), lightstone)
-    pokhara_props.shanti_stupa(Bst, PM, sx_, sy_, z=sz_ - 0.15, scale=0.82, seed=7)
-    Bst.build()
-
     # ---- ghat steps (x -22..22, promenade down to the water) + jetty + temple island
     Bg = Batch("town_ghat")
     for i in range(8):

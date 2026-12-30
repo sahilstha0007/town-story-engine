@@ -726,6 +726,52 @@ def _railing(Bs, Bp, mats, cx, cy, rx, ry, z, n=28, gap_c=math.pi / 2, gap_h=0.4
         _rod(Bp, mats["timber"], (p0[0], p0[1], z + 0.36), (p1[0], p1[1], z + 0.36), 0.09, 0.08)
 
 
+def _ring_wall(B, mats, cx, cy, z0, z1, rxi, ryi, rxo, ryo, n=34,
+               gap_c=math.pi / 2, gap_h=0.42):
+    """Low stone retaining wall ring around the terrace edge, open toward the front stairs."""
+    for k in range(n):
+        a0, a1 = 2 * math.pi * k / n, 2 * math.pi * (k + 1) / n
+        am = 0.5 * (a0 + a1)
+        if abs((am - gap_c + math.pi) % (2 * math.pi) - math.pi) < gap_h:
+            continue
+        c0, s0, c1, s1 = math.cos(a0), math.sin(a0), math.cos(a1), math.sin(a1)
+
+        def p(rx, ry, c, s, z):
+            return (cx + rx * c, cy + ry * s, z)
+
+        vs = [p(rxo, ryo, c0, s0, z0), p(rxo, ryo, c1, s1, z0),
+              p(rxo, ryo, c1, s1, z1), p(rxo, ryo, c0, s0, z1),
+              p(rxi, ryi, c0, s0, z0), p(rxi, ryi, c1, s1, z0),
+              p(rxi, ryi, c1, s1, z1), p(rxi, ryi, c0, s0, z1)]
+        _add(B, mats["stone"], vs,
+             [(0, 1, 2, 3), (5, 4, 7, 6), (4, 5, 1, 0), (1, 5, 6, 2), (0, 3, 7, 4)])
+        _add(B, mats["lightstone"],
+             [p(rxo + 0.08, ryo + 0.08, c0, s0, z1 + 0.02), p(rxo + 0.08, ryo + 0.08, c1, s1, z1 + 0.02),
+              p(rxi - 0.04, ryi - 0.04, c1, s1, z1 + 0.02), p(rxi - 0.04, ryi - 0.04, c0, s0, z1 + 0.02)],
+             [(0, 1, 2, 3)])
+
+
+def _slim_railing(B, mats, cx, cy, rx, ry, z, n=36, gap_c=math.pi / 2, gap_h=0.42):
+    """Slender post-and-rail railing sitting on the retaining wall, open at the front stairs."""
+    pts = []
+    for k in range(n):
+        a = 2 * math.pi * k / n
+        if abs((a - gap_c + math.pi) % (2 * math.pi) - math.pi) < gap_h:
+            pts.append(None)
+            continue
+        x, y = cx + rx * math.cos(a), cy + ry * math.sin(a)
+        _rod(B, mats["stone"], (x, y, z), (x, y, z + 0.78), 0.075, 0.075)
+        pts.append((x, y, z + 0.78))
+    for k in range(n):
+        p0, p1 = pts[k], pts[(k + 1) % n]
+        if p0 is None or p1 is None:
+            continue
+        if abs(p0[0] - p1[0]) + abs(p0[1] - p1[1]) > 5.0:
+            continue
+        _rod(B, mats["timber"], p0, p1, 0.085, 0.07)
+        _rod(B, mats["timber"], (p0[0], p0[1], z + 0.42), (p1[0], p1[1], z + 0.42), 0.05, 0.045)
+
+
 def _broadleaf(Bp, Bd, mats, x, y, z0, height, seed):
     """Clustered low-poly broadleaf tree: tapered trunk, branches, 10 icosahedron foliage clumps in two greens."""
     rng = random.Random(seed)
@@ -857,11 +903,43 @@ def _stairs(Bs, mats, cx, y_edge, width, z_from, z_to, n, depth, mat_a, mat_b):
         Bs.box((cx, cy, top - h / 2), (width, depth, h), mat_a if k % 2 == 0 else mat_b)
 
 
-def build(ix, iy, palette=None, add_point=None):
+def _palm(Bp, Bd, mats, x, y, z0, height, seed):
+    """Slender lakeside palm: leaning segmented trunk, crown boss, 9 arching fronds."""
+    rng = random.Random(seed)
+    trunk, leaf_a, leaf_b = mats["trunk"], mats["leaf"], mats["leaf2"]
+    lean = rng.uniform(-0.10, 0.10) * height
+    prev = (x, y, z0)
+    nseg = 7
+    for k in range(1, nseg + 1):
+        u = k / nseg
+        p = (x + lean * u * u, y + 0.25 * lean * u * u, z0 + height * 0.80 * u)
+        w = 0.36 - 0.15 * u
+        _rod(Bd, trunk, prev, p, w, w)
+        prev = p
+    tx, ty, tz = prev
+    _blob(Bd, leaf_b, (tx, ty, tz + 0.10), 0.46, 0.46, 0.38, rng, 0.08)
+    nf = 9
+    for k in range(nf):
+        a = 2.0 * math.pi * k / nf + rng.uniform(-0.12, 0.12)
+        ca, sa = math.cos(a), math.sin(a)
+        r = height * rng.uniform(0.34, 0.46)
+        seg_prev = (tx, ty, tz + 0.14)
+        mat_k = leaf_a if k % 2 == 0 else leaf_b
+        for j in range(1, 5):
+            u = j / 4.0
+            seg = (tx + ca * r * u, ty + sa * r * u,
+                   tz + 0.14 + 0.85 * u - 1.85 * u * u * (height / 9.0))
+            _rod(Bp, mat_k, seg_prev, seg, 0.44 * (1.0 - 0.62 * u), 0.09)
+            seg_prev = seg
+
+
+def build(ix, iy, palette=None, add_point=None, style="classic"):
     """Build the Tal Barahi island + pagoda + dressing centred at (ix, iy).
     palette: dict of materials (stone, lightstone, darkstone, gold, timber, white, red, win, winlit,
     slate, leaf, leaf2, trunk, moss, flags/flag1..flag6, lampglow); missing keys get defaults.
     add_point(x, y, z, color, energy, radius) optional light helper (sets.point).
+    style: "classic" = three-tier pagoda, pines (original output); "lush" = two-tier pagoda under a
+    broadleaf canopy + one tall palm, low stone retaining wall with a slim railing, no pines.
     Returns a list of created Blender objects."""
     mats = _materials(palette)
     rng = random.Random(19)
@@ -973,18 +1051,23 @@ def build(ix, iy, palette=None, add_point=None):
         _window(Bp, mats, ix, iy - 1.02, ZS + 1.45, side, hx, 0.66, 1.00, mats["win"], lattice=(1, 2))
     _window(Bp, mats, ix, iy, ZS + 1.45, 2, hy, 0.80, 1.05, mats["win"], lattice=(1, 2))
 
-    # ---- 3. three stacked roof tiers with clerestories between
+    # ---- 3. stacked roof tiers with clerestories between (two tiers + taller canopy in "lush")
+    lush = style == "lush"
     _roof(Br, Bp, mats, ix, iy, 5.30, 4.10, 1.72, 1.28, 0.26, 0.46, 1.55,
           n_struts=7, strut_drop=0.66, eave_bells=True)
     _clerestory(Bp, mats, ix, iy, 6.48, 1.52, 1.50, lit_sides=(0, 1, 3))
     _roof(Br, Bp, mats, ix, iy, 7.98, 2.85, 1.02, 1.00, 0.22, 0.36, 0.92,
           n_struts=5, strut_drop=0.46)
-    _clerestory(Bp, mats, ix, iy, 8.90, 0.92, 1.22, lit_sides=(0, 1, 3))
-    _roof(Br, Bp, mats, ix, iy, 10.12, 1.78, 0.40, 0.92, 0.20, 0.30, 0.38,
-          n_struts=4, strut_drop=0.34)
+    if lush:
+        z_fin = 8.98
+    else:
+        _clerestory(Bp, mats, ix, iy, 8.90, 0.92, 1.22, lit_sides=(0, 1, 3))
+        _roof(Br, Bp, mats, ix, iy, 10.12, 1.78, 0.40, 0.92, 0.20, 0.30, 0.38,
+              n_struts=4, strut_drop=0.34)
+        z_fin = 11.02
 
     # gold finial: stepped base, ring stack, kalash, umbrella disc, ringed spire
-    z = 11.02
+    z = z_fin
     Bp.box((ix, iy, z + 0.09), (0.92, 0.92, 0.18), gold)
     z += 0.18
     Bp.box((ix, iy, z + 0.04), (0.66, 0.66, 0.08), gold)
@@ -1015,7 +1098,11 @@ def build(ix, iy, palette=None, add_point=None):
     # ---- 4. dressing: side shrines, railing, lamps, flag poles + strings, trees, shrubs, boats
     _shrine(Bs, Bp, Br, mats, ix - 8.0, iy + 1.7, ZT)
     _shrine(Bs, Bp, Br, mats, ix + 8.0, iy + 1.7, ZT)
-    _railing(Bs, Bp, mats, ix, iy, 11.0, 10.0, ZT)
+    if lush:
+        _ring_wall(Bs, mats, ix, iy, ZT, ZT + 0.95, 11.22, 10.22, 11.58, 10.58, n=34)
+        _slim_railing(Bs, mats, ix, iy, 11.40, 10.40, ZT + 0.95, n=36)
+    else:
+        _railing(Bs, Bp, mats, ix, iy, 11.0, 10.0, ZT)
 
     _lamp_post(Bs, Bp, mats, ix - 2.75, iy + 9.35, ZT, 1.25)
     _lamp_post(Bs, Bp, mats, ix + 2.75, iy + 9.35, ZT, 1.25)
@@ -1034,19 +1121,30 @@ def build(ix, iy, palette=None, add_point=None):
         Bp.cone((x, y, ZT + ph), 0.15, 0.0, 0.42, gold, 6)
         poles.append((x, y, ZT + ph - 0.05))
     fcols = mats["flags"]
-    _flag_string(Bp, Bd, mats, poles[0], (ix - 0.40, iy + 0.35, 12.52), 0.55, 16, fcols, 1)
-    _flag_string(Bp, Bd, mats, poles[1], (ix + 0.40, iy + 0.35, 12.52), 0.55, 16, fcols, 2)
+    _flag_string(Bp, Bd, mats, poles[0], (ix - 0.40, iy + 0.35, z_fin + 1.50), 0.55, 16, fcols, 1)
+    _flag_string(Bp, Bd, mats, poles[1], (ix + 0.40, iy + 0.35, z_fin + 1.50), 0.55, 16, fcols, 2)
     _flag_string(Bp, Bd, mats, poles[2], (ix - 2.72, iy + 2.72, 8.34), 0.50, 13, fcols, 4)
     _flag_string(Bp, Bd, mats, poles[3], (ix + 2.72, iy + 2.72, 8.34), 0.50, 13, fcols, 5)
 
-    # trees: four clustered broadleaf + three tiered pines at the back and sides
-    _broadleaf(Bp, Bd, mats, ix - 8.4, iy - 4.3, ZT, 6.4, 11)
-    _broadleaf(Bp, Bd, mats, ix + 8.5, iy - 4.0, ZT, 5.9, 12)
-    _broadleaf(Bp, Bd, mats, ix + 2.2, iy - 8.2, ZT, 6.6, 13)
-    _broadleaf(Bp, Bd, mats, ix - 4.2, iy - 7.6, ZT, 5.4, 14)
-    _pine(Bd, mats, ix + 5.8, iy - 7.2, ZT, 5.4, 21)
-    _pine(Bd, mats, ix - 6.5, iy - 6.8, ZT, 5.0, 22)
-    _pine(Bd, mats, ix + 10.1, iy - 1.7, ZT, 4.6, 23)
+    # trees: "classic" = four clustered broadleaf + three tiered pines; "lush" = broadleaf canopy hiding
+    # the lower two-tier pagoda + one tall palm (kept low so the gold finial peeks above the crown)
+    if lush:
+        _broadleaf(Bp, Bd, mats, ix - 8.4, iy - 4.3, ZT, 7.8, 11)
+        _broadleaf(Bp, Bd, mats, ix + 8.5, iy - 4.0, ZT, 7.4, 12)
+        _broadleaf(Bp, Bd, mats, ix + 2.2, iy - 8.2, ZT, 8.0, 13)
+        _broadleaf(Bp, Bd, mats, ix - 4.2, iy - 7.6, ZT, 7.2, 14)
+        _broadleaf(Bp, Bd, mats, ix - 10.2, iy + 0.4, ZT, 6.8, 15)
+        _broadleaf(Bp, Bd, mats, ix + 10.0, iy - 0.6, ZT, 6.6, 16)
+        _broadleaf(Bp, Bd, mats, ix - 0.6, iy - 9.2, ZT, 7.6, 17)
+        _palm(Bp, Bd, mats, ix + 7.6, iy + 3.2, ZT, 10.4, 31)
+    else:
+        _broadleaf(Bp, Bd, mats, ix - 8.4, iy - 4.3, ZT, 6.4, 11)
+        _broadleaf(Bp, Bd, mats, ix + 8.5, iy - 4.0, ZT, 5.9, 12)
+        _broadleaf(Bp, Bd, mats, ix + 2.2, iy - 8.2, ZT, 6.6, 13)
+        _broadleaf(Bp, Bd, mats, ix - 4.2, iy - 7.6, ZT, 5.4, 14)
+        _pine(Bd, mats, ix + 5.8, iy - 7.2, ZT, 5.4, 21)
+        _pine(Bd, mats, ix - 6.5, iy - 6.8, ZT, 5.0, 22)
+        _pine(Bd, mats, ix + 10.1, iy - 1.7, ZT, 4.6, 23)
 
     # shrubs near the terrace edge and shrines
     for (sx, sy, sc, mm) in ((-9.5, 3.4, 0.95, mats["leaf2"]), (-10.0, 2.6, 0.70, mats["leaf"]),
