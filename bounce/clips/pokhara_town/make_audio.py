@@ -212,8 +212,14 @@ def build(out=OUT):
         brown -= _smooth(brown, int(0.12 * SR))
         brown = _smooth(brown, 60)
         brown /= (np.abs(brown).max() + 1e-9)
-        swell = 0.55 + 0.45 * np.sin(2 * np.pi * (0.11 * t + 0.17 * ch) + rs.uniform(0, 6.28))
-        buf[ch] += brown * swell * 0.11
+        swell = (0.50 + 0.30 * np.sin(2 * np.pi * (0.11 * t + 0.17 * ch) + rs.uniform(0, 6.28))
+                 + 0.20 * np.sin(2 * np.pi * (0.043 * t + 0.31 * ch) + rs.uniform(0, 6.28)))
+        buf[ch] += brown * swell * 0.14
+        # broad open-lake ripple: wide decorrelated mid-band texture for the big Tal
+        rip = _smooth(rs.randn(N), 24) - _smooth(rs.randn(N), 160)
+        rip /= (np.abs(rip).max() + 1e-9)
+        ripple = 0.5 + 0.5 * np.sin(2 * np.pi * 0.19 * t + rs.uniform(0, 6.28))
+        buf[ch] += rip * ripple * 0.022
     for _ in range(150):
         tc = rs.uniform(0.0, DUR - 0.7)
         d = rs.uniform(0.25, 0.6)
@@ -331,9 +337,9 @@ def build(out=OUT):
                     "-ar", str(SR), "-ac", "2", "-c:a", "pcm_s16le", out], check=True)
     os.remove(mid)
 
-    # verify loudness; one corrective linear gain if single-pass loudnorm is off by > 0.5 LU
+    # verify loudness; one corrective linear gain if single-pass loudnorm is off by > 0.15 LU
     lufs = measure_loudness(out)
-    if abs(lufs - TARGET_LUFS) > 0.5:
+    if abs(lufs - TARGET_LUFS) > 0.15:
         diff = TARGET_LUFS - lufs
         tmp = out + ".tmp.wav"
         subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", out, "-af",
