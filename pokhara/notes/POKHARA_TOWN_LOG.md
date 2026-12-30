@@ -263,3 +263,25 @@ Checks before commit: `test_townplan.py` PASS (5 tests), Blender `test_townkit.p
 Cloud short render dispatched: run `52686747253` (commit `874ef35`, 16 s/384 frames, 1080x1920, eevee 8 samples, 3D Himalaya, auto-join); watcher agent delivering to `bounce/clips/pokhara_town/out/walkthrough_1080p.mp4`.
 
 Still not committed: `assets/textures/flow/` remainder (other 38 flow plates, 40 MB total, mostly backdrop/sky/sprites unused by 3D path), `pokhara-backdrop.jpg`, and the ~450 unrelated dirty files.
+
+## All-3D directive round (2026-12-30)
+
+User directive: all-3D everywhere (no 2.5D photo backdrops/cards), grand distant telephoto Himalaya behind a big Phewa Tal and huge Tal Barahi, and only ONE full-black Harley-Davidson ridden by Sahil's character.
+
+- **2.5D archived** (`b9d5ae3`): `pokhara/plan/archive/2.5d_deprecated/` (2 plans + README), `pokhara/archive_2.5d/pokhara-25d.blend`; master plan §0.0 ALL-3D DIRECTIVE overrides old photo lines.
+- **All 12 sets all-3D**: `pokhara_town`, `pokhara_ambience`, `pokhara_bench`, `pokhara_lakeside`, `pokhara_maidan`, `pokhara_city`, `pokhara_stall`, `pokhara_village`, `pokhara_rooftop`, `pokhara_pagoda`, `pokhara_sarangkot`, `pokhara_seti` — photo backdrops, peak plates, moon cards and sky photo cards removed; procedural per-look sky + `himalaya.build()` + `himalaya_hills.build()`; 3D moon for dusk/morning/night on the pagoda/sarangkot/seti sets.
+- **Single Harley**: `townplan.harley_spots()` now returns one spot `("harley", -72.0, 4.7, -88.0)` (lakeside pullout bay, t≈29 s). `pokhara_town.py` strips the catalog `harley_rider`'s blocky rider, imports Sahil's R6 avatar (`assets/avatars_classic/sahil` via `rbx_import.import_avatar`, root scale 0.68) and poses him on the seat/grips/footboards. Removed 3 cruising town riders; `pokhara_ambience/story.py` `RIDERS=[]`; all sibling sets audited at 0 Harleys.
+- **Himalaya pushed distant/telephoto**: `_DEM_PEAK=(-1350, -3985, 1320)` (~4.2 km from hero eye, summit ~17° elevation), `_DEM_WIDTH=2400` (1.6x), `_RANGE_RADIUS=4300`, stronger cool aerial haze, `himalaya_hills.py` height scale 0.56, legacy flat foothill strips removed. `tests/test_himalaya.py`: `meshes 2 | verts 385667 | tris 753768 | peak (-1350.0, 1320.0)`.
+- **Town gate** (`pokhara_version.py check --set pokhara_town`): **43/43 elements, 11/11 story beats, 1024 objects, 989 meshes, 16 lights, 189 materials, 1,974,238 tris** (DEM collapsed to 22% = ~158k tris for the distant backdrop; valley trees 192→24; Tal Barahi island/pagoda enlarged 1.22x). Snapshot `pokhara_town` v2 archived (`a384c25`). T12 added bazaar arches at x=±55, street cart, bus shelter, sitting dog, 2 cows, 3 chautari courtyards with rooftop kits, winding stone hill path.
+- **Telephoto lens**: `story.LENS_KEYS` 30° lake reveal/overlook, 34° lakeside, 40° Sahil bay, 44-54° lanes/bazaar/hill, applied by `render_town_walk.py` and `save_town_blend.py`; `test_townplan` + `test_pokhara_town_cam` = 15 tests OK.
+- **Sibling all-3D snapshots**: ambience v2, bench v4 (1.16M tris), lakeside v2 (353k), maidan v2 (266k), city v2 (1.03M), stall v2 (245k), village v2 (285k), rooftop v2 (267k), sarangkot v2, seti v2, pagoda v1 (first snapshot, all-3D). All flat% 0.0; photo-backdrop audits clean.
+- **Viewer all-3D**: photo sky band + 7 `public/textures/sky/*.jpg` removed; `public/models/himalaya.glb` (2.08 MB, 74,319 tris, vertex colors + per-TOD haze shader) loaded in the sky group; single Harley in `town.json`; CI workflow checks GLB exists and sky texture dir gone. `npm run build` passes; headless Chromium (1280x720 + 390x844) 0 console errors, screenshots `/tmp/qa_viewer_3d/`. Viewer keeps `HIM_SCALE=0.62`, `HIM_SHIFT_Z=1000` so the summit stays inside the camera's 4200 far plane.
+- **Tools cleanup** (`898eb89`): removed `--himalaya photo|3d` / `POKHARA_HIMALAYA` from `save_town_blend.py`, `render_town_walk.py` and `render-pokhara-town.yml`; workflow always fetches the DEM asset release; `save_town_blend.py` uses `story.lens(key[0])`; `make.py draft --workers N` (default 4, `settings.blender_exe()`).
+
+### Limits / not yet verified
+- No full 86 s local draft playblast or 1080x1920 storyboard/final yet; only per-beat QA stills (`/tmp/qa_t12/`) and hero stills for sibling sets.
+- `make_audio.py` still has 3 Harley pass-bys around 46-66 s even though the bike is parked; listen and decide.
+- R6 avatar has rigid limbs: legs are rotated straight forward to the footboards (no knee bend); root scale 0.68.
+- CI pins Blender 5.0.1 while local is 5.3.1; no cloud dispatch has been done since the all-3D changes (needs explicit user go-ahead).
+- Multi-set builds in one Blender process can hit a DEM graft fallback (procedural Himalaya); single-set renders use the real DEM.
+- `him_range` / `machhapuchhre` are both mapped to the snow haze shader in the viewer; the viewer peak is hazy/pale by design.

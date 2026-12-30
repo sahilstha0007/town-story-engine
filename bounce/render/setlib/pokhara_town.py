@@ -263,8 +263,8 @@ _SKY_PALETTES = {
 def _sky_world(lk, strength=None):
     """360-degree procedural sky gradient on camera rays only (lighting background untouched).
 
-    Palette is picked from the look name (dusk/morning/day/night); dusk keeps the twilight mauve/rose/peach
-    horizon of 01_peak_dusk.jpg so town, bazaar, and north views stay natural while lake photo shots are unchanged.
+    Palette is picked from the look name (dusk/morning/day/night); dusk keeps a twilight mauve/rose/peach
+    horizon so town, bazaar, lake, and north views all share the same 3D sky.
     """
     name = str(lk.get("name", "dusk")) if isinstance(lk, dict) else "dusk"
     pal = _SKY_PALETTES.get(name, _SKY_PALETTES["dusk"])

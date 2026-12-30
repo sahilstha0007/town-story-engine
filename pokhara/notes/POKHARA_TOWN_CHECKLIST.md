@@ -159,3 +159,19 @@ Blocked by: nothing
 - [x] Audited uncommitted town update (18 files, incl. new `pokhara_props.py` + 8 sign/poster textures); tests + local 3D stills OK
 - [x] Committed `874ef35`, pushed fork + render; cloud run `52686747253` dispatched
 - [ ] Download run `52686747253` artifact, verify ffprobe/contact sheet, replace `out/walkthrough_1080p.mp4`
+
+## All-3D directive round (2026-12-30)
+
+- [x] Archive 2.5D plans/scene + master plan §0.0 ALL-3D directive (`b9d5ae3`)
+- [x] Single Harley in `townplan.harley_spots()` + Sahil R6 avatar rider in `pokhara_town.py`; no other Harleys/rider bikes in any set or clip (`837babe`, `a384c25`)
+- [x] Telephoto `story.LENS_KEYS` + `render_town_walk.py` / `save_town_blend.py` lens use; 15 unit tests pass
+- [x] T09 Himalaya pushed to ~4.2 km distant, 1.6x larger, stronger haze; `test_himalaya.py` OK (753,768 tris)
+- [x] T12 town interior/hill village complete: bazaar arches, cart, bus shelter, dog, cows, chautari courtyards, stone hill path; check 43/43 elements, 11/11 beats, 1,974,238 tris; v2 snapshot (`a384c25`)
+- [x] All sibling sets (`ambience`, `bench`, `lakeside`, `maidan`, `city`, `stall`, `village`, `rooftop`, `pagoda`, `sarangkot`, `seti`) all-3D, 0 Harleys, 0 photo backdrops, snapshots updated (`dd8cb44`, `93452cc`, `ab483a9`, `d4e0c26`)
+- [x] Viewer all-3D Himalaya GLB + procedural sky, photo sky textures removed, single Harley; build + headless Chromium 0 errors (`56ed054`)
+- [x] Remove obsolete photo `--himalaya` flags from tools/workflow; workflow always fetches DEM assets (`898eb89`)
+- [x] Docs updated (`pokhara/README.md`, this checklist, `POKHARA_TOWN_LOG.md`)
+- [ ] T18 full 360x640 draft playblast + fresh 1080x1920 storyboard stills
+- [ ] T26 CI Blender pin/smoke run (needs push + dispatch with user OK)
+- [ ] T27 final 86 s 1080x1920 cloud render (needs push + dispatch with user OK)
+- [ ] Decide audio: 3 Harley pass-bys remain while the bike is parked
