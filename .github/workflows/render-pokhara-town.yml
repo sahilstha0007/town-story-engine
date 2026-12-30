@@ -21,13 +21,6 @@ on:
         description: "Frames per matrix job (e.g. 24; 2064 frames = 86 chunks at 24)"
         required: false
         default: "24"
-      himalaya:
-        description: "Backdrop: photo (default) or 3d procedural Himalaya"
-        type: choice
-        options:
-          - photo
-          - 3d
-        default: photo
       frames_total:
         description: "Total frames to render (2064 = 86 s at 24 fps)"
         required: false
@@ -104,8 +97,6 @@ jobs:
       fail-fast: false
       matrix:
         include: ${{ fromJSON(needs.plan.outputs.jobs) }}
-    env:
-      POKHARA_HIMALAYA: ${{ inputs.himalaya == '3d' && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - name: Install tools
@@ -122,8 +113,7 @@ jobs:
           mkdir -p "$HOME/blender"
           tar -xJf /tmp/blender.tar.xz -C "$HOME/blender" --strip-components=1
           "$HOME/blender/blender" --version | head -2
-      - name: Fetch 3D Himalaya assets (himalaya=3d only)
-        if: inputs.himalaya == '3d'
+      - name: Fetch 3D Himalaya assets
         id: assets
         env:
           GH_TOKEN: ${{ github.token }}
@@ -135,7 +125,7 @@ jobs:
           mkdir -p "$ASSET_DIR"
           echo "POKHARA_ASSETS=$ASSET_DIR" >> "$GITHUB_ENV"
           if ! command -v gh >/dev/null 2>&1; then
-            echo "::warning::gh CLI not installed; skipping asset fetch. The 3d render falls back to the procedural Himalaya unless machapuchare-secad.glb is already present."
+            echo "::warning::gh CLI not installed; skipping asset fetch. The render falls back to the procedural Himalaya unless machapuchare-secad.glb is already present."
             exit 0
           fi
           if ! gh release download pokhara-assets-v1 -p "pokhara-assets-v1.zip" --dir "$ASSET_DIR" 2>/dev/null; then
@@ -158,7 +148,7 @@ jobs:
         run: |
           set -e
           mkdir -p /tmp/frames
-          echo "render frames $START..$END engine=$ENGINE samples=$SAMPLES res=$RES himalaya=$POKHARA_HIMALAYA"
+          echo "render frames $START..$END engine=$ENGINE samples=$SAMPLES res=$RES"
           "$HOME/blender/blender" -b --factory-startup --python-exit-code 1 --python bounce/tools/render_town_walk.py -- \
             --out /tmp/frames --fps 24 --start "$START" --end "$END" --res "$RES" --samples "$SAMPLES" --engine "$ENGINE"
           python3 - <<'PY'

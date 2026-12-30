@@ -1,13 +1,13 @@
 """pokhara_town walkthrough clip: stills, draft playblast, engine probe, final frames + encode.
 
     python3 bounce/clips/pokhara_town/make.py stills
-    python3 bounce/clips/pokhara_town/make.py draft [--start F --end F]
+    python3 bounce/clips/pokhara_town/make.py draft [--start F --end F] [--workers N]
     python3 bounce/clips/pokhara_town/make.py probe
     python3 bounce/clips/pokhara_town/make.py final
 
 draft uses --engine workbench (flat, textured backdrop only): EEVEE at 360x640 costs ~3.2 s/frame whatever the
-sample count (1291 frames at 15 fps = ~70 min), and parallel EEVEE got slower; 6 workbench workers finish the
-whole walk in ~10 min.
+sample count (1291 frames at 15 fps = ~70 min), and parallel EEVEE got slower. Workbench workers are configurable
+with --workers (default 4; use 1 on low-RAM/software-GL machines).
 """
 import argparse
 import glob
@@ -24,8 +24,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENGINE = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
 B = os.path.join(ENGINE, "bounce")
-sys.path[:0] = [os.path.join(B, "tools"), HERE]
+sys.path[:0] = [os.path.join(B, "tools"), HERE, ENGINE]
 import post  # noqa: E402
+import settings  # noqa: E402
 import story  # noqa: E402
 
 RENDER = os.path.join(B, "tools", "render_town_walk.py")
@@ -34,14 +35,14 @@ STORYBOARD = os.path.join(OUT, "storyboard")
 DRAFT = os.path.join(OUT, "draft")
 FINAL_FRAMES = os.path.join(OUT, "final_frames")
 FINAL_MP4 = os.path.join(OUT, "final", "walkthrough_1080p.mp4")
-DRAFT_FPS, DRAFT_RES, DRAFT_SAMPLES, DRAFT_WORKERS = 15, "360x640", 4, 6
-WORKER_ENV = {"LP_NUM_THREADS": "3"}  # llvmpipe: 6 workers x 3 threads keeps the 16 cores busy without thrash
+DRAFT_FPS, DRAFT_RES, DRAFT_SAMPLES, DRAFT_WORKERS = 15, "360x640", 4, 4
+WORKER_ENV = {"LP_NUM_THREADS": "3"}  # llvmpipe: 4 workers x 3 threads leaves headroom on 16 cores / low RAM
 FINAL_CHUNK = 24
 
 
 def _run(args, env=None, quiet=False):
     """Run render_town_walk.py in Blender, streaming our own lines. Returns the summary line."""
-    cmd = ["blender", "-b", "--factory-startup", "--python-exit-code", "1", "--python", RENDER, "--"] + args
+    cmd = [settings.blender_exe(), "-b", "--factory-startup", "--python-exit-code", "1", "--python", RENDER, "--"] + args
     p = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
                          env=dict(os.environ, **(env or {})))
     tail, summary = [], ""
@@ -84,7 +85,7 @@ def stills():
     print("sheet ->", _sheet(items, os.path.join(STORYBOARD, "stills_sheet.jpg"), cols=4, w=270), flush=True)
 
 
-def draft(start=None, end=None):
+def draft(start=None, end=None, workers=None):
     frames_dir = os.path.join(DRAFT, "frames")
     logs = os.path.join(DRAFT, "logs")
     os.makedirs(frames_dir, exist_ok=True)
@@ -99,12 +100,13 @@ def draft(start=None, end=None):
         for f in glob.glob(os.path.join(frames_dir, "*.png")):
             os.remove(f)
     n = f1 - f0 + 1
-    w = min(DRAFT_WORKERS, n)
+    w = min(workers or DRAFT_WORKERS, n)
     chunks = [((f0 + (n * i) // w), (f0 + (n * (i + 1)) // w) - 1) for i in range(w)]
     t0 = time.time()
+    blender = settings.blender_exe()
     procs = []
     for i, (a, b) in enumerate(chunks):
-        cmd = ["blender", "-b", "--factory-startup", "--python-exit-code", "1", "--python", RENDER, "--",
+        cmd = [blender, "-b", "--factory-startup", "--python-exit-code", "1", "--python", RENDER, "--",
                "--out", frames_dir, "--fps", str(DRAFT_FPS), "--res", DRAFT_RES, "--samples", str(DRAFT_SAMPLES),
                "--engine", "workbench", "--start", str(a), "--end", str(b)]
         log = open(os.path.join(logs, f"w{i}.log"), "w")
@@ -141,7 +143,11 @@ def draft(start=None, end=None):
     for k, f in enumerate(range(1, total + 1, 2 * DRAFT_FPS)):
         p = os.path.join(frames_dir, "%04d.png" % f)
         if os.path.exists(p):
-            os.link(p, os.path.join(src, "%04d.png" % f))
+            dst = os.path.join(src, "%04d.png" % f)
+            try:
+                os.link(p, dst)
+            except OSError:
+                shutil.copy2(p, dst)
     post.sheet(src, DRAFT, DRAFT_FPS, per=15, cols=5, w=140)
     shutil.rmtree(src, ignore_errors=True)
     print(f"done -> {mp4} ({total} frames, {total / DRAFT_FPS:.2f}s)", flush=True)
@@ -192,10 +198,14 @@ def main():
     ap.add_argument("mode", choices=["stills", "draft", "probe", "final"])
     ap.add_argument("--start", type=int, help="draft only: first global frame (1-based)")
     ap.add_argument("--end", type=int, help="draft only: last global frame (inclusive)")
+    ap.add_argument("--workers", type=int, default=DRAFT_WORKERS,
+                    help="draft only: parallel Blender workers (default %(default)s)")
     a = ap.parse_args()
     if (a.start or a.end) and a.mode != "draft":
         ap.error("--start/--end only apply to draft")
-    {"stills": stills, "draft": lambda: draft(a.start, a.end), "probe": probe, "final": final}[a.mode]()
+    if a.workers < 1:
+        ap.error("--workers must be >= 1")
+    {"stills": stills, "draft": lambda: draft(a.start, a.end, a.workers), "probe": probe, "final": final}[a.mode]()
 
 
 if __name__ == "__main__":

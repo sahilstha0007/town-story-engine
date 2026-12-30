@@ -71,14 +71,6 @@ os.makedirs(out, exist_ok=True)
 look_name = opt("--look", "dusk_real")
 if look_name not in ("dusk_real", "morning_real", "day_real", "night_real"):
     sys.exit("error: --look must be one of: dusk_real, morning_real, day_real, night_real")
-himalaya = opt("--himalaya")
-if himalaya is not None:
-    if himalaya not in ("photo", "3d"):
-        sys.exit("error: --himalaya must be photo or 3d")
-    if himalaya == "3d":
-        os.environ["POKHARA_HIMALAYA"] = "1"
-    else:
-        os.environ.pop("POKHARA_HIMALAYA", None)
 population = opt("--population")
 if population is not None:
     if population not in ("1", "0", "on", "off"):
@@ -164,7 +156,7 @@ if engine == "workbench":
 def aim(t):
     eye, look = story.eye_look(t)
     cam.location = eye
-    cam.data.angle = math.radians(story.lens(t) if hasattr(story, "lens") else 55.0)
+    cam.data.angle = math.radians(story.lens(t))
     cam.rotation_euler = (Vector(look) - Vector(eye)).to_track_quat("-Z", "Y").to_euler()
     if lifelib is not None and lifelib.count():
         lifelib.update(t)

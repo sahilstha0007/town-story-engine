@@ -2,9 +2,11 @@
 
     blender -b --factory-startup --python bounce/tools/save_town_blend.py -- --out <blend> [--still <png>]
         [--view hero|pan|jetty] [--pitch <deg>]
+        [--look dusk_real|morning_real|day_real|night_real]
 
 --view picks a QA camera preset from the walk route (default hero = route[0]); --pitch overrides its
-upward tilt in degrees from horizontal.
+upward tilt in degrees from horizontal. --look chooses the LOOKS entry (default dusk_real, legacy
+behaviour). The limit lens comes from story.lens(t) like the walkthrough renderer.
 """
 import math
 import os
@@ -14,13 +16,18 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "bounce", "render"))
+sys.path.insert(0, os.path.join(ROOT, "bounce", "clips", "pokhara_town"))
 
 import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 import sets  # noqa: E402
+import story  # noqa: E402
 import townplan  # noqa: E402
 
 argv = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
+if "--help" in argv or "-h" in argv:
+    print(__doc__)
+    sys.exit(0)
 
 
 def opt(name, default=None):
@@ -41,7 +48,11 @@ os.makedirs(os.path.dirname(out), exist_ok=True)
 if still:
     os.makedirs(os.path.dirname(still), exist_ok=True)
 
-LOOK = sets.apply_tod_style(sets.look_for("pokhara_town", "dusk_real"), tod=None, style="cinematic_real")
+look_name = opt("--look", "dusk_real")
+if look_name not in ("dusk_real", "morning_real", "day_real", "night_real"):
+    sys.exit("error: --look must be one of: dusk_real, morning_real, day_real, night_real")
+
+LOOK = sets.apply_tod_style(sets.look_for("pokhara_town", look_name), tod=None, style="cinematic_real")
 sets.EMIT_GAIN = float(LOOK.get("emit_gain", 1.0))
 
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -66,7 +77,7 @@ scene.camera = cam
 cam.data.sensor_fit = "VERTICAL"
 cam.data.clip_start = 0.1
 cam.data.clip_end = 5000
-cam.data.angle = math.radians(55)
+cam.data.angle = math.radians(story.lens(key[0]))
 cam.location = eye
 cam.rotation_euler = (Vector(look) - Vector(eye)).to_track_quat("-Z", "Y").to_euler()
 
@@ -74,12 +85,8 @@ r = scene.render
 engines = [e.identifier for e in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items]
 r.engine = next((e for e in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE") if e in engines), r.engine)
 r.resolution_x, r.resolution_y = 1080, 1920
-r.resolution_percentage = 100
-scene.eevee.taa_render_samples = 8
-if os.environ.get("POKHARA_HIMALAYA", "").strip().lower() in ("1", "true", "yes", "on"):
-    # 3D-env-only tuning overrides (default photo path stays 1080x1920 @ 8 samples)
-    r.resolution_percentage = int(os.environ.get("POKHARA_STILL_SCALE", "100"))
-    scene.eevee.taa_render_samples = int(os.environ.get("POKHARA_STILL_SAMPLES", "8"))
+r.resolution_percentage = int(os.environ.get("POKHARA_STILL_SCALE", "100"))
+scene.eevee.taa_render_samples = int(os.environ.get("POKHARA_STILL_SAMPLES", "8"))
 r.use_motion_blur = False
 r.film_transparent = False
 r.image_settings.file_format = "PNG"
