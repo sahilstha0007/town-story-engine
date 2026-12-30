@@ -132,7 +132,7 @@ blender -b --factory-startup --python-exit-code 1 --python bounce/tools/save_tow
 - **House variety is 6 templates × linked instances** (plus 2 hill-house templates). No unique per-house geometry yet.
 - **The backdrop is a photo plate**, not 3D geometry (the `POKHARA_HIMALAYA=1` experiment is testing full 3D).
 - **Final video renders on GitHub Actions** (free minutes), not on this machine — local software EEVEE would take many hours.
-- **Metadata mismatch:** `pokhara_town.json` lists 3 lanes (`-55, 0, 55`) and says "9:16 backdrop"; the code uses 5 lanes and 16:9 panels.
+- **Metadata check (2026-12-30):** `pokhara_town.json` already matches the code (5 lanes and 16:9 backdrop).
 
 ## 3-D Himalaya realism pass 2 (2026-12-29)
 
@@ -235,3 +235,21 @@ Two agents worked in parallel on disjoint files in the main checkout: A on `hima
 - Combined 1080x1920 hero 3D still: `/tmp/enh_final/hero_3d.png` (+ `hero_3d_540.jpg`); agent finals in `/tmp/enh_a/`, `/tmp/enh_b/`.
 - Commit `0b0f147` pushed to `fork` and `render`; cloud short run `52666600945` dispatched (384 frames, 1080x1920, 8 samples, 3D, auto-join).
 - Remaining weak spots: rock/snow edges still soft/blotchy in close-up (no fine crag streaks), cloud bank is a wide soft smear, temple reflection is a general warm glow not a mirror shape, near forest slightly more teal/grainy than target's dark navy.
+
+## 3-D Himalaya realism pass 7 (2026-12-30) — research-accurate supporting Himalaya skyline
+
+Deep research (`pokhara/notes/HIMALAYA_SUPPORTING_RESEARCH.md`, raw refined spec in `/tmp/range_research/`) corrected the old assumption that the neighbours were low distant teeth: from Phewa Lakeside the real supporting peaks subtend 0.77-0.92 of Machhapuchhre's apparent height. Caught and fixed a reference-bearing error in the research (Machhapuchhre from Lakeside is 341.8 deg, not 358.85); corrected offsets from Machhapuchhre: Dhaulagiri I -21.5, Annapurna South -4.9, Hiunchuli +1.3, Gangapurna +19.2, Annapurna III +22.7, Annapurna IV +37.0, Annapurna II +42.2, Lamjung +54.4, Manaslu +75.6, Himalchuli +87.5. Annapurna I is hidden behind Hiunchuli.
+
+Autoresearch loop (geometry-only silhouette evaluator: projects range crest into the hero camera, compares to the spec profile; keep/discard, 15 experiments, `/tmp/range_exp/results.tsv`):
+| Change | Result |
+|---|---|
+| `_SKYLINE_PTS` piecewise profile from corrected spec, polar `_skyline_layer` arc at R=1450 (perspective-corrected crest heights, hero+pan weighted) | silhouette error 7.01 -> 0.10-0.17; peaks at real bearings/heights instead of small generic teeth |
+| hidden-gap flat 0.40 saddle behind Machhapuchhre east ridge (+11..+18.5 deg), Gangapurna left shoulder softened (0.58 -> 0.768 instead of 0.40 -> 0.72 vertical step) | no spike peeking beside Machhapuchhre; less wall-like |
+| `him_range_far` material reworked (camera-side warm/cool light, non-vertical patch noise, snowier) + new `him_east_ridge` foreground spur (crest y=-880) | right massifs read as layered hazy snow peaks, lower cliff masked; organ-pipe vertical streaks removed |
+| exp7 pure-silhouette best (E 0.096) vs exp15 final (E 0.168) | kept exp15 (visual-first: softer right-hand massif) |
+
+- Final stills (1080x1920): `/tmp/range_exp/{hero_full,pan_full,jetty_full}.png` + `*_540.jpg`; hero shows Annapurna South shoulder at left edge, wide snow wall + Hiunchuli ridge right of Machhapuchhre, Gangapurna dome and Annapurna III jagged snow summit on the right; pan/jetty show the same range further right.
+- `tests/test_himalaya.py` -> `himalaya self-check OK | meshes 5 | verts 404625 | tris 790200 | bounds x[-1894.0,980.0] y[-2313.7,991.8] z[-8.00,820.00] | peak (-360.0,820.0)`.
+- Default photo path: our change touches only `himalaya.py` (3D-gated in `pokhara_town.py`); however the working tree now has concurrent edits to `pokhara_town.py`/`tal_barahi.py` from another session, so a fresh default hero no longer matches `task3_check.png` (diff in boats/temple/sky corner) — that diff is from those edits, not from pass 7.
+- Commit `49fec0f` pushed to fork + render; short cloud run dispatched.
+- Remaining weak spots: right massif is somewhat steep/dark-faced at the col and its rock faces still a bit blotchy; foreground brown ridges hide the lower flanks; Annapurna II/IV/Lamjung/Manaslu/Himalchuli/Dhaulagiri only show in wider views, not checked in stills beyond the arc bounds.

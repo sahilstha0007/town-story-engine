@@ -145,3 +145,11 @@ Blocked by: nothing
 - [x] B (`himalaya_hills.py`, `pokhara_town.py`): three-band dark forest/mid/far palette, softer canopy contrast, cool patchy shore mist + fog cards; deep-to-hazy lake gradient + warm far-shore/temple glow (3D-gated)
 - [x] Combined hero inspected (`/tmp/enh_final/hero_3d_540.jpg`); default photo hero vs `task3_check.png` diff max 0 / mean 0.000000; `tests/test_himalaya.py` OK
 - [x] Commit `0b0f147` pushed to fork + render; short cloud run `52666600945` dispatched
+
+## 3-D Himalaya realism pass 7 (2026-12-30)
+
+- [x] Research done and corrected (`pokhara/notes/HIMALAYA_SUPPORTING_RESEARCH.md`): true peak bearings/heights relative to Machhapuchhre; Annapurna South -4.9, Hiunchuli +1.3, Gangapurna +19.2, Annapurna III +22.7, IV +37.0, II +42.2, Lamjung +54.4, Manaslu +75.6, Himalchuli +87.5, Dhaulagiri -21.5
+- [x] Autoresearch loop (15 experiments, `/tmp/range_exp/results.tsv`): `_SKYLINE_PTS` + polar `_skyline_layer` arc, hidden gap saddle, softened Gangapurna shoulder, reworked `him_range_far` material + `him_east_ridge` spur; silhouette error 7.01 -> 0.168 (visual-first exp15; exp7 fallback at 0.096)
+- [x] `tests/test_himalaya.py` passes (5 meshes, 404,625 verts, 790,200 tris, peak (-360, 820)); full-res hero/pan/jetty stills inspected
+- [x] Default path: change lives only in 3D-gated `himalaya.py`; concurrent edits to `pokhara_town.py`/`tal_barahi.py` in the working tree are not part of this commit
+- [x] Commit `49fec0f` pushed to fork + render; short cloud run dispatched
