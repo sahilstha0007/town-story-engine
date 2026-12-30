@@ -217,3 +217,21 @@ Tried a full `_dem_material()` rewrite: broad fall-line gully/buttress mask, gra
 - Default photo hero (`POKHARA_HIMALAYA` unset) vs `task3_check.png`: absdiff max 0, mean 0.000000.
 - Cloud pipeline: `render-pokhara-town.yml` fixed (`runner.temp` removed from job-level env, `4fcfb67`); committed `proplib.py` rowboat/Bullet props (`7f2adb7`) required by `pokhara_town`; release `pokhara-assets-v1` created on `sahilstha0007/town-story-render` with `pokhara-assets-v1.zip`; 24-frame 540x960 3D sanity run `52591538682` succeeded on Blender 5.0.1 (real DEM imported, frame 1 matches local).
 - Remaining weak spots: mountain still stylised camo/snow patches, no golden alpenglow field; hills now dark layered but flatter/more purple-brown than target forest; mist band is subtle and partly reads as a flat strip; lake reflection faint; right `him_range` salmon base only partially hidden by hills.
+
+## 3-D Himalaya realism pass 6 (2026-12-30) — snow mask, sky, hills, lake (2 parallel agents, merged)
+
+Two agents worked in parallel on disjoint files in the main checkout: A on `himalaya.py` (mountain mask + `him_range` + sky), B on `himalaya_hills.py` / `pokhara_town.py` (hills, mist, lake).
+
+| Area | Change | Result |
+|---|---|---|
+| Mountain (`_dem_material`) | snow/rock mask = satellite luminance + altitude + world-normal steepness + down-slope rib fields; rock only on steep/rib faces; softer lighting ramps; snow white/pale blue, sunlit pink-gold, rock slate/rose-tan/gold; emission 1.08 -> 1.30 | white alpine massif with warm tan rock ribs and snow glacier flank instead of peach/slate camo |
+| `him_range` | new cool blue-lavender hazy `range` material (emission 0.60), more crest noise/crag | right-hand range jagged, cool and distant instead of a salmon band |
+| Sky (`build_sky`) | compressed gradient (blue-violet -> rose -> apricot low), stronger warm horizon glow, flat rose overlay limited to low rays, rays weight ~0.10, softer wider `_cumulus` warm cloud bank at right | smooth dusk gradient with a soft cream-peach cloud bank; smeary rays gone |
+| Hills (`himalaya_hills.py`) | near dark blue-teal forest, mid indigo with cool haze, far dusty rose-brown; lower meadow/speck/warm-patch contrast; patchier lower mist; `_FOG_CARDS` cool blue-lavender uneven drifting banks | three distinct forest/ridge layers, hard pale shore strip replaced by soft wispy mist |
+| Lake (`_lake_reflection`) | broad deep-blue -> hazy-blue `w_far` gradient, far-shore rose band `w_shore`, subtle warm temple/lit-shore glow, strengths 0.12/0.23/0.36 | deep foreground, hazy mid-lake, warm far-shore reflection blending into mist |
+
+- `tests/test_himalaya.py` -> `himalaya self-check OK | meshes 4 | verts 391953 | tris 765844 | bounds x[-1560.0,980.0] y[-2313.7,-420.0] z[-8.00,820.00] | peak (-360.0,820.0)`.
+- Default photo path hero vs `task3_check.png`: absdiff max 0, mean 0.000000.
+- Combined 1080x1920 hero 3D still: `/tmp/enh_final/hero_3d.png` (+ `hero_3d_540.jpg`); agent finals in `/tmp/enh_a/`, `/tmp/enh_b/`.
+- Commit `0b0f147` pushed to `fork` and `render`; cloud short run `52666600945` dispatched (384 frames, 1080x1920, 8 samples, 3D, auto-join).
+- Remaining weak spots: rock/snow edges still soft/blotchy in close-up (no fine crag streaks), cloud bank is a wide soft smear, temple reflection is a general warm glow not a mirror shape, near forest slightly more teal/grainy than target's dark navy.

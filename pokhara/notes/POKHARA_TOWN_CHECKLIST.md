@@ -138,3 +138,10 @@ Blocked by: nothing
 - [x] `tests/test_himalaya.py` passes (`himalaya self-check OK ... peak (-360, 820)`)
 - [x] Final 1080x1920 hero/pan/jetty with pass-4 mountain + pass-5B environment inspected (`/tmp/final5/sheet.jpg`, `hero_vs_target_p4.jpg`); default photo hero diff max 0 / mean 0.000000
 - [x] Cloud unblock: `render-pokhara-town.yml` syntax fixed, `proplib.py` committed, release `pokhara-assets-v1` uploaded, 24-frame 3D sanity run passed on Actions
+
+## 3-D Himalaya realism pass 6 (2026-12-30)
+
+- [x] A (`himalaya.py`): snow-dominant rock mask from luminance + altitude + steepness + rib fields; white/pale-blue snow + pink-gold sunlit; cool hazy jagged `him_range`; warmer sky gradient + soft cloud bank; self-check OK
+- [x] B (`himalaya_hills.py`, `pokhara_town.py`): three-band dark forest/mid/far palette, softer canopy contrast, cool patchy shore mist + fog cards; deep-to-hazy lake gradient + warm far-shore/temple glow (3D-gated)
+- [x] Combined hero inspected (`/tmp/enh_final/hero_3d_540.jpg`); default photo hero vs `task3_check.png` diff max 0 / mean 0.000000; `tests/test_himalaya.py` OK
+- [x] Commit `0b0f147` pushed to fork + render; short cloud run `52666600945` dispatched
