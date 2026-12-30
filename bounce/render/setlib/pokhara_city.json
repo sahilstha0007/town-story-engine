@@ -1,0 +1,9 @@
+{
+  "use": "Pokhara Lakeside street: road, shopfronts, market cart, crowds, town street scenes at dusk",
+  "look": "dusk",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-16, -6, 16, 6],
+  "lanes": [[-40, -2.0, 40, -2.0], [-40, 3.0, 40, 3.0]],
+  "spots": [[-12, -8, 20], [-9.5, -8.5, -50], [13, -8, 180], [16, -7.5, 140]]
+}

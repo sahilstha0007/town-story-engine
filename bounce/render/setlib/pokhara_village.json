@@ -1,0 +1,10 @@
+{
+  "use": "Pokhara village: homestay house, neighbours, chautari tree, terraces, prayer flags, home village scenes",
+  "look": "day",
+  "surface": "grass",
+  "ambience": null,
+  "stage": [-13, -4, 13, 12],
+  "regions": [[[-70, -55, 70, 35], "grass"]],
+  "lanes": [[-18, 0.5, 18, 0.5]],
+  "spots": [[-4, -5.5, 0], [2.5, -4.0, -70], [7, -0.5, 120]]
+}

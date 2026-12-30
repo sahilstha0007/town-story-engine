@@ -1,0 +1,10 @@
+{
+  "use": "Pokhara tea stall and chautari: counter, awning, jars, pipal tree, prayer flags, street encounters",
+  "look": "day",
+  "surface": "grass",
+  "ambience": null,
+  "stage": [-13, -2, 13, 12],
+  "regions": [[[-60, -45, 60, 30], "grass"]],
+  "lanes": [[-18, 0.5, 18, 0.5]],
+  "spots": [[-1.5, -1.5, 0], [3.5, -1.0, -60], [-8.5, -0.5, 120]]
+}

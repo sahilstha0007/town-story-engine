@@ -1,0 +1,10 @@
+{
+  "use": "Pokhara Lakeside guesthouse rooftop at dusk: tiled rooftop terrace, brick parapet, stair-head room, water tank, clotheslines, marigold pots, festoon bulbs, plastic table and chairs, sea of Nepali roofs down to Phewa lake, far-shore lights, Machhapuchhre backdrop",
+  "look": "dusk",
+  "surface": "concrete",
+  "ambience": null,
+  "stage": [-8, -4, 8, 8],
+  "regions": [[[-9, -5, 9, 10], "concrete"]],
+  "lanes": [[-7, -1.5, 7, -1.5]],
+  "spots": [[-2.5, 1.5, 0], [4.2, 2.2, -60]]
+}
