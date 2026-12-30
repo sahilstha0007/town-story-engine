@@ -6,6 +6,18 @@
 
 ---
 
+## 0.0 ALL-3D DIRECTIVE (2026-12-30, overrides any photo/2.5D line below)
+
+The Pokhara program is **all-3D**: no photo backdrop planes, peak/sky/moon cards, or photo skylines
+in any set. The 3D Machhapuchhre/Himalaya (`himalaya.build()`, `himalaya_hills.build()`) plus a
+procedural world sky per look (and a 3D moon for night) are the only scenery path, including
+`pokhara_town.py`'s default. Old 2.5D plans and the `pokhara-25d.blend` blend are archived under
+`pokhara/plan/archive/2.5d_deprecated/` and `pokhara/archive_2.5d/`. Wherever this plan says
+`--himalaya photo|3d`, "photo peak plates", or swapped `01/04/05/06_peak_*.jpg`, read it as: 3D
+Himalaya + per-look sky only. Signage/menu boards (`pic_plane` with shop signs) stay.
+
+---
+
 ## 0. Cold-Start Operating Rules (READ FIRST — NON-NEGOTIABLE)
 
 1. **Environment:** Linux inside WSL Debian (`/home/sahil/town-story-engine`). `blender` on `PATH` is **Blender 5.3.1** (`~/.local/bin/blender`); `/usr/bin/blender` is old `4.3.2`. GitHub Actions workflow `.github/workflows/render-pokhara-town.yml` currently downloads **5.0.1** (pin/verify in Task T26).
