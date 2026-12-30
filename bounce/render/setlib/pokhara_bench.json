@@ -1,0 +1,10 @@
+{
+  "use": "Pokhara lake bench spot: grass knoll, wooden bench facing lake, tea stall, bus shelter, island temple, photo Machhapuchhre backdrop, dusk",
+  "look": "dusk",
+  "surface": "grass",
+  "ambience": null,
+  "stage": [-14, -10, 14, 14],
+  "regions": [[[-70, -35, 70, 85], "grass"]],
+  "lanes": [[-16, -4.0, 16, -4.0]],
+  "spots": [[-2.5, 2, 0], [4.5, 3, -90]]
+}

@@ -1,0 +1,10 @@
+{
+  "use": "Pokhara lake shore: sand, jetty, rowboats, island temple, photo Machhapuchhre backdrop, dusk",
+  "look": "dusk",
+  "surface": "grass",
+  "ambience": null,
+  "stage": [-14, -10, 14, 14],
+  "regions": [[[-70, -90, 70, 40], "grass"]],
+  "lanes": [[-16, -4.0, 16, -4.0]],
+  "spots": [[-2.5, 2, 0], [4.5, 3, -90]]
+}
