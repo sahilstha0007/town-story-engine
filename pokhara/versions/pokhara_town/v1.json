@@ -1,0 +1,867 @@
+{
+ "code_sha256": "9bb0d88bb7f13081b191918ca2cab7a43a8c1e44c9d3fa2b4aea3f431b114672",
+ "content_sha256": "b43169b1f8b06151b4213c09df8bcc75b422ef0e26d84cd8fff476821a85c0ca",
+ "created": "2026-12-30T06:21:20Z",
+ "elements": {
+  "bazaar": {
+   "evidence": {
+    "object": {
+     "town_bazaar": 1
+    }
+   },
+   "present": true
+  },
+  "bazaar_arch": {
+   "evidence": {},
+   "present": false
+  },
+  "birds": {
+   "evidence": {},
+   "present": false
+  },
+  "bus_shelter": {
+   "evidence": {},
+   "present": false
+  },
+  "cafe_umbrella": {
+   "evidence": {},
+   "present": false
+  },
+  "chautari": {
+   "evidence": {
+    "builder": {
+     "pokhara_props.chautari_platform": 3
+    },
+    "object": {
+     "town_chautari": 9
+    }
+   },
+   "present": true
+  },
+  "cows": {
+   "evidence": {},
+   "present": false
+  },
+  "footpath": {
+   "evidence": {
+    "object": {
+     "town_foot": 1
+    }
+   },
+   "present": true
+  },
+  "ghar_house": {
+   "evidence": {
+    "builder": {
+     "nepalikit.ghar:ghar": 2
+    }
+   },
+   "present": true
+  },
+  "ghat": {
+   "evidence": {
+    "object": {
+     "town_ghat": 2,
+     "town_ghat_apron": 1
+    }
+   },
+   "present": true
+  },
+  "ground": {
+   "evidence": {
+    "object": {
+     "town_ground": 1,
+     "town_sand": 1,
+     "town_wetsand": 1
+    }
+   },
+   "present": true
+  },
+  "harley_bikes": {
+   "evidence": {},
+   "present": false
+  },
+  "harley_rider": {
+   "evidence": {},
+   "present": false
+  },
+  "hill_houses": {
+   "evidence": {
+    "object": {
+     "hill_": 220
+    }
+   },
+   "present": true
+  },
+  "hill_path": {
+   "evidence": {},
+   "present": false
+  },
+  "hill_terrain": {
+   "evidence": {
+    "object": {
+     "town_hill": 5,
+     "town_hill_terrain": 1,
+     "town_valley_hill": 12
+    }
+   },
+   "present": true
+  },
+  "himalaya_backdrop": {
+   "evidence": {
+    "image": {
+     "01_peak_dusk.jpg": 1
+    }
+   },
+   "present": true
+  },
+  "house_rows": {
+   "evidence": {
+    "object": {
+     "house_": 210
+    }
+   },
+   "present": true
+  },
+  "jetty": {
+   "evidence": {
+    "object": {
+     "town_jetty": 3
+    }
+   },
+   "present": true
+  },
+  "kayak_rack": {
+   "evidence": {},
+   "present": false
+  },
+  "lake": {
+   "evidence": {
+    "object": {
+     "town_lake": 1
+    }
+   },
+   "present": true
+  },
+  "lake_boats": {
+   "evidence": {
+    "builder": {
+     "prop:rowboat": 3,
+     "prop:rowboat_blue": 2,
+     "prop:rowboat_man": 1,
+     "prop:rowboat_red": 4,
+     "prop:rowboat_yellow": 2
+    }
+   },
+   "present": true
+  },
+  "lanes": {
+   "evidence": {
+    "object": {
+     "town_lane": 5
+    }
+   },
+   "present": true
+  },
+  "lantern_bollard": {
+   "evidence": {},
+   "present": false
+  },
+  "lifejacket_rack": {
+   "evidence": {},
+   "present": false
+  },
+  "newari_house": {
+   "evidence": {
+    "builder": {
+     "nepalikit.ghar:newari": 2
+    }
+   },
+   "present": true
+  },
+  "paragliders": {
+   "evidence": {},
+   "present": false
+  },
+  "parked_bus": {
+   "evidence": {},
+   "present": false
+  },
+  "promenade": {
+   "evidence": {
+    "object": {
+     "town_prom": 1
+    }
+   },
+   "present": true
+  },
+  "road": {
+   "evidence": {
+    "object": {
+     "town_road": 1
+    }
+   },
+   "present": true
+  },
+  "rooftop_kit": {
+   "evidence": {},
+   "present": false
+  },
+  "shop_house": {
+   "evidence": {
+    "builder": {
+     "nepalikit.ghar:shop": 2
+    }
+   },
+   "present": true
+  },
+  "signpost": {
+   "evidence": {},
+   "present": false
+  },
+  "sky_backdrop": {
+   "evidence": {
+    "object": {
+     "town_backdrop": 13
+    }
+   },
+   "present": true
+  },
+  "street_cart": {
+   "evidence": {},
+   "present": false
+  },
+  "street_dog": {
+   "evidence": {},
+   "present": false
+  },
+  "tal_barahi": {
+   "evidence": {
+    "object": {
+     "town_island_pagoda": 7,
+     "town_island_roofs": 1,
+     "town_island_stone": 4
+    }
+   },
+   "present": true
+  },
+  "tea_stalls": {
+   "evidence": {
+    "object": {
+     "town_stall_menu_": 3,
+     "town_stall_menub_": 3,
+     "town_stall_menue_": 3,
+     "town_stall_menuw_": 3
+    }
+   },
+   "present": true
+  },
+  "ticket_kiosk": {
+   "evidence": {},
+   "present": false
+  },
+  "trash_bin": {
+   "evidence": {},
+   "present": false
+  },
+  "trees_vege": {
+   "evidence": {
+    "object": {
+     "town_headland_pines": 6,
+     "town_hill_pines": 6,
+     "town_reeds": 4,
+     "town_trees": 6,
+     "town_vegetation": 10
+    }
+   },
+   "present": true
+  },
+  "valley_hills": {
+   "evidence": {
+    "object": {
+     "town_valley_hill": 12
+    }
+   },
+   "present": true
+  },
+  "warm_lights": {
+   "evidence": {
+    "lights": {
+     "count": 16
+    }
+   },
+   "present": true
+  }
+ },
+ "git_head": "fb9171e",
+ "inventory": {
+  "builders": {
+   "nepalikit.far_house": 2,
+   "nepalikit.ghar:ghar": 2,
+   "nepalikit.ghar:newari": 2,
+   "nepalikit.ghar:shop": 2,
+   "pokhara_props.broadleaf_tree": 93,
+   "pokhara_props.chautari_platform": 3,
+   "pokhara_props.grass_clump": 833,
+   "pokhara_props.grass_field": 8,
+   "pokhara_props.pine_tree": 170,
+   "pokhara_props.props_materials": 1,
+   "pokhara_props.reeds": 20,
+   "pokhara_props.shrub": 14,
+   "pokhara_props.wildflower_patch": 14,
+   "prop:bullet": 1,
+   "prop:bullet_blue": 1,
+   "prop:bullet_olive": 1,
+   "prop:bullet_red": 2,
+   "prop:rowboat": 3,
+   "prop:rowboat_blue": 2,
+   "prop:rowboat_man": 1,
+   "prop:rowboat_red": 4,
+   "prop:rowboat_yellow": 2,
+   "tal_barahi.build": 1
+  },
+  "images": [
+   "01_peak_dusk.jpg",
+   "23_sign_tea.jpg",
+   "24_sign_food.jpg",
+   "25_sign_momo.jpg",
+   "26_sign_lodge.jpg",
+   "27_sign_guest.jpg",
+   "28_stall_board.jpg",
+   "32_poster_festival.jpg",
+   "33_poster_movie.jpg",
+   "asphalt_col.jpg",
+   "asphalt_nrm.jpg",
+   "brick_col.jpg",
+   "brick_nrm.jpg",
+   "concrete_col.jpg",
+   "concrete_nrm.jpg",
+   "grass_col.jpg",
+   "grass_nrm.jpg",
+   "pebbles_col.jpg",
+   "pebbles_nrm.jpg",
+   "pebbles_rough.jpg",
+   "plaster_col.jpg",
+   "plaster_nrm.jpg",
+   "plaster_rough.jpg",
+   "rooftile_col.jpg",
+   "rooftile_nrm.jpg",
+   "rooftile_rough.jpg",
+   "stone_col.jpg",
+   "stone_nrm.jpg",
+   "terracotta_col.jpg",
+   "terracotta_nrm.jpg",
+   "terracotta_rough.jpg",
+   "tin_col.jpg",
+   "tin_nrm.jpg",
+   "tin_rough.jpg",
+   "wood_col.jpg",
+   "wood_nrm.jpg",
+   "woodplank_col.jpg",
+   "woodplank_nrm.jpg",
+   "woodplank_rough.jpg"
+  ],
+  "materials": [
+   "prop_14151a_22",
+   "prop_15161a_18",
+   "prop_1d3a6b_33",
+   "prop_24272e_21",
+   "prop_2d1e15",
+   "prop_2f4f8f_12",
+   "prop_2f6f8f_8",
+   "prop_472f1d",
+   "prop_4b5a2b_32",
+   "prop_4e2e19",
+   "prop_6b4423",
+   "prop_744e30_1",
+   "prop_7b1e1c_31",
+   "prop_8a5a32",
+   "prop_8a5a32.001",
+   "prop_8e2f24_11",
+   "prop_9ba2ac_20",
+   "prop_9c7a38_5",
+   "prop_a5372c_0",
+   "prop_b9794f",
+   "prop_b9794f.001",
+   "prop_c4ad86_6",
+   "prop_c8a35a_24",
+   "prop_c9a13a_23",
+   "prop_c9b18a",
+   "prop_cc2222",
+   "prop_d39a2c_9",
+   "prop_dde1e7_19",
+   "prop_e8e2d4",
+   "prop_e8ecf0",
+   "prop_ebe5cf",
+   "prop_efe6d4_3",
+   "prop_ff9a2e",
+   "prop_fff0c4",
+   "tb_gold_aged",
+   "tb_moss_worn",
+   "tb_slate_aged",
+   "tb_stone_worn",
+   "town_backdrop",
+   "town_backdrop_fade",
+   "town_darkstone",
+   "town_darkwood",
+   "town_drain",
+   "town_glass",
+   "town_gold",
+   "town_grass",
+   "town_hill",
+   "town_kerb",
+   "town_kettle",
+   "town_lake",
+   "town_lamp",
+   "town_leaf",
+   "town_leaf2",
+   "town_lightstone",
+   "town_moss",
+   "town_nblue",
+   "town_nbrick",
+   "town_ndark",
+   "town_ngold",
+   "town_ngreen",
+   "town_nmari1",
+   "town_nmari2",
+   "town_nochre",
+   "town_nred",
+   "town_nrose",
+   "town_nsand",
+   "town_nslate",
+   "town_nstone",
+   "town_nteal",
+   "town_ntile",
+   "town_ntimber",
+   "town_nwhite",
+   "town_nwin",
+   "town_nwinlit",
+   "town_nwood",
+   "town_paintline",
+   "town_pave",
+   "town_pkp_bark",
+   "town_pkp_brick",
+   "town_pkp_bulb_warm",
+   "town_pkp_canvas_blue",
+   "town_pkp_canvas_cream",
+   "town_pkp_canvas_red",
+   "town_pkp_canvas_teal",
+   "town_pkp_canvas_white",
+   "town_pkp_cow_dark",
+   "town_pkp_cow_tan",
+   "town_pkp_cow_white",
+   "town_pkp_darkwood",
+   "town_pkp_flower_p",
+   "town_pkp_flower_w",
+   "town_pkp_flower_y",
+   "town_pkp_glass_dark",
+   "town_pkp_grass_root",
+   "town_pkp_grass_straw",
+   "town_pkp_grass_tip",
+   "town_pkp_kayak_red",
+   "town_pkp_kayak_teal",
+   "town_pkp_kayak_yellow",
+   "town_pkp_leaf_dark",
+   "town_pkp_leaf_mid",
+   "town_pkp_leaf_sun",
+   "town_pkp_lightstone",
+   "town_pkp_marigold",
+   "town_pkp_metal_dark",
+   "town_pkp_moss_stone",
+   "town_pkp_pine_a",
+   "town_pkp_pine_b",
+   "town_pkp_reed",
+   "town_pkp_rope",
+   "town_pkp_rubber_dark",
+   "town_pkp_sign_cream",
+   "town_pkp_slate",
+   "town_pkp_terracotta",
+   "town_pkp_tin",
+   "town_pkp_vest_blue",
+   "town_pkp_vest_orange",
+   "town_pkp_vest_red",
+   "town_pkp_window_warm",
+   "town_pkp_wood",
+   "town_post_0",
+   "town_post_1",
+   "town_pot",
+   "town_puddle",
+   "town_road",
+   "town_sand",
+   "town_shore_foam",
+   "town_sign_0",
+   "town_sign_1",
+   "town_sign_2",
+   "town_sign_3",
+   "town_sign_4",
+   "town_stall_board",
+   "town_stone",
+   "town_tactile",
+   "town_tin",
+   "town_trunk",
+   "town_valley_far",
+   "town_valley_ridge",
+   "town_wetsand",
+   "town_wire",
+   "town_wood"
+  ],
+  "objects": {
+   "glow": 15,
+   "hill_": 220,
+   "house_": 210,
+   "prop_bullet": 1,
+   "prop_bullet_alloy": 1,
+   "prop_bullet_amber": 1,
+   "prop_bullet_blue": 1,
+   "prop_bullet_blue_alloy": 1,
+   "prop_bullet_blue_amber": 1,
+   "prop_bullet_blue_chrome": 1,
+   "prop_bullet_blue_dark": 1,
+   "prop_bullet_blue_lamp": 1,
+   "prop_bullet_blue_paint": 1,
+   "prop_bullet_blue_part": 8,
+   "prop_bullet_blue_rubber": 1,
+   "prop_bullet_blue_stripe": 1,
+   "prop_bullet_chrome": 1,
+   "prop_bullet_dark": 1,
+   "prop_bullet_lamp": 1,
+   "prop_bullet_olive": 1,
+   "prop_bullet_olive_alloy": 1,
+   "prop_bullet_olive_amber": 1,
+   "prop_bullet_olive_chrome": 1,
+   "prop_bullet_olive_dark": 1,
+   "prop_bullet_olive_lamp": 1,
+   "prop_bullet_olive_paint": 1,
+   "prop_bullet_olive_part": 8,
+   "prop_bullet_olive_rubber": 1,
+   "prop_bullet_olive_stripe": 1,
+   "prop_bullet_paint": 1,
+   "prop_bullet_part": 8,
+   "prop_bullet_red": 2,
+   "prop_bullet_red_alloy": 2,
+   "prop_bullet_red_amber": 2,
+   "prop_bullet_red_chrome": 2,
+   "prop_bullet_red_dark": 2,
+   "prop_bullet_red_lamp": 2,
+   "prop_bullet_red_paint": 2,
+   "prop_bullet_red_part": 16,
+   "prop_bullet_red_rubber": 2,
+   "prop_bullet_red_stripe": 2,
+   "prop_bullet_rubber": 1,
+   "prop_bullet_stripe": 1,
+   "prop_rowboat": 2,
+   "prop_rowboat_blue": 2,
+   "prop_rowboat_blue_dark": 4,
+   "prop_rowboat_blue_hull": 2,
+   "prop_rowboat_blue_metal": 2,
+   "prop_rowboat_blue_part": 4,
+   "prop_rowboat_blue_stripe": 2,
+   "prop_rowboat_blue_trim": 2,
+   "prop_rowboat_blue_wood": 2,
+   "prop_rowboat_dark": 4,
+   "prop_rowboat_hull": 2,
+   "prop_rowboat_man": 1,
+   "prop_rowboat_man_dark": 2,
+   "prop_rowboat_man_hull": 1,
+   "prop_rowboat_man_metal": 1,
+   "prop_rowboat_man_part": 8,
+   "prop_rowboat_man_stripe": 1,
+   "prop_rowboat_man_trim": 1,
+   "prop_rowboat_man_wood": 1,
+   "prop_rowboat_metal": 2,
+   "prop_rowboat_part": 4,
+   "prop_rowboat_red": 3,
+   "prop_rowboat_red_dark": 6,
+   "prop_rowboat_red_hull": 3,
+   "prop_rowboat_red_metal": 3,
+   "prop_rowboat_red_part": 6,
+   "prop_rowboat_red_stripe": 3,
+   "prop_rowboat_red_trim": 3,
+   "prop_rowboat_red_wood": 3,
+   "prop_rowboat_stripe": 2,
+   "prop_rowboat_trim": 2,
+   "prop_rowboat_wood": 2,
+   "prop_rowboat_yellow": 1,
+   "prop_rowboat_yellow_dark": 2,
+   "prop_rowboat_yellow_hull": 1,
+   "prop_rowboat_yellow_metal": 1,
+   "prop_rowboat_yellow_part": 2,
+   "prop_rowboat_yellow_stripe": 1,
+   "prop_rowboat_yellow_trim": 1,
+   "prop_rowboat_yellow_wood": 1,
+   "sun": 1,
+   "town_backdrop": 13,
+   "town_bazaar": 1,
+   "town_chautari": 9,
+   "town_dressing": 24,
+   "town_foot": 1,
+   "town_ghat": 2,
+   "town_ghat_apron": 1,
+   "town_ground": 1,
+   "town_headland_pines": 6,
+   "town_hill": 5,
+   "town_hill_pines": 6,
+   "town_hill_terrain": 1,
+   "town_island_dressing": 9,
+   "town_island_pagoda": 7,
+   "town_island_roofs": 1,
+   "town_island_stone": 4,
+   "town_jetty": 3,
+   "town_lake": 1,
+   "town_lane": 5,
+   "town_poster_": 3,
+   "town_prom": 1,
+   "town_reeds": 4,
+   "town_road": 1,
+   "town_sand": 1,
+   "town_shore_foam": 1,
+   "town_sign_house_": 19,
+   "town_stall_menu_": 3,
+   "town_stall_menub_": 3,
+   "town_stall_menue_": 3,
+   "town_stall_menuw_": 3,
+   "town_trees": 6,
+   "town_valley_hill": 12,
+   "town_vegetation": 10,
+   "town_wetsand": 1
+  }
+ },
+ "label": "pass-8 baseline before round-2 integration",
+ "look": "dusk",
+ "missing_elements": [
+  "bazaar_arch",
+  "birds",
+  "bus_shelter",
+  "cafe_umbrella",
+  "cows",
+  "harley_bikes",
+  "harley_rider",
+  "hill_path",
+  "kayak_rack",
+  "lantern_bollard",
+  "lifejacket_rack",
+  "paragliders",
+  "parked_bus",
+  "rooftop_kit",
+  "signpost",
+  "street_cart",
+  "street_dog",
+  "ticket_kiosk",
+  "trash_bin"
+ ],
+ "set": "pokhara_town",
+ "stats": {
+  "n_lights": 16,
+  "n_materials": 142,
+  "n_meshes": 768,
+  "n_objects": 798,
+  "tris": 854828
+ },
+ "story": {
+  "beats": [
+   {
+    "id": "lake_hero",
+    "label": "Open on Phewa lake, boats, Tal Barahi, Machhapuchhre",
+    "missing": [],
+    "needs": [
+     "lake",
+     "lake_boats",
+     "tal_barahi",
+     "himalaya_backdrop"
+    ],
+    "satisfied": true,
+    "t": [
+     0,
+     12
+    ]
+   },
+   {
+    "id": "ghat_promenade",
+    "label": "Ghat steps & promenade, lantern bollards, signpost, parked Harleys",
+    "missing": [
+     "lantern_bollard",
+     "signpost",
+     "harley_bikes"
+    ],
+    "needs": [
+     "ghat",
+     "promenade",
+     "lantern_bollard",
+     "signpost",
+     "harley_bikes"
+    ],
+    "satisfied": false,
+    "t": [
+     12,
+     22
+    ]
+   },
+   {
+    "id": "jetty_waterfront",
+    "label": "Jetty, ticket kiosk, kayak rack, life jackets, trash bin",
+    "missing": [
+     "ticket_kiosk",
+     "kayak_rack",
+     "lifejacket_rack",
+     "trash_bin"
+    ],
+    "needs": [
+     "jetty",
+     "lake",
+     "ticket_kiosk",
+     "kayak_rack",
+     "lifejacket_rack",
+     "trash_bin"
+    ],
+    "satisfied": false,
+    "t": [
+     22,
+     37
+    ]
+   },
+   {
+    "id": "cafe_terrace",
+    "label": "Cafe umbrella terraces on the promenade",
+    "missing": [
+     "cafe_umbrella"
+    ],
+    "needs": [
+     "promenade",
+     "cafe_umbrella"
+    ],
+    "satisfied": false,
+    "t": [
+     22,
+     37
+    ]
+   },
+   {
+    "id": "harley_pass",
+    "label": "Ridden Harley-Davidson pass-bys (audio cues 13.5 / 30.5 / 54.0 s)",
+    "missing": [
+     "harley_rider"
+    ],
+    "needs": [
+     "road",
+     "harley_rider"
+    ],
+    "satisfied": false,
+    "t": [
+     13.5,
+     54.0
+    ]
+   },
+   {
+    "id": "road_bus",
+    "label": "Lakeside road, parked tourist bus, bus shelter",
+    "missing": [
+     "parked_bus",
+     "bus_shelter"
+    ],
+    "needs": [
+     "road",
+     "parked_bus",
+     "bus_shelter"
+    ],
+    "satisfied": false,
+    "t": [
+     30,
+     44
+    ]
+   },
+   {
+    "id": "bazaar_street",
+    "label": "Bazaar street under welcome arches: stalls, cart, houses",
+    "missing": [
+     "bazaar_arch",
+     "street_cart"
+    ],
+    "needs": [
+     "bazaar",
+     "bazaar_arch",
+     "street_cart",
+     "tea_stalls",
+     "house_rows",
+     "newari_house"
+    ],
+    "satisfied": false,
+    "t": [
+     44,
+     70
+    ]
+   },
+   {
+    "id": "chautari_courtyard",
+    "label": "Chautari courtyards, rooftop kit, street dog",
+    "missing": [
+     "rooftop_kit",
+     "street_dog"
+    ],
+    "needs": [
+     "chautari",
+     "rooftop_kit",
+     "street_dog",
+     "trees_vege"
+    ],
+    "satisfied": false,
+    "t": [
+     50,
+     74
+    ]
+   },
+   {
+    "id": "hill_climb",
+    "label": "Winding hill footpath up to terraced hill houses & forested ridge",
+    "missing": [
+     "hill_path"
+    ],
+    "needs": [
+     "hill_path",
+     "hill_houses",
+     "hill_terrain",
+     "valley_hills"
+    ],
+    "satisfied": false,
+    "t": [
+     74,
+     86
+    ]
+   },
+   {
+    "id": "sky_life",
+    "label": "Paragliders & birds over the lake",
+    "missing": [
+     "paragliders",
+     "birds"
+    ],
+    "needs": [
+     "paragliders",
+     "birds"
+    ],
+    "satisfied": false,
+    "t": [
+     0,
+     86
+    ]
+   },
+   {
+    "id": "dusk_ambience",
+    "label": "Dusk street lamps & warm shop windows",
+    "missing": [],
+    "needs": [
+     "warm_lights",
+     "shop_house"
+    ],
+    "satisfied": true,
+    "t": [
+     0,
+     86
+    ]
+   }
+  ],
+  "satisfied": 2,
+  "title": "Pokhara town walkthrough (86 s, 24 fps, 1080x1920)",
+  "total": 11
+ },
+ "version": 1
+}

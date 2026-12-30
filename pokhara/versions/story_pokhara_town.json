@@ -1,0 +1,28 @@
+{
+  "set": "pokhara_town",
+  "title": "Pokhara town walkthrough (86 s, 24 fps, 1080x1920)",
+  "beats": [
+    {"id": "lake_hero", "t": [0, 12], "label": "Open on Phewa lake, boats, Tal Barahi, Machhapuchhre",
+     "needs": ["lake", "lake_boats", "tal_barahi", "himalaya_backdrop"]},
+    {"id": "ghat_promenade", "t": [12, 22], "label": "Ghat steps & promenade, lantern bollards, signpost, parked Harleys",
+     "needs": ["ghat", "promenade", "lantern_bollard", "signpost", "harley_bikes"]},
+    {"id": "jetty_waterfront", "t": [22, 37], "label": "Jetty, ticket kiosk, kayak rack, life jackets, trash bin",
+     "needs": ["jetty", "lake", "ticket_kiosk", "kayak_rack", "lifejacket_rack", "trash_bin"]},
+    {"id": "cafe_terrace", "t": [22, 37], "label": "Cafe umbrella terraces on the promenade",
+     "needs": ["promenade", "cafe_umbrella"]},
+    {"id": "harley_pass", "t": [13.5, 54.0], "label": "Ridden Harley-Davidson pass-bys (audio cues 13.5 / 30.5 / 54.0 s)",
+     "needs": ["road", "harley_rider"]},
+    {"id": "road_bus", "t": [30, 44], "label": "Lakeside road, parked tourist bus, bus shelter",
+     "needs": ["road", "parked_bus", "bus_shelter"]},
+    {"id": "bazaar_street", "t": [44, 70], "label": "Bazaar street under welcome arches: stalls, cart, houses",
+     "needs": ["bazaar", "bazaar_arch", "street_cart", "tea_stalls", "house_rows", "newari_house"]},
+    {"id": "chautari_courtyard", "t": [50, 74], "label": "Chautari courtyards, rooftop kit, street dog",
+     "needs": ["chautari", "rooftop_kit", "street_dog", "trees_vege"]},
+    {"id": "hill_climb", "t": [74, 86], "label": "Winding hill footpath up to terraced hill houses & forested ridge",
+     "needs": ["hill_path", "hill_houses", "hill_terrain", "valley_hills"]},
+    {"id": "sky_life", "t": [0, 86], "label": "Paragliders & birds over the lake",
+     "needs": ["paragliders", "birds"]},
+    {"id": "dusk_ambience", "t": [0, 86], "label": "Dusk street lamps & warm shop windows",
+     "needs": ["warm_lights", "shop_house"]}
+  ]
+}
