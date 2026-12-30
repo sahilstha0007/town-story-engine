@@ -1,0 +1,10 @@
+{
+  "use": "Whole Phewa Tal ambience vista: Tal Barahi island temple, jetty, moored and gliding rowboats, Lakeside shore road with Bullet bikes, Newari shop row and tea stall, Machhapuchhre dusk backdrop",
+  "look": "dusk",
+  "surface": "concrete",
+  "ambience": ["amb_street", 30],
+  "stage": [-12, -7, 12, 6],
+  "regions": [[[-75, -11.5, 75, -3.8], "grass"]],
+  "lanes": [[-32, -6.3, 32, -6.3], [-32, -5.2, 32, -5.2]],
+  "spots": [[-8.6, -6.6, 20], [-9.4, -6.0, -20], [-7.8, -6.1, 60], [-3.4, -6.2, 0]]
+}

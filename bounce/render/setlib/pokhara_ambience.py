@@ -2,20 +2,25 @@
 
 One place that carries the whole lakeside ambience: Tal Barahi island temple,
 jetty, moored rowboats and gliding boats on the lake, the Lakeside shore road
-with Harley-Davidson V-twin cruisers, a Newari/shop house row and a tea stall,
-and the Machhapuchhre dusk backdrop.
+a Newari/shop house row and a tea stall, and the 3D Machhapuchhre Himalaya.
 
 Coords: x east, y north. Camera side is +y (inland); the lake is at -y.
 """
 import math
 import os
+import sys
 
 import bpy
+_HERE = os.path.dirname(os.path.abspath(__file__))
+if _HERE not in sys.path:
+    sys.path.insert(0, _HERE)
 from sets import (Batch, mat, emit_mat, plane, point, grass_mat, concrete_mat, asphalt_mat,
-                  lowpoly_pine, tex_mat, pic_mat, pic_plane, backdrop_mat, box_tex_mat, lake_mat, tex_pick,
+                  lowpoly_pine, tex_mat, pic_mat, pic_plane, box_tex_mat, lake_mat, tex_pick,
                   hexcol, _drive_socket)
 from nepalikit import materials as nep_mats, ghar, hamlet
 import proplib
+import himalaya
+import himalaya_hills
 
 ROAD_Y0, ROAD_Y1 = -3.8, 3.4
 JETTY_X = -15.0
@@ -23,7 +28,6 @@ JETTY_END = -30.0
 TEMPLE = (-12.0, -52.0)
 SHORE_Y = -10.5
 FAR_SHORE_Y = -128.0
-BACKDROP_Y = -142.0
 
 
 def _boat(name, x, y, yaw, z=-0.02):
@@ -286,52 +290,30 @@ def build(rng, lk):
     plane("amb_foot", -75, ROAD_Y1 + 0.4, 75, 5.8, 0.035, pave)
     plane("amb_ground", -75, 5.8, 75, 48, 0.0, grass)
 
-    # ---- Machhapuchhre dusk plate far north (emission, never hazed)
-    root = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", ".."))
-    img_path = os.path.join(root, "assets", "textures", "flow", "01_peak_dusk.jpg")
-    if not os.path.exists(img_path):
-        img_path = os.path.join(root, "assets", "textures", "pokhara-backdrop.jpg")
-    if os.path.exists(img_path):
-        bm = backdrop_mat("amb_backdrop", img_path, strength=1.15, sky_key=(0.16, 0.36), sky_tint=[
-            (0.00, (1.00, 1.00, 1.00)), (0.55, (1.00, 1.00, 1.00)), (0.70, (1.00, 0.97, 0.96)),
-            (0.78, (0.86, 1.00, 1.05)), (0.85, (0.60, 1.05, 1.12)), (0.92, (0.44, 1.02, 1.00)),
-            (1.00, (0.38, 1.00, 0.97))])
-        # placeholder until S10 swaps the portrait plate: scaled about the old camera band (y~12, z~6)
-        # by 1.71 so the peak keeps its apparent size 64 m further back (y -78 -> -142).
-        bpy.ops.mesh.primitive_plane_add(size=2, location=(0, BACKDROP_Y, 47))
-        pl = bpy.context.object
-        pl.name = "amb_backdrop"
-        pl.data.materials.append(bm)
-        pl.scale = (188, 82, 1)
-        pl.rotation_euler = (math.radians(90), 0, 0)
-        for a in ("visible_shadow", "visible_diffuse", "visible_glossy"):
-            try:
-                setattr(pl, a, False)
-            except Exception:
-                pass
-        # side extensions: sample the plate's outer 3 % columns, stretched outward. Oblique views
-        # (house row / road shots) then see a seamless horizon instead of the plate edge.
-        for sgn in (-1, 1):
-            bpy.ops.mesh.primitive_plane_add(size=2, location=(sgn * 375.5, BACKDROP_Y - 1.4, 47))
-            ex = bpy.context.object
-            ex.name = "amb_backdrop_side"
-            ex.data.materials.append(bm)
-            ex.scale = (188, 82, 1)
-            ex.rotation_euler = (math.radians(90), 0, 0)
-            me = ex.data
-            for poly in me.polygons:
-                for li in poly.loop_indices:
-                    lx = me.vertices[me.loops[li].vertex_index].co.x
-                    if sgn < 0:
-                        u = 0.015 * (1.0 - lx)
-                    else:
-                        u = 1.0 - 0.015 * (lx + 1.0)
-                    me.uv_layers.active.data[li].uv = (u, me.uv_layers.active.data[li].uv[1])
-            for a in ("visible_shadow", "visible_diffuse", "visible_glossy"):
-                try:
-                    setattr(ex, a, False)
-                except Exception:
-                    pass
+    # ---- 3D Himalaya + layered foothills + procedural sky dome (no photo plate)
+    him_objs = himalaya.build()
+    for _old in ("him_foothills", "him_mid"):
+        ob = bpy.data.objects.get(_old)
+        if ob is not None:
+            him_objs = [o for o in him_objs if o is not ob]
+            bpy.data.objects.remove(ob, do_unlink=True)
+    # The peak module is framed for the lakeside town eye; this set's vista camera sits farther
+    # back and higher, looking slightly down. Push the range far away and scale it up together
+    # (telephoto-compressed distant massif), swing the summit left behind the temple, and keep
+    # the foothill bands low and far so the snow range dominates the horizon.
+    hroot = bpy.data.objects.new("amb_himalaya_root", None)
+    bpy.context.scene.collection.objects.link(hroot)
+    hroot.location = (0.0, -1700.0, 0.0)
+    hroot.rotation_euler = (0.0, 0.0, math.radians(19.0))
+    hroot.scale = (3.0, 3.0, 2.1)
+    for ob in him_objs:
+        ob.parent = hroot
+    from mathutils import Matrix
+    hxf = Matrix.Translation((0.0, -600.0, 0.0)) @ Matrix.Diagonal((1.3, 1.0, 0.5, 1.0))
+    for ob in himalaya_hills.build():
+        ob.matrix_world = hxf @ ob.matrix_world
+    tod = lk.get("name", "dusk")
+    himalaya.build_sky(bpy.context.scene, tod=tod if tod in himalaya.SKY_PRESETS else "dusk")
 
     B = Batch("amb_set")
 
@@ -364,18 +346,20 @@ def build(rng, lk):
 
     # ---- Tal Barahi island temple
     IX, IY = TEMPLE
-    B.box((IX, IY, 0.42), (7.2, 6.4, 0.84), stone)
-    B.box((IX, IY, 0.92), (5.6, 4.8, 0.2), lightstone)
-    B.box((IX, IY, 2.12), (3.2, 2.9, 2.4), white)
-    B.box((IX, IY, 3.44), (4.5, 4.2, 0.26), slate)
-    B.box((IX, IY, 4.34), (2.1, 2.0, 1.6), white)
-    B.box((IX, IY, 5.24), (3.1, 3.0, 0.22), slate)
-    B.cone((IX, IY, 5.36), 0.32, 0.0, 1.55, gold, 6, 0)
-    for sx in (-1.3, 1.3):
-        B.box((IX + sx, IY + 1.2, 2.0), (0.3, 0.3, 2.0), wood)
+    TS = 1.75
+    B.box((IX, IY, 0.42 * TS), (7.2 * TS, 6.4 * TS, 0.84 * TS), stone)
+    B.box((IX, IY, 0.92 * TS), (5.6 * TS, 4.8 * TS, 0.2 * TS), lightstone)
+    B.box((IX, IY, 2.12 * TS), (3.2 * TS, 2.9 * TS, 2.4 * TS), white)
+    B.box((IX, IY, 3.44 * TS), (4.5 * TS, 4.2 * TS, 0.26 * TS), slate)
+    B.box((IX, IY, 4.34 * TS), (2.1 * TS, 2.0 * TS, 1.6 * TS), white)
+    B.box((IX, IY, 5.24 * TS), (3.1 * TS, 3.0 * TS, 0.22 * TS), slate)
+    B.cone((IX, IY, 5.36 * TS), 0.32 * TS, 0.0, 1.55 * TS, gold, 6, 0)
+    for sx in (-1.3 * TS, 1.3 * TS):
+        B.box((IX + sx, IY + 1.2 * TS, 2.0 * TS), (0.3 * TS, 0.3 * TS, 2.0 * TS), wood)
     for si in range(3):
-        B.box((IX + 1.9, IY + 3.5 + si * 0.42, 0.44 - si * 0.16), (2.4, 0.46, 0.28), lightstone)
-    point((IX, IY + 2.6, 2.0), "#ffc27a", 45, 0.5)
+        B.box((IX + 1.9 * TS, IY + 3.5 * TS + si * 0.42 * TS, (0.44 - si * 0.16) * TS),
+              (2.4 * TS, 0.46 * TS, 0.28 * TS), lightstone)
+    point((IX, IY + 2.6 * TS, 2.0 * TS), "#ffc27a", 45, 0.5)
 
     # ---- far shore strip + small distant hamlet across the lake
     Bfar = Batch("amb_farshore")
@@ -493,8 +477,8 @@ def build(rng, lk):
     lowpoly_pine(Bt, 33.5, 8.6, 1.4, leaf, trunkm, 1.1)
     lowpoly_pine(Bt, -31.0, -6.2, 1.15, leaf, trunkm, 2.0)
     lowpoly_pine(Bt, 31.5, -6.6, 1.2, leaf, trunkm, 0.8)
-    lowpoly_pine(Bt, IX - 2.8, IY - 1.2, 0.95, leaf, trunkm, 0.3)
-    lowpoly_pine(Bt, IX + 2.7, IY - 1.5, 0.8, leaf, trunkm, 1.5)
+    lowpoly_pine(Bt, IX - 2.8 * TS, IY - 1.2 * TS, 0.95 * TS, leaf, trunkm, 0.3)
+    lowpoly_pine(Bt, IX + 2.7 * TS, IY - 1.5 * TS, 0.8 * TS, leaf, trunkm, 1.5)
     for tx_, ty_, ts_ in ((18.5, 16.5, 1.8), (21.5, 15.4, 1.95), (24.5, 17.0, 1.7)):
         lowpoly_pine(Bt, tx_, ty_, ts_, leaf, trunkm, (tx_ * 0.37) % 3.0)
     Bt.build()
@@ -509,13 +493,6 @@ def build(rng, lk):
         _boat(kinds[k % 4], bx, by, yaw)
     _boat("rowboat_red", 5.6, -9.65, 68, z=0.14)
 
-    # ---- parked Harley-Davidson cruisers on the inland footpath (static)
-    for nm, bx, by, byaw in (("harley", -4.2, 4.72, -72), ("harley_red", -7.6, 5.02, -108),
-                             ("harley_orange", -0.8, 5.08, -82), ("harley_blue", 11.4, 5.15, -84)):
-        r = proplib.build(nm)
-        r.location = (bx, by, 0.06)
-        r.rotation_euler = (0, 0, math.radians(byaw))
-
     # ---- wildflowers: 3 tight clusters in the lane between the teal shop and the newari house
     flowerpink = mat("amb_flowerpink", "#f28bb4", 0.7)
     fcols = (white, gold, flowerpink)
@@ -527,7 +504,7 @@ def build(rng, lk):
             ob.name = "amb_flower"
             ob.data.materials.append(fcols[(ci + j) % 3])
 
-    # ---- cows on the green flanks, clear of the road, promenade and Harley hero lane
+    # ---- cows on the green flanks, clear of the road and promenade
     Bc = Batch("amb_cows")
     coat_w = mat("amb_coww", "#e6ddca", 0.9)
     coat_b = mat("amb_cowb", "#8a5a3a", 0.9)
