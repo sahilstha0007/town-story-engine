@@ -13,7 +13,8 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
-for p in (ROOT, os.path.join(ROOT, "bounce", "render"), os.path.join(ROOT, "bounce", "clips", "pokhara_town")):
+for p in (ROOT, os.path.join(ROOT, "bounce", "render"), os.path.join(ROOT, "bounce", "clips", "pokhara_town"),
+          os.path.join(ROOT, "bounce", "render", "setlib")):
     if p not in sys.path:
         sys.path.insert(0, p)
 
@@ -21,6 +22,7 @@ import bpy  # noqa: E402
 from mathutils import Vector  # noqa: E402
 import sets  # noqa: E402
 import story  # noqa: E402
+from phewa import town_ao as _town_ao, town_shadows as _town_shadows  # noqa: E402
 try:
     import lifelib  # noqa: E402
 except Exception:
@@ -129,6 +131,8 @@ else:
     else:
         r.engine = next((e for e in ("BLENDER_EEVEE_NEXT", "BLENDER_EEVEE") if e in engines), r.engine)
         scene.eevee.taa_render_samples = samples
+        _town_ao.apply_eevee(scene)
+        _town_shadows.apply_eevee(scene, rt=bool(LOOK.get("rt")))
 r.resolution_x, r.resolution_y = res_x, res_y
 r.resolution_percentage = 100
 r.use_motion_blur = False

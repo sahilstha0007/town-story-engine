@@ -37,6 +37,10 @@ import himalaya_hills
 from phewa import buoyancy as _phewa_buoyancy, cloth as _phewa_cloth, lake as _phewa_lake
 from phewa import lightning as _phewa_lightning, particles as _phewa_particles, pbr as _phewa_pbr
 from phewa import sky as _phewa_sky, vegetation as _phewa_vegetation
+from phewa import town_ao as _town_ao, town_atmosphere as _town_atmosphere, town_bevel as _town_bevel
+from phewa import town_kit as _town_kit, town_normal as _town_normal, town_props as _town_props
+from phewa import town_roughness as _town_roughness, town_shadows as _town_shadows
+from phewa import town_variation as _town_variation, town_weathering as _town_weathering
 
 SHORE_Y = townplan.SHORE_Y
 TEMPLE = (-40.0, -95.0)
@@ -1498,6 +1502,19 @@ def build(rng, lk):
     _phewa_cloth.build(rng, lk)
     _phewa_particles.build(rng, lk)
     _phewa_pbr.upgrade_materials(lk, rng)
+
+    # ---- town craft upgrade (10 items): modular kit, extra props, layered material craft, decals, mist, shadows, bevels
+    _town_kit.build(rng, lk, PM=PM)
+    _town_props.build(rng, lk, PM=PM)
+    _town_variation.apply(lk, rng)
+    _town_roughness.apply(lk)
+    _town_normal.apply(lk)
+    _town_weathering.apply(lk)
+    _town_ao.apply(lk)
+    _town_weathering.build_decals(rng, lk)
+    _town_atmosphere.build(rng, lk)
+    _town_shadows.apply(lk)
+    _town_bevel.bake_bevels()
 
 
 def _sahil_on_harley(harley_root, scale=0.68):
