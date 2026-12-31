@@ -16,19 +16,9 @@ if SETLIB not in sys.path:
 from phewa import mountain_skyline as ms  # noqa: E402
 
 
-def _interp(x, pts):
-    if x <= pts[0][0]:
-        return pts[0][1]
-    if x >= pts[-1][0]:
-        return pts[-1][1]
-    for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-        if x <= x1:
-            return y0 + (y1 - y0) * (x - x0) / (x1 - x0)
-    return pts[-1][1]
-
-
-def _peaks(pts):
-    return [i for i in range(1, len(pts) - 1) if pts[i][1] > pts[i - 1][1] and pts[i][1] > pts[i + 1][1]]
+def _peaks(pts, floor=0.5):
+    return [i for i in range(1, len(pts) - 1)
+            if pts[i][1] > pts[i - 1][1] and pts[i][1] > pts[i + 1][1] and pts[i][1] > floor]
 
 
 class TestSkylinePoints(unittest.TestCase):
@@ -42,76 +32,51 @@ class TestSkylinePoints(unittest.TestCase):
         self.assertIsNot(ms.skyline_points(), self.pts)
 
     def test_sorted_and_bounded(self):
-        self.assertGreaterEqual(len(self.pts), 16)
+        self.assertGreaterEqual(len(self.pts), 300, "research skyline is a dense profile")
         xs = [p[0] for p in self.pts]
         for a, b in zip(xs, xs[1:]):
             self.assertLess(a, b)
         self.assertGreaterEqual(xs[0], -30.0)
-        self.assertLessEqual(xs[-1], 76.0)
+        self.assertLessEqual(xs[-1], 70.0)
         for _, r in self.pts:
-            self.assertGreaterEqual(r, 0.04)
-            self.assertLessEqual(r, 0.46)
+            self.assertGreaterEqual(r, 0.20)
+            self.assertLessEqual(r, 0.95)
 
-    def test_low_endpoints(self):
+    def test_endpoints(self):
         self.assertAlmostEqual(self.pts[0][0], -30.0, places=6)
-        self.assertLessEqual(self.pts[0][1], 0.08)
-        self.assertGreaterEqual(self.pts[-1][0], 72.0)
-        self.assertLessEqual(self.pts[-1][0], 75.0)
-        self.assertLessEqual(self.pts[-1][1], 0.08)
+        self.assertTrue(0.20 <= self.pts[0][1] <= 0.40)
+        self.assertTrue(66.0 <= self.pts[-1][0] <= 70.0)
+        self.assertTrue(0.20 <= self.pts[-1][1] <= 0.40)
 
-    def test_vertical_variation(self):
-        rs = [p[1] for p in self.pts]
-        varied = 0
-        for i in range(1, len(rs) - 1):
-            v = max(abs(rs[i] - rs[i - 1]), abs(rs[i + 1] - rs[i]))
-            if v >= 0.05 - 1e-9:
-                varied += 1
-        self.assertGreaterEqual(varied / float(len(rs) - 2), 0.60)
-
-    def test_peaks_and_saddles(self):
+    def test_peaks_left_and_right(self):
         idx = _peaks(self.pts)
-        self.assertGreaterEqual(len(idx), 5)
+        self.assertGreaterEqual(len(idx), 8)
         self.assertTrue(any(self.pts[i][0] < 0.0 for i in idx), "need peaks left of hero")
-        self.assertTrue(any(self.pts[i][0] > 20.0 for i in idx), "need peaks right of hero")
-        for a, b in zip(idx, idx[1:]):
-            lo = min(self.pts[i][1] for i in range(a, b + 1))
-            self.assertGreaterEqual(min(self.pts[a][1], self.pts[b][1]) - lo, 0.05 - 1e-9,
-                                    f"saddle too shallow between {self.pts[a]} and {self.pts[b]}")
+        self.assertTrue(any(12.0 <= self.pts[i][0] <= 28.0 for i in idx), "need peaks right of hero")
+        self.assertGreaterEqual(max(r for a, r in self.pts if -22.0 <= a <= 0.0), 0.80)
+        self.assertGreaterEqual(max(r for a, r in self.pts if 15.0 <= a <= 30.0), 0.75)
 
-    def test_no_flat_high_plateau(self):
-        x = self.pts[0][0]
-        start = None
-        run_start = None
-        worst = 0.0
-        while x <= self.pts[-1][0] + 1e-9:
-            hi = _interp(x, self.pts) > 0.34
-            if hi and start is None:
-                start = x
-            elif not hi and start is not None:
-                worst = max(worst, x - start)
-                start = None
-            x += 0.01
-        if start is not None:
-            worst = max(worst, self.pts[-1][0] - start)
-        self.assertLessEqual(worst, 9.0, f"plateau above 0.34 lasts {worst:.2f} deg")
+    def test_rough_silhouette(self):
+        # dense profile with many direction changes, not a handful of straight cones
+        rs = [p[1] for p in self.pts]
+        turns = 0
+        for i in range(1, len(rs) - 1):
+            if (rs[i] - rs[i - 1]) * (rs[i + 1] - rs[i]) < 0.0:
+                turns += 1
+        self.assertGreaterEqual(turns, 25)
 
     def test_segs(self):
         segs = ms.skyline_segs()
         pts = self.pts
-        self.assertGreaterEqual(len(segs), 5)
+        self.assertGreaterEqual(len(segs), 3)
         self.assertAlmostEqual(segs[0][0], pts[0][0], places=6)
         self.assertAlmostEqual(segs[-1][1], pts[-1][0], places=6)
         for a, b, step in segs:
             self.assertLess(a, b)
             self.assertGreater(step, 0.0)
-            if b <= 55.0 + 1e-9:
-                self.assertLessEqual(step, 0.20)
-            else:
-                self.assertLessEqual(step, 0.30)
+            self.assertLessEqual(step, 0.20)
         for s0, s1 in zip(segs, segs[1:]):
             self.assertAlmostEqual(s0[1], s1[0], places=6)
-        steps = [s[2] for s in segs if s[1] <= 56.0]
-        self.assertGreater(min(s[2] for s in segs if s[0] >= 56.0), max(steps))
 
 
 class TestBuildGuard(unittest.TestCase):

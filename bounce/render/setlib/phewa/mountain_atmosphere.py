@@ -69,7 +69,7 @@ SKIP_TOKENS = ("fog", "cloud", "card", "terrain", "sky", "emission", "glow", "mi
 _MOUNTAIN = dict(start=1400.0, scale=3000.0, elev=10.0, tint_distance=6000.0)
 _HILLS = dict(start=800.0, scale=1600.0, elev=4.0, tint_distance=2600.0)
 GRADES = {
-    "him_range_far": dict(_MOUNTAIN, max=0.34, lit=0.72),
+    "him_range_far": dict(_MOUNTAIN, max=0.20, lit=0.60),
     "him_range": dict(_MOUNTAIN, max=0.28, lit=0.66),
     "him_snow": dict(_MOUNTAIN, max=0.26, lit=0.70),
     "him_shoulder": dict(_MOUNTAIN, max=0.24, lit=0.68),

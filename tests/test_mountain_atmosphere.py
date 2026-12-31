@@ -137,8 +137,8 @@ class TestTargets(unittest.TestCase):
             self.assertIsNone(ma.material_tint(name), name)
 
     def test_grade_values(self):
-        self.assertEqual(ma.grade_for("him_range_far")["max"], 0.34)
-        self.assertEqual(ma.grade_for("him_far_range_west")["max"], 0.34)
+        self.assertEqual(ma.grade_for("him_range_far")["max"], 0.20)
+        self.assertEqual(ma.grade_for("him_far_range_west")["max"], 0.20)
         self.assertEqual(ma.grade_for("him_far_range_west"), ma.grade_for("him_range_far"))
         self.assertEqual(ma.grade_for("town_hills_far")["max"], 0.40)
         self.assertEqual(ma.grade_for("town_hills_mid")["max"], 0.22)
@@ -402,7 +402,7 @@ class TestApplyWithFakeBpy(unittest.TestCase):
             self.assertAlmostEqual(mr_h.inputs["To Max"].default_value, 0.40)
             self.assertAlmostEqual(mr_h.inputs["From Min"].default_value, ma._HILLS["start"])
             mr_m = next(n for n in sc["far"].node_tree.nodes if n.name == "MtnAtmos_Range")
-            self.assertAlmostEqual(mr_m.inputs["To Max"].default_value, 0.34)
+            self.assertAlmostEqual(mr_m.inputs["To Max"].default_value, 0.20)
             self.assertAlmostEqual(mr_m.inputs["From Min"].default_value, ma._MOUNTAIN["start"])
 
             # untouched materials
