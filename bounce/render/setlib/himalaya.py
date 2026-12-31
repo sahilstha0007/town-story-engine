@@ -350,10 +350,10 @@ def _skyline_layer(name, segs, pts, matl, seed, radius=_RANGE_RADIUS, nv=33,
             n1 = _ridged(d * 0.42, w * 0.9 + 7.3, seed, 3)
             n2 = _ridged(d * 1.15 + 11.1, w * 1.8 + 0.6, seed + 5, 2)
             n3 = _ridged(d * 0.85 + 3.7, w * 1.5 + 1.3, seed + 23, 3)
-            dr = min(1.0, drop * 4.0)
+            dr = min(1.0, drop * 6.0)
             nf = 1.0 + dr * drop * (face_noise * (1.35 * (n1 - 0.48) + 0.40 * (n2 - 0.48))
                                     + crag * (n3 - 0.48))
-            env = dr * (prof ** 0.72) * drop * 2.6
+            env = dr * (prof ** 0.72) * drop * 3.2
             sx = d + 0.55 * w + 0.9 * math.sin(w * 2.4 + seed * 0.4)
             spur = _ridged(sx * 0.50, w * 1.1, seed + 11, 4)
             gx = d - 0.45 * w + 0.35 * math.sin(w * 3.7 + seed * 0.3)
@@ -681,41 +681,86 @@ def _materials():
         _finish_principled(nt, out_n, base, 0.52, base_mul=0.45)
     out["foothill"] = m
 
-    # ---- far Himalayan skyline: pale hazy blue-lavender snow, soft rock ribs, strong aerial haze
+    # ---- far Himalayan skyline: snow + dark rock ribs with warm alpenglow, strong aerial haze
     m, fresh = _new_mat("him_range_far")
     if fresh:
         nt = _NT(m.node_tree)
         out_n = nt.node("ShaderNodeOutputMaterial")
         geo, sp, sn, lam = _geo_inputs(nt, sun=(-0.68, 0.40, 0.28))
-        pos, alt, nz = geo.outputs["Position"], sp.outputs["Z"], sn.outputs["Z"]
-        alt01 = nt.maprange(alt, 140.0, 1120.0, 0.0, 1.0)
-        steep = nt.maprange(nz, 0.72, 0.30, 0.0, 1.0)
-        n_big = nt.noise(pos, 0.012, 5.0, 0.64)
-        _, n_streak = nt.streak(pos, 0.020, 0.014, 0.032, 4.0, 0.62)
-        _, n_fine = nt.streak(pos, 0.075, 0.045, 0.075, 3.0, 0.62)
-        lam01 = nt.maprange(lam, -0.22, 0.55, 0.0, 1.0)
-        # snow-dominant upper faces; low-contrast rock ribs (no harsh vertical streak shadows)
-        sm = nt.math("ADD", nt.math("MULTIPLY", alt01, 0.42),
-                     nt.math("ADD", nt.math("MULTIPLY", nt.math("SUBTRACT", n_streak, 0.5), 0.55),
-                             nt.math("MULTIPLY", nt.math("SUBTRACT", n_big, 0.5), 0.45)))
-        sm = nt.math("ADD", sm, 0.31)
-        sm = nt.math("SUBTRACT", sm, nt.math("MULTIPLY", steep, 0.10))
-        sm = nt.math("ADD", sm, nt.math("MULTIPLY", nt.math("SUBTRACT", n_fine, 0.5), 0.32))
-        snow = nt.maprange(sm, 0.36, 0.56, 0.0, 1.0)
-        # rock: soft periwinkle-slate -> pale rose on lit faces
-        rock = nt.mixc(lam01, hexcol("#5d6694"), hexcol("#9aa0c0"))
-        rock = nt.mixc(nt.math("MULTIPLY", lam01, 0.22), rock, hexcol("#b59398"))
-        # snow: periwinkle shadow -> pale warm cream-pink sunlit face
-        snow_col = nt.mixc(nt.math("POWER", lam01, 0.9), hexcol("#9aa6d2"), hexcol("#f5eef0"))
-        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(n_streak, 0.56, 0.34, 0.0, 1.0), 0.22),
-                           snow_col, hexcol("#8f9bc9"))
-        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(n_fine, 0.42, 0.68, 0.0, 1.0), 0.14),
-                           snow_col, hexcol("#b7c0de"))
-        base = nt.mixc(snow, rock, snow_col)
-        # aerial haze: cool blue-lavender veil, stronger low down -> reads clearly behind Machhapuchhre
-        haze = nt.maprange(alt, 1120.0, 320.0, 0.38, 0.74)
-        base = nt.mixc(haze, base, hexcol("#9ba7ce"))
-        _finish_principled(nt, out_n, base, 0.60)
+        pos, px_, py_, pz_ = (geo.outputs["Position"], sp.outputs["X"], sp.outputs["Y"], sp.outputs["Z"])
+        alt = pz_
+        alt01 = nt.maprange(alt, 260.0, 1150.0, 0.0, 1.0)
+        steep = nt.maprange(sn.outputs["Z"], 0.74, 0.32, 0.0, 1.0)
+        # polar (bearing, height) coords around the lakeside eye so fall-line ribs run down each
+        # peak's face wherever it sits on the skyline arc; world position keeps them fixed.
+        dx = nt.math("SUBTRACT", px_, _RANGE_EYE[0])
+        dy = nt.math("SUBTRACT", py_, _RANGE_EYE[1])
+        bear = nt.math("MULTIPLY", nt.math("ARCTAN2", dy, dx), -1.0)  # increases screen-right
+        rad = nt.math("SQRT", nt.math("ADD", nt.math("MULTIPLY", dx, dx), nt.math("MULTIPLY", dy, dy)))
+
+        def _couloir(k_ang, k_z, detail, rough, du=0.0, power=2.0, dist=0.42):
+            cv = nt.node("ShaderNodeCombineXYZ")
+            nt.L(nt.math("ADD", nt.math("MULTIPLY", bear, k_ang), du), cv.inputs["X"])
+            nt.L(nt.math("MULTIPLY", rad, 0.0022), cv.inputs["Y"])
+            nt.L(nt.math("MULTIPLY", pz_, k_z), cv.inputs["Z"])
+            cn = nt.node("ShaderNodeTexNoise", noise_dimensions="3D")
+            nt.L(cv.outputs[0], cn.inputs["Vector"])
+            cn.inputs["Scale"].default_value = 1.0
+            cn.inputs["Detail"].default_value = detail
+            cn.inputs["Roughness"].default_value = rough
+            cn.inputs["Distortion"].default_value = dist
+            r = nt.math("SUBTRACT", 1.0, nt.math("ABSOLUTE", nt.math("SUBTRACT", nt.math("MULTIPLY", cn.outputs["Fac"], 2.0), 1.0)))
+            return nt.math("POWER", r, power)
+
+        C0 = _couloir(165.0, 0.0058, 5.0, 0.62, power=2.0)     # tall couloirs / rock ribs
+        C0X = _couloir(165.0, 0.0058, 5.0, 0.62, du=0.0040, power=2.0)
+        C1 = _couloir(62.0, 0.0032, 4.0, 0.58, power=1.7)      # broad buttress bands
+        C1X = _couloir(62.0, 0.0032, 4.0, 0.58, du=0.0070, power=1.7)
+        C2 = _couloir(390.0, 0.011, 4.0, 0.60, power=1.8)      # fine rock/snow streaks
+        C2X = _couloir(390.0, 0.011, 4.0, 0.60, du=0.0025, power=1.8)
+        n_big = nt.noise(pos, 0.016, 5.0, 0.64)
+        n_fine = nt.noise(pos, 0.050, 4.0, 0.66)
+
+        # bimodal rock/snow: rock on steep faces and rib crests, snow in couloirs and fields.
+        # The smooth crest dome has little steepness, so a cross-slope rock field independent of
+        # `steep` (n_big + C2 + n_fine) breaks it up instead of leaving a flat snow cap.
+        rk = nt.math("ADD", nt.math("MULTIPLY", nt.math("SUBTRACT", steep, 0.52), 0.55),
+                     nt.math("MULTIPLY", nt.math("SUBTRACT", C0, 0.64), 1.15))
+        rk = nt.math("ADD", rk, nt.math("MULTIPLY", nt.math("SUBTRACT", C1, 0.64), 0.95))
+        rk = nt.math("ADD", rk, nt.math("MULTIPLY", nt.math("SUBTRACT", C2, 0.60), 0.85))
+        rk = nt.math("ADD", rk, nt.math("MULTIPLY", nt.math("SUBTRACT", n_big, 0.48), 1.25))
+        rk = nt.math("ADD", rk, nt.math("MULTIPLY", nt.math("SUBTRACT", n_fine, 0.50), 0.70))
+        rk = nt.math("SUBTRACT", rk, nt.math("MULTIPLY", nt.math("SUBTRACT", alt01, 0.55), 0.08))
+        rk = nt.math("ADD", rk, 0.02)
+        rock = nt.maprange(rk, 0.08, 0.21, 0.0, 1.0)
+        snow = nt.math("SUBTRACT", 1.0, rock)
+
+        # alpenglow: sun from frame-left + side bias toward screen-left (+x) + rib-relief fake normals
+        lam = nt.math("ADD", 0.05, nt.math("MULTIPLY", lam, 0.55))
+        lam = nt.math("ADD", lam, nt.math("MULTIPLY", nt.maprange(px_, -2600.0, 700.0, -1.0, 1.0), 0.16))
+        lam = nt.math("ADD", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", C1X, C1), 0.55))
+        lam = nt.math("ADD", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", C0X, C0), 0.62))
+        lam = nt.math("ADD", lam, nt.math("MULTIPLY", nt.math("SUBTRACT", C2X, C2), 0.30))
+        lit = nt.maprange(lam, 0.14, 0.78, 0.0, 1.0)
+        gold = nt.maprange(lam, 0.58, 1.00, 0.0, 1.0)
+
+        rock_col = nt.mixc(lit, hexcol("#2d2f4a"), hexcol("#b98872"))
+        rock_col = nt.mixc(nt.math("MULTIPLY", nt.math("MULTIPLY", gold, 0.55), lit), rock_col, hexcol("#d69a68"))
+        rock_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(n_fine, 0.38, 0.70, 0.0, 1.0), 0.35), rock_col, hexcol("#6c5f74"))
+
+        snow_col = nt.mixc(lit, hexcol("#7f8cc0"), hexcol("#fff4e6"))
+        gold_f = nt.math("MULTIPLY", nt.math("MULTIPLY", gold, 0.40), lit)
+        snow_col = nt.mixc(gold_f, snow_col, hexcol("#ffd0a6"))
+        coul = nt.maprange(C0, 0.44, 0.10, 0.0, 1.0)
+        snow_col = nt.mixc(nt.math("MULTIPLY", coul, 0.62), snow_col, hexcol("#5c679c"))
+        snow_col = nt.mixc(nt.math("MULTIPLY", nt.maprange(n_fine, 0.42, 0.72, 0.0, 1.0), 0.22),
+                           snow_col, hexcol("#a9b2d6"))
+
+        base = nt.mixc(snow, rock_col, snow_col)
+        # aerial haze: cool blue-lavender veil, stronger low down, kept light enough for ribs to read
+        haze = nt.maprange(alt, 1150.0, 280.0, 0.16, 0.42)
+        base = nt.mixc(haze, base, hexcol("#99a5cc"))
+        _finish_principled(nt, out_n, base, 0.44, base_mul=0.55)
     out["range"] = m
     return out
 
@@ -1199,9 +1244,9 @@ def build(origin=(0.0, 0.0, 0.0), scale=1.0, yaw=0.0):
     # Manaslu + Himalchuli far right
     # +68 deg end: any wider and the polar arc wraps to y > 0, poking behind the north town hill.
     objs.append(_skyline_layer(
-        "him_range", [(-30.0, -13.0, 0.45), (-13.0, 28.0, 0.10), (28.0, 68.0, 0.45)],
+        "him_range", [(-30.0, -13.0, 0.22), (-13.0, 28.0, 0.10), (28.0, 68.0, 0.22)],
         _SKYLINE_PTS, mats["range"], seed=59,
-        face_noise=0.10, crag=0.07, spur_amp=0.14, gully_amp=0.05))
+        face_noise=0.16, crag=0.16, spur_amp=0.40, gully_amp=0.18))
 
     # Old flat foothill/mid/east-spur strips are retired: himalaya_hills supplies the textured
     # layered foothills in front, and keeping stale objects here breaks pokhara_town's backdrop loop.
