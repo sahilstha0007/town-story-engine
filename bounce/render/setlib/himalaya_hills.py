@@ -1,18 +1,21 @@
 """himalaya_hills: realistic layered foothills + misty mid-ridges in front of the 3D Himalaya.
 
-All-3D layer used by pokhara_town.py and the sibling sets.  Three ridge bands of
+All-3D layer used by pokhara_town.py and the sibling sets.  Four ridge bands of
 displaced heightfield meshes fill the horizon between the far shore and the mountain foot:
 
-    near  y -720..-1250   dark blue-green old-growth foothills rising out of the lake, warm sunlit crown stands
+    near  y -720..-1250   dark blue-green old-growth foothills rising out of the lake, terracotta/ochre field
+                          patches, warm sunlit crown stands
     mid   y -950..-1580   dark indigo/plum forested ridges tucked in front of the mountain apron (more haze)
     far   y -1350..-1950  sunlit warm rose-brown strata ridge behind mid, toe softened by valley mist
+    haze  y -1700..-2300  farthest dusty-rose / lavender silhouette ridge dissolving into the horizon air
     fog   y -540..-665   4 soft alpha mist banks in front of the hills (cool blue-lavender shore mist, faint rose top)
 
 Materials follow the photo/terrain principles from the pokhara-layers reference:
 elevation ramp (darker at the waterline -> lighter at the crest), world-space multi-scale canopy
-noise (stands, clumps, crowns, speckle, thresholded crown dots), slope-driven rock on steep faces
-(normal.z), strong bump, pooled low mist and aerial haze mixed toward #a2889e with distance.  No
-external assets; ~55k verts + 4 fog quads.
+noise (stands, clumps, crowns, speckle, thresholded crown dots), terraced field patches on gentle
+slopes, slope-driven exposed earth/rock on steep faces (normal.z), top-light rim on sun-facing
+crests, strong bump, pooled low valley mist and aerial haze tinted from cool blue-lavender at the
+foothill foot toward warm dusty rose in the distance.  No external assets; ~64k verts + 4 fog quads.
 
     import himalaya_hills
     objs = himalaya_hills.build()    # adds meshes to the current scene, returns objects
@@ -21,19 +24,62 @@ import math
 import os
 import sys
 
-import bpy
+try:
+    import bpy
+except ImportError:           # pure-Python import for tests / layout helpers
+    bpy = None
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _RENDER = os.path.abspath(os.path.join(_HERE, ".."))
 if _RENDER not in sys.path:
     sys.path.insert(0, _RENDER)
 
-from sets import hexcol  # noqa: E402
+try:
+    from sets import hexcol  # noqa: E402
+except ImportError:           # sets imports bpy; keep pure helpers importable without Blender
+    def hexcol(h, a=1.0):
+        if not isinstance(h, str):
+            return tuple(h) if len(h) == 4 else (h[0], h[1], h[2], a)
+        h = h.lstrip("#")
+        c = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+        c = [((v + 0.055) / 1.055) ** 2.4 if v > 0.04045 else v / 12.92 for v in c]
+        return (c[0], c[1], c[2], a)
 
 HAZE = "#8e7f95"          # photo/backdrop horizon haze
 HAZE_FAR = "#c2a4ae"      # warm dusty-rose horizon air (aerial perspective)
 X0, X1 = -1700.0, 1700.0
 _HEIGHT_SCALE = 0.56      # foothills stay low in the 30 deg telephoto frame so the far snow peaks dominate
+_TOTAL_VERTEX_CAP = 65000
+_ADDED_NODE_BUDGET = 10   # max extra material nodes allowed over the pre-upgrade node counts
+_NODE_BASELINE = {"near": 149, "mid": 149, "far": 137, "haze": 137, "fog": 41}
+
+
+# ------------------------------------------------------------------ pure layout / palette helpers
+
+BAND_ORDER = ("near", "mid", "far", "haze")
+
+_AERIAL_T0 = "#7f93ac"    # cool blue-lavender air at the foothill foot
+_AERIAL_T1 = "#c9a3ab"    # warm dusty-rose horizon air
+
+
+def aerial_tint(distance):
+    """Linear RGB (r, g, b) of hazy air at `distance` in 0..1 (clamped, smoothstep).
+
+    0.0 = cool blue-lavender shore air, 1.0 = warm dusty-rose far horizon air.
+    """
+    t = max(0.0, min(1.0, float(distance)))
+    t = t * t * (3.0 - 2.0 * t)
+    c0, c1 = hexcol(_AERIAL_T0), hexcol(_AERIAL_T1)
+    return tuple(c0[i] + (c1[i] - c0[i]) * t for i in range(3))
+
+
+def band_palette_t(index):
+    """Aerial depth 0..1 for band `index` (int) or band name: near=0, mid=1/3, far=2/3, haze=1."""
+    if isinstance(index, str):
+        index = BAND_ORDER.index(index)
+    if not isinstance(index, int) or not (0 <= index < len(BAND_ORDER)):
+        raise IndexError("band index out of range: %r" % (index,))
+    return index / (len(BAND_ORDER) - 1)
 
 
 # ------------------------------------------------------------------ deterministic noise
@@ -75,26 +121,32 @@ def _ridged(x, y, seed, octaves=3):
 # so the near band is kept lower there and rises on the screen-left flank.
 
 _BANDS = [
-    dict(name="him_hills_near", mat="near", seed=13, front_y=-720.0, crest_y=-1000.0, back_y=-1250.0,
+    dict(name="him_hills_near", mat="near", seed=13, nx=760, front_y=-720.0, crest_y=-1000.0, back_y=-1250.0,
          hscale=1.20, base=20.0, bumps=[(-460.0, 58.0, 105.0), (-360.0, 18.0, 100.0), (-265.0, 12.0, 100.0),
                            (-195.0, 44.0, 90.0), (-125.0, 52.0, 100.0), (-600.0, 30.0, 90.0),
                            (-700.0, 62.0, 120.0), (-850.0, 30.0, 130.0), (-1080.0, 26.0, 150.0),
                            (-1280.0, 52.0, 170.0), (-1520.0, 40.0, 160.0), (40.0, 28.0, 170.0),
                            (150.0, 16.0, 130.0), (300.0, 18.0, 170.0), (430.0, 28.0, 170.0),
                            (640.0, 42.0, 250.0), (900.0, 28.0, 180.0), (1120.0, 34.0, 200.0), (1450.0, 28.0, 240.0)],
-         noise=7.0, wiggle=4.0, spur=0.50, gully=0.30, depth_wiggle=0.75, roll=7.0),
-    dict(name="him_hills_mid", mat="mid", seed=47, front_y=-950.0, crest_y=-1330.0, back_y=-1580.0,
+         noise=7.0, wiggle=4.0, spur=0.54, gully=0.38, depth_wiggle=0.75, roll=7.0, crest_spur=0.90),
+    dict(name="him_hills_mid", mat="mid", seed=47, nx=760, front_y=-950.0, crest_y=-1330.0, back_y=-1580.0,
          hscale=1.35, base=70.0, bumps=[(-610.0, 40.0, 80.0), (-480.0, 46.0, 80.0), (-350.0, 38.0, 75.0),
                            (-205.0, 62.0, 75.0), (-90.0, 58.0, 80.0), (280.0, 60.0, 170.0),
                            (560.0, 44.0, 130.0), (900.0, 70.0, 300.0), (-1050.0, 64.0, 300.0),
                            (-1500.0, 66.0, 320.0), (1400.0, 70.0, 320.0)],
-         noise=14.0, wiggle=6.0, spur=0.50, gully=0.36, depth_wiggle=0.45, roll=10.0),
-    dict(name="him_hills_far", mat="far", seed=83, front_y=-1350.0, crest_y=-1680.0, back_y=-1950.0,
+         noise=14.0, wiggle=6.0, spur=0.55, gully=0.44, depth_wiggle=0.45, roll=10.0, crest_spur=1.15),
+    dict(name="him_hills_far", mat="far", seed=83, nx=760, front_y=-1350.0, crest_y=-1680.0, back_y=-1950.0,
          hscale=1.55, base=85.0, bumps=[(-720.0, 60.0, 90.0), (-600.0, 75.0, 85.0), (-450.0, 105.0, 85.0),
                            (-300.0, 60.0, 90.0), (-160.0, 95.0, 85.0), (-40.0, 80.0, 90.0),
                            (260.0, 84.0, 160.0), (560.0, 86.0, 200.0), (1020.0, 80.0, 300.0),
                            (-1150.0, 78.0, 300.0), (-1500.0, 66.0, 300.0), (1420.0, 80.0, 320.0)],
-         noise=4.5, wiggle=2.0, spur=0.46, gully=0.40, depth_wiggle=0.20, roll=3.0),
+         noise=4.5, wiggle=2.0, spur=0.46, gully=0.40, depth_wiggle=0.20, roll=3.0, crest_spur=0.55),
+    # farthest haze silhouette: soft dusty-rose/ lavender ridge dissolving into the horizon air
+    dict(name="him_hills_haze", mat="haze", seed=131, nx=380, front_y=-1700.0, crest_y=-2030.0, back_y=-2300.0,
+         hscale=1.70, base=105.0, bumps=[(-980.0, 70.0, 260.0), (-540.0, 58.0, 170.0), (-120.0, 82.0, 150.0),
+                           (210.0, 52.0, 130.0), (620.0, 74.0, 240.0), (1120.0, 88.0, 300.0),
+                           (-1420.0, 80.0, 320.0)],
+         noise=6.5, wiggle=3.0, spur=0.30, gully=0.22, depth_wiggle=0.12, roll=4.0, crest_spur=0.45),
 ]
 
 # crest-to-foot row sampling: front face t in 0..1, then back q in 0..1
@@ -104,24 +156,50 @@ _BACK_Q = (0.18, 0.45, 0.78, 1.0)
 _NX = 760
 
 
-def _crest_h(x, band):
+def band_crest_offset(x, band):
+    """Deterministic crest silhouette modulation (pre-height-scale metres) at world x.
+
+    Rolling summits + medium spurs/saddles + broad wiggle/roll + ragged treetop line.
+    """
+    s = band["seed"]
+    n = _ridged(x * 0.0036, 3.1, s, 2)
+    off = band["noise"] * (1.6 * n - 0.35)
+    n2 = _ridged(x * 0.010, 7.3, s + 12, 2)
+    off += band["noise"] * 0.22 * (n2 - 0.5)
+    # medium spur-and-saddle modulation: ridged folds give pointed shoulders and V notches
+    cs = band.get("crest_spur", 0.0)
+    if cs:
+        sp = _ridged(x * 0.0062 + s * 0.13, 4.7, s + 41, 3)
+        sd = _ridged(x * 0.0044 + s * 0.29, 8.3, s + 53, 2)
+        off += cs * band["noise"] * (sp - 0.42) * (0.65 + 0.35 * sd)
+    w = 1.0 * _vnoise(x * 0.007, 5.0, s + 2) + 0.5 * _vnoise(x * 0.017, 9.0, s + 4)
+    off += band["wiggle"] * (w - 0.74)
+    off += band["roll"] * (2.0 * _vnoise(x * 0.028, 2.3, s + 21) - 1.0)
+    # ragged treetop line: small 10-25 m undulation along the crest (reads as forest silhouette)
+    off += 2.2 * (0.6 * _vnoise(x * 0.045, 1.7, s + 33) + 0.4 * _vnoise(x * 0.12, 3.1, s + 37) - 0.5)
+    return off
+
+
+def band_crest_h(x, band):
+    """Final crest height (world z) at world x for a band dict (pure, deterministic)."""
     h = band["base"]
     for c, amp, w in band["bumps"]:
         d = (x - c) / w
         h += amp * math.exp(-d * d)
-    s = band["seed"]
-    # broad rolling summits; keep the high-frequency terms small so silhouettes stay smooth
-    n = _ridged(x * 0.0036, 3.1, s, 2)
-    h += band["noise"] * (1.6 * n - 0.35)
-    n2 = _ridged(x * 0.010, 7.3, s + 12, 2)
-    h += band["noise"] * 0.22 * (n2 - 0.5)
-    w = 1.0 * _vnoise(x * 0.007, 5.0, s + 2) + 0.5 * _vnoise(x * 0.017, 9.0, s + 4)
-    h += band["wiggle"] * (w - 0.74)
-    h += band["roll"] * (2.0 * _vnoise(x * 0.028, 2.3, s + 21) - 1.0)
-    # ragged treetop line: small 10-25 m undulation along the crest (reads as forest silhouette)
-    h += 2.2 * (0.6 * _vnoise(x * 0.045, 1.7, s + 33) + 0.4 * _vnoise(x * 0.12, 3.1, s + 37) - 0.5)
+    h += band_crest_offset(x, band)
     h = max(8.0, h)
     return 8.0 + (h - 8.0) * _HEIGHT_SCALE * band["hscale"]
+
+
+def _crest_h(x, band):
+    return band_crest_h(x, band)
+
+
+def band_vertex_count(bands=None):
+    """Total vertex count of the band heightfields (`nx` * rows per band)."""
+    bands = _BANDS if bands is None else bands
+    rows = len(_FRONT_T) + len(_BACK_Q)
+    return sum(int(b.get("nx", _NX)) * rows for b in bands)
 
 
 def _crest_y(x, band):
@@ -160,7 +238,8 @@ def _band_z(x, y, band):
     return _edge_taper(x, ch * prof * (0.9 + 0.2 * _vnoise(x * 0.008, y * 0.006, s + 3)))
 
 
-def _band_mesh(name, band, nx=_NX):
+def _band_mesh(name, band, nx=None):
+    nx = int(band.get("nx", _NX) if nx is None else nx)
     verts, faces = [], []
     xs = [X0 + (X1 - X0) * i / (nx - 1) for i in range(nx)]
     rows = [("t", t) for t in _FRONT_T] + [("q", q) for q in _BACK_Q]
@@ -262,30 +341,45 @@ class _NT:
         return self.mixc(1.0, col, g.outputs[0], "MULTIPLY")
 
 
-# palette per band: waterline/top colour, meadow/light-forest, rock, haze strength & y range
+# palette per band: waterline/top colour, meadow/light-forest, terraced field, exposed rock/earth,
+# crest rim light, haze strength & y range.  haze_col follows aerial_tint(band_palette_t(band)).
 _PALETTE = {
-    # near: dark blue-green old-growth forest at the far shore, muted sunlit warm/gold crown stands
-    "near": dict(low="#051318", high="#0c2420", meadow="#183a32", rock="#0c211f", dark="#030c0c",
-                 shadow="#0c2030", strata="#2a4440", warm="#5a4638", haze=0.06, y_near=-780.0, y_far=-1350.0,
-                 haze_span=(0.30, 0.10), haze_col="#8e9ab2", mist=0.17, mist_span=(0.0, 42.0),
-                 rock_lo=0.66, rock_hi=0.93, emis=0.74,
+    # near: dark blue-green old-growth forest at the far shore, greener fields/terraces, warm sunlit crowns
+    "near": dict(low="#051318", high="#123228", meadow="#1f4a33", field="#43602f", rock="#4a4436",
+                 dark="#030c0c", shadow="#0e2436", strata="#2a4440", warm="#6b543a", rim="#8a7648",
+                 haze=0.08, y_near=-780.0, y_far=-1350.0,
+                 haze_span=(0.34, 0.12), haze_col=aerial_tint(band_palette_t("near")), mist=0.25,
+                 mist_span=(0.0, 52.0), rock_lo=0.70, rock_hi=0.94, emis=0.74,
                  contrast=1.30, strata_amt=0.0, gully_amt=0.50, shade=1.32,
                  tex=(0.060, 0.28, 0.022, 0.18)),
-    # mid: dark indigo/blue-green forested ridges tucked behind, hazier than near
-    "mid": dict(low="#08121f", high="#12283a", meadow="#1a3340", rock="#142836", dark="#050d18",
-                shadow="#16244a", strata="#546284", warm="#5c4a52", haze=0.15, y_near=-1000.0, y_far=-1620.0,
-                haze_span=(0.32, 0.12), haze_col="#8f91b0", mist=0.14, mist_span=(42.0, 150.0),
-                rock_lo=0.68, rock_hi=0.93, emis=0.78,
+    # mid: dark indigo/blue-green forested ridges tucked behind, hazier than near with violet-grey rock
+    "mid": dict(low="#08121f", high="#14283c", meadow="#1e3646", field="#384e3c", rock="#4f485a",
+                dark="#050d18", shadow="#1a2752", strata="#5a6488", warm="#6e5158", rim="#91828e",
+                haze=0.20, y_near=-1000.0, y_far=-1620.0,
+                haze_span=(0.40, 0.14), haze_col=aerial_tint(band_palette_t("mid")), mist=0.21,
+                mist_span=(36.0, 150.0), rock_lo=0.72, rock_hi=0.94, emis=0.78,
                 contrast=1.50, strata_amt=0.0, gully_amt=0.50, shade=1.30,
                 tex=(0.060, 0.12, 0.020, 0.08)),
     # far: sunlit warm dusty-rose ridge with strata + violet gullies, bowls of valley fog at its foot
-    "far": dict(low="#3d3550", high="#8f6a5c", meadow="#83645a", rock="#a67a5e", dark="#3a2f4c",
-                shadow="#5c5170", strata="#c49a7c", warm="#a87a62", haze=0.21, y_near=-1400.0, y_far=-1980.0,
-                haze_span=(0.36, 0.15), haze_col="#bda6b4", mist=0.24, mist_span=(75.0, 185.0),
-                rock_lo=0.58, rock_hi=0.92, emis=0.82,
-                contrast=1.15, strata_amt=0.50, gully_amt=0.46, shade=1.15,
+    "far": dict(low="#3d3550", high="#9a6f5c", meadow="#8a675a", field="#9c7a5c", rock="#ad7f5f",
+                dark="#3a2f4c", shadow="#655878", strata="#d0a482", warm="#b38567", rim="#f0c49c",
+                haze=0.30, y_near=-1400.0, y_far=-1980.0,
+                haze_span=(0.42, 0.15), haze_col=aerial_tint(band_palette_t("far")), mist=0.30,
+                mist_span=(70.0, 180.0), rock_lo=0.58, rock_hi=0.92, emis=0.82,
+                contrast=1.15, strata_amt=0.60, gully_amt=0.46, shade=1.15,
                 tex=(0.045, 0.15, 0.020, 0.12)),
+    # haze: farthest dusty-rose / lavender silhouette ridge, mostly dissolved in horizon air
+    "haze": dict(low="#6e5d76", high="#b98d8c", meadow="#a3807e", field="#b08a7c", rock="#c39a8a",
+                 dark="#63536e", shadow="#7d6a86", strata="#d9b09a", warm="#c79a84", rim="#f2cdb4",
+                 haze=0.50, y_near=-1750.0, y_far=-2320.0,
+                 haze_span=(0.42, 0.20), haze_col=aerial_tint(band_palette_t("haze")), mist=0.34,
+                 mist_span=(80.0, 220.0), rock_lo=0.62, rock_hi=0.93, emis=0.86,
+                 contrast=1.00, strata_amt=0.35, gully_amt=0.36, shade=1.05,
+                 tex=(0.035, 0.10, 0.015, 0.06)),
 }
+
+_ELEV_TOP = {"near": 64.0, "mid": 128.0, "far": 208.0, "haze": 268.0}
+_BUMP = {"near": (0.66, 5.0), "mid": (0.66, 5.0), "far": (0.80, 6.0), "haze": (0.55, 5.0)}
 
 
 def _hill_mat(key, pal):
@@ -316,7 +410,8 @@ def _hill_mat(key, pal):
 
     # elevation ramp, jittered by large noise so the treeline/crest colour breaks out of even bands
     enoise = h.noise(h.offset(pos, 11.0, 3.0, 7.0), 0.007, 4.0, 0.6, 0.3)
-    elev = h.maprange(pz, 0.0, 64.0 if key == "near" else (128.0 if key == "mid" else 208.0), 0.0, 1.0)
+    rock_ridge = key in ("far", "haze")
+    elev = h.maprange(pz, 0.0, _ELEV_TOP[key], 0.0, 1.0)
     elev_j = h.math("ADD", elev, h.math("MULTIPLY", h.math("SUBTRACT", enoise, 0.5), 0.42), clamp=True)
     col = h.mixc(elev_j, hexcol(pal["low"]), hexcol(pal["high"]))
 
@@ -326,6 +421,12 @@ def _hill_mat(key, pal):
     col = h.mixc(h.math("MULTIPLY", light_f, 0.62), col, hexcol(pal["meadow"]))
     dark_f = h.maprange(patch, 0.46, 0.28, 0.0, 1.0)
     col = h.mixc(h.math("MULTIPLY", dark_f, 0.65), col, hexcol(pal["dark"]))
+
+    # terraced fields / grassy clearings: second patch scale, lighter green-ochre on gentler slopes only
+    fpat = h.noise(h.offset(pos, 43.0, -7.0, 12.0), 0.016, 4.0, 0.62, 0.3)
+    field_f = h.maprange(fpat, 0.54, 0.72, 0.0, 0.58 if key == "near" else (0.44 if key == "mid" else 0.30))
+    field_f = h.math("MULTIPLY", field_f, h.maprange(nz, 0.60, 0.86, 0.25, 1.0))
+    col = h.mixc(field_f, col, hexcol(pal["field"]))
 
     # slope rock: steep faces (low normal.z) show rock, masked by noise
     slope = h.maprange(nz, pal["rock_lo"], pal["rock_hi"], 1.0, 0.0)
@@ -357,7 +458,7 @@ def _hill_mat(key, pal):
     # old-growth canopy: large stands, tall conifer clumps (stretched toward +z), fine spire spear
     # crowns, and dark gaps between crowns so the forest reads as deep layered canopy not smooth slope
     c = pal["contrast"]
-    if key != "far":
+    if not rock_ridge:
         med = h.maprange(h.noise(h.offset(pos, 31.0, 2.0, 6.0), 0.024, 3.0, 0.6), 0.36, 0.66,
                          1.0 - 0.36 * c, 1.0 + 0.30 * c)
         col = h.brightness(col, med)
@@ -401,10 +502,14 @@ def _hill_mat(key, pal):
     shade = h.mixc(form, (1.0 - 0.46 * sh, 1.0 - 0.44 * sh, 1.0 - 0.14 * sh, 1.0),
                    (1.0 + 0.18 * sh, 1.0 + 0.04 * sh, 1.0 - 0.12 * sh, 1.0))
     col = h.mixc(1.0, col, shade, "MULTIPLY")
-    # extra cool violet tint on shaded slopes for the far rock ridge
-    if key == "far":
+    # top-light rim on sun-facing crests: upward-facing faces near the crown pick up warm crest light
+    rim = h.maprange(nz, 0.80, 0.985, 0.0, 0.30)
+    rim = h.math("MULTIPLY", rim, form)
+    col = h.mixc(rim, col, hexcol(pal["rim"]))
+    # extra cool violet tint on shaded slopes for the far rock ridges
+    if rock_ridge:
         shf = h.maprange(ldot.outputs["Value"], 0.25, -0.20, 0.0, 1.0)
-        col = h.mixc(h.math("MULTIPLY", shf, 0.26), col, hexcol(pal["shadow"]))
+        col = h.mixc(h.math("MULTIPLY", shf, 0.26 if key == "far" else 0.16), col, hexcol(pal["shadow"]))
     else:
         # warm low-sun patches only on the sun-facing upper forest ridges (not camo blotches mid-slope)
         wp = h.noise(h.offset(pos, 4.0, -11.0, 6.0), 0.013, 3.0, 0.65, 0.4)
@@ -435,8 +540,8 @@ def _hill_mat(key, pal):
     bf = h.noise(h.offset(pos, -5.0, 1.0, 9.0), 0.22, 2.0, 0.6)
     bh = h.math("ADD", bn, h.math("MULTIPLY", bf, 0.55))
     bump = h.node("ShaderNodeBump")
-    bump.inputs["Strength"].default_value = 0.80 if key == "far" else 0.65
-    bump.inputs["Distance"].default_value = 6.0 if key == "far" else 5.0
+    bump.inputs["Strength"].default_value = _BUMP[key][0]
+    bump.inputs["Distance"].default_value = _BUMP[key][1]
     h.L(bh, bump.inputs["Height"])
     h.L(bump.outputs["Normal"], b.inputs["Normal"])
 
@@ -472,7 +577,7 @@ def _hill_mat(key, pal):
     # photo-like finish: mostly self-coloured emission + a little lit base (matches himalaya.py layers)
     mul = h.mixc(1.0, col, (0.30, 0.30, 0.30, 1.0), "MULTIPLY")
     h.L(mul, b.inputs["Base Color"])
-    if key != "far":
+    if not rock_ridge:
         col = h.brightness(col, 1.28)
     h.L(col, b.inputs["Emission Color"])
     b.inputs["Emission Strength"].default_value = pal["emis"]
@@ -486,10 +591,10 @@ def _hill_mat(key, pal):
 # one extra bank floats just above the near crest in the saddle between the near and mid ridges.
 # (x, y, z, width, height, seed, opacity, c_low, c_high)
 _FOG_CARDS = [
-    (-180.0, -540.0, 22.0, 1150.0, 96.0, 3, 0.16, "#96a0b8", "#b0adc0"),   # cool far-shore mist veil
-    (-345.0, -590.0, 40.0, 720.0, 108.0, 7, 0.11, "#8e99b4", "#a6a6be"),   # gully bank on screen-right
-    (-95.0, -625.0, 48.0, 680.0, 102.0, 11, 0.10, "#8e99b4", "#aaa8be"),   # gully bank on screen-left
-    (-250.0, -665.0, 26.0, 950.0, 72.0, 17, 0.14, "#9aa4bc", "#c6b4b8"),   # low calm band: cool -> rose top
+    (-180.0, -540.0, 22.0, 1150.0, 96.0, 3, 0.20, "#96a0b8", "#b6b0c4"),   # cool far-shore mist veil
+    (-345.0, -590.0, 40.0, 720.0, 108.0, 7, 0.15, "#8e99b4", "#a9a6be"),   # gully bank on screen-right
+    (-95.0, -625.0, 48.0, 680.0, 102.0, 11, 0.14, "#8e99b4", "#aeacbe"),   # gully bank on screen-left
+    (-250.0, -665.0, 24.0, 1000.0, 80.0, 17, 0.24, "#9aa4bc", "#cdb4b4"),  # low calm band: cool -> rose top
 ]
 
 
@@ -604,6 +709,10 @@ def build(origin=(0.0, 0.0, 0.0), scale=1.0, yaw=0.0):
     origin/scale/yaw transform the whole band set (yaw in degrees about +Z); defaults leave the
     pokhara_town placement untouched.
     """
+    if scale <= 0.0:
+        raise ValueError("himalaya_hills: scale must be > 0")
+    if bpy is None:
+        raise RuntimeError("himalaya_hills.build() requires Blender (bpy)")
     objs = []
     for band in _BANDS:
         key = band["mat"]
@@ -618,8 +727,6 @@ def build(origin=(0.0, 0.0, 0.0), scale=1.0, yaw=0.0):
         objs.append(ob)
     objs.extend(_fog_cards())
     if tuple(origin) != (0.0, 0.0, 0.0) or scale != 1.0 or yaw != 0.0:
-        if scale <= 0.0:
-            raise ValueError("himalaya_hills: scale must be > 0")
         from mathutils import Matrix
         xf = (Matrix.Translation(origin) @ Matrix.Rotation(math.radians(yaw), 4, "Z")
               @ Matrix.Scale(scale, 4))

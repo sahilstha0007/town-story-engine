@@ -41,6 +41,10 @@ from phewa import town_ao as _town_ao, town_atmosphere as _town_atmosphere, town
 from phewa import town_kit as _town_kit, town_normal as _town_normal, town_props as _town_props
 from phewa import town_roughness as _town_roughness, town_shadows as _town_shadows
 from phewa import town_variation as _town_variation, town_weathering as _town_weathering
+from phewa import mountain_atmosphere as _mountain_atmosphere, mountain_clouds as _mountain_clouds
+from phewa import mountain_far_ranges as _mountain_far_ranges, mountain_finish as _mountain_finish
+from phewa import mountain_forest as _mountain_forest, mountain_massif as _mountain_massif
+from phewa import mountain_skyline as _mountain_skyline
 
 SHORE_Y = townplan.SHORE_Y
 TEMPLE = (-40.0, -95.0)
@@ -717,6 +721,15 @@ def build(rng, lk):
         if _ob is not None:
             bpy.data.objects.remove(_ob, do_unlink=True)
     _him_objs += list(himalaya_hills.build() or ())
+    # ---- mountain upgrade: far ranges, redesigned skyline, cloud veils, forest belt, surface passes
+    _him_objs = [_ob for _ob in _him_objs if _ob is not None and getattr(_ob, "name", "") != "him_range"]
+    _him_objs += list(_mountain_far_ranges.build(rng, lk) or ())
+    _him_objs += list(_mountain_skyline.build(rng, lk) or ())
+    _him_objs += list(_mountain_clouds.build(rng, lk) or ())
+    _him_objs += list(_mountain_forest.build(rng, lk) or ())
+    _mountain_massif.apply(lk)
+    _mountain_atmosphere.apply(lk)
+    _mountain_finish.apply(lk)
     for _ob in _him_objs:
         if _ob is not None and getattr(_ob, "parent", None) is None:
             _ob.parent = _bd_root
